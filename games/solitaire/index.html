@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14492c">
+<link rel="icon" href="../../assets/favicon.png" type="image/png">
+<title>와와 솔리테어 · Wawa Solitaire</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{
+    margin:0;padding:0;width:100%;height:100%;overflow:hidden;
+    background:#0d2818;
+    font-family:"Gothic A1","Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif;
+    touch-action:none;
+  }
+  #stage{
+    position:fixed;inset:0;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 45%, #163d27, #0a1f13 78%);
+  }
+  #game{
+    display:block;
+    width:min(100vw, calc(100dvh * 16 / 9));
+    height:min(100dvh, calc(100vw * 9 / 16));
+    box-shadow:0 0 40px rgba(0,0,0,.65);
+    touch-action:none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720" aria-label="와와 솔리테어"></canvas>
+</div>
+<script src="../../assets/wawa_fullscreen.js" data-orientation="landscape"></script>
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== i18n (wawa_lang: ko / en / ja) ==================== */
+  const LANG_KEY = 'wawa_lang';
+  const LANGS = ['ko', 'en', 'ja'];
+  let LANG = 'ko';
+  try {
+    const q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+    const saved = localStorage.getItem(LANG_KEY);
+    if (LANGS.includes(q)) { LANG = q; localStorage.setItem(LANG_KEY, q); }
+    else if (LANGS.includes(saved)) LANG = saved;
+  } catch {}
+
+  const I18N = {
+    ko: {
+      title: '와와 솔리테어',
+      sub: '클론다이크 일러스트 에디션',
+      start: '▶ 게임 시작',
+      list: '게임 목록',
+      time: '시간',
+      moves: '이동',
+      score: '점수',
+      undo: '되돌리기',
+      hint: '힌트',
+      newGame: '새 게임',
+      back: '목록',
+      auto: '✨ 자동 완성',
+      clearTitle: '클리어!',
+      clearSub: '킹·퀸·왕자 와와가 축하해요!',
+      playAgain: '▶ 다시 하기',
+      wins: n => '클리어 ' + n + '회',
+      best: n => '최고 ' + n + '점',
+      tip: '카드를 드래그하거나 탭해서 옮겨요',
+      foundLabel: '완성',
+      paused: '일시정지',
+      resume: '계속하기',
+      soundOn: '소리 켜기',
+      soundOff: '소리 끄기',
+      goTitle: '타이틀로 가기',
+      goList: '게임 목록으로 가기',
+    },
+    en: {
+      title: 'Wawa Solitaire',
+      sub: 'Klondike Illustrated Edition',
+      start: '▶ Play',
+      list: 'Game List',
+      time: 'TIME',
+      moves: 'MOVES',
+      score: 'SCORE',
+      undo: 'Undo',
+      hint: 'Hint',
+      newGame: 'New Game',
+      back: 'Games',
+      auto: '✨ Auto Complete',
+      clearTitle: 'Victory!',
+      clearSub: 'Royal Wawa cheers for you!',
+      playAgain: '▶ Play Again',
+      wins: n => 'Wins ' + n,
+      best: n => 'Best ' + n,
+      tip: 'Drag cards or tap to auto-move',
+      foundLabel: 'FOUNDATION',
+      paused: 'PAUSED',
+      resume: 'Resume',
+      soundOn: 'Sound On',
+      soundOff: 'Sound Off',
+      goTitle: 'Title Screen',
+      goList: 'Game List',
+    },
+    ja: {
+      title: 'ワワ ソリティア',
+      sub: 'クロンダイク イラスト版',
+      start: '▶ スタート',
+      list: 'ゲーム一覧',
+      time: '時間',
+      moves: '手数',
+      score: 'スコア',
+      undo: '戻す',
+      hint: 'ヒント',
+      newGame: '新しく',
+      back: '一覧',
+      auto: '✨ 自動完成',
+      clearTitle: 'クリア！',
+      clearSub: 'キング・クイーン・プリンスワワがお祝い！',
+      playAgain: '▶ もう一回',
+      wins: n => 'クリア ' + n + '回',
+      best: n => '最高 ' + n + '点',
+      tip: 'ドラッグまたはタップでカードを動かせるよ',
+      foundLabel: '完成',
+      paused: '一時停止',
+      resume: 'つづける',
+      soundOn: '音 ON',
+      soundOff: '音 OFF',
+      goTitle: 'タイトルへ',
+      goList: 'ゲーム一覧へ',
+    }
+  };
+  const T = () => I18N[LANG] || I18N.ko;
+  document.documentElement.lang = LANG;
+  document.title = T().title + ' · WAWAGAMES';
+
+  /* ==================== Canvas Setup (1280x720 Landscape 16:9) ==================== */
+  const W = 1280, H = 720;
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  const bgCanvas = document.createElement('canvas');
+  bgCanvas.width = W;
+  bgCanvas.height = H;
+  const bgCtx = bgCanvas.getContext('2d');
+
+  const trailCanvas = document.createElement('canvas');
+  trailCanvas.width = W;
+  trailCanvas.height = H;
+  const trailCtx = trailCanvas.getContext('2d');
+
+  /* ==================== Assets ==================== */
+  const IMG = {};
+  const ASSET_LIST = {
+    wawaFace: './assets/sprite_wawa_face.png',
+    kingWawa: './assets/card_king_wawa.png',
+    queenWawa: './assets/card_queen_wawa.png',
+    jackWawa: './assets/card_jack_wawa.png',
+  };
+  for (const [k, src] of Object.entries(ASSET_LIST)) {
+    const im = new Image();
+    im.src = src;
+    IMG[k] = im;
+  }
+
+  /* ==================== Sound (Web Audio API) ==================== */
+  const SFX = {
+    ctx: null,
+    muted: false,
+    playCount: 0,
+    lastSfx: '',
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return;
+      }
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          this.ctx = new AC();
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        }
+      } catch {}
+    },
+    _withCtx(fn) {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().then(() => {
+          if (!this.muted && this.ctx && this.ctx.state === 'running') fn(this.ctx);
+        }).catch(() => {});
+      } else {
+        fn(this.ctx);
+      }
+    },
+    tone(freq, dur, type = 'sine', vol = 0.24, endFreq = null, delay = 0) {
+      this._withCtx(ctx => {
+        const t0 = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.02);
+        this.playCount++;
+      });
+    },
+    noise(dur, vol = 0.16, hi = 2400) {
+      this._withCtx(ctx => {
+        const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.4));
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const flt = ctx.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.frequency.value = hi;
+        flt.Q.value = 1.2;
+        const gain = ctx.createGain();
+        gain.gain.value = vol;
+        src.connect(flt);
+        flt.connect(gain);
+        gain.connect(ctx.destination);
+        src.start();
+        this.playCount++;
+      });
+    },
+    flip()  { this.lastSfx = 'flip';  this.noise(0.065, 0.22, 2200); this.tone(440, 0.06, 'triangle', 0.16, 620); },
+    place() { this.lastSfx = 'place'; this.noise(0.045, 0.16, 1400); this.tone(260, 0.07, 'sine', 0.24, 185); },
+    foundation(rank) {
+      this.lastSfx = 'foundation';
+      const notes = [523, 554, 587, 622, 659, 698, 740, 784, 831, 880, 932, 988, 1046];
+      const f = notes[Math.min(12, Math.max(0, rank - 1))];
+      this.tone(f, 0.16, 'triangle', 0.28, f * 1.02);
+      this.tone(f * 1.5, 0.14, 'sine', 0.16, f * 1.5, 0.04);
+    },
+    undo() { this.lastSfx = 'undo'; this.tone(380, 0.09, 'triangle', 0.20, 250); },
+    hint() { this.lastSfx = 'hint'; this.tone(660, 0.10, 'sine', 0.22); this.tone(880, 0.14, 'sine', 0.22, null, 0.07); },
+    nope() { this.lastSfx = 'nope'; this.tone(185, 0.10, 'sawtooth', 0.15, 125); },
+    btn()  { this.lastSfx = 'btn';  this.tone(540, 0.06, 'triangle', 0.20, 680); },
+    win()  {
+      this.lastSfx = 'win';
+      const seq = [523, 659, 784, 1046, 784, 1046];
+      seq.forEach((f, i) => this.tone(f, 0.24, 'triangle', 0.28, f * 1.01, i * 0.11));
+    }
+  };
+  try { SFX.muted = localStorage.getItem('wawa_solitaire_muted') === '1'; } catch {}
+
+  /* ==================== BGM (Calm Classy Lounge Piano Loop - Single Track) ==================== */
+  const BGM = {
+    el: null,
+    started: false,
+    playCalls: 0,
+    lastError: null,
+    waBuf: null,
+    waSrc: null,
+    waGain: null,
+    waLoading: false,
+    init() {
+      if (this.el) return;
+      const a = new Audio('./assets/bgm_solitaire.mp3');
+      a.loop = true;
+      a.preload = 'auto';
+      a.volume = 0.72;
+      a.playsInline = true;
+      try { a.setAttribute('playsinline', ''); } catch {}
+      const retry = () => {
+        if (this.started && !SFX.muted && !(typeof G !== 'undefined' && G.paused) && !document.hidden && a.paused) {
+          this.sync();
+        }
+      };
+      a.addEventListener('canplay', retry);
+      a.addEventListener('canplaythrough', retry);
+      this.el = a;
+    },
+    _stopWebAudio() {
+      if (this.waSrc) { try { this.waSrc.stop(); } catch {} this.waSrc = null; }
+    },
+    _tryWebAudioFallback() {
+      if (SFX.muted || (typeof G !== 'undefined' && G.paused) || document.hidden || this.waSrc) return;
+      SFX.init();
+      const ctx = SFX.ctx;
+      if (!ctx) return;
+      const startBuf = buf => {
+        if (SFX.muted || (typeof G !== 'undefined' && G.paused) || document.hidden || this.waSrc) return;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const g = ctx.createGain();
+        g.gain.value = 0.72;
+        src.connect(g); g.connect(ctx.destination);
+        src.start(0);
+        this.waSrc = src; this.waGain = g;
+      };
+      if (this.waBuf) { startBuf(this.waBuf); return; }
+      if (this.waLoading) return;
+      this.waLoading = true;
+      fetch('./assets/bgm_solitaire.mp3')
+        .then(r => r.arrayBuffer())
+        .then(ab => ctx.decodeAudioData(ab))
+        .then(buf => { this.waBuf = buf; this.waLoading = false; startBuf(buf); })
+        .catch(() => { this.waLoading = false; });
+    },
+    sync() {
+      this.init();
+      if (!this.el) return;
+      const isPaused = (typeof G !== 'undefined' && G.paused);
+      if (SFX.muted || isPaused || document.hidden) {
+        try { this.el.pause(); } catch {}
+        this._stopWebAudio();
+      } else if (this.started) {
+        if (!this.el.paused) return;
+        this.playCalls++;
+        try {
+          const p = this.el.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(err => {
+              this.lastError = err ? String(err.name || err.message || err) : 'play-rejected';
+              if (err && err.name !== 'NotAllowedError') this._tryWebAudioFallback();
+            });
+          }
+        } catch (err) {
+          this.lastError = String(err);
+          this._tryWebAudioFallback();
+        }
+      }
+    },
+    onUserGesture() {
+      SFX.init();
+      this.started = true;
+      this.sync();
+    },
+    stop() {
+      this._stopWebAudio();
+      if (this.el) {
+        try { this.el.pause(); } catch {}
+      }
+    }
+  };
+  BGM.init();
+  document.addEventListener('visibilitychange', () => {
+    if (!BGM.el) return;
+    if (document.hidden) { try { BGM.el.pause(); } catch {} BGM._stopWebAudio(); }
+    else BGM.sync();
+  });
+  for (const evt of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown']) {
+    window.addEventListener(evt, () => {
+      SFX.init();
+      if (!SFX.muted && !(typeof G !== 'undefined' && G.paused) && (!BGM.el || BGM.el.paused)) {
+        BGM.onUserGesture();
+      }
+    }, { capture: true, passive: true });
+  }
+
+  /* ==================== Landscape Layout Constants (1280x720) ==================== */
+  const CARD_W = 110;
+  const CARD_H = 154;
+  const CARD_R = 11;
+  const TOP_BAR_H = 58;
+  const BOT_BAR_Y = 654;
+  const BOT_BAR_H = H - BOT_BAR_Y; // 66
+
+  // Left: Stock (top) + Waste (below, fanned downward)
+  const STOCK_POS = { x: 22, y: 76 };
+  const WASTE_POS = { x: 22, y: 254 };
+  const WASTE_FAN_Y = 28;
+
+  // Center: 7 Tableau columns with full vertical room (y = 76..640)
+  const TAB_START_X = 156;
+  const TAB_GAP = 12;
+  const TAB_Y = 76;
+  function colX(c) { return TAB_START_X + c * (CARD_W + TAB_GAP); }
+
+  // Right: 2x2 Foundations
+  const FOUND_POS = [
+    { x: 1024, y: 76 },
+    { x: 1148, y: 76 },
+    { x: 1024, y: 254 },
+    { x: 1148, y: 254 },
+  ];
+
+  const SUITS = ['spade', 'heart', 'diamond', 'club'];
+  const SUIT_COLOR = { spade: 'black', club: 'black', heart: 'red', diamond: 'red' };
+  const RANK_LABEL = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+  /* ==================== Stats ==================== */
+  let STATS = { wins: 0, best: 0 };
+  try {
+    const raw = localStorage.getItem('wawa_solitaire_stats');
+    if (raw) STATS = { ...STATS, ...JSON.parse(raw) };
+  } catch {}
+  function saveStats() {
+    try { localStorage.setItem('wawa_solitaire_stats', JSON.stringify(STATS)); } catch {}
+  }
+
+  /* ==================== Game State ==================== */
+  const G = {
+    mode: 'title', // 'title' | 'play' | 'win'
+    paused: false,
+    pauseStartedAt: 0,
+    stock: [],
+    waste: [],
+    foundations: [[], [], [], []],
+    tableau: [[], [], [], [], [], [], []],
+    history: [],
+    moves: 0,
+    score: 0,
+    startedAt: 0,
+    elapsed: 0,
+    timerRunning: false,
+    drag: null,
+    anims: [],
+    shake: null,
+    hint: null,
+    autoRunning: false,
+    autoTimer: 0,
+    winCards: [],
+    winQueue: [],
+    winSpawnT: 0,
+    sparkles: [],
+    winBannerAlpha: 0,
+  };
+
+  /* ==================== Felt Background Cache ==================== */
+  function roundRectPath(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function drawPaw(c, cx, cy, size, color) {
+    c.save();
+    c.fillStyle = color;
+    c.beginPath();
+    c.ellipse(cx, cy + size * 0.18, size * 0.34, size * 0.27, 0, 0, Math.PI * 2);
+    c.fill();
+    const toes = [
+      { dx: -0.36, dy: -0.14, rot: -0.32, rx: 0.13, ry: 0.17 },
+      { dx: -0.13, dy: -0.33, rot: -0.1, rx: 0.13, ry: 0.18 },
+      { dx: 0.13, dy: -0.33, rot: 0.1, rx: 0.13, ry: 0.18 },
+      { dx: 0.36, dy: -0.14, rot: 0.32, rx: 0.13, ry: 0.17 },
+    ];
+    for (const t of toes) {
+      c.save();
+      c.translate(cx + t.dx * size, cy + t.dy * size);
+      c.rotate(t.rot);
+      c.beginPath();
+      c.ellipse(0, 0, t.rx * size, t.ry * size, 0, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+    c.restore();
+  }
+
+  function buildBackground() {
+    const g = bgCtx.createRadialGradient(W * 0.48, H * 0.46, 80, W * 0.5, H * 0.5, W * 0.62);
+    g.addColorStop(0, '#25794c');
+    g.addColorStop(0.55, '#195a37');
+    g.addColorStop(1, '#0e3721');
+    bgCtx.fillStyle = g;
+    bgCtx.fillRect(0, 0, W, H);
+
+    bgCtx.save();
+    for (let i = 0; i < 6500; i++) {
+      const x = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+      const y = (Math.sin(i * 78.233) * 43758.5453) % 1;
+      bgCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.04)';
+      bgCtx.fillRect(Math.abs(x) * W, Math.abs(y) * H, 2, 2);
+    }
+    bgCtx.restore();
+
+    bgCtx.save();
+    bgCtx.strokeStyle = 'rgba(245, 210, 128, 0.14)';
+    bgCtx.lineWidth = 2;
+    roundRectPath(bgCtx, 10, TOP_BAR_H + 8, W - 20, BOT_BAR_Y - TOP_BAR_H - 16, 16);
+    bgCtx.stroke();
+
+    // Subtle divider lines separating Stock/Waste | Tableau | Foundations
+    bgCtx.strokeStyle = 'rgba(245, 210, 128, 0.10)';
+    bgCtx.lineWidth = 1.5;
+    bgCtx.beginPath();
+    bgCtx.moveTo(144, TOP_BAR_H + 22); bgCtx.lineTo(144, BOT_BAR_Y - 22);
+    bgCtx.moveTo(1011, TOP_BAR_H + 22); bgCtx.lineTo(1011, BOT_BAR_Y - 22);
+    bgCtx.stroke();
+
+    drawPaw(bgCtx, 577, 465, 92, 'rgba(255, 232, 170, 0.055)');
+    bgCtx.restore();
+  }
+
+  function drawSuit(c, suit, cx, cy, size, color) {
+    c.save();
+    c.fillStyle = color;
+    c.translate(cx, cy);
+    const s = size * 0.5;
+    c.beginPath();
+    if (suit === 'heart') {
+      c.moveTo(0, s * 0.92);
+      c.bezierCurveTo(-s * 1.15, s * 0.22, -s * 1.05, -s * 0.85, -s * 0.45, -s * 0.85);
+      c.bezierCurveTo(-s * 0.12, -s * 0.85, 0, -s * 0.48, 0, -s * 0.36);
+      c.bezierCurveTo(0, -s * 0.48, s * 0.12, -s * 0.85, s * 0.45, -s * 0.85);
+      c.bezierCurveTo(s * 1.05, -s * 0.85, s * 1.15, s * 0.22, 0, s * 0.92);
+      c.fill();
+    } else if (suit === 'diamond') {
+      c.moveTo(0, -s * 0.98);
+      c.lineTo(s * 0.78, 0);
+      c.lineTo(0, s * 0.98);
+      c.lineTo(-s * 0.78, 0);
+      c.closePath();
+      c.fill();
+    } else if (suit === 'spade') {
+      c.moveTo(0, -s * 0.98);
+      c.bezierCurveTo(s * 1.1, -s * 0.12, s * 1.05, s * 0.65, s * 0.42, s * 0.65);
+      c.bezierCurveTo(s * 0.18, s * 0.65, s * 0.08, s * 0.52, s * 0.05, s * 0.4);
+      c.lineTo(s * 0.25, s * 0.95);
+      c.lineTo(-s * 0.25, s * 0.95);
+      c.lineTo(-s * 0.05, s * 0.4);
+      c.bezierCurveTo(-s * 0.08, s * 0.52, -s * 0.18, s * 0.65, -s * 0.42, s * 0.65);
+      c.bezierCurveTo(-s * 1.05, s * 0.65, -s * 1.1, -s * 0.12, 0, -s * 0.98);
+      c.fill();
+    } else {
+      const r = s * 0.41;
+      c.arc(0, -s * 0.42, r, 0, Math.PI * 2);
+      c.arc(-s * 0.43, s * 0.12, r, 0, Math.PI * 2);
+      c.arc(s * 0.43, s * 0.12, r, 0, Math.PI * 2);
+      c.fill();
+      c.beginPath();
+      c.moveTo(-s * 0.08, s * 0.1);
+      c.lineTo(-s * 0.26, s * 0.95);
+      c.lineTo(s * 0.26, s * 0.95);
+      c.lineTo(s * 0.08, s * 0.1);
+      c.closePath();
+      c.fill();
+    }
+    c.restore();
+  }
+
+  /* ==================== Card Rendering ==================== */
+  function drawCardBack(c, x, y, w = CARD_W, h = CARD_H) {
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,0.34)';
+    c.shadowBlur = 8;
+    c.shadowOffsetY = 3;
+    roundRectPath(c, x, y, w, h, CARD_R);
+    c.fillStyle = '#fff9eb';
+    c.fill();
+    c.shadowColor = 'transparent';
+
+    c.strokeStyle = '#c8a97e';
+    c.lineWidth = 1.5;
+    c.stroke();
+
+    const pad = 6;
+    roundRectPath(c, x + pad, y + pad, w - pad * 2, h - pad * 2, CARD_R - 3);
+    const bg = c.createLinearGradient(x, y, x + w, y + h);
+    bg.addColorStop(0, '#8d2b2b');
+    bg.addColorStop(0.5, '#681b1b');
+    bg.addColorStop(1, '#4b1111');
+    c.fillStyle = bg;
+    c.fill();
+    c.strokeStyle = '#f2c76e';
+    c.lineWidth = 1.8;
+    c.stroke();
+
+    c.save();
+    roundRectPath(c, x + pad + 2, y + pad + 2, w - (pad + 2) * 2, h - (pad + 2) * 2, CARD_R - 5);
+    c.clip();
+    c.strokeStyle = 'rgba(245, 206, 120, 0.14)';
+    c.lineWidth = 1;
+    for (let d = -h; d < w + h; d += 15) {
+      c.beginPath(); c.moveTo(x + d, y); c.lineTo(x + d + h, y + h); c.stroke();
+      c.beginPath(); c.moveTo(x + d + h, y); c.lineTo(x + d, y + h); c.stroke();
+    }
+    c.restore();
+
+    const pCol = 'rgba(248, 212, 130, 0.65)';
+    drawPaw(c, x + 18, y + 19, 12, pCol);
+    drawPaw(c, x + w - 18, y + 19, 12, pCol);
+    drawPaw(c, x + 18, y + h - 19, 12, pCol);
+    drawPaw(c, x + w - 18, y + h - 19, 12, pCol);
+
+    const cx = x + w / 2, cy = y + h / 2;
+    c.beginPath();
+    c.ellipse(cx, cy, w * 0.32, h * 0.25, 0, 0, Math.PI * 2);
+    c.fillStyle = '#fdf3dc';
+    c.fill();
+    c.strokeStyle = '#f4c553';
+    c.lineWidth = 2.4;
+    c.stroke();
+
+    if (IMG.wawaFace && IMG.wawaFace.complete && IMG.wawaFace.naturalWidth > 0) {
+      c.save();
+      c.beginPath();
+      c.ellipse(cx, cy, w * 0.29, h * 0.22, 0, 0, Math.PI * 2);
+      c.clip();
+      const iw = w * 0.58;
+      const ih = iw * (IMG.wawaFace.naturalHeight / IMG.wawaFace.naturalWidth);
+      c.drawImage(IMG.wawaFace, cx - iw / 2, cy - ih / 2 + 1, iw, ih);
+      c.restore();
+    } else {
+      drawPaw(c, cx, cy, 28, '#8d2b2b');
+    }
+    c.restore();
+  }
+
+  const PIP_MAP = {
+    2: [[.5, .15], [.5, .85]],
+    3: [[.5, .15], [.5, .5], [.5, .85]],
+    4: [[.27, .16], [.73, .16], [.27, .84], [.73, .84]],
+    5: [[.27, .16], [.73, .16], [.5, .5], [.27, .84], [.73, .84]],
+    6: [[.27, .16], [.73, .16], [.27, .5], [.73, .5], [.27, .84], [.73, .84]],
+    7: [[.27, .15], [.73, .15], [.5, .32], [.27, .5], [.73, .5], [.27, .85], [.73, .85]],
+    8: [[.27, .14], [.73, .14], [.5, .31], [.27, .5], [.73, .5], [.5, .69], [.27, .86], [.73, .86]],
+    9: [[.27, .13], [.73, .13], [.27, .38], [.73, .38], [.5, .5], [.27, .62], [.73, .62], [.27, .87], [.73, .87]],
+    10: [[.27, .13], [.73, .13], [.5, .26], [.27, .38], [.73, .38], [.27, .62], [.73, .62], [.5, .74], [.27, .87], [.73, .87]],
+  };
+
+  function drawCardFront(c, card, x, y, w = CARD_W, h = CARD_H, lifted = false) {
+    const isRed = SUIT_COLOR[card.suit] === 'red';
+    const ink = isRed ? '#d42638' : '#1d222c';
+    const rankStr = RANK_LABEL[card.rank];
+
+    c.save();
+    c.shadowColor = lifted ? 'rgba(0,0,0,0.48)' : 'rgba(0,0,0,0.28)';
+    c.shadowBlur = lifted ? 20 : 7;
+    c.shadowOffsetY = lifted ? 10 : 3;
+    roundRectPath(c, x, y, w, h, CARD_R);
+    const bg = c.createLinearGradient(x, y, x, y + h);
+    bg.addColorStop(0, '#fffef9');
+    bg.addColorStop(1, '#f6eedc');
+    c.fillStyle = bg;
+    c.fill();
+    c.shadowColor = 'transparent';
+
+    c.strokeStyle = lifted ? '#f5c542' : '#d2c2a3';
+    c.lineWidth = lifted ? 2.4 : 1.4;
+    c.stroke();
+
+    // Top-left rank & top-right suit (clear and large when stacked!)
+    c.fillStyle = ink;
+    c.font = (card.rank === 10 ? '900 20px' : '900 23px') + ' "Gothic A1","Noto Sans CJK KR",sans-serif';
+    c.textAlign = 'left';
+    c.textBaseline = 'top';
+    c.fillText(rankStr, x + 8, y + 6);
+    drawSuit(c, card.suit, x + w - 18, y + 18, 17, ink);
+
+    if (card.rank === 1) {
+      // Bottom-right corner for Ace & number cards
+      c.save();
+      c.translate(x + w, y + h);
+      c.rotate(Math.PI);
+      c.fillStyle = ink;
+      c.font = '900 18px "Gothic A1","Noto Sans CJK KR",sans-serif';
+      c.textAlign = 'left';
+      c.textBaseline = 'top';
+      c.fillText(rankStr, 8, 6);
+      c.restore();
+
+      drawPaw(c, x + w / 2, y + h / 2 + 2, 54, isRed ? 'rgba(212,38,56,0.08)' : 'rgba(29,34,44,0.07)');
+      drawSuit(c, card.suit, x + w / 2, y + h / 2 + 2, 48, ink);
+    } else if (card.rank >= 11) {
+      // Bottom-right inverted corner index (classic traditional playing card)
+      c.save();
+      c.translate(x + w, y + h);
+      c.rotate(Math.PI);
+      c.fillStyle = ink;
+      c.font = '900 18px "Gothic A1","Noto Sans CJK KR",sans-serif';
+      c.textAlign = 'left';
+      c.textBaseline = 'top';
+      c.fillText(rankStr, 8, 5);
+      drawSuit(c, card.suit, w - 18, 15, 14, ink);
+      c.restore();
+
+      // Traditional double-headed mirrored Royal Wawa court artwork (full uncropped contain-fit)
+      const bx = x + 6, by = y + 27, bw = w - 12, bh = h - 54;
+      const portrait = card.rank === 13 ? IMG.kingWawa : card.rank === 12 ? IMG.queenWawa : IMG.jackWawa;
+
+      c.save();
+      roundRectPath(c, bx, by, bw, bh, 5);
+      c.fillStyle = '#fcf8ee';
+      c.fill();
+      c.clip();
+      if (portrait && portrait.complete && portrait.naturalWidth > 0) {
+        const iw = portrait.naturalWidth;
+        const ih = portrait.naturalHeight;
+        const scale = Math.min(bw / iw, bh / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        c.imageSmoothingEnabled = false;
+        c.drawImage(portrait, bx + (bw - dw) / 2, by + (bh - dh) / 2, dw, dh);
+        c.imageSmoothingEnabled = true;
+      }
+      c.restore();
+    } else {
+      // Bottom-right corner index for number cards
+      c.save();
+      c.translate(x + w, y + h);
+      c.rotate(Math.PI);
+      c.fillStyle = ink;
+      c.font = (card.rank === 10 ? '900 17px' : '900 18px') + ' "Gothic A1","Noto Sans CJK KR",sans-serif';
+      c.textAlign = 'left';
+      c.textBaseline = 'top';
+      c.fillText(rankStr, 8, 6);
+      c.restore();
+
+      const bx = x + 13, by = y + 33, bw = w - 26, bh = h - 62;
+      const pips = PIP_MAP[card.rank] || [];
+      const pSize = card.rank >= 9 ? 15 : card.rank >= 7 ? 17 : 19;
+      for (const [nx, ny] of pips) {
+        const px = bx + nx * bw;
+        const py = by + ny * bh;
+        c.save();
+        if (ny > 0.6) {
+          c.translate(px, py);
+          c.rotate(Math.PI);
+          drawSuit(c, card.suit, 0, 0, pSize, ink);
+        } else {
+          drawSuit(c, card.suit, px, py, pSize, ink);
+        }
+        c.restore();
+      }
+    }
+
+    c.restore();
+  }
+
+  function drawCard(c, card, x, y, w = CARD_W, h = CARD_H, lifted = false) {
+    if (card.faceUp) drawCardFront(c, card, x, y, w, h, lifted);
+    else drawCardBack(c, x, y, w, h);
+  }
+
+  /* ==================== Tableau Card Positions ==================== */
+  function getTableauPositions(colIdx) {
+    const col = G.tableau[colIdx];
+    const x = colX(colIdx);
+    if (!col.length) return [];
+
+    const maxBottom = BOT_BAR_Y - 14 - CARD_H;
+    const avail = Math.max(80, maxBottom - TAB_Y);
+    let downCount = 0, upCount = 0;
+    for (let i = 0; i < col.length - 1; i++) {
+      if (col[i].faceUp) upCount++; else downCount++;
+    }
+    let downStep = 16;
+    let upStep = 33;
+    const needed = downCount * downStep + upCount * upStep;
+    if (needed > avail) {
+      const ratio = avail / needed;
+      downStep = Math.max(9, Math.floor(downStep * ratio));
+      upStep = Math.max(21, Math.floor(upStep * ratio));
+    }
+    const out = [];
+    let y = TAB_Y;
+    for (let i = 0; i < col.length; i++) {
+      out.push({ x, y });
+      y += col[i].faceUp ? upStep : downStep;
+    }
+    return out;
+  }
+
+  function getWasteTopPos() {
+    const fan = Math.min(2, Math.max(0, G.waste.length - 1)) * WASTE_FAN_Y;
+    return { x: WASTE_POS.x, y: WASTE_POS.y + fan };
+  }
+
+  /* ==================== Deck & Deal ==================== */
+  function createDeck() {
+    const deck = [];
+    let id = 1;
+    for (const suit of SUITS) {
+      for (let rank = 1; rank <= 13; rank++) {
+        deck.push({ id: id++, suit, rank, faceUp: false });
+      }
+    }
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  }
+
+  function newGame() {
+    const deck = createDeck();
+    G.stock = [];
+    G.waste = [];
+    G.foundations = [[], [], [], []];
+    G.tableau = [[], [], [], [], [], [], []];
+    G.history = [];
+    G.moves = 0;
+    G.score = 0;
+    G.elapsed = 0;
+    G.startedAt = 0;
+    G.timerRunning = false;
+    G.drag = null;
+    G.anims = [];
+    G.hint = null;
+    G.shake = null;
+    G.autoRunning = false;
+    G.winCards = [];
+    G.winQueue = [];
+    G.sparkles = [];
+    G.winBannerAlpha = 0;
+    G.mode = 'play';
+    G.paused = false;
+    G.pauseStartedAt = 0;
+
+    let idx = 0;
+    for (let c = 0; c < 7; c++) {
+      for (let r = 0; r <= c; r++) {
+        const card = deck[idx++];
+        card.faceUp = (r === c);
+        G.tableau[c].push(card);
+      }
+    }
+    while (idx < deck.length) {
+      const card = deck[idx++];
+      card.faceUp = false;
+      G.stock.push(card);
+    }
+    SFX.flip();
+  }
+
+  function startTimerIfNeeded() {
+    if (!G.timerRunning) {
+      G.timerRunning = true;
+      G.startedAt = performance.now() - G.elapsed * 1000;
+    }
+  }
+
+  function cloneState() {
+    const cp = arr => arr.map(c => ({ ...c }));
+    return {
+      stock: cp(G.stock),
+      waste: cp(G.waste),
+      foundations: G.foundations.map(cp),
+      tableau: G.tableau.map(cp),
+      moves: G.moves,
+      score: G.score,
+    };
+  }
+
+  function pushHistory() {
+    G.history.push(cloneState());
+    if (G.history.length > 200) G.history.shift();
+  }
+
+  function undo() {
+    if (!G.history.length || G.autoRunning || G.mode !== 'play') return false;
+    const prev = G.history.pop();
+    G.stock = prev.stock;
+    G.waste = prev.waste;
+    G.foundations = prev.foundations;
+    G.tableau = prev.tableau;
+    G.moves = prev.moves;
+    G.score = prev.score;
+    G.drag = null;
+    G.anims = [];
+    G.hint = null;
+    SFX.undo();
+    return true;
+  }
+
+  /* ==================== Rules ==================== */
+  function canPlaceOnFoundation(card, fIdx) {
+    const pile = G.foundations[fIdx];
+    if (!pile.length) return card.rank === 1;
+    const top = pile[pile.length - 1];
+    return top.suit === card.suit && card.rank === top.rank + 1;
+  }
+
+  function canPlaceOnTableau(card, colIdx) {
+    const col = G.tableau[colIdx];
+    if (!col.length) return card.rank === 13;
+    const top = col[col.length - 1];
+    if (!top.faceUp) return false;
+    return SUIT_COLOR[top.suit] !== SUIT_COLOR[card.suit] && card.rank === top.rank - 1;
+  }
+
+  function isAutoCompletable() {
+    if (G.mode !== 'play' || G.autoRunning) return false;
+    if (G.stock.length > 0 || G.waste.length > 0) return false;
+    const totalFound = G.foundations.reduce((s, f) => s + f.length, 0);
+    if (totalFound >= 52) return false;
+    for (const col of G.tableau) {
+      for (const c of col) if (!c.faceUp) return false;
+    }
+    return true;
+  }
+
+  function checkVictory() {
+    const total = G.foundations.reduce((s, f) => s + f.length, 0);
+    if (total === 52 && G.mode !== 'win') {
+      triggerVictory();
+    }
+  }
+
+  function triggerVictory() {
+    G.mode = 'win';
+    G.autoRunning = false;
+    G.timerRunning = false;
+    G.drag = null;
+    G.hint = null;
+    STATS.wins += 1;
+    if (G.score > STATS.best) STATS.best = G.score;
+    saveStats();
+    SFX.win();
+
+    trailCtx.clearRect(0, 0, W, H);
+    G.winCards = [];
+    G.winQueue = [];
+    for (let r = 12; r >= 0; r--) {
+      for (let f = 0; f < 4; f++) {
+        const card = G.foundations[f][r];
+        if (card) {
+          G.winQueue.push({
+            card: { ...card, faceUp: true },
+            x: FOUND_POS[f].x,
+            y: FOUND_POS[f].y,
+          });
+        }
+      }
+    }
+    G.winSpawnT = 0;
+    G.winBannerAlpha = 0;
+    G.sparkles = [];
+    for (let i = 0; i < 75; i++) {
+      G.sparkles.push({
+        x: Math.random() * W,
+        y: -20 - Math.random() * 350,
+        vx: (Math.random() - 0.5) * 100,
+        vy: 85 + Math.random() * 130,
+        size: 5 + Math.random() * 7,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 6,
+        color: ['#ffd24a', '#ff7b7b', '#7be3ff', '#b4f8c8', '#fff5cc'][i % 5],
+      });
+    }
+  }
+
+  /* ==================== Move Execution ==================== */
+  function removeCardsFrom(from) {
+    if (from.type === 'waste') return [G.waste.pop()];
+    if (from.type === 'foundation') return [G.foundations[from.index].pop()];
+    if (from.type === 'tableau') {
+      const col = G.tableau[from.index];
+      return col.splice(from.cardIndex);
+    }
+    return [];
+  }
+
+  function revealTopIfNeeded(from) {
+    if (from.type === 'tableau') {
+      const col = G.tableau[from.index];
+      if (col.length && !col[col.length - 1].faceUp) {
+        col[col.length - 1].faceUp = true;
+        G.score += 5;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function applyMove(from, to, animated = false, startPos = null) {
+    startTimerIfNeeded();
+    pushHistory();
+    G.hint = null;
+
+    const cards = removeCardsFrom(from);
+    if (!cards.length) { G.history.pop(); return false; }
+
+    let endX = 0, endY = 0;
+    if (to.type === 'foundation') {
+      endX = FOUND_POS[to.index].x;
+      endY = FOUND_POS[to.index].y;
+    } else if (to.type === 'tableau') {
+      const col = G.tableau[to.index];
+      if (!col.length) {
+        endX = colX(to.index);
+        endY = TAB_Y;
+      } else {
+        const pos = getTableauPositions(to.index);
+        const last = pos[pos.length - 1];
+        endX = last.x;
+        endY = Math.min(BOT_BAR_Y - 14 - CARD_H, last.y + 33);
+      }
+    }
+
+    const revealed = revealTopIfNeeded(from);
+
+    if (to.type === 'foundation') {
+      G.score += 10;
+    } else if (to.type === 'tableau') {
+      if (from.type === 'waste') G.score += 5;
+      else if (from.type === 'foundation') G.score = Math.max(0, G.score - 15);
+    }
+    G.moves += 1;
+
+    const commit = () => {
+      if (to.type === 'foundation') {
+        G.foundations[to.index].push(cards[0]);
+        SFX.foundation(cards[0].rank);
+      } else if (to.type === 'tableau') {
+        for (const c of cards) G.tableau[to.index].push(c);
+        SFX.place();
+      }
+      if (revealed) SFX.flip();
+      checkVictory();
+    };
+
+    if (animated && startPos) {
+      G.anims.push({
+        cards,
+        sx: startPos.x,
+        sy: startPos.y,
+        ex: endX,
+        ey: endY,
+        t: 0,
+        dur: 0.16,
+        onDone: commit,
+      });
+    } else {
+      commit();
+    }
+    return true;
+  }
+
+  function drawFromStock() {
+    if (G.mode !== 'play' || G.autoRunning || G.anims.length) return;
+    startTimerIfNeeded();
+    G.hint = null;
+
+    if (G.stock.length > 0) {
+      pushHistory();
+      const card = G.stock.pop();
+      card.faceUp = true;
+      G.moves += 1;
+      SFX.flip();
+      const nextFan = Math.min(2, G.waste.length) * WASTE_FAN_Y;
+      G.anims.push({
+        cards: [card],
+        sx: STOCK_POS.x,
+        sy: STOCK_POS.y,
+        ex: WASTE_POS.x,
+        ey: WASTE_POS.y + nextFan,
+        t: 0,
+        dur: 0.14,
+        onDone: () => { G.waste.push(card); },
+      });
+    } else if (G.waste.length > 0) {
+      pushHistory();
+      while (G.waste.length > 0) {
+        const c = G.waste.pop();
+        c.faceUp = false;
+        G.stock.push(c);
+      }
+      G.moves += 1;
+      SFX.flip();
+    }
+  }
+
+  /* ==================== Tap Auto-Move & Hint ==================== */
+  function findAutoMoveTarget(cards, from) {
+    const lead = cards[0];
+    if (cards.length === 1 && from.type !== 'foundation') {
+      for (let f = 0; f < 4; f++) {
+        if (canPlaceOnFoundation(lead, f)) return { type: 'foundation', index: f };
+      }
+    }
+    for (let c = 0; c < 7; c++) {
+      if (from.type === 'tableau' && from.index === c) continue;
+      if (G.tableau[c].length > 0 && canPlaceOnTableau(lead, c)) {
+        return { type: 'tableau', index: c };
+      }
+    }
+    for (let c = 0; c < 7; c++) {
+      if (from.type === 'tableau' && from.index === c) continue;
+      if (G.tableau[c].length === 0 && canPlaceOnTableau(lead, c)) {
+        if (from.type === 'tableau' && from.cardIndex === 0) continue;
+        return { type: 'tableau', index: c };
+      }
+    }
+    return null;
+  }
+
+  function findBestHint() {
+    if (G.waste.length) {
+      const w = G.waste[G.waste.length - 1];
+      for (let f = 0; f < 4; f++) {
+        if (canPlaceOnFoundation(w, f)) {
+          return { from: { type: 'waste' }, to: { type: 'foundation', index: f } };
+        }
+      }
+    }
+    for (let c = 0; c < 7; c++) {
+      const col = G.tableau[c];
+      if (!col.length) continue;
+      const top = col[col.length - 1];
+      for (let f = 0; f < 4; f++) {
+        if (canPlaceOnFoundation(top, f)) {
+          return { from: { type: 'tableau', index: c, cardIndex: col.length - 1 }, to: { type: 'foundation', index: f } };
+        }
+      }
+    }
+    for (let c = 0; c < 7; c++) {
+      const col = G.tableau[c];
+      for (let i = 0; i < col.length; i++) {
+        if (!col[i].faceUp) continue;
+        const exposesHidden = i > 0 && !col[i - 1].faceUp;
+        if (!exposesHidden) continue;
+        for (let t = 0; t < 7; t++) {
+          if (t === c) continue;
+          if (canPlaceOnTableau(col[i], t)) {
+            return { from: { type: 'tableau', index: c, cardIndex: i }, to: { type: 'tableau', index: t } };
+          }
+        }
+      }
+    }
+    if (G.waste.length) {
+      const w = G.waste[G.waste.length - 1];
+      for (let t = 0; t < 7; t++) {
+        if (canPlaceOnTableau(w, t)) {
+          return { from: { type: 'waste' }, to: { type: 'tableau', index: t } };
+        }
+      }
+    }
+    if (G.stock.length > 0 || G.waste.length > 0) {
+      return { from: { type: 'stock' }, to: { type: 'waste' } };
+    }
+    return null;
+  }
+
+  function stepAutoComplete() {
+    for (let c = 0; c < 7; c++) {
+      const col = G.tableau[c];
+      if (!col.length) continue;
+      const top = col[col.length - 1];
+      for (let f = 0; f < 4; f++) {
+        if (canPlaceOnFoundation(top, f)) {
+          const pos = getTableauPositions(c);
+          const sp = pos[pos.length - 1];
+          applyMove({ type: 'tableau', index: c, cardIndex: col.length - 1 }, { type: 'foundation', index: f }, true, sp);
+          return true;
+        }
+      }
+    }
+    G.autoRunning = false;
+    return false;
+  }
+
+  /* ==================== UI Hitboxes (Landscape 1280x720) ==================== */
+  const MENU_BTN  = { x: W - 54, y: 7, w: 44, h: 44 };
+  const SOUND_BTN = { x: W - 106, y: 9, w: 40, h: 40 };
+  const PAUSE_ITEMS = [
+    { id: 'resume' },
+    { id: 'sound' },
+    { id: 'title' },
+    { id: 'list' },
+  ];
+  function pauseBtnRect(i) {
+    const bw = 380, bh = 68;
+    return { x: (W - bw) / 2, y: H / 2 - 120 + i * 84, w: bw, h: bh };
+  }
+  function setPaused(v) {
+    if (G.mode !== 'play') { G.paused = false; return; }
+    if (v === G.paused) return;
+    G.paused = v;
+    G.drag = null;
+    if (v) {
+      G.pauseStartedAt = performance.now();
+    } else if (G.timerRunning && G.pauseStartedAt) {
+      G.startedAt += (performance.now() - G.pauseStartedAt);
+      G.pauseStartedAt = 0;
+    }
+    BGM.sync();
+  }
+  function toggleMute() {
+    SFX.muted = !SFX.muted;
+    try { localStorage.setItem('wawa_solitaire_muted', SFX.muted ? '1' : '0'); } catch {}
+    BGM.sync();
+    if (!SFX.muted) { BGM.onUserGesture(); SFX.btn(); }
+  }
+  const BOT_BTNS = [
+    { id: 'undo', x: 233, y: BOT_BAR_Y + 10, w: 190, h: 46 },
+    { id: 'hint', x: 441, y: BOT_BAR_Y + 10, w: 190, h: 46 },
+    { id: 'new',  x: 649, y: BOT_BAR_Y + 10, w: 190, h: 46 },
+    { id: 'list', x: 857, y: BOT_BAR_Y + 10, w: 190, h: 46 },
+  ];
+  const AUTO_BTN = { x: 1024, y: 452, w: 234, h: 56 };
+  const TITLE_START_BTN = { x: 115, y: 382, w: 360, h: 78 };
+  const TITLE_LIST_BTN  = { x: 145, y: 480, w: 300, h: 58 };
+  const WIN_AGAIN_BTN   = { x: W / 2 - 225, y: 494, w: 215, h: 62 };
+  const WIN_LIST_BTN    = { x: W / 2 + 10,  y: 494, w: 215, h: 62 };
+
+  function inRect(x, y, r) {
+    return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+  }
+
+  function exitToHub() {
+    BGM.stop();
+    SFX.btn();
+    if (window.self !== window.top) {
+      try { window.parent.postMessage({ type: 'wawa-exit-game' }, '*'); return; } catch {}
+    }
+    location.href = '../../index.html';
+  }
+
+  /* ==================== Pointer Input ==================== */
+  function toCanvasXY(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (W / rect.width),
+      y: (e.clientY - rect.top) * (H / rect.height),
+    };
+  }
+
+  function hitTestCard(x, y) {
+    if (x >= STOCK_POS.x && x <= STOCK_POS.x + CARD_W && y >= STOCK_POS.y && y <= STOCK_POS.y + CARD_H) {
+      return { type: 'stock' };
+    }
+    if (G.waste.length) {
+      const wp = getWasteTopPos();
+      if (x >= wp.x && x <= wp.x + CARD_W && y >= WASTE_POS.y && y <= wp.y + CARD_H) {
+        return {
+          type: 'waste',
+          cards: [G.waste[G.waste.length - 1]],
+          pos: wp,
+        };
+      }
+    }
+    for (let f = 0; f < 4; f++) {
+      const fp = FOUND_POS[f];
+      if (G.foundations[f].length && x >= fp.x && x <= fp.x + CARD_W && y >= fp.y && y <= fp.y + CARD_H) {
+        return {
+          type: 'foundation',
+          index: f,
+          cards: [G.foundations[f][G.foundations[f].length - 1]],
+          pos: { x: fp.x, y: fp.y },
+        };
+      }
+    }
+    for (let c = 0; c < 7; c++) {
+      const col = G.tableau[c];
+      if (!col.length) continue;
+      const pos = getTableauPositions(c);
+      for (let i = col.length - 1; i >= 0; i--) {
+        const p = pos[i];
+        const cardH = (i === col.length - 1) ? CARD_H : (pos[i + 1].y - p.y);
+        if (x >= p.x && x <= p.x + CARD_W && y >= p.y && y <= p.y + Math.max(cardH, 24)) {
+          if (!col[i].faceUp) return null;
+          return {
+            type: 'tableau',
+            index: c,
+            cardIndex: i,
+            cards: col.slice(i),
+            pos: { x: p.x, y: p.y },
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  function findBestDropTarget(drag) {
+    const lead = drag.cards[0];
+    const cx = drag.x, cy = drag.y;
+    let best = null;
+    let bestArea = 0;
+
+    function overlap(ax, ay, bx, by) {
+      const ox = Math.max(0, Math.min(ax + CARD_W, bx + CARD_W) - Math.max(ax, bx));
+      const oy = Math.max(0, Math.min(ay + CARD_H, by + CARD_H) - Math.max(ay, by));
+      return ox * oy;
+    }
+
+    if (drag.cards.length === 1) {
+      for (let f = 0; f < 4; f++) {
+        if (drag.from.type === 'foundation' && drag.from.index === f) continue;
+        if (!canPlaceOnFoundation(lead, f)) continue;
+        const a = overlap(cx, cy, FOUND_POS[f].x, FOUND_POS[f].y);
+        if (a > bestArea) { bestArea = a; best = { type: 'foundation', index: f }; }
+      }
+    }
+    for (let c = 0; c < 7; c++) {
+      if (drag.from.type === 'tableau' && drag.from.index === c) continue;
+      if (!canPlaceOnTableau(lead, c)) continue;
+      const col = G.tableau[c];
+      let tx = colX(c), ty = TAB_Y;
+      if (col.length) {
+        const pos = getTableauPositions(c);
+        tx = pos[pos.length - 1].x;
+        ty = pos[pos.length - 1].y;
+      }
+      const a = overlap(cx, cy, tx, ty);
+      if (a > bestArea) { bestArea = a; best = { type: 'tableau', index: c }; }
+    }
+    return bestArea > 750 ? best : null;
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    SFX.init();
+    BGM.onUserGesture();
+    const { x, y } = toCanvasXY(e);
+
+    if (G.mode === 'title') {
+      if (inRect(x, y, TITLE_START_BTN)) { SFX.btn(); newGame(); return; }
+      if (inRect(x, y, TITLE_LIST_BTN)) { exitToHub(); return; }
+      return;
+    }
+
+    if (G.mode === 'win') {
+      if (inRect(x, y, WIN_AGAIN_BTN)) { SFX.btn(); newGame(); return; }
+      if (inRect(x, y, WIN_LIST_BTN)) { exitToHub(); return; }
+      return;
+    }
+
+    if (G.paused) {
+      if (inRect(x, y, MENU_BTN)) { SFX.btn(); setPaused(false); return; }
+      for (let i = 0; i < PAUSE_ITEMS.length; i++) {
+        if (!inRect(x, y, pauseBtnRect(i))) continue;
+        const id = PAUSE_ITEMS[i].id;
+        if (id === 'resume') { SFX.btn(); setPaused(false); }
+        else if (id === 'sound') { toggleMute(); }
+        else if (id === 'title') { SFX.btn(); G.paused = false; G.mode = 'title'; BGM.sync(); }
+        else if (id === 'list') { exitToHub(); }
+        return;
+      }
+      return;
+    }
+
+    if (inRect(x, y, MENU_BTN)) {
+      SFX.btn();
+      setPaused(true);
+      return;
+    }
+
+    if (inRect(x, y, SOUND_BTN)) {
+      toggleMute();
+      return;
+    }
+
+    if (isAutoCompletable() && inRect(x, y, AUTO_BTN)) {
+      SFX.btn();
+      G.autoRunning = true;
+      G.autoTimer = 0;
+      return;
+    }
+
+    for (const b of BOT_BTNS) {
+      if (!inRect(x, y, b)) continue;
+      if (b.id === 'undo') undo();
+      else if (b.id === 'hint') {
+        const h = findBestHint();
+        if (h) { G.hint = { ...h, t: 1.8 }; SFX.hint(); }
+        else SFX.nope();
+      } else if (b.id === 'new') {
+        SFX.btn();
+        newGame();
+      } else if (b.id === 'list') {
+        exitToHub();
+      }
+      return;
+    }
+
+    if (G.autoRunning || G.anims.length) return;
+
+    const hit = hitTestCard(x, y);
+    if (!hit) return;
+    if (hit.type === 'stock') {
+      drawFromStock();
+      return;
+    }
+
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    G.drag = {
+      cards: hit.cards,
+      from: { type: hit.type, index: hit.index, cardIndex: hit.cardIndex },
+      offsetX: x - hit.pos.x,
+      offsetY: y - hit.pos.y,
+      x: hit.pos.x,
+      y: hit.pos.y,
+      origX: hit.pos.x,
+      origY: hit.pos.y,
+      startX: x,
+      startY: y,
+      startT: performance.now(),
+      moved: false,
+      pointerId: e.pointerId,
+    };
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!G.drag || e.pointerId !== G.drag.pointerId) return;
+    const { x, y } = toCanvasXY(e);
+    if (Math.hypot(x - G.drag.startX, y - G.drag.startY) > 10) G.drag.moved = true;
+    G.drag.x = x - G.drag.offsetX;
+    G.drag.y = y - G.drag.offsetY;
+  });
+
+  function finishDrag(e) {
+    if (!G.drag || (e && e.pointerId !== G.drag.pointerId)) return;
+    const d = G.drag;
+    G.drag = null;
+
+    const elapsed = performance.now() - d.startT;
+    const isTap = !d.moved && elapsed < 380;
+
+    if (isTap) {
+      const target = findAutoMoveTarget(d.cards, d.from);
+      if (target) {
+        applyMove(d.from, target, true, { x: d.origX, y: d.origY });
+      } else {
+        G.shake = { cardId: d.cards[0].id, t: 0.25 };
+        SFX.nope();
+      }
+      return;
+    }
+
+    const drop = findBestDropTarget(d);
+    if (drop) {
+      applyMove(d.from, drop, false);
+    } else {
+      SFX.nope();
+    }
+  }
+  canvas.addEventListener('pointerup', finishDrag);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && G.mode === 'play') {
+      SFX.btn();
+      setPaused(!G.paused);
+    }
+  });
+  canvas.addEventListener('pointercancel', finishDrag);
+
+  /* ==================== Update Loop ==================== */
+  let lastT = performance.now();
+  function update(dt) {
+    if (G.paused) return;
+    if (G.mode === 'play' && G.timerRunning) {
+      G.elapsed = (performance.now() - G.startedAt) / 1000;
+    }
+    if (G.hint) {
+      G.hint.t -= dt;
+      if (G.hint.t <= 0) G.hint = null;
+    }
+    if (G.shake) {
+      G.shake.t -= dt;
+      if (G.shake.t <= 0) G.shake = null;
+    }
+    for (let i = G.anims.length - 1; i >= 0; i--) {
+      const a = G.anims[i];
+      a.t += dt;
+      if (a.t >= a.dur) {
+        G.anims.splice(i, 1);
+        if (a.onDone) a.onDone();
+      }
+    }
+    if (G.autoRunning && !G.anims.length) {
+      G.autoTimer -= dt;
+      if (G.autoTimer <= 0) {
+        G.autoTimer = 0.065;
+        stepAutoComplete();
+      }
+    }
+    if (G.mode === 'win') {
+      G.winBannerAlpha = Math.min(1, G.winBannerAlpha + dt * 1.4);
+      G.winSpawnT -= dt;
+      if (G.winSpawnT <= 0 && G.winQueue.length > 0) {
+        G.winSpawnT = 0.13;
+        const item = G.winQueue.shift();
+        G.winCards.push({
+          card: item.card,
+          x: item.x,
+          y: item.y,
+          vx: -(180 + Math.random() * 280),
+          vy: -(160 + Math.random() * 220),
+        });
+      }
+      for (let i = G.winCards.length - 1; i >= 0; i--) {
+        const bc = G.winCards[i];
+        bc.vy += 1200 * dt;
+        bc.x += bc.vx * dt;
+        bc.y += bc.vy * dt;
+        if (bc.y + CARD_H > H - 14) {
+          bc.y = H - 14 - CARD_H;
+          bc.vy = -Math.abs(bc.vy) * 0.78;
+        }
+        drawCardFront(trailCtx, bc.card, bc.x, bc.y);
+        if (bc.x < -CARD_W - 40 || bc.x > W + 40) G.winCards.splice(i, 1);
+      }
+      for (const s of G.sparkles) {
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.rot += s.vrot * dt;
+        if (s.y > H + 20) { s.y = -20; s.x = Math.random() * W; }
+      }
+    }
+  }
+
+  /* ==================== Drawing Helpers ==================== */
+  function drawWoodBar(x, y, w, h, topBorder = false) {
+    const g = ctx.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, '#5a3821');
+    g.addColorStop(0.5, '#422716');
+    g.addColorStop(1, '#311b0e');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#c8925a';
+    ctx.fillRect(x, topBorder ? y : y + h - 3, w, 3);
+  }
+
+  function drawWoodButton(r, label, icon, accent = false, disabled = false, fontSize = 20) {
+    ctx.save();
+    if (disabled) ctx.globalAlpha = 0.45;
+    roundRectPath(ctx, r.x, r.y, r.w, r.h, 14);
+    const g = ctx.createLinearGradient(r.x, r.y, r.x, r.y + r.h);
+    if (accent) {
+      g.addColorStop(0, '#ffd866');
+      g.addColorStop(1, '#e89928');
+    } else {
+      g.addColorStop(0, '#784c2d');
+      g.addColorStop(1, '#4c2d19');
+    }
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = accent ? '#7a4510' : '#c8925a';
+    ctx.stroke();
+
+    ctx.fillStyle = accent ? '#3a1f0b' : '#fbe7bf';
+    ctx.font = '800 ' + fontSize + 'px "Gothic A1","Noto Sans CJK KR",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(icon ? icon + ' ' + label : label, r.x + r.w / 2, r.y + r.h / 2 + 1);
+    ctx.restore();
+  }
+
+  function drawEmptySlot(x, y, label, suit = null) {
+    ctx.save();
+    roundRectPath(ctx, x, y, CARD_W, CARD_H, CARD_R);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.17)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245, 214, 138, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    if (suit) {
+      drawSuit(ctx, suit, x + CARD_W / 2, y + CARD_H / 2, 38, 'rgba(245, 214, 138, 0.22)');
+    } else if (label) {
+      ctx.fillStyle = 'rgba(245, 214, 138, 0.34)';
+      ctx.font = '800 34px "Gothic A1",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, x + CARD_W / 2, y + CARD_H / 2 + 2);
+    }
+    ctx.restore();
+  }
+
+  function drawHighlight(x, y, w = CARD_W, h = CARD_H, pulse = 1) {
+    ctx.save();
+    roundRectPath(ctx, x - 3, y - 3, w + 6, h + 6, CARD_R + 3);
+    ctx.strokeStyle = 'rgba(255, 216, 74, ' + (0.55 + 0.4 * pulse) + ')';
+    ctx.lineWidth = 4;
+    ctx.shadowColor = '#ffd84a';
+    ctx.shadowBlur = 14;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function formatTime(sec) {
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function isDraggingCard(card) {
+    if (!G.drag) return false;
+    return G.drag.cards.some(c => c.id === card.id);
+  }
+
+  /* ==================== Render Screens ==================== */
+// ---- 아이코 헌정 문구 (타이틀 화면 전용, 언어 전환과 상관없이 한국어 고정) ----
+function drawAikoTribute(cx, cy, size){
+  const label = '이 게임을 사랑하는 아이코에게 바칩니다.';
+  ctx.save();
+  ctx.font = 'bold ' + size + 'px "Noto Sans CJK KR","Gothic A1","Apple SD Gothic Neo",sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(label).width;
+  const hs = size * 1.05, gap = size * 0.45;
+  const x0 = cx - (hs + gap + tw) / 2;
+  const hw = hs, hh = hs * 0.92, hx = x0, hy = cy - hh / 2;
+  ctx.beginPath();
+  ctx.moveTo(hx + hw / 2, hy + hh);
+  ctx.bezierCurveTo(hx + hw * 0.1, hy + hh * 0.72, hx, hy + hh * 0.5, hx, hy + hh * 0.3);
+  ctx.bezierCurveTo(hx, hy + hh * 0.08, hx + hw * 0.2, hy - hh * 0.02, hx + hw * 0.36, hy + hh * 0.04);
+  ctx.bezierCurveTo(hx + hw * 0.43, hy + hh * 0.07, hx + hw * 0.47, hy + hh * 0.13, hx + hw / 2, hy + hh * 0.2);
+  ctx.bezierCurveTo(hx + hw * 0.53, hy + hh * 0.13, hx + hw * 0.57, hy + hh * 0.07, hx + hw * 0.64, hy + hh * 0.04);
+  ctx.bezierCurveTo(hx + hw * 0.8, hy - hh * 0.02, hx + hw, hy + hh * 0.08, hx + hw, hy + hh * 0.3);
+  ctx.bezierCurveTo(hx + hw, hy + hh * 0.5, hx + hw * 0.9, hy + hh * 0.72, hx + hw / 2, hy + hh);
+  ctx.closePath();
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+  ctx.fillStyle = '#ff5c7a'; ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.lineWidth = Math.max(3, size * 0.16); ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(30,14,8,.75)';
+  ctx.strokeText(label, x0 + hs + gap, cy + 1);
+  ctx.fillStyle = '#ffe3d2';
+  ctx.fillText(label, x0 + hs + gap, cy + 1);
+  ctx.restore();
+}
+
+  function drawTitle() {
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    // Left: Title Board + Buttons
+    ctx.save();
+    roundRectPath(ctx, 56, 130, 480, 200, 26);
+    const sg = ctx.createLinearGradient(0, 130, 0, 330);
+    sg.addColorStop(0, '#6c4427');
+    sg.addColorStop(1, '#3d2414');
+    ctx.fillStyle = sg;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#d49a5c';
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffd24a';
+    ctx.font = '900 58px "Do Hyeon","Gothic A1","Noto Sans CJK KR",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 8;
+    ctx.fillText(T().title, 296, 210);
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = '#fbe7bf';
+    ctx.font = '700 22px "Gothic A1","Noto Sans CJK KR",sans-serif';
+    ctx.fillText(T().sub, 296, 278);
+    ctx.restore();
+
+    drawWoodButton(TITLE_START_BTN, T().start, '', true, false, 26);
+    drawWoodButton(TITLE_LIST_BTN, T().list, '🏠', false, false, 22);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(251, 231, 191, 0.85)';
+    ctx.font = '700 18px "Gothic A1","Noto Sans CJK KR",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(T().tip, 296, 582);
+    if (STATS.wins > 0 || STATS.best > 0) {
+      ctx.fillStyle = '#ffd866';
+      ctx.font = '700 17px "Gothic A1","Noto Sans CJK KR",sans-serif';
+      ctx.fillText(T().wins(STATS.wins) + '  ·  ' + T().best(STATS.best), 296, 618);
+    }
+    ctx.restore();
+
+    // Right: Royal Wawa K / Q / J + Card Back showcase!
+    const showcase = [
+      { suit: 'club',    rank: 11, faceUp: false, ang: -0.24, x: 705, y: 378, sc: 1.55 },
+      { suit: 'diamond', rank: 11, faceUp: true,  ang: -0.10, x: 830, y: 350, sc: 1.65 },
+      { suit: 'heart',   rank: 12, faceUp: true,  ang:  0.04, x: 970, y: 344, sc: 1.70 },
+      { suit: 'spade',   rank: 13, faceUp: true,  ang:  0.18, x: 1105, y: 368, sc: 1.72 },
+    ];
+    for (const sc of showcase) {
+      ctx.save();
+      ctx.translate(sc.x, sc.y);
+      ctx.rotate(sc.ang);
+      ctx.scale(sc.sc, sc.sc);
+      drawCard(ctx, sc, -CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, true);
+      ctx.restore();
+    }
+    drawAikoTribute(W / 2, 676, 24);
+  }
+
+  function drawPlay() {
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    // Top HUD bar
+    drawWoodBar(0, 0, W, TOP_BAR_H, false);
+    if (IMG.wawaFace.complete && IMG.wawaFace.naturalWidth) {
+      ctx.drawImage(IMG.wawaFace, 16, 8, 42, 42);
+    }
+    ctx.fillStyle = '#ffd24a';
+    ctx.font = '900 24px "Do Hyeon","Gothic A1","Noto Sans CJK KR",sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(T().title, 66, 29);
+
+    // Inline HUD pills in center
+    const hudItems = [
+      { k: T().time,  v: formatTime(G.elapsed), x: 470 },
+      { k: T().moves, v: String(G.moves),       x: 650 },
+      { k: T().score, v: String(G.score),       x: 820 },
+    ];
+    for (const hi of hudItems) {
+      roundRectPath(ctx, hi.x - 74, 10, 148, 38, 12);
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(200,146,90,0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#d9b98c';
+      ctx.font = '700 14px "Gothic A1","Noto Sans CJK KR",sans-serif';
+      ctx.fillText(hi.k, hi.x - 62, 29);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#fff5dc';
+      ctx.font = '800 20px "Gothic A1","Noto Sans CJK KR",sans-serif';
+      ctx.fillText(hi.v, hi.x + 62, 29);
+    }
+
+    // Sound toggle
+    roundRectPath(ctx, SOUND_BTN.x, SOUND_BTN.y, SOUND_BTN.w, SOUND_BTN.h, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fill();
+    ctx.strokeStyle = '#c8925a';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.fillStyle = '#fbe7bf';
+    ctx.font = '21px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(SFX.muted ? '🔇' : '🔊', SOUND_BTN.x + SOUND_BTN.w / 2, SOUND_BTN.y + SOUND_BTN.h / 2 + 1);
+
+    // Top-right Menu / Pause button (consistent with Wawa Brick)
+    roundRectPath(ctx, MENU_BTN.x, MENU_BTN.y, MENU_BTN.w, MENU_BTN.h, 10);
+    ctx.fillStyle = 'rgba(255,233,194,0.16)';
+    ctx.fill();
+    ctx.strokeStyle = '#c89a5a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#ffe9c2';
+    if (G.paused) {
+      ctx.beginPath();
+      ctx.moveTo(MENU_BTN.x + 16, MENU_BTN.y + 12);
+      ctx.lineTo(MENU_BTN.x + 32, MENU_BTN.y + 22);
+      ctx.lineTo(MENU_BTN.x + 16, MENU_BTN.y + 32);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillRect(MENU_BTN.x + 14, MENU_BTN.y + 12, 6, 20);
+      ctx.fillRect(MENU_BTN.x + 25, MENU_BTN.y + 12, 6, 20);
+    }
+
+    // Left: Stock pile
+    drawEmptySlot(STOCK_POS.x, STOCK_POS.y, '↻');
+    if (G.stock.length > 0) {
+      const stackDepth = Math.min(3, Math.ceil(G.stock.length / 8));
+      for (let i = 0; i < stackDepth; i++) {
+        drawCardBack(ctx, STOCK_POS.x - i * 2, STOCK_POS.y - i * 2);
+      }
+      ctx.save();
+      roundRectPath(ctx, STOCK_POS.x + CARD_W - 32, STOCK_POS.y + CARD_H - 26, 30, 24, 8);
+      ctx.fillStyle = 'rgba(40,22,12,0.88)';
+      ctx.fill();
+      ctx.fillStyle = '#ffd866';
+      ctx.font = '800 14px "Gothic A1",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(G.stock.length), STOCK_POS.x + CARD_W - 17, STOCK_POS.y + CARD_H - 14);
+      ctx.restore();
+    }
+
+    // Left: Waste pile (fanned downward up to 3 cards)
+    drawEmptySlot(WASTE_POS.x, WASTE_POS.y, '');
+    if (G.waste.length > 0) {
+      const start = Math.max(0, G.waste.length - 3);
+      for (let i = start; i < G.waste.length; i++) {
+        const card = G.waste[i];
+        if (isDraggingCard(card)) continue;
+        const offsetY = (i - start) * WASTE_FAN_Y;
+        let sx = 0;
+        if (G.shake && G.shake.cardId === card.id) sx = Math.sin(G.shake.t * 55) * 6;
+        drawCardFront(ctx, card, WASTE_POS.x + sx, WASTE_POS.y + offsetY);
+      }
+    }
+
+    // Right: 2x2 Foundations
+    let foundTotal = 0;
+    for (let f = 0; f < 4; f++) {
+      const fp = FOUND_POS[f];
+      drawEmptySlot(fp.x, fp.y, '', SUITS[f]);
+      const pile = G.foundations[f];
+      foundTotal += pile.length;
+      if (pile.length > 0) {
+        let topIdx = pile.length - 1;
+        if (isDraggingCard(pile[topIdx])) topIdx--;
+        if (topIdx >= 0) {
+          drawCardFront(ctx, pile[topIdx], fp.x, fp.y);
+        }
+      }
+    }
+
+    // Right-bottom progress badge or Auto-Complete button
+    if (isAutoCompletable()) {
+      drawWoodButton(AUTO_BTN, T().auto, '', true, false, 20);
+    } else {
+      ctx.save();
+      roundRectPath(ctx, 1024, 446, 234, 52, 14);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(245, 214, 138, 0.25)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = '#e5cfa4';
+      ctx.font = '700 15px "Gothic A1","Noto Sans CJK KR",sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(T().foundLabel, 1044, 472);
+      ctx.fillStyle = '#ffd866';
+      ctx.font = '800 20px "Gothic A1",sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(foundTotal + ' / 52', 1238, 472);
+      ctx.restore();
+    }
+
+    // Center: 7 Tableau columns
+    for (let c = 0; c < 7; c++) {
+      drawEmptySlot(colX(c), TAB_Y, 'K');
+      const col = G.tableau[c];
+      const pos = getTableauPositions(c);
+      for (let i = 0; i < col.length; i++) {
+        const card = col[i];
+        if (isDraggingCard(card)) break;
+        let sx = 0;
+        if (G.shake && G.shake.cardId === card.id) sx = Math.sin(G.shake.t * 55) * 6;
+        drawCard(ctx, card, pos[i].x + sx, pos[i].y);
+      }
+    }
+
+    // Drop target highlight while dragging
+    if (G.drag && G.drag.moved) {
+      const drop = findBestDropTarget(G.drag);
+      if (drop) {
+        if (drop.type === 'foundation') {
+          drawHighlight(FOUND_POS[drop.index].x, FOUND_POS[drop.index].y);
+        } else if (drop.type === 'tableau') {
+          const col = G.tableau[drop.index];
+          if (!col.length) drawHighlight(colX(drop.index), TAB_Y);
+          else {
+            const pos = getTableauPositions(drop.index);
+            drawHighlight(pos[pos.length - 1].x, pos[pos.length - 1].y);
+          }
+        }
+      }
+    }
+
+    // Hint highlight
+    if (G.hint) {
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.012);
+      const drawLoc = loc => {
+        if (loc.type === 'stock') drawHighlight(STOCK_POS.x, STOCK_POS.y, CARD_W, CARD_H, pulse);
+        else if (loc.type === 'waste') {
+          const wp = getWasteTopPos();
+          drawHighlight(wp.x, wp.y, CARD_W, CARD_H, pulse);
+        } else if (loc.type === 'foundation') {
+          drawHighlight(FOUND_POS[loc.index].x, FOUND_POS[loc.index].y, CARD_W, CARD_H, pulse);
+        } else if (loc.type === 'tableau') {
+          const col = G.tableau[loc.index];
+          if (!col.length) drawHighlight(colX(loc.index), TAB_Y, CARD_W, CARD_H, pulse);
+          else {
+            const pos = getTableauPositions(loc.index);
+            const idx = loc.cardIndex !== undefined ? Math.min(loc.cardIndex, pos.length - 1) : pos.length - 1;
+            drawHighlight(pos[idx].x, pos[idx].y, CARD_W, CARD_H, pulse);
+          }
+        }
+      };
+      drawLoc(G.hint.from);
+      if (G.hint.to && G.hint.from.type !== 'stock') drawLoc(G.hint.to);
+    }
+
+    // Flying card animations
+    for (const a of G.anims) {
+      const p = Math.min(1, a.t / a.dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const x = a.sx + (a.ex - a.sx) * ease;
+      const y = a.sy + (a.ey - a.sy) * ease;
+      for (let i = 0; i < a.cards.length; i++) {
+        drawCardFront(ctx, a.cards[i], x, y + i * 32, CARD_W, CARD_H, true);
+      }
+    }
+
+    // Dragged cards on top
+    if (G.drag) {
+      for (let i = 0; i < G.drag.cards.length; i++) {
+        drawCardFront(ctx, G.drag.cards[i], G.drag.x, G.drag.y + i * 32, CARD_W, CARD_H, true);
+      }
+    }
+
+    // Bottom action bar
+    drawWoodBar(0, BOT_BAR_Y, W, BOT_BAR_H, true);
+    const labels = {
+      undo: [T().undo, '↩', G.history.length === 0],
+      hint: [T().hint, '💡', false],
+      new:  [T().newGame, '🔄', false],
+      list: [T().back, '🏠', false],
+    };
+    for (const b of BOT_BTNS) {
+      const [lbl, ic, dis] = labels[b.id];
+      drawWoodButton(b, lbl, ic, false, dis, 19);
+    }
+  }
+
+  function drawWin() {
+    ctx.drawImage(bgCanvas, 0, 0);
+    ctx.drawImage(trailCanvas, 0, 0);
+
+    for (const bc of G.winCards) {
+      drawCardFront(ctx, bc.card, bc.x, bc.y, CARD_W, CARD_H, true);
+    }
+    for (const s of G.sparkles) {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.fillStyle = s.color;
+      ctx.fillRect(-s.size / 2, -s.size / 2, s.size, s.size * 0.6);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.globalAlpha = G.winBannerAlpha;
+    roundRectPath(ctx, W / 2 - 310, 128, 620, 464, 28);
+    const mg = ctx.createLinearGradient(0, 128, 0, 592);
+    mg.addColorStop(0, 'rgba(94, 58, 34, 0.94)');
+    mg.addColorStop(1, 'rgba(54, 31, 16, 0.96)');
+    ctx.fillStyle = mg;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#ffd24a';
+    ctx.stroke();
+
+    // Mini Royal Wawa portraits flanking the Victory title
+    const drawMiniRoyal = (im, cx, cy, border) => {
+      if (!im || !im.complete || !im.naturalWidth) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+      ctx.fillStyle = '#fcf8ee';
+      ctx.fill();
+      ctx.clip();
+      // Crop upper upright royal Wawa half cleanly
+      ctx.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * 0.56, cx - 46, cy - 46, 92, 92);
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+    };
+    drawMiniRoyal(IMG.kingWawa,  W / 2 - 210, 214, '#ffd24a');
+    drawMiniRoyal(IMG.queenWawa, W / 2 + 210, 214, '#f28bb2');
+
+    ctx.fillStyle = '#ffd24a';
+    ctx.font = '900 54px "Do Hyeon","Gothic A1","Noto Sans CJK KR",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(T().clearTitle, W / 2, 206);
+
+    ctx.fillStyle = '#fbe7bf';
+    ctx.font = '700 22px "Gothic A1","Noto Sans CJK KR",sans-serif';
+    ctx.fillText(T().clearSub, W / 2, 280);
+
+    roundRectPath(ctx, W / 2 - 245, 326, 490, 132, 16);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(200,146,90,0.5)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const cols = [
+      { k: T().time,  v: formatTime(G.elapsed), x: W / 2 - 155 },
+      { k: T().moves, v: String(G.moves),       x: W / 2 },
+      { k: T().score, v: String(G.score),       x: W / 2 + 155 },
+    ];
+    for (const c of cols) {
+      ctx.fillStyle = '#d9b98c';
+      ctx.font = '700 16px "Gothic A1",sans-serif';
+      ctx.fillText(c.k, c.x, 366);
+      ctx.fillStyle = '#fff5dc';
+      ctx.font = '900 32px "Gothic A1",sans-serif';
+      ctx.fillText(c.v, c.x, 414);
+    }
+
+    drawWoodButton(WIN_AGAIN_BTN, T().playAgain, '', true, false, 21);
+    drawWoodButton(WIN_LIST_BTN, T().list, '🏠', false, false, 21);
+    ctx.restore();
+  }
+
+  function drawPauseMenu() {
+    if (!G.paused) return;
+    ctx.save();
+    ctx.fillStyle = 'rgba(10,6,8,0.62)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffe08a';
+    ctx.font = 'bold 58px "Noto Sans CJK KR","Gothic A1",sans-serif';
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = 'rgba(30,16,8,0.85)';
+    ctx.strokeText(T().paused, W / 2, H / 2 - 186);
+    ctx.fillText(T().paused, W / 2, H / 2 - 186);
+    PAUSE_ITEMS.forEach((it, i) => {
+      const r = pauseBtnRect(i);
+      roundRectPath(ctx, r.x, r.y, r.w, r.h, 18);
+      ctx.fillStyle = i === 0 ? '#f2a33a' : '#f6e7c8';
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#7a4510';
+      ctx.stroke();
+      ctx.fillStyle = i === 0 ? '#fff8e6' : '#5a3a1e';
+      ctx.font = 'bold 30px "Noto Sans CJK KR","Gothic A1",sans-serif';
+      let label = '';
+      if (it.id === 'resume') label = T().resume;
+      else if (it.id === 'sound') label = SFX.muted ? T().soundOn : T().soundOff;
+      else if (it.id === 'title') label = T().goTitle;
+      else if (it.id === 'list') label = T().goList;
+      ctx.fillText(label, W / 2, r.y + r.h / 2 + 2);
+    });
+    ctx.restore();
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    update(dt);
+    if (G.mode === 'title') drawTitle();
+    else if (G.mode === 'play') { drawPlay(); drawPauseMenu(); }
+    else drawWin();
+    requestAnimationFrame(frame);
+  }
+
+  buildBackground();
+  requestAnimationFrame(frame);
+
+  window.__WAWA_SOLITAIRE__ = {
+    getState: () => ({
+      mode: G.mode,
+      moves: G.moves,
+      score: G.score,
+      stock: G.stock.length,
+      waste: G.waste.length,
+      foundations: G.foundations.map(f => f.length),
+      tableau: G.tableau.map(c => c.length),
+      history: G.history.length,
+      lang: LANG,
+    }),
+    getAudioState: () => ({
+      muted: SFX.muted,
+      bgmSrc: BGM.el ? BGM.el.src : null,
+      bgmLoop: BGM.el ? BGM.el.loop : false,
+      bgmPaused: BGM.el ? BGM.el.paused : true,
+      bgmReadyState: BGM.el ? BGM.el.readyState : 0,
+      bgmDuration: BGM.el ? BGM.el.duration : 0,
+      bgmCurrentTime: BGM.el ? BGM.el.currentTime : 0,
+      bgmVolume: BGM.el ? BGM.el.volume : 0,
+      bgmPlayCalls: BGM.playCalls,
+      bgmLastError: BGM.lastError,
+      sfxPlayCount: SFX.playCount,
+      sfxLast: SFX.lastSfx,
+      paused: G.paused,
+    }),
+    setPaused: v => setPaused(!!v),
+    start: () => newGame(),
+    drawStock: () => drawFromStock(),
+    undo: () => undo(),
+    hint: () => { const h = findBestHint(); if (h) G.hint = { ...h, t: 2 }; return h; },
+    // Helper to arrange K, Q, J cards visibly on top of tableau for screenshot verification
+    arrangeFaceShowcase: () => {
+      newGame();
+      const suits = ['spade', 'heart', 'diamond', 'club'];
+      // Place K♠, Q♥, J♦, K♥, Q♣, J♠, A♠ as visible face-up cards across columns 0..6
+      const showcase = [
+        { id: 901, suit: 'spade',   rank: 13, faceUp: true },
+        { id: 902, suit: 'heart',   rank: 12, faceUp: true },
+        { id: 903, suit: 'diamond', rank: 11, faceUp: true },
+        { id: 904, suit: 'heart',   rank: 13, faceUp: true },
+        { id: 905, suit: 'club',    rank: 12, faceUp: true },
+        { id: 906, suit: 'spade',   rank: 11, faceUp: true },
+        { id: 907, suit: 'spade',   rank: 1,  faceUp: true },
+      ];
+      for (let c = 0; c < 7; c++) {
+        G.tableau[c][G.tableau[c].length - 1] = showcase[c];
+      }
+      G.waste = [{ id: 908, suit: 'heart', rank: 11, faceUp: true }];
+    },
+    triggerWinDemo: () => {
+      G.foundations = SUITS.map(suit =>
+        Array.from({ length: 13 }, (_, i) => ({ id: 100 + i, suit, rank: i + 1, faceUp: true }))
+      );
+      G.stock = []; G.waste = []; G.tableau = [[], [], [], [], [], [], []];
+      G.moves = Math.max(G.moves, 84);
+      G.score = Math.max(G.score, 680);
+      G.elapsed = Math.max(G.elapsed, 142);
+      triggerVictory();
+    }
+  };
+})();
+</script>
+</body>
+</html>
