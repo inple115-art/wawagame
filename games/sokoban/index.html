@@ -1091,9 +1091,10 @@ function drawVersion(alpha = 0.55){
   ctx.restore();
 }
 
-// ---- 아이코 헌정 문구 (타이틀 화면 전용, 언어 전환과 상관없이 한국어 고정) ----
+// ---- 아이코 헌정 문구 (타이틀 화면 전용, 언어 전환에 맞춰 ko/en/ja) ----
 function drawAikoTribute(cx, cy, size){
-  const label = '이 게임을 사랑하는 아이코에게 바칩니다.';
+  const tributeText = { ko: '이 게임을 사랑하는 아이코에게 바칩니다.', en: 'Dedicated to Aiko, who loves this game.', ja: 'このゲームを愛するアイコに捧げます。' };
+  const label = tributeText[lang] || tributeText.ko;
   ctx.save();
   ctx.font = 'bold ' + size + 'px "Noto Sans CJK KR","Gothic A1","Apple SD Gothic Neo",sans-serif';
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';

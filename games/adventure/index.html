@@ -778,8 +778,8 @@ body.lang-en .logo-img.logo-en{ display:block; }
             <div class="controls-hint" data-i18n-html="hint">클릭 / 터치 / SPACE · ↑ : 점프 &amp; 이단 점프 &nbsp;|&nbsp; ESC : 일시정지</div>
           </div>
         </div>
-        <!-- 아이코 헌정 문구 (언어 전환과 상관없이 한국어 고정) -->
-        <div class="aiko-tribute" lang="ko"><svg class="aiko-heart" viewBox="0 0 32 29" aria-hidden="true" focusable="false"><path d="M16 27.2C9.4 22.6 2 17.6 2 10.6 2 5.9 5.6 2.6 9.7 2.6c2.7 0 5 1.4 6.3 3.6 1.3-2.2 3.6-3.6 6.3-3.6 4.1 0 7.7 3.3 7.7 8 0 7-7.4 12-14 16.6z"/></svg><span>이 게임을 사랑하는 아이코에게 바칩니다.</span></div>
+        <!-- 아이코 헌정 문구 (언어 전환에 맞춰 ko/en/ja) -->
+        <div class="aiko-tribute" id="aikoTribute" lang="ko"><svg class="aiko-heart" viewBox="0 0 32 29" aria-hidden="true" focusable="false"><path d="M16 27.2C9.4 22.6 2 17.6 2 10.6 2 5.9 5.6 2.6 9.7 2.6c2.7 0 5 1.4 6.3 3.6 1.3-2.2 3.6-3.6 6.3-3.6 4.1 0 7.7 3.3 7.7 8 0 7-7.4 12-14 16.6z"/></svg><span>이 게임을 사랑하는 아이코에게 바칩니다.</span></div>
         <div id="gameVersion" style="position:absolute;right:14px;bottom:8px;font:bold 12px 'Gothic A1',sans-serif;color:rgba(255,244,220,.85);text-shadow:0 1px 2px rgba(20,10,5,.8);pointer-events:none;z-index:5">v4.0</div>
       </div>
 
@@ -1408,6 +1408,7 @@ function applyLang() {
   document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (d[k] != null) el.textContent = d[k]; });
   document.querySelectorAll('[data-i18n-html]').forEach(el => { const k = el.getAttribute('data-i18n-html'); if (d[k] != null) el.innerHTML = d[k]; });
   document.querySelectorAll('.lang-toggle button[data-lang]').forEach(b => b.classList.toggle('on', b.getAttribute('data-lang') === LANG));
+  { const trib = document.querySelector('#aikoTribute span'); if (trib) { const tt = { ko: '이 게임을 사랑하는 아이코에게 바칩니다.', en: 'Dedicated to Aiko, who loves this game.', ja: 'このゲームを愛するアイコに捧げます。' }; trib.textContent = tt[LANG] || tt.ko; trib.parentElement.lang = LANG; } }
   const sb = $('btnSoundPause');
   if (sb) sb.textContent = d.sound + ': ' + (Audio8.muted ? 'OFF' : 'ON');
   // live cutscene line: re-localize speaker + text, keep typing progress
