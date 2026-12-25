@@ -2226,8 +2226,9 @@ function drawCustomer(c) {
       ctx.lineWidth = 10;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(cx - 32, by + 20); ctx.lineTo(cx + 32, by + 88);
-      ctx.moveTo(cx + 32, by + 20); ctx.lineTo(cx - 32, by + 88);
+      // Order bubble top is y=148 (its `by` is block-scoped above; referencing it here threw and killed the loop)
+      ctx.moveTo(cx - 32, 148 + 20); ctx.lineTo(cx + 32, 148 + 88);
+      ctx.moveTo(cx + 32, 148 + 20); ctx.lineTo(cx - 32, 148 + 88);
       ctx.stroke();
     }
   }
@@ -3178,20 +3179,28 @@ function drawPlay() {
   if (S.paused) drawPauseMenu();
 }
 
+let frameErrCount = 0;
 function frame(now) {
-  const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
-  lastT = now;
-  update(dt);
-  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  if (S.screen === 'title') drawTitle();
-  else if (S.screen === 'stages') drawStageSelect();
-  else if (S.screen === 'shop') drawShop();
-  else if (S.screen === 'play') drawPlay();
-  else if (S.screen === 'result') drawResult();
-  if (S.tut.open) drawTutorialModal();
-  if (S.resetAsk) drawResetConfirm();
+  try {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+    lastT = now;
+    update(dt);
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    if (S.screen === 'title') drawTitle();
+    else if (S.screen === 'stages') drawStageSelect();
+    else if (S.screen === 'shop') drawShop();
+    else if (S.screen === 'play') drawPlay();
+    else if (S.screen === 'result') drawResult();
+    if (S.tut.open) drawTutorialModal();
+    if (S.resetAsk) drawResetConfirm();
+  } catch (err) {
+    // Never let one bad frame silently stop requestAnimationFrame (the game would freeze).
+    frameErrCount++;
+    if (frameErrCount <= 5) console.error('[bungeoppang] frame error', err);
+    try { ctx.restore(); } catch (e) {}
+  }
   requestAnimationFrame(frame);
 }
 
