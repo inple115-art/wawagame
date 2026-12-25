@@ -109,9 +109,9 @@ if (window.self !== window.top) {
     box-shadow:0 2px 0 #9a5a16;
   }
 
-  /* icon grid: 6 per row on desktop, 3 on phones */
+  /* icon grid: 5 per row on desktop, 3 on phones */
   .games{
-    --cols:6;
+    --cols:5;
     --gap:18px;
     display:grid;
     grid-template-columns:repeat(var(--cols), minmax(0, 1fr));
@@ -616,6 +616,27 @@ if (window.self !== window.top) {
       href: "games/solitaire/index.html"
     },
     {
+      id: "sacheonseong",
+      name: "와와 사천성",
+      version: "v1.0",
+      genre: "퍼즐",
+      desc: "같은 그림 패 두 장을 최대 2번 꺾이는 선으로 이어 지우는 40스테이지 사천성! 2·3층 쌓기와 망치, 10콤보 보너스까지!",
+      i18n: {
+        en: { name: "Wawa Sacheonseong", genre: "Puzzle", desc: "A 40-stage tile-matching puzzle: link two identical tiles with a path that bends at most twice! Stacked 2F/3F tiles, a hammer, and a 10-combo bonus!" },
+        ja: { name: "ワワ四川省", genre: "パズル", desc: "同じ絵柄の牌2枚を、2回まで曲がる線でつないで消す全40ステージの四川省！2層・3層の重なり、ハンマー、10コンボボーナスも！" }
+      },
+      icon: "assets/icon_sacheonseong.png",
+      intro: "assets/sacheonseong_intro.jpg",
+      introShape: "portrait",
+      orientation: "portrait",
+      shots: [
+        "assets/sacheonseong_shot_1.jpg",
+        "assets/sacheonseong_shot_2.jpg",
+        "assets/sacheonseong_shot_3.jpg"
+      ],
+      href: "games/sacheonseong/index.html"
+    },
+    {
       id: "sokoban",
       name: "와와 상자 옮기기",
       version: "v1.0",
@@ -677,27 +698,6 @@ if (window.self !== window.top) {
         "assets/burger_shot_3.jpg"
       ],
       href: "games/burger/index.html"
-    },
-    {
-      id: "sacheonseong",
-      name: "와와 사천성",
-      version: "v1.0",
-      genre: "퍼즐",
-      desc: "같은 그림 패 두 장을 최대 2번 꺾이는 선으로 이어 지우는 40스테이지 사천성! 2·3층 쌓기와 망치, 10콤보 보너스까지!",
-      i18n: {
-        en: { name: "Wawa Sacheonseong", genre: "Puzzle", desc: "A 40-stage tile-matching puzzle: link two identical tiles with a path that bends at most twice! Stacked 2F/3F tiles, a hammer, and a 10-combo bonus!" },
-        ja: { name: "ワワ四川省", genre: "パズル", desc: "同じ絵柄の牌2枚を、2回まで曲がる線でつないで消す全40ステージの四川省！2層・3層の重なり、ハンマー、10コンボボーナスも！" }
-      },
-      icon: "assets/icon_sacheonseong.png",
-      intro: "assets/sacheonseong_intro.jpg",
-      introShape: "portrait",
-      orientation: "portrait",
-      shots: [
-        "assets/sacheonseong_shot_1.jpg",
-        "assets/sacheonseong_shot_2.jpg",
-        "assets/sacheonseong_shot_3.jpg"
-      ],
-      href: "games/sacheonseong/index.html"
     }
   ];
 
@@ -817,7 +817,7 @@ if (window.self !== window.top) {
   const list = document.getElementById("games");
   document.getElementById("count").textContent = GAMES.length + "개";
   function layoutGrid(){
-    const cols = parseInt(getComputedStyle(list).getPropertyValue("--cols"), 10) || 6;
+    const cols = parseInt(getComputedStyle(list).getPropertyValue("--cols"), 10) || 5;
     list.classList.toggle("few", GAMES.length < cols);
   }
 
