@@ -331,7 +331,7 @@ const STAGES = [
   { goal: 37000, spawnInt: 2.9, patience: 16, maxQty: 6, vipRate: 0.32 }
 ];
 
-const UP_COSTS = [150, 350, 650, 1100, 1800];
+const UP_COSTS = [600, 1400, 2600, 4500, 5500];
 
 /* ==================== Save Data ==================== */
 let save = loadSave();
@@ -491,9 +491,9 @@ function makeMolds() {
   }));
 }
 
-const T_RAW = 2.4;
-const T_GOOD = 5.0;
-const T_BURNT = 8.6;
+const T_RAW = 4.32;
+const T_GOOD = 9.0;
+const T_BURNT = 15.48;
 
 function custardUnlocked(st = S.stage) { return st >= 4; }
 function comboMult() { return 1 + 0.1 * Math.max(0, S.streak - 1); }
@@ -588,7 +588,7 @@ function initStageState() {
   S.molds = makeMolds();
   S.racks = { red: [], cus: [] };
   S.customers = new Array(MAX_CUST).fill(null);
-  S.spawnTimer = 0.6;
+  S.spawnTimer = 1.35;
   S.fx = [];
   S.parts = [];
   S.flies = [];
@@ -597,8 +597,6 @@ function initStageState() {
   S.banner = S.stage === 4
     ? { text: T().custardUnlockBanner, t: 3.2, color: '#ffd43b' }
     : { text: T().stageWord + ' ' + S.stage + ' — ' + T().goalWord + ' ' + T().won(STAGES[S.stage - 1].goal), t: 2.4, color: '#ffe082' };
-  spawnCustomer();
-  spawnCustomer();
 }
 
 function finishStage() {
