@@ -2809,33 +2809,39 @@ function drawStageSelect() {
 const CROW_CHAT = {
   ko: [
     ['어이, 담배 한 대만 줘봐', '야 내가 네 셔틀이냐?'],
-    ['저 강아지 뭐냐, 공 치네?', '야 냅둬, 꽤 잘 치는데?'],
+    ['저 강아지 뭐냐, 공 치네?', '너보다 잘 칠 것 같은데? ㅋㅋ'],
     ['오늘 밤 폭주 뛸 거냐?', '당연하지, 시동 걸어 둬!'],
     ['어이! 공 여기로 튀기지 마라!', '크크, 저 녀석 제법인데?'],
     ['배고프다, 붕어빵이나 먹을까', '야, 네가 쏠 거냐?'],
-    ['야, 내 리젠트 흐트러졌냐?', '아니, 오늘따라 더 삐딱한데?'],
+    ['야, 내 리젠트 괜찮냐?', '아니, 오늘따라 더 삐딱한데?'],
     ['저 보라색 오토바이 소리 죽이냐?', '당연하지, 어젯밤에 새로 갈았거든'],
     ['슬슬 순찰 돌 시간인데?', '가자, 공원은 우리가 접수다!'],
+    ['잠깐, 가기 전에 한 대만 더 빨고 가자', '아? 방금 피웠잖아, 벌써 떨어졌냐?'],
+    ['어, 담뱃갑 비었네… 너 있잖아?', '야, 나도 딱 한 개비 남았는데?'],
   ],
   en: [
-    ['Yo, gimme a smoke.', 'Buy your own, punk!'],
-    ["What's that pup doin'?", "Leave him, he's got moves."],
+    ['Yo, gimme a smoke.', 'Shut up! Am I your lackey?'],
+    ["What's that pup doin'?", "Bet he's better than you lol"],
     ["Ridin' out tonight?", 'Hell yeah, rev it up!'],
     ['Hey! Watch that ball!', 'Heh, not bad, kid.'],
     ["I'm starvin', grab taiyaki?", "You buyin', punk?"],
     ['My pompadour still sharp?', 'Sharp as ever, boss.'],
     ['Hear that purple bike purr?', 'Tuned it myself last night.'],
     ['Time to cruise the block?', "Let's roll, this park is ours!"],
+    ['Hold up, one more smoke first.', 'Huh? Already out of smokes?'],
+    ["Yeah, pack's empty... got one?", 'Man, I only got one left too!'],
   ],
   ja: [
-    ['コラッ！ワレ、タバコ1本くれや', 'あぁ？自分で買えやボケ！'],
-    ['あの犬、何さらしとんねん？', 'ほっとけや、結構うまいやんけ'],
+    ['コラッ！ワレ、タバコ1本くれや', '黙れ！俺がおめぇの子分かよ？'],
+    ['あの犬、何さらしとんねん？', 'お前よりうまいんちゃうか？ww'],
     ['今夜、単車でぶっ飛ばすで！', 'おう、気合い入れたれや！'],
     ['コラッ！玉こっち飛ばすなや！', 'へっ、なかなかやりよるやんけ'],
     ['腹減ったな、たい焼き食うか', 'ワレ、奢ってくれんのか？'],
     ['ワイのリーゼント、崩れてへん？', 'いや、今日もビシッと決まっとるで'],
     ['あの紫の単車、ええ音やなぁ', '昨夜チューンしたったんや！'],
     ['そろそろ巡回行くか？', 'よっしゃ、この公園はワイらのもんや！'],
+    ['ちょい待ち、行く前にもう1本吸わせてや', 'あぁ？さっき吸うたやろ、もう切れたんか？'],
+    ['せやねん、箱カラや…ワレ持っとるやろ？', 'いや、ワイもあと1本しかあらへんで？'],
   ],
 };
 // 한 마디 2.6초 → 잠깐 쉼 0.4초 → 대답 2.6초 → 교환 사이 쉼 1.0초
@@ -2866,8 +2872,12 @@ function drawCrowChat() {
   const pop = Math.min(1, st.age / 0.16);
   const scale = 0.7 + 0.3 * (1 - Math.pow(1 - pop, 3));
   ctx.save();
-  ctx.font = 'bold 21px "Noto Sans CJK KR", "Noto Sans JP", sans-serif';
-  const tw = ctx.measureText(text).width;
+  const CROW_FONT = 'px "Noto Sans CJK KR", "Noto Sans JP", sans-serif';
+  let size = 21;
+  ctx.font = 'bold ' + size + CROW_FONT;
+  let tw = ctx.measureText(text).width;
+  // 긴 대사도 한 줄로 화면 안에 들어오도록 글자를 조금씩 줄인다
+  while (tw + 30 > W - 40 && size > 12) { size--; ctx.font = 'bold ' + size + CROW_FONT; tw = ctx.measureText(text).width; }
   const bw = Math.min(W - 40, tw + 30), bh = 40;
   let bx = sp.x - bw / 2;
   bx = Math.max(WALL + 8, Math.min(W - WALL - 8 - bw, bx));
@@ -2899,8 +2909,7 @@ function drawCrowChat() {
   ctx.globalAlpha = 1;
   ctx.fillStyle = '#1e1424';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  let size = 21;
-  while (ctx.measureText(text).width > bw - 22 && size > 14) { size--; ctx.font = 'bold ' + size + 'px "Noto Sans CJK KR", "Noto Sans JP", sans-serif'; }
+  while (ctx.measureText(text).width > bw - 22 && size > 12) { size--; ctx.font = 'bold ' + size + CROW_FONT; }
   ctx.fillText(text, bx + bw / 2, by + bh / 2 + 1);
   ctx.restore();
 }
