@@ -83,7 +83,6 @@ const I18N = {
     noCust: '기다리는 손님이 없어요!',
     goalReached: '목표 달성! 끝까지 벌어봐요!',
     tip: '손님 말풍선의 완성된 버거 모양대로 쌓아 건네주세요!',
-    won: n => Math.round(n).toLocaleString('ko-KR') + '원',
     upNames: ['프리미엄 재료', '친절한 서비스', '튼튼한 마음', '세트 보너스'],
     upDesc: [
       '모든 버거·세트 가격 +10%',
@@ -94,7 +93,7 @@ const I18N = {
     ing: {
       bot:'아래빵', top:'윗빵', let:'양상추', oni:'양파', pic:'피클',
       tom:'토마토', che:'치즈', beef:'소고기', chic:'치킨', shr:'새우',
-      cpch:'치즈패티', ket:'케첩', mayo:'마요', mus:'머스타드', bbq:'바비큐'
+ket:'케첩', mayo:'마요', mus:'머스타드', bbq:'바비큐'
     },
     tutTitle: '햄버거가게 게임 방법',
     tutSkip: '건너뛰기',
@@ -104,7 +103,7 @@ const I18N = {
     tutSteps: [
       { title: '1. 말풍선 버거 모양 확인!', body: '맨 앞(NEXT) 손님의 말풍선을 보세요!\n완성된 버거 모양 그대로 속재료와\n감자튀김·콜라 세트를 한눈에 확인할 수 있어요.' },
       { title: '2. 아래빵부터 차례대로 쌓기', body: '아래 재료 버튼을 눌러 접시 위에 버거를 쌓아요.\n맨 아래는 아래빵, 맨 위는 윗빵!\n실수했으면 [하나 빼기]나 [버리기]를 누르세요.' },
-      { title: '3. 감자튀김·콜라 세트 챙기기', body: '말풍선에 감자튀김이나 콜라가 함께 보이면\n오른쪽 세트 버튼도 꼭 눌러 추가하세요!\n세트 주문은 +15% 추가 보너스를 받아요.' },
+      { title: '3. 감자튀김·콜라 세트 챙기기', body: '말풍선에 감자튀김이나 콜라가 함께 보이면\n아래 재료판의 감자튀김·콜라 버튼도 눌러 추가하세요!\n소스는 조리대 옆 소스 병을 눌러 뿌려요!\n세트 주문은 +15% 추가 보너스를 받아요.' },
       { title: '4. 건네주기로 콤보 & 피버!', body: '[건네주기]를 누르면 맨 앞 손님에게 전달!\n연속 성공하면 콤보와 피버 타임 발동!\n틀리거나 손님이 떠나면 하트가 줄어드니 주의!' }
     ]
   },
@@ -159,7 +158,6 @@ const I18N = {
     noCust: 'No waiting customer!',
     goalReached: 'Goal reached! Keep earning!',
     tip: "Match the completed burger in the customer's speech bubble!",
-    won: n => '₩' + Math.round(n).toLocaleString('en-US'),
     upNames: ['Premium Goods', 'Friendly Smile', 'Extra Hearts', 'Set Bonus'],
     upDesc: [
       'All burger & set prices +10%',
@@ -170,7 +168,7 @@ const I18N = {
     ing: {
       bot:'Bot Bun', top:'Top Bun', let:'Lettuce', oni:'Onion', pic:'Pickle',
       tom:'Tomato', che:'Cheese', beef:'Beef', chic:'Chicken', shr:'Shrimp',
-      cpch:'ChezPatty', ket:'Ketchup', mayo:'Mayo', mus:'Mustard', bbq:'BBQ'
+ket:'Ketchup', mayo:'Mayo', mus:'Mustard', bbq:'BBQ'
     },
     tutTitle: 'How to Play Burger Shop',
     tutSkip: 'Skip',
@@ -180,7 +178,7 @@ const I18N = {
     tutSteps: [
       { title: '1. Check the Speech Bubble!', body: "Look at the front (NEXT) customer's bubble!\nIt shows the exact completed burger\nand any Fries or Cola they want." },
       { title: '2. Stack Bottom Bun to Top Bun', body: 'Tap ingredient buttons below to build the burger.\nStart with Bottom Bun and finish with Top Bun!\nUse [Undo] or [Trash] if you make a slip.' },
-      { title: '3. Add Fries & Cola for Sets', body: 'If Fries or Cola appear in the speech bubble,\ntap the side buttons next to the plate!\nSet orders pay a +15% bonus!' },
+      { title: '3. Add Fries & Cola for Sets', body: 'If Fries or Cola appear in the speech bubble,\ntap the Fries or Cola buttons on the ingredient tray!\nSauces go on by tapping the squeeze bottles beside the counter!\nSet orders pay a +15% bonus!' },
       { title: '4. Serve for Combos & Fever!', body: 'Tap [Serve] to hand the meal to the NEXT customer!\nChain perfect orders for Combos & Fever Time!\nWatch your hearts — mistakes cost 1 heart.' }
     ]
   },
@@ -235,7 +233,6 @@ const I18N = {
     noCust: '待っているお客さんがいません！',
     goalReached: '目標達成！時間まで稼ごう！',
     tip: '吹き出しの完成バーガーそのままに積んで渡そう！',
-    won: n => '¥' + Math.round(n).toLocaleString('ja-JP'),
     upNames: ['高級食材', 'スマイル接客', 'タフな心', 'セット強化'],
     upDesc: [
       '全バーガー・セット価格 +10%',
@@ -246,7 +243,7 @@ const I18N = {
     ing: {
       bot:'下バンズ', top:'上バンズ', let:'レタス', oni:'オニオン', pic:'ピクルス',
       tom:'トマト', che:'チーズ', beef:'ビーフ', chic:'チキン', shr:'エビ',
-      cpch:'チーズ肉', ket:'ケチャップ', mayo:'マヨ', mus:'マスタード', bbq:'BBQ'
+ket:'ケチャップ', mayo:'マヨ', mus:'マスタード', bbq:'BBQ'
     },
     tutTitle: 'ハンバーガー屋の遊び方',
     tutSkip: 'スキップ',
@@ -256,7 +253,7 @@ const I18N = {
     tutSteps: [
       { title: '1. 吹き出しの完成バーガーを確認！', body: '先頭(NEXT)のお客さんの吹き出しを見よう！\n完成したハンバーガーの形と\nポテト・コーラのセットが一目でわかります。' },
       { title: '2. 下バンズから順に積もう', body: '下の具材ボタンをタップしてお皿に積みます。\n一番下は下バンズ、一番上は上バンズ！\n間違えたら[1つ戻す]か[すてる]を使ってね。' },
-      { title: '3. ポテト・コーラのセットも忘れずに', body: '吹き出しにポテトやコーラがあれば\n右側のセットボタンも押して添えよう！\nセット注文は +15% ボーナスがつきます！' },
+      { title: '3. ポテト・コーラのセットも忘れずに', body: '吹き出しにポテトやコーラがあれば\n下の具材トレイのポテト・コーラボタンも押して添えよう！\nソースはカウンター横のソースボトルをタップ！\nセット注文は +15% ボーナスがつきます！' },
       { title: '4. わたすでコンボ＆フィーバー！', body: '[わたす]ボタンで先頭のお客さんへ提供！\n連続成功でコンボ＆フィーバー発動！\nミスや帰還でハートが減るので気をつけて！' }
     ]
   }
@@ -287,7 +284,6 @@ const ING = {
   beef: { price: 160, col: '#6d391c', h: 21, key: '8', rank: 20 },
   chic: { price: 150, col: '#e39b39', h: 20, key: '9', rank: 21 },
   shr:  { price: 170, col: '#f28735', h: 20, key: '0', rank: 22 },
-  cpch: { price: 190, col: '#c97b1e', h: 22, key: 'q', rank: 23 },
   ket:  { price: 25,  col: '#e03131', h: 10, key: 'w', rank: 60 },
   mayo: { price: 25,  col: '#fff8db', h: 10, key: 'e', rank: 61 },
   mus:  { price: 25,  col: '#fab005', h: 10, key: 'r', rank: 62 },
@@ -295,8 +291,10 @@ const ING = {
 };
 ING.che.key = '7';
 
-const BTN_ORDER = ['bot','top','let','oni','pic','tom','che','beef','chic','shr','cpch','ket','mayo','mus','bbq'];
-const PATTIES = ['beef','chic','shr','cpch'];
+// Bottom tray: 4 columns x 3 rows (fries & cola live in the tray now)
+const TRAY_ORDER = ['bot','top','fries','cola', 'beef','chic','shr','che', 'let','tom','oni','pic'];
+const KEY_ORDER = ['bot','top','let','oni','pic','tom','che','beef','chic','shr','ket','mayo','mus','bbq'];
+const PATTIES = ['beef','chic','shr'];
 const SAUCES  = ['ket','mayo','mus','bbq'];
 const VEGS    = ['let','oni','pic','tom'];
 
@@ -309,8 +307,7 @@ const UNLOCK_MAP = {
   7: ['chic'],
   9: ['pic','mus'],
   11: ['shr'],
-  13: ['bbq'],
-  15: ['cpch']
+  13: ['bbq']
 };
 function unlockedAt(st) {
   const set = new Set();
@@ -449,7 +446,9 @@ const S = {
   fever: 0,
   feverT: 0,
   queue: [],
-  spawnT: 0.5,
+  spawnT: 3.0,
+  sauceAnim: { ket: 0, mayo: 0, mus: 0, bbq: 0 },
+  sauceDrops: [],
   nextId: 1,
   stack: [],
   hasFries: false,
@@ -594,7 +593,9 @@ function startStage(st, skipTutCheck = false) {
   S.fever = 0;
   S.feverT = 0;
   S.queue = [];
-  S.spawnT = 1.0;
+  S.spawnT = 3.0;
+  S.sauceDrops = [];
+  for (const sk of SAUCES) S.sauceAnim[sk] = 0;
   S.stack = [];
   S.hasFries = false;
   S.hasCola = false;
@@ -603,8 +604,7 @@ function startStage(st, skipTutCheck = false) {
   S.platePop = 0;
   S.fx = [];
   S.parts = [];
-  S.banner = { text: T().stageWord + ' ' + S.stage + ' — ' + T().goalWord + ' ' + T().won(cfg.goal), t: 2.3, col: '#ffe066' };
-  spawnCustomer();
+  S.banner = { text: T().stageWord + ' ' + S.stage + ' — ' + T().goalWord, coin: cfg.goal, t: 2.3, col: '#ffe066' };
   spawnCustomer();
   if (!skipTutCheck && !hasSeenTutorial()) {
     openTutorial('play');
@@ -634,7 +634,7 @@ function endStage(reason) {
   S.screen = 'result';
 }
 
-function floatText(s, x, y, col, sz = 30) { S.fx.push({ s, x, y, col, sz, t: 0, life: 1.35 }); }
+function floatText(s, x, y, col, sz = 30, coin = false) { S.fx.push({ s, x, y, col, sz, t: 0, life: 1.35, coin }); }
 function burst(x, y, col, n = 10) {
   for (let i = 0; i < n; i++) {
     const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
@@ -647,6 +647,10 @@ function addIngredient(k) {
   if (!unlockedAt(S.stage).has(k)) { sfx.blocked(); return; }
   if (S.stack.length >= 12) { sfx.blocked(); return; }
   S.stack.push(k);
+  if (SAUCES.includes(k)) {
+    S.sauceAnim[k] = 0.4;
+    S.sauceDrops.push({ k, t: 0, life: 0.42 });
+  }
   S.platePop = 0.22;
   S.wawaPose = (PATTIES.includes(k)) ? 1 : 2;
   S.wawaPoseT = 0.45;
@@ -710,7 +714,7 @@ function serveFront() {
   S.wawaPose = 3; S.wawaPoseT = 0.8;
   if (c.vip) sfx.vip(); else sfx.serve();
   burst(c.x, 370, c.vip ? '#ffd43b' : '#51cf66', 18);
-  floatText('+' + T().won(pay), c.x + 60, 260, c.vip ? '#ffe066' : '#69db7c', 33);
+  floatText('+' + fmtMoney(pay), c.x + 60, 260, c.vip ? '#ffe066' : '#69db7c', 33, true);
   if (S.streak >= 3) floatText(S.streak + ' ' + T().comboWord + ' x' + comboMult().toFixed(2), c.x + 60, 300, '#ffd43b', 23);
 
   const goal = STAGES[S.stage - 1].goal;
@@ -733,6 +737,8 @@ function update(dt) {
   if (S.banner.t > 0) S.banner.t = Math.max(0, S.banner.t - dt);
   if (S.wawaPoseT > 0) { S.wawaPoseT -= dt; if (S.wawaPoseT <= 0) S.wawaPose = 0; }
   if (S.platePop > 0) S.platePop = Math.max(0, S.platePop - dt);
+  for (const sk of SAUCES) if (S.sauceAnim[sk] > 0) S.sauceAnim[sk] = Math.max(0, S.sauceAnim[sk] - dt);
+  for (let i = S.sauceDrops.length - 1; i >= 0; i--) { S.sauceDrops[i].t += dt; if (S.sauceDrops[i].t >= S.sauceDrops[i].life) S.sauceDrops.splice(i, 1); }
 
   S.spawnT -= dt;
   const cfg = STAGES[S.stage - 1];
@@ -987,20 +993,7 @@ function drawIngPiece(k, cx, cy, w, h) {
       ctx.fill();
     }
 
-  } else if (k === 'cpch') {
-    // Cheese-stuffed patty with melty yellow center band
-    ctx.fillStyle = '#b86819';
-    ctx.strokeStyle = '#4a2406'; ctx.lineWidth = lw;
-    rr(-w * 0.48, -h * 0.48, w * 0.96, h * 0.96, h * 0.42);
-    ctx.fill(); ctx.stroke();
-    // Oozing melted cheese stripe in center
-    ctx.fillStyle = '#ffe066';
-    rr(-w * 0.38, -h * 0.16, w * 0.76, h * 0.34, h * 0.15); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.1, h * 0.14); ctx.lineTo(w * 0.04, h * 0.7); ctx.lineTo(w * 0.18, h * 0.14);
-    ctx.fill();
-
-  } else if (SAUCES.includes(k)) {
+    } else if (SAUCES.includes(k)) {
     // Glossy thick wavy sauce ribbon (Ketchup / Mayo / Mustard / BBQ)
     const fillMap = { ket: '#e03131', mayo: '#fff9e6', mus: '#f59f00', bbq: '#59230e' };
     const rimMap  = { ket: '#7a1010', mayo: '#b5a37e', mus: '#8c5300', bbq: '#240b03' };
@@ -1097,18 +1090,166 @@ function drawBurgerStack(arr, cx, baseY, bw, scaleY = 1) {
   }
 }
 
+
+/* ==================== Gold Coin Currency (icon + number, no 원/₩/¥) ==================== */
+function fmtMoney(n) { return Math.round(n).toLocaleString('en-US'); }
+function coinR(sz) { return Math.max(7, sz * 0.5); }
+function drawCoin(cx, cy, r) {
+  ctx.save();
+  // soft glow
+  ctx.fillStyle = 'rgba(255,212,59,0.28)';
+  ctx.beginPath(); ctx.arc(cx, cy, r * 1.28, 0, Math.PI * 2); ctx.fill();
+  // rim
+  ctx.fillStyle = '#b86e00';
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#6b3d00'; ctx.lineWidth = Math.max(1.2, r * 0.14); ctx.stroke();
+  // face
+  const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+  g.addColorStop(0, '#fff3b0'); g.addColorStop(0.45, '#ffd43b'); g.addColorStop(1, '#f08c00');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.8, 0, Math.PI * 2); ctx.fill();
+  // inner ring
+  ctx.strokeStyle = 'rgba(184,110,0,0.85)'; ctx.lineWidth = Math.max(1, r * 0.1);
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.56, 0, Math.PI * 2); ctx.stroke();
+  // star stamp
+  ctx.fillStyle = '#c97a00';
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5;
+    const rr2 = (i % 2 === 0) ? r * 0.4 : r * 0.17;
+    const px = cx + Math.cos(a) * rr2, py = cy + Math.sin(a) * rr2;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill();
+  // sparkle highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.beginPath(); ctx.ellipse(cx - r * 0.36, cy - r * 0.42, r * 0.2, r * 0.11, -0.7, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+// Draws [coin][number]; x is left/center/right anchor per align. Returns total width.
+function drawMoney(n, x, y, sz, col, align = 'left', prefix = '', stroke = null, lw = 4) {
+  const str = prefix + fmtMoney(n);
+  ctx.font = 'bold ' + sz + 'px ' + FONT;
+  const tw = ctx.measureText(str).width;
+  const r = coinR(sz);
+  const gap = Math.max(4, sz * 0.2);
+  const total = r * 2 + gap + tw;
+  let left = x;
+  if (align === 'center') left = x - total / 2;
+  else if (align === 'right') left = x - total;
+  drawCoin(left + r, y, r);
+  txt(str, left + r * 2 + gap, y, sz, col, 'left', 'middle', stroke, lw);
+  return total;
+}
+function textW(str, sz) { ctx.font = 'bold ' + sz + 'px ' + FONT; return ctx.measureText(str).width; }
+
 /* ==================== Layout Rects ==================== */
 const MENU_BTN  = { x: 652, y: 18, w: 52, h: 52 };
-const FRIES_BTN = { x: 466, y: 694, w: 112, h: 76 };
-const COLA_BTN  = { x: 588, y: 694, w: 112, h: 76 };
 const UNDO_BTN  = { x: 18,  y: 1184, w: 196, h: 78 };
 const TRASH_BTN = { x: 226, y: 1184, w: 196, h: 78 };
 const SERVE_BTN = { x: 434, y: 1184, w: 268, h: 78 };
 
-function ingBtnRect(i) {
-  const col = i % 5, row = Math.floor(i / 5);
-  const bw = 132, bh = 104, gx = 7, gy = 8;
-  return { x: 16 + col * (bw + gx), y: 826 + row * (bh + gy), w: bw, h: bh };
+function trayRect(i) {
+  const col = i % 4, row = Math.floor(i / 4);
+  const bw = 166, bh = 108, gx = 10, gy = 8;
+  return { x: 13 + col * (bw + gx), y: 826 + row * (bh + gy), w: bw, h: bh };
+}
+// Sauce squeeze bottles standing on a shelf on the right counter (under Wawa)
+function sauceBottleRect(i) {
+  return { x: 460 + i * 63, y: 668, w: 60, h: 112 };
+}
+
+/* ==================== Sauce Squeeze Bottles ==================== */
+const SAUCE_STYLE = {
+  ket:  { body: '#e03131', dark: '#8f1414', light: '#ff8787', cap: '#f1f3f5', capDark: '#adb5bd' },
+  mayo: { body: '#fff4d6', dark: '#c9b27c', light: '#ffffff', cap: '#f8f9fa', capDark: '#adb5bd' },
+  mus:  { body: '#fcc419', dark: '#b07d00', light: '#fff3bf', cap: '#f1f3f5', capDark: '#adb5bd' },
+  bbq:  { body: '#5c2a12', dark: '#2b1006', light: '#a0603a', cap: '#f1f3f5', capDark: '#adb5bd' }
+};
+function drawSauceBottle(k, rect, locked, stageUnlock) {
+  const st = SAUCE_STYLE[k];
+  const anim = S.sauceAnim[k] || 0;
+  const p = anim > 0 ? Math.sin((1 - anim / 0.4) * Math.PI) : 0;
+  const cx = rect.x + rect.w / 2;
+  const baseY = rect.y + rect.h - 22; // bottle bottom sits above the name
+  ctx.save();
+  if (locked) ctx.globalAlpha = 0.42;
+  // contact shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath(); ctx.ellipse(cx, baseY + 3, 22, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.translate(cx, baseY - p * 9);
+  ctx.rotate(-0.62 * p); // tilt toward the burger (left) while squeezing
+  ctx.lineJoin = 'round';
+  const ol = '#2a1208';
+  // body
+  const g = ctx.createLinearGradient(-20, 0, 20, 0);
+  g.addColorStop(0, st.dark); g.addColorStop(0.35, st.body); g.addColorStop(0.7, st.body); g.addColorStop(1, st.dark);
+  ctx.fillStyle = g; ctx.strokeStyle = ol; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(-19, 0);
+  ctx.lineTo(-19, -46);
+  ctx.quadraticCurveTo(-19, -58, -8, -62);
+  ctx.lineTo(8, -62);
+  ctx.quadraticCurveTo(19, -58, 19, -46);
+  ctx.lineTo(19, 0);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // glossy highlight stripe
+  ctx.fillStyle = st.light; ctx.globalAlpha = locked ? 0.3 : 0.55;
+  rr(-13, -50, 4.5, 40, 2); ctx.fill();
+  ctx.globalAlpha = locked ? 0.42 : 1;
+  // neck + pointed nozzle cap
+  ctx.fillStyle = st.cap; ctx.strokeStyle = ol; ctx.lineWidth = 2.2;
+  rr(-7, -68, 14, 8, 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-6, -67);
+  ctx.lineTo(-1.6, -86);
+  ctx.quadraticCurveTo(0, -89, 1.6, -86);
+  ctx.lineTo(6, -67);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = st.capDark; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(-5.5, -72); ctx.lineTo(5.5, -72); ctx.stroke();
+  // label
+  rr(-15, -40, 30, 26, 5);
+  ctx.fillStyle = '#fffaf0'; ctx.fill();
+  ctx.strokeStyle = st.dark; ctx.lineWidth = 1.8; ctx.stroke();
+  drawIngPiece(k, 0, -27, 26, 9);
+  if (locked) {
+    ctx.globalAlpha = 1;
+    txt('🔒', 0, -14, 18, '#fff', 'center', 'middle', '#1a0c05', 3);
+  }
+  ctx.restore();
+
+  // short name under the bottle
+  const name = T().ing[k];
+  txt(name, cx, rect.y + rect.h - 10, name.length > 5 ? 12 : 14, locked ? '#9a8474' : '#ffe8cc', 'center', 'middle', '#2a1208', 3);
+  // hotkey hint
+  txt(ING[k].key.toUpperCase(), rect.x + rect.w - 8, rect.y + 8, 10, locked ? '#8a766a' : '#ffd8a8', 'right');
+}
+
+function drawSauceDrops() {
+  for (const d of S.sauceDrops) {
+    const i = SAUCES.indexOf(d.k);
+    const r = sauceBottleRect(i);
+    const u = d.t / d.life;
+    const sx = r.x + r.w / 2 - 14, sy = r.y + 4;
+    const ex = 214, ey = 640 - Math.min(6, S.stack.length) * 12;
+    const col = SAUCE_STYLE[d.k].body;
+    for (let j = 0; j < 5; j++) {
+      const q = Math.max(0, Math.min(1, u * 1.3 - j * 0.08));
+      if (q <= 0) continue;
+      const x = sx + (ex - sx) * q;
+      const y = sy + (ey - sy) * q - Math.sin(q * Math.PI) * 70;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - q * 0.6);
+      ctx.fillStyle = col;
+      ctx.strokeStyle = SAUCE_STYLE[d.k].dark; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(x, y, 5 - j * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  }
 }
 
 /* ==================== Draw Customers & Speech Bubble Burgers ==================== */
@@ -1187,7 +1328,7 @@ function drawCustomer(c, isFront) {
       ctx.fillStyle = c.vip ? '#f59f00' : '#d93829';
       ctx.fill();
       txt((c.vip ? '👑 ' + T().vipTag : T().nextTag), bx + 16, by + 20, 15, '#fff', 'left');
-      txt(T().won(c.ord.price), bx + bw - 14, by + 20, 15, '#ffe066', 'right');
+      drawMoney(c.ord.price, bx + bw - 14, by + 20, 15, '#ffe066', 'right');
 
       // Completed Burger inside speech bubble!
       const layers = c.ord.layers;
@@ -1340,27 +1481,17 @@ function drawPlay() {
   // Wawa Chef on the right counter
   if (IMG.wawa.complete && IMG.wawa.naturalWidth) {
     const bob = Math.sin(S.t * (S.feverT > 0 ? 11 : 5)) * 4;
-    ctx.drawImage(IMG.wawa, S.wawaPose * COOK_FW, 0, COOK_FW, COOK_FH, 476, 480 + bob, 204, 224);
+    ctx.drawImage(IMG.wawa, S.wawaPose * COOK_FW, 0, COOK_FW, COOK_FH, 502, 478 + bob, 168, 186);
   }
 
-  // Fries & Cola toggle buttons under Wawa
-  const drawSideBtn = (rect, label, active, unlocked, drawIcon) => {
-    rr(rect.x, rect.y, rect.w, rect.h, 14);
-    ctx.fillStyle = !unlocked ? '#4f3a2c' : (active ? '#2f9e44' : '#6e3f22');
-    ctx.fill();
-    ctx.strokeStyle = !unlocked ? '#7a604d' : (active ? '#ffe066' : '#d9a066');
-    ctx.lineWidth = active ? 4 : 2.5;
-    ctx.stroke();
-    if (unlocked) {
-      drawIcon(rect.x + 28, rect.y + 38, 0.85);
-      txt(label, rect.x + 78, rect.y + 38, 17, '#fff', 'center', 'middle', '#261006', 3);
-    } else {
-      txt('🔒', rect.x + rect.w / 2, rect.y + 26, 22, '#baa493');
-      txt(label, rect.x + rect.w / 2, rect.y + 56, 14, '#baa493');
-    }
-  };
-  drawSideBtn(FRIES_BTN, T().fries, S.hasFries, friesUnlocked(), drawFriesIcon);
-  drawSideBtn(COLA_BTN, T().cola, S.hasCola, colaUnlocked(), drawColaIcon);
+  // Sauce shelf with 4 squeeze bottles under Wawa
+  rr(454, 756, 256, 24, 6);
+  ctx.fillStyle = '#5a3318'; ctx.fill();
+  ctx.strokeStyle = '#3a1d0b'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = '#8a5428'; ctx.fillRect(458, 758, 248, 4);
+  const unlS = unlockedAt(S.stage);
+  SAUCES.forEach((k, i) => drawSauceBottle(k, sauceBottleRect(i), !unlS.has(k)));
+  drawSauceDrops();
 
   // Red & white striped counter divider
   const aw = 36;
@@ -1376,23 +1507,32 @@ function drawPlay() {
   ctx.fillRect(0, 816, W, H - 816);
 
   const unl = unlockedAt(S.stage);
-  BTN_ORDER.forEach((k, i) => {
-    const r = ingBtnRect(i);
-    const ok = unl.has(k);
-    rr(r.x, r.y, r.w, r.h, 14);
-    ctx.fillStyle = ok ? '#fff8eb' : '#3a2a22';
+  const ROW_TINT = ['#fff4df', '#ffeedd', '#f1fbe6'];
+  const ROW_TINT_LOCK = ['#3a2a22', '#382820', '#2e2c20'];
+  TRAY_ORDER.forEach((k, i) => {
+    const r = trayRect(i);
+    const row = Math.floor(i / 4);
+    const isSide = (k === 'fries' || k === 'cola');
+    const ok = isSide ? (k === 'fries' ? friesUnlocked() : colaUnlocked()) : unl.has(k);
+    const active = (k === 'fries' && S.hasFries) || (k === 'cola' && S.hasCola);
+    rr(r.x, r.y, r.w, r.h, 16);
+    ctx.fillStyle = ok ? (active ? '#d3f9d8' : ROW_TINT[row]) : ROW_TINT_LOCK[row];
     ctx.fill();
-    ctx.strokeStyle = ok ? '#9c6644' : '#574338';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = active ? '#2f9e44' : (ok ? '#9c6644' : '#574338');
+    ctx.lineWidth = active ? 5 : 3;
     ctx.stroke();
-
+    const label = isSide ? T()[k] : T().ing[k];
+    const keyLbl = isSide ? (k === 'fries' ? 'F' : 'C') : ING[k].key.toUpperCase();
     if (ok) {
-      drawIngPiece(k, r.x + r.w / 2, r.y + 42, 92, Math.min(30, ING[k].h * 1.15));
-      txt(T().ing[k], r.x + r.w / 2, r.y + 84, 17, '#3d1e0d');
-      txt(ING[k].key.toUpperCase(), r.x + r.w - 13, r.y + 15, 11, '#9c7a62');
+      if (k === 'fries') drawFriesIcon(r.x + r.w / 2, r.y + 44, 1.25);
+      else if (k === 'cola') drawColaIcon(r.x + r.w / 2, r.y + 46, 1.25);
+      else drawIngPiece(k, r.x + r.w / 2, r.y + 42, 112, Math.min(34, ING[k].h * 1.3));
+      txt(label, r.x + r.w / 2, r.y + 86, 20, active ? '#1b5e20' : '#3d1e0d');
+      txt(keyLbl, r.x + r.w - 14, r.y + 15, 12, '#9c7a62');
+      if (active) txt('✓', r.x + 16, r.y + 16, 20, '#2f9e44');
     } else {
-      txt('🔒', r.x + r.w / 2, r.y + 40, 26, '#7a665a');
-      txt(T().ing[k], r.x + r.w / 2, r.y + 80, 15, '#8a766a');
+      txt('🔒', r.x + r.w / 2, r.y + 40, 28, '#7a665a');
+      txt(label, r.x + r.w / 2, r.y + 84, 18, '#8a766a');
     }
   });
 
@@ -1422,7 +1562,12 @@ function drawPlay() {
 
   const goal = STAGES[S.stage - 1].goal;
   txt(T().stageWord + ' ' + S.stage + '/' + STAGE_COUNT, 18, 25, 22, '#ffd8a8', 'left');
-  txt(T().won(S.money) + ' / ' + T().won(goal), 18, 54, 21, S.money >= goal ? '#69db7c' : '#fff', 'left');
+  {
+    const mc = S.money >= goal ? '#69db7c' : '#fff';
+    const w1 = drawMoney(S.money, 18, 54, 21, mc, 'left');
+    txt('/', 18 + w1 + 7, 54, 21, mc, 'left');
+    drawMoney(goal, 18 + w1 + 7 + textW('/', 21) + 7, 54, 21, mc, 'left');
+  }
   rr(18, 73, 240, 12, 6); ctx.fillStyle = '#120905'; ctx.fill();
   rr(18, 73, Math.min(240, 240 * (S.money / goal)), 12, 6);
   ctx.fillStyle = S.money >= goal ? '#51cf66' : '#f59f00'; ctx.fill();
@@ -1448,10 +1593,21 @@ function drawPlay() {
   if (S.banner.t > 0) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, S.banner.t * 1.5);
-    rr(70, 108, W - 140, 48, 24);
+    rr(70, 424, W - 140, 44, 22);
     ctx.fillStyle = 'rgba(26,12,6,0.9)'; ctx.fill();
     ctx.strokeStyle = S.banner.col; ctx.lineWidth = 3; ctx.stroke();
-    txt(S.banner.text, W / 2, 132, 22, S.banner.col);
+    if (S.banner.coin != null) {
+      const bsz = 22;
+      const tw = textW(S.banner.text, bsz);
+      const r = coinR(bsz), gap = bsz * 0.2;
+      ctx.font = 'bold ' + bsz + 'px ' + FONT;
+      const mw = r * 2 + gap + ctx.measureText(fmtMoney(S.banner.coin)).width;
+      const left = W / 2 - (tw + 10 + mw) / 2;
+      txt(S.banner.text, left, 446, bsz, S.banner.col, 'left');
+      drawMoney(S.banner.coin, left + tw + 10, 446, bsz, S.banner.col, 'left');
+    } else {
+      txt(S.banner.text, W / 2, 446, 22, S.banner.col);
+    }
     ctx.restore();
   }
 
@@ -1462,7 +1618,15 @@ function drawPlay() {
   }
   for (const f of S.fx) {
     ctx.save(); ctx.globalAlpha = Math.max(0, 1 - f.t / f.life);
-    txt(f.s, f.x, f.y, f.sz, f.col, 'center', 'middle', '#1a0c05', 5);
+    if (f.coin) {
+      const r = coinR(f.sz), gap = f.sz * 0.2;
+      ctx.font = 'bold ' + f.sz + 'px ' + FONT;
+      const tw = ctx.measureText(f.s).width;
+      const left = f.x - (r * 2 + gap + tw) / 2;
+      drawCoin(left + r, f.y, r);
+      txt(f.s, left + r * 2 + gap, f.y, f.sz, f.col, 'left', 'middle', '#1a0c05', 5);
+    }
+    else txt(f.s, f.x, f.y, f.sz, f.col, 'center', 'middle', '#1a0c05', 5);
     ctx.restore();
   }
 
@@ -1510,7 +1674,7 @@ function drawTutorialModal() {
     rr(318, 318, 264, 30, 10);
     ctx.fillStyle = '#d93829'; ctx.fill();
     txt('NEXT', 350, 333, 16, '#fff');
-    txt(T().won(391), 564, 333, 16, '#ffe066', 'right');
+    drawMoney(391, 564, 333, 16, '#ffe066', 'right');
     drawBurgerStack(['bot','beef','che','tom','let','top'], 410, 500, 128, 1.0);
     drawFriesIcon(536, 405, 0.9);
     drawColaIcon(536, 470, 0.9);
@@ -1606,37 +1770,6 @@ const T_BTN_STAGES = { x: 110, y: 890, w: 500, h: 74 };
 const T_BTN_SHOP   = { x: 110, y: 980, w: 500, h: 74 };
 const T_BTN_HOWTO  = { x: 110, y: 1070, w: 500, h: 70 };
 
-// ---- 아이코 헌정 문구 (타이틀 화면 전용, 언어 전환에 맞춰 ko/en/ja) ----
-function drawAikoTribute(cx, cy, size){
-  const tributeText = { ko: '이 게임을 사랑하는 아이코에게 바칩니다.', en: 'Dedicated to Aiko, who loves this game.', ja: 'このゲームを愛するアイコに捧げます。' };
-  const label = tributeText[LANG] || tributeText.ko;
-  ctx.save();
-  ctx.font = 'bold ' + size + 'px "Noto Sans CJK KR","Gothic A1","Apple SD Gothic Neo",sans-serif';
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  const tw = ctx.measureText(label).width;
-  const hs = size * 1.05, gap = size * 0.45;
-  const x0 = cx - (hs + gap + tw) / 2;
-  const hw = hs, hh = hs * 0.92, hx = x0, hy = cy - hh / 2;
-  ctx.beginPath();
-  ctx.moveTo(hx + hw / 2, hy + hh);
-  ctx.bezierCurveTo(hx + hw * 0.1, hy + hh * 0.72, hx, hy + hh * 0.5, hx, hy + hh * 0.3);
-  ctx.bezierCurveTo(hx, hy + hh * 0.08, hx + hw * 0.2, hy - hh * 0.02, hx + hw * 0.36, hy + hh * 0.04);
-  ctx.bezierCurveTo(hx + hw * 0.43, hy + hh * 0.07, hx + hw * 0.47, hy + hh * 0.13, hx + hw / 2, hy + hh * 0.2);
-  ctx.bezierCurveTo(hx + hw * 0.53, hy + hh * 0.13, hx + hw * 0.57, hy + hh * 0.07, hx + hw * 0.64, hy + hh * 0.04);
-  ctx.bezierCurveTo(hx + hw * 0.8, hy - hh * 0.02, hx + hw, hy + hh * 0.08, hx + hw, hy + hh * 0.3);
-  ctx.bezierCurveTo(hx + hw, hy + hh * 0.5, hx + hw * 0.9, hy + hh * 0.72, hx + hw / 2, hy + hh);
-  ctx.closePath();
-  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
-  ctx.fillStyle = '#ff5c7a'; ctx.fill();
-  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  ctx.lineWidth = Math.max(3, size * 0.16); ctx.lineJoin = 'round';
-  ctx.strokeStyle = 'rgba(30,14,8,.75)';
-  ctx.strokeText(label, x0 + hs + gap, cy + 1);
-  ctx.fillStyle = '#ffe3d2';
-  ctx.fillText(label, x0 + hs + gap, cy + 1);
-  ctx.restore();
-}
-
 const T_BTN_CONT  = { x: 110, y: 790, w: 242, h: 84 };
 const T_BTN_RESET = { x: 368, y: 790, w: 242, h: 84 };
 const RESET_YES_BTN = { x: 110, y: 690, w: 240, h: 80 };
@@ -1668,6 +1801,38 @@ function drawResetConfirm() {
   btn(RESET_YES_BTN, T().resetBtn, '#c92a2a', '#ffa8a8');
   btn(RESET_NO_BTN, T().cancelBtn, '#5c331e', '#ffd8a8');
 }
+
+// ---- 아이코 헌정 문구 (타이틀 화면 전용, 언어 전환에 맞춰 ko/en/ja) ----
+function drawAikoTribute(cx, cy, size){
+  const tributeText = { ko: '이 게임을 사랑하는 아이코에게 바칩니다.', en: 'Dedicated to Aiko, who loves this game.', ja: 'このゲームを愛するアイコに捧げます。' };
+  const label = tributeText[LANG] || tributeText.ko;
+  ctx.save();
+  ctx.font = 'bold ' + size + 'px "Noto Sans CJK KR","Gothic A1","Apple SD Gothic Neo",sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(label).width;
+  const hs = size * 1.05, gap = size * 0.45;
+  const x0 = cx - (hs + gap + tw) / 2;
+  const hw = hs, hh = hs * 0.92, hx = x0, hy = cy - hh / 2;
+  ctx.beginPath();
+  ctx.moveTo(hx + hw / 2, hy + hh);
+  ctx.bezierCurveTo(hx + hw * 0.1, hy + hh * 0.72, hx, hy + hh * 0.5, hx, hy + hh * 0.3);
+  ctx.bezierCurveTo(hx, hy + hh * 0.08, hx + hw * 0.2, hy - hh * 0.02, hx + hw * 0.36, hy + hh * 0.04);
+  ctx.bezierCurveTo(hx + hw * 0.43, hy + hh * 0.07, hx + hw * 0.47, hy + hh * 0.13, hx + hw / 2, hy + hh * 0.2);
+  ctx.bezierCurveTo(hx + hw * 0.53, hy + hh * 0.13, hx + hw * 0.57, hy + hh * 0.07, hx + hw * 0.64, hy + hh * 0.04);
+  ctx.bezierCurveTo(hx + hw * 0.8, hy - hh * 0.02, hx + hw, hy + hh * 0.08, hx + hw, hy + hh * 0.3);
+  ctx.bezierCurveTo(hx + hw, hy + hh * 0.5, hx + hw * 0.9, hy + hh * 0.72, hx + hw / 2, hy + hh);
+  ctx.closePath();
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+  ctx.fillStyle = '#ff5c7a'; ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.lineWidth = Math.max(3, size * 0.16); ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(30,14,8,.75)';
+  ctx.strokeText(label, x0 + hs + gap, cy + 1);
+  ctx.fillStyle = '#ffe3d2';
+  ctx.fillText(label, x0 + hs + gap, cy + 1);
+  ctx.restore();
+}
+
 
 function drawTitle() {
   if (IMG.title.complete && IMG.title.naturalWidth) {
@@ -1712,7 +1877,17 @@ function drawTitle() {
   drawB(T_BTN_PLAY, playLabel, '#e03131', '#ffd43b');
   }
   drawB(T_BTN_STAGES, T().stageSelect, '#9c3618', '#ffb74d');
-  drawB(T_BTN_SHOP, T().shopBtn + ' (' + save.coins.toLocaleString() + ')', '#5e321a', '#f59f00');
+  drawB(T_BTN_SHOP, '', '#5e321a', '#f59f00');
+  {
+    const lbl = T().shopBtn, sz = 29;
+    const lw = textW(lbl, sz);
+    const r = coinR(sz), gap = sz * 0.2;
+    const cw = r * 2 + gap + textW(fmtMoney(save.coins), sz);
+    const left = W / 2 - (lw + 16 + cw) / 2;
+    const cy = T_BTN_SHOP.y + T_BTN_SHOP.h / 2;
+    txt(lbl, left, cy, sz, '#fff', 'left', 'middle', '#2e1205', 5);
+    drawMoney(save.coins, left + lw + 16, cy, sz, '#ffe066', 'left', '', '#2e1205', 4);
+  }
   drawB(T_BTN_HOWTO, '📖 ' + T().howToBtn, '#3c2518', '#d9a066');
   txt(T().tip, W / 2, 1188, 19, '#ffe082', 'center', 'middle', '#1a0c05', 4);
   drawAikoTribute(W / 2, 1238, 24);
@@ -1730,7 +1905,7 @@ function drawStages() {
     ctx.strokeStyle = unl ? '#f59f00' : '#4a3a32'; ctx.lineWidth = 3; ctx.stroke();
     txt('ST.' + (i + 1), x + w / 2, y + 36, 28, unl ? '#fff' : '#6e5e56');
     if (unl) {
-      txt(T().won(STAGES[i].goal), x + w / 2, y + 80, 16, '#ffd8a8');
+      drawMoney(STAGES[i].goal, x + w / 2, y + 80, 17, '#ffd8a8', 'center');
       const st = save.stars[i] || 0;
       txt('★'.repeat(st) + '☆'.repeat(3 - st), x + w / 2, y + 124, 24, '#ffd43b');
     } else {
@@ -1746,7 +1921,15 @@ function drawStages() {
 function drawShop() {
   ctx.fillStyle = '#1f120b'; ctx.fillRect(0, 0, W, H);
   txt(T().shopBtn, W / 2, 74, 42, '#ffe066', 'center', 'middle', '#120703', 6);
-  txt(T().coins + ': ' + save.coins.toLocaleString(), W / 2, 134, 28, '#ffd43b');
+  {
+    const lbl = T().coins, sz = 28;
+    const lw = textW(lbl, sz);
+    const r = coinR(sz);
+    const cw = r * 2 + sz * 0.2 + textW(fmtMoney(save.coins), sz);
+    const left = W / 2 - (lw + 18 + cw) / 2;
+    txt(lbl, left, 134, sz, '#ffd8a8', 'left');
+    drawMoney(save.coins, left + lw + 18, 134, sz, '#ffd43b', 'left');
+  }
   for (let i = 0; i < 4; i++) {
     const y = 196 + i * 210;
     const lv = save.up[i], maxLv = i === 2 ? 2 : UP_COSTS.length;
@@ -1765,7 +1948,7 @@ function drawShop() {
     ctx.fillStyle = maxed ? '#444' : (canBuy ? '#e03131' : '#4a352a'); ctx.fill();
     ctx.strokeStyle = canBuy ? '#ffd43b' : '#6e574c'; ctx.lineWidth = 3; ctx.stroke();
     txt(maxed ? T().maxLv : T().buy, W - 147, y + 78, 22, '#fff');
-    if (!maxed) txt(cost.toLocaleString(), W - 147, y + 108, 19, '#ffe066');
+    if (!maxed) drawMoney(cost, W - 147, y + 108, 19, '#ffe066', 'center');
   }
   rr(160, 1120, 400, 76, 18);
   ctx.fillStyle = '#5c331e'; ctx.fill();
@@ -1782,16 +1965,17 @@ function drawResult() {
   txt(R.cleared ? T().clearTitle : T().failTitle, W / 2, 210, 46, R.cleared ? '#ffe066' : '#ff8787', 'center', 'middle', '#120703', 6);
   txt('★'.repeat(R.stars) + '☆'.repeat(3 - R.stars), W / 2, 290, 56, '#ffd43b');
   const rows = [
-    [T().earned, T().won(R.money)],
-    [T().target, T().won(R.goal)],
-    [T().servedCnt, String(R.served)],
-    [T().maxCombo, String(R.maxStreak)],
-    [T().coinsGot, '+' + R.coinsEarned.toLocaleString()]
+    [T().earned, R.money, true, ''],
+    [T().target, R.goal, true, ''],
+    [T().servedCnt, String(R.served), false, ''],
+    [T().maxCombo, String(R.maxStreak), false, ''],
+    [T().coinsGot, R.coinsEarned, true, '+']
   ];
   rows.forEach((r, i) => {
     const y = 395 + i * 74;
     txt(r[0], 100, y, 26, '#ffd8a8', 'left');
-    txt(r[1], W - 100, y, 28, '#fff', 'right');
+    if (r[2]) drawMoney(r[1], W - 100, y, 28, '#fff', 'right', r[3]);
+    else txt(r[1], W - 100, y, 28, '#fff', 'right');
   });
   const drawB = (y, label, bg) => {
     rr(110, y, 500, 82, 20);
@@ -1916,13 +2100,20 @@ function onTap(x, y) {
       return;
     }
     if (hit(MENU_BTN, x, y)) { sfx.click(); S.paused = true; return; }
-    if (hit(FRIES_BTN, x, y)) { toggleFries(); return; }
-    if (hit(COLA_BTN, x, y))  { toggleCola(); return; }
     if (hit(UNDO_BTN, x, y))  { undoStack(); return; }
     if (hit(TRASH_BTN, x, y)) { trashStack(); return; }
     if (hit(SERVE_BTN, x, y)) { serveFront(); return; }
-    for (let i = 0; i < BTN_ORDER.length; i++) {
-      if (hit(ingBtnRect(i), x, y)) { addIngredient(BTN_ORDER[i]); return; }
+    for (let i = 0; i < SAUCES.length; i++) {
+      if (hit(sauceBottleRect(i), x, y)) { addIngredient(SAUCES[i]); return; }
+    }
+    for (let i = 0; i < TRAY_ORDER.length; i++) {
+      if (hit(trayRect(i), x, y)) {
+        const k = TRAY_ORDER[i];
+        if (k === 'fries') toggleFries();
+        else if (k === 'cola') toggleCola();
+        else addIngredient(k);
+        return;
+      }
     }
   }
 }
@@ -1947,7 +2138,7 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape') { S.paused = !S.paused; return; }
   if (S.paused) return;
   const k = e.key.toLowerCase();
-  for (const id of BTN_ORDER) if (ING[id].key === k) { addIngredient(id); return; }
+  for (const id of KEY_ORDER) if (ING[id].key === k) { addIngredient(id); return; }
   if (k === 'f') toggleFries();
   else if (k === 'c') toggleCola();
   else if (k === 'backspace') undoStack();
