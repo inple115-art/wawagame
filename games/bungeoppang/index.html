@@ -1061,6 +1061,33 @@ function drawPixelSpark(cx, cy, s, col) {
   pxRect(cx - u / 2, cy - arm, u, arm * 2, col);
   pxRect(cx - arm, cy - u / 2, arm * 2, u, col);
 }
+// Subtle hidden-bonus cue: tiny pixel glints that twinkle on and off over the pastry.
+function drawHiddenGlints(dx, dy, dw, dh) {
+  const u = Math.max(2, Math.round(dw / 40));
+  const spots = [
+    [0.20, 0.22, 0.0],
+    [0.50, 0.14, 1.7],
+    [0.40, 0.62, 3.1],
+    [0.70, 0.40, 4.6]
+  ];
+  for (const [fx, fy, ph] of spots) {
+    const tw = Math.sin(S.t * 9 + ph);
+    if (tw < 0.15) continue;
+    const gx = Math.round(dx + dw * fx);
+    const gy = Math.round(dy + dh * fy);
+    const big = tw > 0.7;
+    ctx.globalAlpha = 0.55 + 0.4 * tw;
+    pxRect(gx, gy, u, u, '#fffbe6');
+    if (big) {
+      pxRect(gx - u, gy, u, u, '#ffe9a0');
+      pxRect(gx + u, gy, u, u, '#ffe9a0');
+      pxRect(gx, gy - u, u, u, '#ffe9a0');
+      pxRect(gx, gy + u, u, u, '#ffe9a0');
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
 function drawFish(cx, cy, w, h, type, state, sparkle = false) {
   ctx.save();
   ctx.imageSmoothingEnabled = false;
@@ -1097,7 +1124,10 @@ function drawFish(cx, cy, w, h, type, state, sparkle = false) {
     }
   }
 
-  if (sparkle || state === 'golden') {
+  if (sparkle && state !== 'golden') {
+    // Hidden golden window: only small twinkling pixel glints on the pastry.
+    drawHiddenGlints(dx, dy, dw, dh);
+  } else if (sparkle || state === 'golden') {
     const pulse = 0.65 + 0.35 * Math.sin(S.t * 18);
     ctx.globalAlpha = pulse;
     drawPixelSpark(dx + dw * 0.12, dy + dh * 0.18, Math.max(4, dw * 0.08), '#fffbe6');
@@ -1469,9 +1499,9 @@ function drawMoldsAndControls() {
     // Mold metallic pocket, pixel cast-iron tile
     let moldFill = '#3a302d';
     let moldBorder = S.highHeat ? '#8c4b2d' : '#63524c';
-    if (m.active && m.sparkle) { moldFill = '#4e3a10'; moldBorder = '#ffd43b'; }
-    else if (m.active && m.t >= T_BURNT) { moldFill = '#301616'; moldBorder = '#ff595e'; }
-    pixelPanel(r.x, r.y, r.w, r.h, moldFill, moldBorder, (m.active && m.sparkle) ? 4 : 3);
+    // Golden window stays hidden: mold keeps its normal border and fill.
+    if (m.active && m.t >= T_BURNT) { moldFill = '#301616'; moldBorder = '#ff595e'; }
+    pixelPanel(r.x, r.y, r.w, r.h, moldFill, moldBorder, 3);
     // inner iron lip
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
     ctx.fillRect(r.x + 8, r.y + r.h - 10, r.w - 16, 4);
@@ -1484,13 +1514,6 @@ function drawMoldsAndControls() {
     ctx.fillRect(r.x + 8, r.y + r.h - 12, 4, 4);
     ctx.fillRect(r.x + r.w - 12, r.y + r.h - 12, 4, 4);
 
-    // Pulsing golden pixel glow during 0.5-second Golden Window
-    if (m.active && m.sparkle) {
-      const pulse = 0.22 + 0.22 * Math.sin(S.t * 24);
-      ctx.fillStyle = 'rgba(255,212,59,' + pulse + ')';
-      ctx.fillRect(r.x + 8, r.y + 8, r.w - 16, r.h - 16);
-    }
-
     // Slot number badge
     txt(String(i + 1), r.x + 14, r.y + 18, 13, '#9e887e', 'left');
 
@@ -1499,7 +1522,7 @@ function drawMoldsAndControls() {
     } else {
       let state = 'batter', stLabel = T().batter, stCol = '#fff3bf';
       if (m.t >= T_BURNT) { state = 'burnt'; stLabel = T().burnt; stCol = '#ff6b6b'; }
-      else if (m.t >= T_GOOD) { state = m.sparkle ? 'golden' : 'good'; stLabel = m.sparkle ? '✨ ' + T().golden : T().good; stCol = m.sparkle ? '#ffe066' : '#8ce99a'; }
+      else if (m.t >= T_GOOD) { state = 'good'; stLabel = T().good; stCol = '#8ce99a'; }
       else if (m.t >= T_RAW) { state = 'raw'; stLabel = T().raw; stCol = '#ffd8a8'; }
 
       const popScale = m.popped > 0 ? (1 + Math.sin(m.popped * Math.PI * 4) * 0.08) : 1;
@@ -1509,13 +1532,6 @@ function drawMoldsAndControls() {
       drawFish(0, 0, 122, 76, m.type, state, m.sparkle);
       ctx.restore();
 
-      // Golden 0.5-second countdown pill in top-right corner
-      if (m.sparkle && m.goldenLeft > 0) {
-        rr(r.x + r.w - 58, r.y + 6, 52, 22, 7);
-        ctx.fillStyle = '#f59f00'; ctx.fill();
-        txt(m.goldenLeft.toFixed(1) + 's', r.x + r.w - 32, r.y + 17, 13, '#fff', 'center', 'middle', '#5c3000', 2);
-      }
-
       // Stage label
       txt(stLabel, r.x + r.w / 2, r.y + 118, 17, stCol, 'center', 'middle', '#1a0e0a', 3);
 
@@ -1523,14 +1539,9 @@ function drawMoldsAndControls() {
       const bx = r.x + 12, by = r.y + 135, bw = r.w - 24, bh = 9;
       ctx.fillStyle = '#17100e';
       ctx.fillRect(Math.round(bx), Math.round(by), Math.round(bw), Math.round(bh));
-      if (m.sparkle && m.goldenLeft > 0) {
-        ctx.fillStyle = '#ffd43b';
-        ctx.fillRect(Math.round(bx), Math.round(by), Math.max(4, Math.round(bw * (m.goldenLeft / GOLDEN_WINDOW))), Math.round(bh));
-      } else {
-        const pct = Math.min(1, m.t / T_BURNT);
-        ctx.fillStyle = state === 'burnt' ? '#ff4d4f' : state === 'good' ? '#51cf66' : state === 'raw' ? '#fcc419' : '#ffe8a3';
-        ctx.fillRect(Math.round(bx), Math.round(by), Math.max(4, Math.round(bw * pct)), Math.round(bh));
-      }
+      const pct = Math.min(1, m.t / T_BURNT);
+      ctx.fillStyle = state === 'burnt' ? '#ff4d4f' : state === 'good' ? '#51cf66' : state === 'raw' ? '#fcc419' : '#ffe8a3';
+      ctx.fillRect(Math.round(bx), Math.round(by), Math.max(4, Math.round(bw * pct)), Math.round(bh));
     }
   }
 }
