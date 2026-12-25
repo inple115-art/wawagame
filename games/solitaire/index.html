@@ -27,6 +27,158 @@
     touch-action:none;
   }
 </style>
+
+<style id="bk-style">
+  /* ===== How-to-Play booklet (넘기는 책자) ===== */
+  #bkOverlay{
+    position:fixed;left:0;top:0;width:1280px;height:720px;
+    transform-origin:0 0;z-index:50;display:none;
+    background:radial-gradient(ellipse at 50% 45%, rgba(12,30,18,.72), rgba(4,10,6,.86));
+    font-family:"Gothic A1","Noto Sans CJK KR","Hiragino Sans","Yu Gothic","Apple SD Gothic Neo",sans-serif;
+    color:#4a2f18;touch-action:none;
+  }
+  #bkOverlay.open{display:block}
+  #bkOverlay *{box-sizing:border-box}
+  .bk-book{
+    position:absolute;left:80px;top:22px;width:1120px;height:608px;
+    perspective:2600px;
+  }
+  /* leather cover + stacked page edges */
+  .bk-cover{
+    position:absolute;left:-16px;top:-14px;right:-16px;bottom:-18px;border-radius:18px;
+    background:linear-gradient(160deg,#7a4a28,#4a2a15 60%,#3a200f);
+    box-shadow:0 18px 40px rgba(0,0,0,.6), inset 0 0 0 3px #9a6438, inset 0 0 0 6px #5a3419;
+  }
+  .bk-edges{position:absolute;inset:0;pointer-events:none}
+  .bk-edges i{position:absolute;background:#efe0bd;border:1px solid #cdb88e}
+  .bk-edges .r1{right:-7px;top:6px;bottom:2px;width:8px;border-radius:0 5px 5px 0}
+  .bk-edges .r2{right:-12px;top:12px;bottom:8px;width:6px;border-radius:0 5px 5px 0;background:#e6d3ab}
+  .bk-edges .l1{left:-7px;top:6px;bottom:2px;width:8px;border-radius:5px 0 0 5px}
+  .bk-edges .l2{left:-12px;top:12px;bottom:8px;width:6px;border-radius:5px 0 0 5px;background:#e6d3ab}
+  .bk-edges .b1{left:4px;right:4px;bottom:-7px;height:8px;border-radius:0 0 5px 5px}
+  .bk-edges .b2{left:12px;right:12px;bottom:-12px;height:6px;border-radius:0 0 5px 5px;background:#e6d3ab}
+  .bk-page{
+    position:absolute;top:0;width:560px;height:608px;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
+      repeating-linear-gradient(0deg, rgba(150,110,60,.035) 0 2px, rgba(255,255,255,0) 2px 5px),
+      linear-gradient(180deg,#fbf1d8,#f4e4bf 70%,#ecd7aa);
+  }
+  .bk-left{left:0;border-radius:10px 2px 2px 10px;
+    box-shadow:inset -34px 0 36px -26px rgba(90,55,20,.55), inset 0 0 0 1px rgba(160,120,70,.35)}
+  .bk-right{left:560px;border-radius:2px 10px 10px 2px;
+    box-shadow:inset 34px 0 36px -26px rgba(90,55,20,.55), inset 0 0 0 1px rgba(160,120,70,.35)}
+  .bk-spine{
+    position:absolute;left:548px;top:-4px;width:24px;height:616px;pointer-events:none;z-index:6;
+    background:linear-gradient(90deg, rgba(70,40,15,0) 0%, rgba(70,40,15,.28) 35%, rgba(50,28,10,.5) 50%, rgba(70,40,15,.28) 65%, rgba(70,40,15,0) 100%);
+  }
+  .bk-inner{position:absolute;inset:0;padding:26px 40px 64px 40px;display:flex;flex-direction:column}
+  .bk-left .bk-inner{padding-right:46px}
+  .bk-right .bk-inner{padding-left:46px}
+  .bk-kicker{font-size:15px;font-weight:800;letter-spacing:.12em;color:#a8703a;text-align:center}
+  .bk-h{margin:4px 0 6px;font-size:34px;line-height:1.15;font-weight:900;text-align:center;color:#5a3416;
+    font-family:"Do Hyeon","Gothic A1","Noto Sans CJK KR",sans-serif}
+  .bk-rule{height:0;border-top:2px solid #c9a36a;border-bottom:1px solid #e2c99a;margin:2px 30px 12px}
+  .bk-diagram{
+    position:relative;height:236px;border-radius:14px;margin:0 0 12px;
+    background:radial-gradient(ellipse at 50% 40%, #2c7a4b, #1d5a36 80%);
+    box-shadow:inset 0 0 0 3px #c9a36a, inset 0 0 0 5px #1a4a2c, 0 3px 8px rgba(80,50,20,.25);
+    overflow:hidden;
+  }
+  .bk-text{font-size:19px;line-height:1.5;font-weight:600;color:#4a2f18;text-align:center}
+  .bk-text p{margin:0 0 6px}
+  .bk-text b{color:#8a3d12;font-weight:900}
+  .bk-text .red{color:#c8263a}
+  .bk-text .blk{color:#1d222c}
+  .bk-num{position:absolute;bottom:22px;font-size:16px;font-weight:800;color:#8a6238;
+    padding:3px 14px;border-radius:999px;background:rgba(200,160,100,.22);border:1px solid rgba(160,120,70,.45)}
+  .bk-left .bk-num{left:40px}
+  .bk-right .bk-num{right:40px}
+
+  /* mini cards */
+  .mc{position:absolute;width:62px;height:88px;border-radius:7px;background:linear-gradient(160deg,#fffdf6,#f6eedb);
+    border:1.5px solid #cbb892;box-shadow:0 3px 5px rgba(0,0,0,.35);color:#1d222c;font-weight:900}
+  .mc.red{color:#d42638}
+  .mc .r{position:absolute;left:5px;top:3px;font-size:17px;line-height:1}
+  .mc .s{position:absolute;right:5px;top:4px;font-size:14px;line-height:1}
+  .mc .big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;padding-top:10px}
+  .mc.back{background:
+      radial-gradient(circle at 50% 50%, #f3d27a 0 5px, rgba(0,0,0,0) 6px),
+      repeating-linear-gradient(45deg,#2b4f86 0 6px,#23426f 6px 12px);
+    border:3px solid #f3e6c8}
+  .mc.slot{background:rgba(0,0,0,.18);border:2px dashed rgba(245,224,170,.7);box-shadow:none;
+    display:flex;align-items:center;justify-content:center;color:rgba(245,224,170,.75);font-size:34px}
+  .mc.glow{box-shadow:0 0 0 3px #ffd84a, 0 0 16px 4px rgba(255,216,74,.75), 0 3px 5px rgba(0,0,0,.35)}
+  .mc.sm{width:52px;height:74px}
+  .mc.sm .big{font-size:28px}
+  .bk-arrow{position:absolute;color:#ffe08a;font-weight:900;font-size:26px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+  .bk-lbl{position:absolute;color:#fff3d0;font-weight:800;font-size:14px;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap}
+  .bk-chip{position:absolute;padding:3px 10px;border-radius:999px;background:rgba(40,22,12,.82);color:#ffd866;font-weight:900;font-size:14px;white-space:nowrap}
+
+  /* helpers list (page 4) */
+  .bk-help{position:absolute;inset:10px 14px;display:flex;flex-direction:column;justify-content:space-between}
+  .bk-help .row{display:flex;align-items:center;gap:12px}
+  .bk-help .btn{flex:0 0 150px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:6px;
+    background:linear-gradient(180deg,#784c2d,#4c2d19);border:2px solid #c8925a;color:#fbe7bf;font-weight:800;font-size:16px;white-space:nowrap;
+    box-shadow:0 2px 4px rgba(0,0,0,.35)}
+  .bk-help .btn.gold{background:linear-gradient(180deg,#ffd866,#e89928);border-color:#7a4510;color:#3a1f0b}
+  .bk-help .btn.hud{flex-basis:64px;height:38px;background:rgba(255,233,194,.16);border-color:#c89a5a;color:#ffe9c2;font-size:20px}
+  .bk-help .desc{flex:1;color:#fff3d0;font-weight:700;font-size:15px;line-height:1.3;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+
+  /* flip sheet */
+  .bk-flip{position:absolute;top:0;width:560px;height:608px;transform-style:preserve-3d;z-index:8;display:none;pointer-events:none}
+  .bk-flip.on{display:block}
+  .bk-flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+  .bk-flip .face.bk-page{position:absolute;left:0;top:0}
+  .bk-flip .back{transform:rotateY(180deg)}
+  .bk-flip .shade{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg, rgba(60,35,10,.45), rgba(60,35,10,0) 60%)}
+  .bk-flip.next{left:560px;transform-origin:0 50%}
+  .bk-flip.next.go{animation:bkNext .62s cubic-bezier(.45,.05,.35,1) forwards}
+  .bk-flip.prev{left:0;transform-origin:100% 50%}
+  .bk-flip.prev.go{animation:bkPrev .62s cubic-bezier(.45,.05,.35,1) forwards}
+  .bk-flip.next .back .shade{background:linear-gradient(270deg, rgba(60,35,10,.45), rgba(60,35,10,0) 60%)}
+  @keyframes bkNext{0%{transform:rotateY(0)}50%{transform:rotateY(-90deg)}100%{transform:rotateY(-180deg)}}
+  @keyframes bkPrev{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(180deg)}}
+  .bk-flip.go .shade{animation:bkShade .62s linear forwards}
+  @keyframes bkShade{0%{opacity:0}50%{opacity:1}100%{opacity:.15}}
+
+  /* corner curls */
+  .bk-curl{position:absolute;width:64px;height:64px;bottom:0;cursor:pointer;z-index:7;border:0;padding:0;background:transparent}
+  .bk-curl.next{right:0}
+  .bk-curl.prev{left:0}
+  .bk-curl::before{content:"";position:absolute;inset:0;
+    background:linear-gradient(315deg, #e9d3a4 0 46%, #fff6df 50%, #d9bf8c 54%, rgba(0,0,0,0) 56%);
+    filter:drop-shadow(-3px -3px 4px rgba(70,40,10,.35));transition:transform .18s}
+  .bk-curl.next::before{clip-path:polygon(100% 0, 100% 100%, 0 100%)}
+  .bk-curl.prev::before{clip-path:polygon(0 0, 100% 100%, 0 100%);
+    background:linear-gradient(45deg, #e9d3a4 0 46%, #fff6df 50%, #d9bf8c 54%, rgba(0,0,0,0) 56%);
+    filter:drop-shadow(3px -3px 4px rgba(70,40,10,.35))}
+  .bk-curl.next:hover::before{transform:translate(-5px,-5px) scale(1.12)}
+  .bk-curl.prev:hover::before{transform:translate(5px,-5px) scale(1.12)}
+  .bk-curl[disabled]{display:none}
+
+  /* close */
+  .bk-x{position:absolute;right:-12px;top:-8px;width:54px;height:54px;border-radius:50%;z-index:12;cursor:pointer;
+    border:3px solid #e8c27a;background:linear-gradient(180deg,#8a5430,#4e2e18);color:#ffe9c2;font-size:26px;font-weight:900;
+    box-shadow:0 4px 10px rgba(0,0,0,.5);line-height:1}
+
+  /* bottom nav */
+  .bk-nav{position:absolute;left:0;right:0;top:646px;height:64px;display:flex;align-items:center;justify-content:center;gap:18px}
+  .bk-nav button{cursor:pointer;font-family:inherit;font-weight:900}
+  .bk-turn{width:70px;height:52px;border-radius:14px;border:2.4px solid #c8925a;font-size:24px;color:#fbe7bf;
+    background:linear-gradient(180deg,#784c2d,#4c2d19);box-shadow:0 3px 6px rgba(0,0,0,.4)}
+  .bk-turn[disabled]{opacity:.35;cursor:default}
+  .bk-badge{min-width:96px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+    background:#f6e7c4;border:2px solid #b98a4e;color:#5a3416;font-weight:900;font-size:21px;box-shadow:0 3px 6px rgba(0,0,0,.35)}
+  .bk-dots{display:flex;gap:8px;margin:0 4px}
+  .bk-dots i{width:11px;height:11px;border-radius:50%;background:rgba(246,231,196,.35);border:1.5px solid #c8a26a}
+  .bk-dots i.on{background:#ffd24a}
+  .bk-start{position:absolute;right:40px;top:4px;height:54px;min-width:210px;padding:0 26px;border-radius:15px;
+    border:2.6px solid #7a4510;background:linear-gradient(180deg,#ffd866,#e89928);color:#3a1f0b;font-size:22px;
+    box-shadow:0 4px 8px rgba(0,0,0,.4)}
+  .bk-start.soft{border-color:#c8925a;background:linear-gradient(180deg,#784c2d,#4c2d19);color:#fbe7bf}
+  .bk-hint{position:absolute;left:40px;top:20px;color:rgba(251,231,191,.75);font-size:15px;font-weight:700}
+</style>
 </head>
 <body>
 <div id="stage">
@@ -75,6 +227,7 @@
       soundOff: '소리 끄기',
       goTitle: '타이틀로 가기',
       goList: '게임 목록으로 가기',
+      howto: '게임 방법',
     },
     en: {
       title: 'Wawa Solitaire',
@@ -102,6 +255,7 @@
       soundOff: 'Sound Off',
       goTitle: 'Title Screen',
       goList: 'Game List',
+      howto: 'How to Play',
     },
     ja: {
       title: 'ワワ ソリティア',
@@ -129,6 +283,7 @@
       soundOff: '音 OFF',
       goTitle: 'タイトルへ',
       goList: 'ゲーム一覧へ',
+      howto: '遊び方',
     }
   };
   const T = () => I18N[LANG] || I18N.ko;
@@ -409,6 +564,7 @@
   /* ==================== Game State ==================== */
   const G = {
     mode: 'title', // 'title' | 'play' | 'win'
+    bookOpen: false,
     paused: false,
     pauseStartedAt: 0,
     stock: [],
@@ -1168,13 +1324,14 @@
   const SOUND_BTN = { x: W - 106, y: 9, w: 40, h: 40 };
   const PAUSE_ITEMS = [
     { id: 'resume' },
+    { id: 'book' },
     { id: 'sound' },
     { id: 'title' },
     { id: 'list' },
   ];
   function pauseBtnRect(i) {
-    const bw = 380, bh = 68;
-    return { x: (W - bw) / 2, y: H / 2 - 120 + i * 84, w: bw, h: bh };
+    const bw = 380, bh = 60;
+    return { x: (W - bw) / 2, y: H / 2 - 112 + i * 72, w: bw, h: bh };
   }
   function setPaused(v) {
     if (G.mode !== 'play') { G.paused = false; return; }
@@ -1203,7 +1360,9 @@
   ];
   const AUTO_BTN = { x: 1024, y: 452, w: 234, h: 56 };
   const TITLE_START_BTN = { x: 115, y: 382, w: 360, h: 78 };
-  const TITLE_LIST_BTN  = { x: 145, y: 480, w: 300, h: 58 };
+  const TITLE_LIST_BTN  = { x: 66,  y: 480, w: 222, h: 58 };
+  const TITLE_BOOK_BTN  = { x: 302, y: 480, w: 222, h: 58 };
+  const BOOK_BTN        = { x: W - 158, y: 9, w: 44, h: 40 };
   const WIN_AGAIN_BTN   = { x: W / 2 - 225, y: 494, w: 215, h: 62 };
   const WIN_LIST_BTN    = { x: W / 2 + 10,  y: 494, w: 215, h: 62 };
 
@@ -1317,8 +1476,11 @@
     BGM.onUserGesture();
     const { x, y } = toCanvasXY(e);
 
+    if (G.bookOpen) return;
+
     if (G.mode === 'title') {
       if (inRect(x, y, TITLE_START_BTN)) { SFX.btn(); newGame(); return; }
+      if (inRect(x, y, TITLE_BOOK_BTN)) { openBooklet('title'); return; }
       if (inRect(x, y, TITLE_LIST_BTN)) { exitToHub(); return; }
       return;
     }
@@ -1335,6 +1497,7 @@
         if (!inRect(x, y, pauseBtnRect(i))) continue;
         const id = PAUSE_ITEMS[i].id;
         if (id === 'resume') { SFX.btn(); setPaused(false); }
+        else if (id === 'book') { openBooklet('pause'); }
         else if (id === 'sound') { toggleMute(); }
         else if (id === 'title') { SFX.btn(); G.paused = false; G.mode = 'title'; BGM.sync(); }
         else if (id === 'list') { exitToHub(); }
@@ -1351,6 +1514,11 @@
 
     if (inRect(x, y, SOUND_BTN)) {
       toggleMute();
+      return;
+    }
+
+    if (inRect(x, y, BOOK_BTN)) {
+      openBooklet('play');
       return;
     }
 
@@ -1440,6 +1608,7 @@
   }
   canvas.addEventListener('pointerup', finishDrag);
   window.addEventListener('keydown', e => {
+    if (G.bookOpen) return;
     if (e.key === 'Escape' && G.mode === 'play') {
       SFX.btn();
       setPaused(!G.paused);
@@ -1450,7 +1619,7 @@
   /* ==================== Update Loop ==================== */
   let lastT = performance.now();
   function update(dt) {
-    if (G.paused) return;
+    if (G.paused || G.bookOpen) return;
     if (G.mode === 'play' && G.timerRunning) {
       G.elapsed = (performance.now() - G.startedAt) / 1000;
     }
@@ -1624,13 +1793,14 @@
     ctx.restore();
 
     drawWoodButton(TITLE_START_BTN, T().start, '', true, false, 26);
-    drawWoodButton(TITLE_LIST_BTN, T().list, '🏠', false, false, 22);
+    drawWoodButton(TITLE_LIST_BTN, T().list, '🏠', false, false, 21);
+    drawWoodButton(TITLE_BOOK_BTN, T().howto, '📖', false, false, LANG === 'en' ? 19 : 21);
 
     ctx.save();
     ctx.fillStyle = 'rgba(251, 231, 191, 0.85)';
     ctx.font = '700 18px "Gothic A1","Noto Sans CJK KR",sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(T().tip, 296, 582);
+    ctx.fillText(T().tip, 295, 582);
     if (STATS.wins > 0 || STATS.best > 0) {
       ctx.fillStyle = '#ffd866';
       ctx.font = '700 17px "Gothic A1","Noto Sans CJK KR",sans-serif';
@@ -1705,6 +1875,19 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(SFX.muted ? '🔇' : '🔊', SOUND_BTN.x + SOUND_BTN.w / 2, SOUND_BTN.y + SOUND_BTN.h / 2 + 1);
+
+    // Top bar How-to-Play booklet button
+    roundRectPath(ctx, BOOK_BTN.x, BOOK_BTN.y, BOOK_BTN.w, BOOK_BTN.h, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fill();
+    ctx.strokeStyle = '#c8925a';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.fillStyle = '#fbe7bf';
+    ctx.font = '21px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('📖', BOOK_BTN.x + BOOK_BTN.w / 2, BOOK_BTN.y + BOOK_BTN.h / 2 + 1);
 
     // Top-right Menu / Pause button (consistent with Wawa Brick)
     roundRectPath(ctx, MENU_BTN.x, MENU_BTN.y, MENU_BTN.w, MENU_BTN.h, 10);
@@ -1981,8 +2164,8 @@
     ctx.font = 'bold 58px "Noto Sans CJK KR","Gothic A1",sans-serif';
     ctx.lineWidth = 8;
     ctx.strokeStyle = 'rgba(30,16,8,0.85)';
-    ctx.strokeText(T().paused, W / 2, H / 2 - 186);
-    ctx.fillText(T().paused, W / 2, H / 2 - 186);
+    ctx.strokeText(T().paused, W / 2, H / 2 - 176);
+    ctx.fillText(T().paused, W / 2, H / 2 - 176);
     PAUSE_ITEMS.forEach((it, i) => {
       const r = pauseBtnRect(i);
       roundRectPath(ctx, r.x, r.y, r.w, r.h, 18);
@@ -1992,9 +2175,10 @@
       ctx.strokeStyle = '#7a4510';
       ctx.stroke();
       ctx.fillStyle = i === 0 ? '#fff8e6' : '#5a3a1e';
-      ctx.font = 'bold 30px "Noto Sans CJK KR","Gothic A1",sans-serif';
+      ctx.font = 'bold 28px "Noto Sans CJK KR","Gothic A1",sans-serif';
       let label = '';
       if (it.id === 'resume') label = T().resume;
+      else if (it.id === 'book') label = '📖 ' + T().howto;
       else if (it.id === 'sound') label = SFX.muted ? T().soundOn : T().soundOff;
       else if (it.id === 'title') label = T().goTitle;
       else if (it.id === 'list') label = T().goList;
@@ -2015,6 +2199,383 @@
 
   buildBackground();
   requestAnimationFrame(frame);
+
+
+  /* ==================== How-to-Play Booklet (넘기는 책자) ==================== */
+  const BOOK = {
+    ko: {
+      btn: '게임 방법',
+      kickers: ['CHAPTER 1', 'CHAPTER 2', 'CHAPTER 3', 'CHAPTER 4'],
+      heads: ['게임 목표', '카드 쌓기 규칙', '덱 & 조작법', '편의 기능 & 팁'],
+      goalFound: '완성 칸',
+      emptyK: '빈 줄엔 K만',
+      flipLbl: '옮기면 뒤집혀요!',
+      stockLbl: '덱 (1장씩)',
+      wasteLbl: '버린 카드',
+      recycleLbl: '다 쓰면 다시 덱으로 ↻',
+      p4: ['아래 버튼들은 언제든 눌러도 돼요.', '막히면 <b>💡 힌트</b>, 실수했으면 <b>↩ 되돌리기</b>!', '뒤집힌 카드를 먼저 여는 게 좋은 방법이에요.'],
+      tapLbl: '톡! 누르면 자동 이동',
+      dragLbl: '끌어서 놓기',
+      p1: ['오른쪽 <b>완성 칸 4곳</b>에 무늬(<b class="blk">♠ ♣</b> <b class="red">♥ ♦</b>)별로 카드를 쌓아요.',
+           '<b>A</b>부터 시작해서 <b>A → 2 → 3 → … → K</b> 순서로!',
+           '4곳을 모두 <b>K</b>까지 채우면 <b>클리어!</b>'],
+      p2: ['가운데 <b>7줄</b>에는 숫자가 <b>작아지는 순서</b>로 쌓아요. <b>K → Q → J → … → 2 → A</b>',
+           '<b class="red">빨강(♥♦)</b>과 <b class="blk">검정(♠♣)</b>을 <b>번갈아</b> 놓아야 해요!',
+           '<b>빈 줄</b>에는 <b>K</b>만 놓을 수 있고, 카드를 옮기면 밑에 있던 <b>뒤집힌 카드</b>가 앞면으로 뒤집혀요.'],
+      p3: ['<b>왼쪽 위 덱</b>을 누르면 카드가 <b>1장씩</b> 아래 버린 카드 더미로 나와요.',
+           '덱이 비면 다시 눌러서 버린 카드를 <b>모아 덱으로</b> 되돌려요.',
+           '카드를 <b>끌어서</b> 옮기거나, <b>짧게 누르면</b> 갈 수 있는 곳으로 <b>자동 이동</b>해요. (한 장은 완성 칸 우선!)'],
+      help: [
+        ['↩ 되돌리기', '바로 전 수로 되돌려요.'],
+        ['💡 힌트', '옮길 수 있는 카드를 반짝여서 알려 줘요.'],
+        ['✨ 자동 완성', '덱과 버린 카드가 비고 모든 카드가 앞면이면 오른쪽에 나타나요.'],
+        ['🔄 새 게임', '카드를 새로 섞어서 시작해요.'],
+        ['❚❚', '오른쪽 위 메뉴 버튼이나 Esc 키로 일시정지해요.'],
+      ],
+      start: '▶ 게임 시작',
+      close: '닫기',
+      hintNav: '◀ ▶ 버튼 · 책 모서리 · 밀어서 넘겨요',
+    },
+    en: {
+      btn: 'How to Play',
+      kickers: ['CHAPTER 1', 'CHAPTER 2', 'CHAPTER 3', 'CHAPTER 4'],
+      heads: ['Goal', 'Tableau Rules', 'Stock & Controls', 'Helpers & Tips'],
+      goalFound: 'FOUNDATION',
+      emptyK: 'Empty: K only',
+      flipLbl: 'Move to flip!',
+      stockLbl: 'Stock (1 card)',
+      wasteLbl: 'Waste',
+      recycleLbl: 'Empty? Recycle ↻',
+      p4: ['These buttons are always there to help.', 'Stuck? Try <b>💡 Hint</b>. Made a mistake? <b>↩ Undo</b>!', 'Tip: uncover face-down cards first.'],
+      tapLbl: 'Tap = auto-move',
+      dragLbl: 'Drag & drop',
+      p1: ['Build the <b>4 foundation piles</b> on the right, one for each suit (<b class="blk">♠ ♣</b> <b class="red">♥ ♦</b>).',
+           'Start with an <b>Ace</b> and go up: <b>A → 2 → 3 → … → K</b>!',
+           'Fill all 4 piles up to the <b>King</b> to <b>win!</b>'],
+      p2: ['In the <b>7 tableau columns</b>, stack cards in <b>descending</b> order: <b>K → Q → J → … → 2 → A</b>',
+           'Alternate <b class="red">Red (♥♦)</b> and <b class="blk">Black (♠♣)</b>!',
+           'Only a <b>King</b> can go on an <b>empty column</b>, and moving cards flips the <b>face-down card</b> underneath.'],
+      p3: ['Tap the <b>Stock</b> at the top-left to deal <b>1 card</b> at a time onto the Waste pile below.',
+           'When the Stock is empty, tap it again to <b>recycle</b> the Waste back into the Stock.',
+           '<b>Drag</b> cards to move them, or <b>tap</b> a card to <b>auto-move</b> it where it fits. (Single cards try a foundation first!)'],
+      help: [
+        ['↩ Undo', 'Take back your last move.'],
+        ['💡 Hint', 'Highlights a card you can move.'],
+        ['✨ Auto Complete', 'Appears on the right when Stock and Waste are empty and every card is face up.'],
+        ['🔄 New Game', 'Shuffle and deal a fresh game.'],
+        ['❚❚', 'Pause with the menu button at the top-right or the Esc key.'],
+      ],
+      start: '▶ Start Playing',
+      close: 'Close',
+      hintNav: 'Use ◀ ▶, the page corners, or swipe',
+    },
+    ja: {
+      btn: '遊び方',
+      kickers: ['CHAPTER 1', 'CHAPTER 2', 'CHAPTER 3', 'CHAPTER 4'],
+      heads: ['ゲームの目的', '場札のルール', '山札と操作', '便利機能とコツ'],
+      goalFound: '組札',
+      emptyK: '空き列はKだけ',
+      flipLbl: '動かすとめくれる！',
+      stockLbl: '山札（1枚ずつ）',
+      wasteLbl: '捨て札',
+      recycleLbl: 'なくなったら戻す ↻',
+      p4: ['下のボタンはいつでも使えるよ。', '困ったら<b>💡 ヒント</b>、間違えたら<b>↩ 戻す</b>！', '裏向きのカードを先にめくるのがコツだよ。'],
+      tapLbl: 'タップで自動移動',
+      dragLbl: 'ドラッグで移動',
+      p1: ['右側の<b>組札4か所</b>に、マーク（<b class="blk">♠ ♣</b> <b class="red">♥ ♦</b>）ごとにカードを重ねよう。',
+           '<b>A</b>から始めて <b>A → 2 → 3 → … → K</b> の順に！',
+           '4か所すべてを<b>K</b>までそろえたら<b>クリア！</b>'],
+      p2: ['真ん中の<b>7列</b>には、数が<b>小さくなる順</b>に重ねよう。<b>K → Q → J → … → 2 → A</b>',
+           '<b class="red">赤（♥♦）</b>と<b class="blk">黒（♠♣）</b>を<b>交互</b>に置くのがルール！',
+           '<b>空き列</b>には<b>K</b>だけ置けるよ。カードを動かすと、下にあった<b>裏向きのカード</b>が表になるよ。'],
+      p3: ['<b>左上の山札</b>を押すと、カードが<b>1枚ずつ</b>下の捨て札に出るよ。',
+           '山札がなくなったら、もう一度押して捨て札を<b>山札に戻そう</b>。',
+           'カードは<b>ドラッグ</b>で動かせるし、<b>軽くタップ</b>すると置ける場所へ<b>自動で移動</b>するよ。（1枚なら組札が優先！）'],
+      help: [
+        ['↩ 戻す', '直前の手に戻すよ。'],
+        ['💡 ヒント', '動かせるカードを光らせて教えるよ。'],
+        ['✨ 自動完成', '山札と捨て札が空で、全部のカードが表向きになると右側に出るよ。'],
+        ['🔄 新しく', 'カードを切り直して新しく始めるよ。'],
+        ['❚❚', '右上のメニューボタンか Esc キーで一時停止できるよ。'],
+      ],
+      start: '▶ スタート',
+      close: '閉じる',
+      hintNav: '◀ ▶ ボタン・ページの角・スワイプでめくれるよ',
+    },
+  };
+  const BT = () => BOOK[LANG] || BOOK.ko;
+
+  const SUIT_CH = { spade: '♠', heart: '♥', diamond: '♦', club: '♣' };
+  function mc(rank, suit, x, y, cls = '') {
+    const red = suit === 'heart' || suit === 'diamond';
+    const lab = RANK_LABEL[rank] || '';
+    return '<div class="mc ' + (red ? 'red ' : '') + cls + '" style="left:' + x + 'px;top:' + y + 'px">' +
+      '<span class="r">' + lab + '</span><span class="s">' + SUIT_CH[suit] + '</span>' +
+      '<span class="big">' + SUIT_CH[suit] + '</span></div>';
+  }
+  function mcBack(x, y, cls = '') {
+    return '<div class="mc back ' + cls + '" style="left:' + x + 'px;top:' + y + 'px"></div>';
+  }
+  function mcSlot(x, y, txt, cls = '') {
+    return '<div class="mc slot ' + cls + '" style="left:' + x + 'px;top:' + y + 'px">' + txt + '</div>';
+  }
+
+  function bookDiagram(p) {
+    const b = BT();
+    if (p === 0) {
+      const suits = ['spade', 'heart', 'diamond', 'club'];
+      let h = '';
+      suits.forEach((s, i) => {
+        const x = 62 + i * 112;
+        h += mcSlot(x, 16, SUIT_CH[s]);
+        h += mc(1, s, x, 16);
+        h += '<div class="bk-arrow" style="left:' + (x + 20) + 'px;top:108px">↓</div>';
+        h += mc(13, s, x, 138);
+      });
+      h += '<div class="bk-chip" style="left:8px;top:44px">A</div>';
+      h += '<div class="bk-chip" style="left:8px;top:166px">K</div>';
+      return h;
+    }
+    if (p === 1) {
+      let h = '';
+      // descending alternating stack (red K, black Q, red J, black 10)
+      h += mcBack(34, 12, 'sm');
+      h += mcBack(34, 26, 'sm');
+      h += mc(13, 'heart', 34, 46, 'sm');
+      h += mc(12, 'spade', 34, 76, 'sm');
+      h += mc(11, 'diamond', 34, 106, 'sm');
+      h += mc(10, 'club', 34, 136, 'sm');
+      h += '<div class="bk-arrow" style="left:100px;top:110px;font-size:22px">↓</div>';
+      // empty column: only K
+      h += mcSlot(176, 46, 'K');
+      h += mc(13, 'spade', 176, 46, 'glow');
+      h += '<div class="bk-lbl" style="left:156px;top:146px;width:104px">' + b.emptyK + '</div>';
+      // flip reveal
+      h += mcBack(312, 46);
+      h += '<div class="bk-arrow" style="left:378px;top:74px">➜</div>';
+      h += mc(7, 'heart', 410, 46, 'glow');
+      h += '<div class="bk-lbl" style="left:300px;top:146px;width:172px">' + b.flipLbl + '</div>';
+      return h;
+    }
+    if (p === 2) {
+      let h = '';
+      h += mcBack(26, 18);
+      h += mcBack(23, 15);
+      h += mcBack(20, 12);
+      h += '<div class="bk-lbl" style="left:0px;top:112px;width:112px">' + b.stockLbl + '</div>';
+      h += '<div class="bk-arrow" style="left:96px;top:44px">➜</div>';
+      h += mc(9, 'diamond', 136, 18);
+      h += '<div class="bk-lbl" style="left:126px;top:140px;width:84px">' + b.wasteLbl + '</div>';
+      h += '<div class="bk-chip" style="left:20px;top:176px">' + b.recycleLbl + '</div>';
+      // tap auto move
+      h += mc(6, 'heart', 262, 30);
+      h += '<div class="bk-arrow" style="left:332px;top:56px">➜</div>';
+      h += mc(7, 'club', 372, 30);
+      h += '<div class="bk-lbl" style="left:246px;top:130px;width:190px">👆 ' + b.tapLbl + '</div>';
+      h += '<div class="bk-lbl" style="left:246px;top:176px;width:190px">✋ ' + b.dragLbl + '</div>';
+      return h;
+    }
+    let h = '<div class="bk-help">';
+    b.help.forEach((row, i) => {
+      const cls = i === 2 ? 'btn gold' : (i === 4 ? 'btn hud' : 'btn');
+      h += '<div class="row"><div class="' + cls + '">' + row[0] + '</div><div class="desc">' + row[1] + '</div></div>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function bookPageHTML(p, side) {
+    const b = BT();
+    return '<div class="bk-inner">' +
+      '<div class="bk-kicker">' + b.kickers[p] + '</div>' +
+      '<div class="bk-h">' + b.heads[p] + '</div>' +
+      '<div class="bk-rule"></div>' +
+      '<div class="bk-diagram">' + bookDiagram(p) + '</div>' +
+      '<div class="bk-text">' + (b['p' + (p + 1)] || []).map(t => '<p>' + t + '</p>').join('') + '</div>' +
+      '<div class="bk-num">' + (p + 1) + ' / 4</div>' +
+      '</div>';
+  }
+
+  const bkEl = {};
+  let bkSpread = 0;       // 0 => pages 1-2, 1 => pages 3-4
+  let bkTurning = false;
+  let bkFrom = 'title';   // 'title' | 'play' | 'pause'
+  let bkFrozenAt = 0;
+
+  function buildBooklet() {
+    const ov = document.createElement('div');
+    ov.id = 'bkOverlay';
+    ov.setAttribute('role', 'dialog');
+    ov.innerHTML =
+      '<div class="bk-book" id="bkBook">' +
+        '<div class="bk-cover"></div>' +
+        '<div class="bk-edges"><i class="l2"></i><i class="l1"></i><i class="r2"></i><i class="r1"></i><i class="b2"></i><i class="b1"></i></div>' +
+        '<div class="bk-page bk-left" id="bkLeft"></div>' +
+        '<div class="bk-page bk-right" id="bkRight"></div>' +
+        '<div class="bk-flip" id="bkFlip"><div class="face bk-page front" id="bkFlipF"></div><div class="face bk-page back" id="bkFlipB"></div><div class="shade"></div></div>' +
+        '<div class="bk-spine"></div>' +
+        '<button class="bk-curl prev" id="bkCurlPrev" aria-label="prev"></button>' +
+        '<button class="bk-curl next" id="bkCurlNext" aria-label="next"></button>' +
+        '<button class="bk-x" id="bkX" aria-label="close">✕</button>' +
+      '</div>' +
+      '<div class="bk-nav">' +
+        '<div class="bk-hint" id="bkHint"></div>' +
+        '<button class="bk-turn" id="bkPrev">◀</button>' +
+        '<div class="bk-badge" id="bkBadge">1 / 4</div>' +
+        '<div class="bk-dots" id="bkDots"><i></i><i></i></div>' +
+        '<button class="bk-turn" id="bkNext">▶</button>' +
+        '<button class="bk-start" id="bkStart"></button>' +
+      '</div>';
+    document.body.appendChild(ov);
+    ['bkOverlay','bkBook','bkLeft','bkRight','bkFlip','bkFlipF','bkFlipB','bkCurlPrev','bkCurlNext','bkX','bkPrev','bkNext','bkBadge','bkDots','bkStart','bkHint']
+      .forEach(id => { bkEl[id] = ov.querySelector('#' + id) || (ov.id === id ? ov : null); });
+    bkEl.bkFlipF = ov.querySelector('#bkFlipF');
+    bkEl.bkFlipB = ov.querySelector('#bkFlipB');
+
+    bkEl.bkPrev.addEventListener('click', () => bookTurn(-1));
+    bkEl.bkNext.addEventListener('click', () => bookTurn(1));
+    bkEl.bkCurlPrev.addEventListener('click', () => bookTurn(-1));
+    bkEl.bkCurlNext.addEventListener('click', () => bookTurn(1));
+    bkEl.bkX.addEventListener('click', () => closeBooklet(false));
+    bkEl.bkStart.addEventListener('click', () => closeBooklet(bkFrom === 'title'));
+
+    let sx = 0, sy = 0, st = 0, tracking = false;
+    const book = bkEl.bkBook;
+    book.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      tracking = true; sx = e.clientX; sy = e.clientY; st = performance.now();
+    });
+    book.addEventListener('pointerup', e => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { bookTurn(dx < 0 ? 1 : -1); return; }
+      // tap on right page corner zone / left page corner zone also turns
+      if (Math.hypot(dx, dy) < 8 && performance.now() - st < 400) {
+        const r = book.getBoundingClientRect();
+        const rx = (e.clientX - r.left) / r.width;
+        const ry = (e.clientY - r.top) / r.height;
+        if (ry > 0.78 && rx > 0.86) bookTurn(1);
+        else if (ry > 0.78 && rx < 0.14) bookTurn(-1);
+      }
+    });
+    book.addEventListener('pointercancel', () => { tracking = false; });
+    ov.addEventListener('pointerdown', e => { if (e.target === ov) closeBooklet(false); });
+    syncBookletRect();
+  }
+
+  function syncBookletRect() {
+    const ov = bkEl.bkOverlay;
+    if (!ov) return;
+    const r = canvas.getBoundingClientRect();
+    ov.style.left = r.left + 'px';
+    ov.style.top = r.top + 'px';
+    ov.style.transform = 'scale(' + (r.width / W) + ')';
+  }
+  window.addEventListener('resize', syncBookletRect);
+  window.addEventListener('orientationchange', () => setTimeout(syncBookletRect, 120));
+
+  function renderBooklet() {
+    const b = BT();
+    const L = bkSpread * 2, R = L + 1;
+    bkEl.bkLeft.className = 'bk-page bk-left';
+    bkEl.bkRight.className = 'bk-page bk-right';
+    bkEl.bkLeft.innerHTML = bookPageHTML(L, 'left');
+    bkEl.bkRight.innerHTML = bookPageHTML(R, 'right');
+    bkEl.bkBadge.textContent = (L + 1) + ' / 4';
+    [...bkEl.bkDots.children].forEach((d, i) => d.classList.toggle('on', i === bkSpread));
+    bkEl.bkPrev.disabled = bkSpread === 0;
+    bkEl.bkCurlPrev.disabled = bkSpread === 0;
+    bkEl.bkNext.disabled = bkSpread === 1;
+    bkEl.bkCurlNext.disabled = bkSpread === 1;
+    bkEl.bkHint.textContent = b.hintNav;
+    const startBtn = bkEl.bkStart;
+    if (bkSpread === 1) {
+      startBtn.style.display = '';
+      startBtn.textContent = bkFrom === 'title' ? b.start : b.close;
+      startBtn.classList.toggle('soft', bkFrom !== 'title');
+    } else {
+      startBtn.style.display = 'none';
+    }
+    bkEl.bkOverlay.setAttribute('aria-label', b.btn);
+  }
+
+  function bookTurn(dir) {
+    if (!G.bookOpen || bkTurning) return;
+    const target = bkSpread + dir;
+    if (target < 0 || target > 1) return;
+    bkTurning = true;
+    SFX.flip();
+    const flip = bkEl.bkFlip;
+    const cur = bkSpread;
+    if (dir > 0) {
+      // right page (cur*2+1) turns over to become next left (target*2); underneath right = target*2+1
+      bkEl.bkFlipF.className = 'face bk-page front bk-right';
+      bkEl.bkFlipB.className = 'face bk-page back bk-left';
+      bkEl.bkFlipF.innerHTML = bookPageHTML(cur * 2 + 1);
+      bkEl.bkFlipB.innerHTML = bookPageHTML(target * 2);
+      bkEl.bkRight.innerHTML = bookPageHTML(target * 2 + 1);
+      flip.className = 'bk-flip next';
+    } else {
+      bkEl.bkFlipF.className = 'face bk-page front bk-left';
+      bkEl.bkFlipB.className = 'face bk-page back bk-right';
+      bkEl.bkFlipF.innerHTML = bookPageHTML(cur * 2);
+      bkEl.bkFlipB.innerHTML = bookPageHTML(target * 2 + 1);
+      bkEl.bkLeft.innerHTML = bookPageHTML(target * 2);
+      flip.className = 'bk-flip prev';
+    }
+    void flip.offsetWidth;
+    flip.classList.add('on', 'go');
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      bkSpread = target;
+      flip.className = 'bk-flip';
+      bkTurning = false;
+      renderBooklet();
+    };
+    flip.addEventListener('animationend', finish, { once: true });
+    setTimeout(finish, 800);
+  }
+
+  function openBooklet(from) {
+    if (G.bookOpen) return;
+    bkFrom = from;
+    bkSpread = 0;
+    bkTurning = false;
+    G.bookOpen = true;
+    G.drag = null;
+    if (G.mode === 'play' && !G.paused && G.timerRunning) bkFrozenAt = performance.now();
+    else bkFrozenAt = 0;
+    syncBookletRect();
+    renderBooklet();
+    bkEl.bkOverlay.classList.add('open');
+    SFX.btn();
+  }
+
+  function closeBooklet(startGame) {
+    if (!G.bookOpen) return;
+    G.bookOpen = false;
+    bkTurning = false;
+    bkEl.bkFlip.className = 'bk-flip';
+    bkEl.bkOverlay.classList.remove('open');
+    if (bkFrozenAt) {
+      if (G.timerRunning) G.startedAt += performance.now() - bkFrozenAt;
+      bkFrozenAt = 0;
+    }
+    SFX.btn();
+    if (startGame && G.mode === 'title') newGame();
+  }
+
+  window.addEventListener('keydown', e => {
+    if (!G.bookOpen) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); bookTurn(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopImmediatePropagation(); bookTurn(-1); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeBooklet(false); }
+  }, true);
+
+  buildBooklet();
 
   window.__WAWA_SOLITAIRE__ = {
     getState: () => ({
@@ -2042,11 +2603,14 @@
       sfxPlayCount: SFX.playCount,
       sfxLast: SFX.lastSfx,
       paused: G.paused,
+      bookOpen: G.bookOpen,
     }),
     setPaused: v => setPaused(!!v),
     start: () => newGame(),
     drawStock: () => drawFromStock(),
     undo: () => undo(),
+    book: () => ({ open: G.bookOpen, spread: bkSpread, from: bkFrom, turning: bkTurning }),
+    bookRects: () => ({ title: TITLE_BOOK_BTN, top: BOOK_BTN, pause: PAUSE_ITEMS.map((p, i) => ({ id: p.id, ...pauseBtnRect(i) })) }),
     hint: () => { const h = findBestHint(); if (h) G.hint = { ...h, t: 2 }; return h; },
     // Helper to arrange K, Q, J cards visibly on top of tableau for screenshot verification
     arrangeFaceShowcase: () => {
