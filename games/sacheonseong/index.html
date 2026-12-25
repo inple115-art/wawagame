@@ -57,10 +57,10 @@ const I18N = {
     back: '뒤로', close: '닫기', starsCount: (n, t) => n + ' / ' + t + ' ★',
     bonusBanner: '⚡ 블록 제거 보너스! 원하는 블록을 클릭!', bonusShort: '블록 제거 보너스', timerPaused: '정지',
     grav: { fixed: '고정', down: '아래 ↓', up: '위 ↑', left: '왼쪽 ←', right: '오른쪽 →', center_h: '가운데 ↔', center_v: '위아래 ↕' },
-    pairsWord: '가능', timeLeftWord: '남은 시간', steelWord: '강철', keyBadge: n => '🔑×' + n, silhouetteWord: '입문',
+    pairsWord: '가능', timeLeftWord: '남은 시간', steelWord: '강철', keyBadge: n => '🔑×' + n, silhouetteWord: '입문', fullCardWord: '풀카드',
     tierTabs: ['초급 1-10', '중급 11-20', '고급 21-30', '특급 31-40', '미궁 41-50', '최종 51-60'],
-    chapterDesc: ['입문 · 실루엣', '강철 성벽', '열쇠와 자물쇠', '대요새 · 연쇄열쇠', '미궁 금고 · 꼬인 연쇄열쇠', '최종 요새 · 깊은 연쇄금고'],
-    stageNames: ["위아래 띠","좌우 날개","네 모서리","대각선 섬","하트","십자 성당","다이아몬드","나비 날개","드럼 세트","테두리 링","쌍둥이 강철벽","성문 통로","석조 기둥 마당","쌍성문 성벽","엇갈린 성벽","쌍성벽 요새","쌍성문 회랑","중앙 성채","강철 회랑","삼중 강철 성벽","붉은 열쇠 문","푸른 성벽","초록 수호 성채","황금 열쇠 성벽","붉은 대각선 벽","푸른 금고","초록 쌍날개","황금 십자 신전","붉은 삼중 성문","푸른 대성채","홍청 쌍둥이 벽","계단식 삼색 성벽","연쇄 황금 요새","쌍둥이 날개 요새","일렬 강철 회랑","청금 연쇄 내성","삼색 계단 요새","이중 강철 성곽","삼중 연쇄 미궁","그랜드 와와 요새","붉은 미궁 금고","갈라진 열쇠 회랑","봉인된 붉은 방","엇갈린 쌍금고","삼색 미궁 입구","푸른 봉인 통로","초록 심층 금고","갈림길 쇠창살","삼중 잠금 미궁","미궁 금고 심장부","사색 연쇄 관문","좁은 강철 미로","겹겹의 봉인실","갈라진 최종 회랑","심층 삼중 금고","황금 봉인 내실","사중 연쇄 성채","뒤틀린 요새 회랑","최종 요새 심부","와와 최종 요새"],
+    chapterDesc: ["입문 · 실루엣","강철 성벽","열쇠와 자물쇠 · 전면 콤보","콤보 러시 · 열쇠 · 연쇄 보스","풀카드 콤보 · 열쇠 · 연쇄 보스","시원 콤보 · 열쇠 · 최종 연쇄"],
+    stageNames: ["위아래 띠","좌우 날개","네 모서리","대각선 섬","하트","십자 성당","다이아몬드","나비 날개","드럼 세트","테두리 링","쌍둥이 강철벽","성문 통로","석조 기둥 마당","쌍성문 성벽","엇갈린 성벽","쌍성벽 요새","쌍성문 회랑","중앙 성채","강철 회랑","삼중 강철 성벽","붉은 열쇠 문","푸른 성벽","초록 수호 성채","황금 열쇠 성벽","붉은 대각선 벽","푸른 금고","초록 쌍날개","황금 십자 신전","붉은 삼중 성문","붉은 봉인 띠","전면 콤보 러시","붉은 다이아 봉인","가벼운 강철 관문","모서리 트인 전면전","삼색 연쇄 보스","푸른 자물쇠 광장","강철 기둥 쌍열쇠","중앙 트인 전면전","가벼운 쌍열쇠 회랑","사색 연쇄 대보스","홍청 봉인 계단","옆구리 트인 러시","가벼운 강철 쌍금고","쌍다이아 열쇠 정원","삼색 연쇄 미궁 보스","모래시계 전면전","강철 곁 쌍열쇠","갈라진 쌍열쇠 들판","삼중 잠금 보스","미궁 금고 심장부","귀퉁이 트인 러시","삼색 열쇠 축제","가벼운 삼색 강철","옆줄 트인 전면전","사색 심층 보스","쌍열쇠 봉인 마당","엇갈린 열쇠 들판","대각 트인 전면전","최종 연쇄 심부","와와 최종 요새"],
     howToTitle: '와와 사천성 게임 방법',
     howToLines: [
       '1. 똑같은 그림 패 2개를 눌러 짝을 맞추세요!',
@@ -109,10 +109,10 @@ const I18N = {
     back: 'BACK', close: 'CLOSE', starsCount: (n, t) => n + ' / ' + t + ' ★',
     bonusBanner: '⚡ BLOCK CLEAR BONUS! Tap any tile!', bonusShort: 'BLOCK CLEAR BONUS', timerPaused: 'PAUSE',
     grav: { fixed: 'FIXED', down: 'DOWN ↓', up: 'UP ↑', left: 'LEFT ←', right: 'RIGHT →', center_h: 'CENTER ↔', center_v: 'CENTER ↕' },
-    pairsWord: 'Pairs', timeLeftWord: 'TIME LEFT', steelWord: 'STEEL', keyBadge: n => '🔑×' + n, silhouetteWord: 'BASIC',
+    pairsWord: 'Pairs', timeLeftWord: 'TIME LEFT', steelWord: 'STEEL', keyBadge: n => '🔑×' + n, silhouetteWord: 'BASIC', fullCardWord: 'FULL',
     tierTabs: ['EASY 1-10', 'STEEL 11-20', 'KEY 21-30', 'FORT 31-40', 'MAZE 41-50', 'FINAL 51-60'],
-    chapterDesc: ['Silhouettes', 'Steel Walls', 'Key & Lock', 'Grand Fortress', 'Labyrinth Vault · Twisted Chains', 'Final Fortress · Deep Vaults'],
-    stageNames: ["Top & Bottom","Left & Right","Four Corners","Diagonal Pods","Heart","Grand Cross","Diamond","Twin Wings","Drum Kit","Hollow Ring","Twin Steel Bars","Central Gate","Pillar Yard","Twin Steel Gate","Staggered Bars","Twin Keep","Twin Gate Hall","Central Keep","Steel Corridor","Triple Rampart","Red Key Gate","Blue Rampart","Green Bastion","Golden Fortress","Red Diagonal","Blue Vault","Green Wings","Gold Cross Keep","Red Triple Bar","Blue Citadel","Red & Blue Wall","Stepped Barrier","Chained Gold Keep","Twin Wing Locks","Long Steel Rows","Blue-Gold Chain","Tri-Key Bastion","Double Ramparts","Triple Chain","Grand Wawa Keep","Red Labyrinth Vault","Split Key Corridor","Sealed Red Chamber","Crossed Twin Vaults","Tri-Color Maze Gate","Blue Sealed Passage","Green Deep Vault","Forked Iron Bars","Triple Lock Maze","Labyrinth Vault Heart","Four-Color Chain Gate","Narrow Steel Maze","Layered Seal Rooms","Split Final Corridor","Deep Triple Vault","Golden Sealed Sanctum","Quadruple Chain Keep","Twisted Fortress Hall","Final Fortress Depths","Wawa Final Fortress"],
+    chapterDesc: ["Silhouettes","Steel Walls","Keys & Full Combos","Combo Rush · Keys · Chain Boss","Full-Card Combo · Keys · Chain Boss","Crisp Combos · Keys · Final Chain"],
+    stageNames: ["Top & Bottom","Left & Right","Four Corners","Diagonal Pods","Heart","Grand Cross","Diamond","Twin Wings","Drum Kit","Hollow Ring","Twin Steel Bars","Central Gate","Pillar Yard","Twin Steel Gate","Staggered Bars","Twin Keep","Twin Gate Hall","Central Keep","Steel Corridor","Triple Rampart","Red Key Gate","Blue Rampart","Green Bastion","Golden Fortress","Red Diagonal","Blue Vault","Green Wings","Gold Cross Keep","Red Triple Bar","Red Seal Band","Full Combo Rush","Red Diamond Seal","Light Steel Gate","Open Corner Rush","Tri-Color Chain Boss","Blue Lock Plaza","Steel Pillar Twin Keys","Open Center Rush","Light Twin-Key Hall","Four-Color Chain Boss","Red-Blue Seal Steps","Open Side Rush","Light Steel Twin Vault","Twin Diamond Key Garden","Tri-Chain Maze Boss","Hourglass Rush","Steel-Side Twin Keys","Split Twin-Key Field","Triple Lock Boss","Labyrinth Vault Heart","Open Nook Rush","Tri-Key Festival","Light Tri-Key Steel","Open Band Rush","Four-Color Deep Boss","Twin-Key Seal Yard","Crossed Key Field","Open Diagonal Rush","Final Chain Depths","Wawa Final Fortress"],
     howToTitle: 'HOW TO PLAY',
     howToLines: [
       '1. Tap two identical tiles to clear the pair!',
@@ -161,10 +161,10 @@ const I18N = {
     back: 'もどる', close: 'とじる', starsCount: (n, t) => n + ' / ' + t + ' ★',
     bonusBanner: '⚡ ブロック除去ボーナス！好きな牌をタップ！', bonusShort: 'ブロック除去ボーナス', timerPaused: '停止',
     grav: { fixed: '固定', down: '下 ↓', up: '上 ↑', left: '左 ←', right: '右 →', center_h: '中央 ↔', center_v: '上下 ↕' },
-    pairsWord: 'ペア', timeLeftWord: '残り時間', steelWord: '鋼鉄', keyBadge: n => '🔑×' + n, silhouetteWord: '初級',
+    pairsWord: 'ペア', timeLeftWord: '残り時間', steelWord: '鋼鉄', keyBadge: n => '🔑×' + n, silhouetteWord: '初級', fullCardWord: '全面',
     tierTabs: ['初級 1-10', '鋼鉄 11-20', '鍵 21-30', '要塞 31-40', '迷宮 41-50', '最終 51-60'],
-    chapterDesc: ['シルエット', '鋼鉄の城壁', '鍵とロック壁', '大要塞・連鎖鍵', '迷宮金庫・ねじれた連鎖鍵', '最終要塞・深層連鎖金庫'],
-    stageNames: ["上下バンド","左右ウィング","四隅","対角アイランド","ハート","グランドクロス","ダイヤモンド","バタフライ","ドラムセット","ホローリング","双子の鋼鉄壁","中央の城門","石柱の中庭","双城門の壁","互い違いの壁","双城壁要塞","双城門の回廊","中央城砦","鋼鉄回廊","三重鋼鉄城壁","赤い鍵の門","青い城壁","緑の守護砦","黄金の鍵要塞","赤い斜め壁","青い金庫","緑の双翼","黄金十字神殿","赤い三重城門","青い大城砦","赤青の双壁","階段式の城壁","連鎖の黄金要塞","双翼の鍵要塞","一列の鋼鉄回廊","青金の連鎖城","三色階段要塞","二重鋼鉄城郭","三重連鎖迷宮","グランドワワ要塞","赤い迷宮金庫","分かれた鍵の回廊","封印された赤い部屋","交差する双子金庫","三色迷宮の入口","青い封印通路","緑の深層金庫","分かれ道の鉄格子","三重ロック迷宮","迷宮金庫の中心","四色連鎖の門","狭い鋼鉄迷路","幾重の封印室","分かれた最終回廊","深層三重金庫","黄金封印の内室","四重連鎖城砦","ねじれた要塞回廊","最終要塞深部","ワワ最終要塞"],
+    chapterDesc: ["シルエット","鋼鉄の城壁","鍵と全面コンボ","コンボラッシュ・鍵・連鎖ボス","全面コンボ・鍵・連鎖ボス","爽快コンボ・鍵・最終連鎖"],
+    stageNames: ["上下バンド","左右ウィング","四隅","対角アイランド","ハート","グランドクロス","ダイヤモンド","バタフライ","ドラムセット","ホローリング","双子の鋼鉄壁","中央の城門","石柱の中庭","双城門の壁","互い違いの壁","双城壁要塞","双城門の回廊","中央城砦","鋼鉄回廊","三重鋼鉄城壁","赤い鍵の門","青い城壁","緑の守護砦","黄金の鍵要塞","赤い斜め壁","青い金庫","緑の双翼","黄金十字神殿","赤い三重城門","赤い封印帯","全面コンボラッシュ","赤いダイヤ封印","軽い鋼鉄の門","四隅オープン全面戦","三色連鎖ボス","青いロック広場","鋼鉄柱の双子鍵","中央オープン全面戦","軽い双子鍵の回廊","四色連鎖大ボス","赤青封印の階段","側面オープンラッシュ","軽い鋼鉄の双子金庫","双子ダイヤ鍵の庭","三色連鎖迷宮ボス","砂時計全面戦","鋼鉄そばの双子鍵","分かれた双子鍵の野","三重ロックボス","迷宮金庫の中心","隅オープンラッシュ","三色鍵フェスティバル","軽い三色鋼鉄","横帯オープン全面戦","四色深層ボス","双子鍵封印の庭","交差する鍵の野","対角オープン全面戦","最終連鎖深部","ワワ最終要塞"],
     howToTitle: 'ワワ四川省のあそびかた',
     howToLines: [
       '1. 同じ絵柄の牌を2枚タップして消そう！',
@@ -1239,38 +1239,16 @@ const STAGES = [
     "types": 22,
     "gravity": "fixed",
     "time": 205,
-    "map": [
-      "b######b",
-      "#SBBBBS#",
-      "#S####S#",
-      "#B####B#",
-      "#S####S#",
-      "#S####S#",
-      "#B####B#",
-      "#S####S#",
-      "#SBBBBS#",
-      ".######."
-    ]
+    "map": ["########","########","########","RRRRRRRR","########","###r##r#","########","########","########","########"]
   },
   {
     "id": 31,
     "cols": 8,
     "rows": 10,
-    "types": 21,
+    "types": 20,
     "gravity": "fixed",
     "time": 210,
-    "map": [
-      "r##SS##b",
-      "###RB###",
-      "###RB###",
-      "###RB###",
-      "###RB###",
-      "###RB###",
-      "###RB###",
-      "###RB###",
-      "###RB###",
-      "r##SS##b"
-    ]
+    "map": ["########","########","########","########","########","########","########","########","########","########"]
   },
   {
     "id": 32,
@@ -1279,58 +1257,25 @@ const STAGES = [
     "types": 21,
     "gravity": "fixed",
     "time": 215,
-    "map": [
-      "g#####..",
-      "#####GS.",
-      "####GGB#",
-      "###GSB##",
-      "##GGB###",
-      "#GSB####",
-      "GGB#####",
-      "SB######",
-      ".######b",
-      "g#####.b"
-    ]
+    "map": ["r######r","########","########","########","###RR###","###RR###","########","########","########","###..###"]
   },
   {
     "id": 33,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 21,
     "gravity": "fixed",
     "time": 220,
-    "map": [
-      "r######r",
-      "########",
-      "SSRRRRSS",
-      "##y##y##",
-      "########",
-      "SSYYYYSS",
-      "########",
-      "########",
-      ".######.",
-      "..####.."
-    ]
+    "map": ["########","##SSSS##","########","###r##r#","########","#RRRRRR#","########","#SS##SS#","########","##SSSS##"]
   },
   {
     "id": 34,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 21,
     "gravity": "fixed",
     "time": 220,
-    "map": [
-      "g##SS##b",
-      "##GSSBB#",
-      "###SS###",
-      "##G##B##",
-      ".######.",
-      ".######.",
-      "##G##B##",
-      "###SS###",
-      "##GSSBB#",
-      "g##SS##b"
-    ]
+    "map": ["##....##","########","########","########","########","########","########","########","########","##....##"]
   },
   {
     "id": 35,
@@ -1339,98 +1284,43 @@ const STAGES = [
     "types": 22,
     "gravity": "fixed",
     "time": 225,
-    "map": [
-      "r######g",
-      "########",
-      "SSSSSSRR",
-      "########",
-      "GGSSSSSS",
-      "########",
-      "SSSSSSRR",
-      "########",
-      "GGSSSSSS",
-      "r######g"
-    ]
+    "map": ["###BBB##","#B####B#","#gS###g#","#S######","########","##r##r##","#S######","SSS##SSS","SbS##SbS","SRS##SRS"]
   },
   {
     "id": 36,
     "cols": 8,
     "rows": 10,
-    "types": 23,
+    "types": 22,
     "gravity": "fixed",
     "time": 230,
-    "map": [
-      "b######b",
-      "#SBBBBS#",
-      "#S#yy#S#",
-      "#S####S#",
-      "#SYYYYS#",
-      "#S####S#",
-      "#S####S#",
-      "#S####S#",
-      "#SBBBBS#",
-      ".######."
-    ]
+    "map": ["########","########","b######b","########","##BBBB##","##BBBB##","########","########","########","########"]
   },
   {
     "id": 37,
     "cols": 8,
     "rows": 10,
-    "types": 23,
+    "types": 22,
     "gravity": "fixed",
     "time": 235,
-    "map": [
-      "r######b",
-      "########",
-      "RRRRSSSS",
-      "########",
-      "SSSSBBBB",
-      "########",
-      "g##GG##g",
-      "##SSSS##",
-      "########",
-      "r######b"
-    ]
+    "map": ["########","#SS##SS#","########","###r##r#","RRRRRRRR","########","###b##b#","BBBBBBBB","########","#SS##SS#"]
   },
   {
     "id": 38,
     "cols": 8,
     "rows": 10,
-    "types": 24,
+    "types": 22,
     "gravity": "fixed",
     "time": 240,
-    "map": [
-      "y######r",
-      "#SYYYYS#",
-      "#S####S#",
-      "#Y####R#",
-      "#SBBBBS#",
-      "#S####S#",
-      "#b####b#",
-      "#SRRRRS#",
-      "########",
-      "y######r"
-    ]
+    "map": ["########","########","########","########","###..###","###..###","########","########","########","########"]
   },
   {
     "id": 39,
     "cols": 8,
     "rows": 10,
-    "types": 24,
+    "types": 23,
     "gravity": "fixed",
     "time": 245,
-    "map": [
-      "g######g",
-      "GGSSSSGG",
-      "#b####b#",
-      "SSBBBBSS",
-      "#y####y#",
-      "YYSSSSYY",
-      "########",
-      "##SSSS##",
-      "########",
-      ".######."
-    ]
+    "map": ["########","#S####S#","########","##r##r##","#RRRRRR#","########","##b##b##","#BBBBBB#","#S####S#","###..###"]
   },
   {
     "id": 40,
@@ -1439,338 +1329,151 @@ const STAGES = [
     "types": 24,
     "gravity": "fixed",
     "time": 255,
-    "map": [
-      "r######b",
-      "RRSSSSBB",
-      "#g####g#",
-      "SSGGGGSS",
-      "#y####y#",
-      "SSYYYYSS",
-      "########",
-      "##SSSS##",
-      "########",
-      "r######b"
-    ]
+    "map": ["###BBB##","#B####B#","#gS###g#","#S######","##r##r##","#S######","#yG##Gy#","SSS##S##","SbS##SbS","SRS##SRS"]
   },
   {
     "id": 41,
     "cols": 8,
     "rows": 10,
-    "types": 18,
+    "types": 22,
     "gravity": "fixed",
     "time": 260,
-    "map": [
-      "########",
-      "#S####S#",
-      "##r##r##",
-      "#S####S#",
-      "##BBBB##",
-      "########",
-      "########",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["########","########","##RRRR##","########","###r##r#","########","##BBBB##","########","###b##b#","########"]
   },
   {
     "id": 42,
     "cols": 8,
     "rows": 10,
-    "types": 18,
+    "types": 22,
     "gravity": "fixed",
     "time": 262,
-    "map": [
-      "########",
-      "#S####S#",
-      "#Sr##rS#",
-      "#S####S#",
-      "##BBBB##",
-      "########",
-      "########",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": [".######.",".######.","########","########","########","########","########","########",".######.",".######."]
   },
   {
     "id": 43,
     "cols": 8,
     "rows": 10,
-    "types": 19,
+    "types": 22,
     "gravity": "fixed",
     "time": 265,
-    "map": [
-      "########",
-      "##r##r##",
-      "#S####S#",
-      "#SS##SS#",
-      "##BBBB##",
-      "#S####S#",
-      "########",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["########","##SSSS##","########","###r##r#","##RRRR##","########","###b##b#","##BBBB##","########","#SSSSSS#"]
   },
   {
     "id": 44,
     "cols": 8,
     "rows": 10,
-    "types": 19,
+    "types": 23,
     "gravity": "fixed",
     "time": 268,
-    "map": [
-      "########",
-      "#S####S#",
-      "##r##r##",
-      "##S##S##",
-      "#BBBBBB#",
-      "########",
-      "########",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["########","########","###RR###","##r##r##","###RR###","########","########","###BB###","##b##b##","###BB###"]
   },
   {
     "id": 45,
     "cols": 8,
     "rows": 10,
-    "types": 20,
+    "types": 23,
     "gravity": "fixed",
     "time": 270,
-    "map": [
-      "#.BBB.##",
-      "SBS##SBS",
-      "SgS##SgS",
-      "#SS##SSS",
-      "#S####S#",
-      "##r##r##",
-      "#S####S#",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["##BBB###","#B####B#","#g###Sg#","######S#","########","##r##r##","######S#","SSS##SSS","SbS##SbS","SRS##SRS"]
   },
   {
     "id": 46,
     "cols": 8,
     "rows": 10,
-    "types": 20,
+    "types": 23,
     "gravity": "fixed",
     "time": 273,
-    "map": [
-      "#.BBB.##",
-      "SBS##SBS",
-      "SgS##SgS",
-      "#SS##SSS",
-      "########",
-      "##r##r##",
-      "#S####S#",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["########","########","########",".######.","..####..","..####..",".######.","########","########","########"]
   },
   {
     "id": 47,
     "cols": 8,
     "rows": 10,
-    "types": 21,
+    "types": 23,
     "gravity": "fixed",
     "time": 276,
-    "map": [
-      "#.BBB.##",
-      "SBS##SBS",
-      "SgS##SgS",
-      "#SS##SSS",
-      "#S####S#",
-      "#Sr##rS#",
-      "#S####S#",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["r######r","########","#SS##SS#","########","RRR##RRR","########","#SS##SS#","########","b######b","BBBBBBBB"]
   },
   {
     "id": 48,
     "cols": 8,
     "rows": 10,
-    "types": 21,
+    "types": 23,
     "gravity": "fixed",
     "time": 280,
-    "map": [
-      "#.BBB.B#",
-      "SBS##SBS",
-      "SgS##SgS",
-      "SSS##SSS",
-      "##S##S##",
-      "##r##r##",
-      "#SS##SS#",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["########","##r##r##","########","RRR##RRR","########","########","BBB##BBB","########","##b##b##","########"]
   },
   {
     "id": 49,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 23,
     "gravity": "fixed",
     "time": 284,
-    "map": [
-      "#.BBB.##",
-      "SBS##SBS",
-      "SgS##SgS",
-      "#SS##SSS",
-      "#S####S#",
-      "##r##r##",
-      "##S##S##",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["##BBB###","#B####B#","#g###Sg#","######S#","########","##r##r##","######S#","SSS##SSS","SbS##SbS","SRS##SRS"]
   },
   {
     "id": 50,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 24,
     "gravity": "fixed",
     "time": 288,
-    "map": [
-      "S.BBB.BS",
-      "SBS##SBS",
-      "SgS##SgS",
-      "SSS##SSS",
-      "########",
-      "#Sr##rS#",
-      "#S####S#",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["##BBB###","#B####B#","#g###Sg#","######S#","##.##.##","##r##r##","######S#","SSS##SSS","SbS##SbS","SRS##SRS"]
   },
   {
     "id": 51,
     "cols": 8,
     "rows": 10,
-    "types": 20,
+    "types": 23,
     "gravity": "fixed",
     "time": 292,
-    "map": [
-      "#.BBB.##",
-      "SBS##SBS",
-      "SgS##SgS",
-      "SSS##SSS",
-      "##r##r##",
-      "SS###SSS",
-      "SyG##GyS",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["#......#","########","########","########","########","########","########","########","########","#......#"]
   },
   {
     "id": 52,
     "cols": 8,
     "rows": 10,
-    "types": 21,
+    "types": 24,
     "gravity": "fixed",
     "time": 296,
-    "map": [
-      "#.BBB.##",
-      "SBS##SBS",
-      "SgS##SgS",
-      "SSS##SSS",
-      "#Sr##rS#",
-      "SS###SSS",
-      "SyG##GyS",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["r######r","########","#RRRRRR#","########","b######b","########","#BBBBBB#","########","g######g","#GGGGGG#"]
   },
   {
     "id": 53,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 24,
     "gravity": "fixed",
     "time": 300,
-    "map": [
-      "#.BBB.B#",
-      "SBS##SBS",
-      "SgS##SgS",
-      "SSS##SSS",
-      "##r##r##",
-      "SSS##SSS",
-      "SyG##GyS",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["########","#SS##SS#","########","##r##r##","#RRRRRR#","########","##b##b##","#BBBBBB#","#S####S#","########"]
   },
   {
     "id": 54,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 24,
     "gravity": "fixed",
     "time": 304,
-    "map": [
-      "#.BBB.##",
-      "SBS##SBS",
-      "SgS##SgS",
-      "SSS##SSS",
-      "#r####r#",
-      "SS###SSS",
-      "SyG##GyS",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["########","########",".######.","########","########","########","########",".######.","########","########"]
   },
   {
     "id": 55,
     "cols": 8,
     "rows": 10,
-    "types": 23,
+    "types": 24,
     "gravity": "fixed",
     "time": 308,
-    "map": [
-      "S.BBB.BS",
-      "SBS##SBS",
-      "SgS##SgS",
-      "SSS##SSS",
-      "SSr##rSS",
-      "SSS##SSS",
-      "SyG##GyS",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["##BBB###","#B####B#","#g###Sg#","######S#","#Sr##rS#","######S#","#yG##Gy#","##S##SSS","SbS##SbS","SRS##SRS"]
   },
   {
     "id": 56,
     "cols": 8,
     "rows": 10,
-    "types": 23,
+    "types": 24,
     "gravity": "fixed",
     "time": 312,
-    "map": [
-      "#.BBB.B#",
-      "SBS##SBS",
-      "SgS##SgS",
-      "SSS##SSS",
-      "#Sr##rS#",
-      "SSS##SSS",
-      "SyG##GyS",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["########","###rr###","########","#RRRRRR#","########","########","#BBBBBB#","########","###bb###","########"]
   },
   {
     "id": 57,
@@ -1779,18 +1482,7 @@ const STAGES = [
     "types": 24,
     "gravity": "fixed",
     "time": 316,
-    "map": [
-      "S.BBB.#S",
-      "SBS##SBS",
-      "SgS##SgS",
-      "SSS##SSS",
-      "##r##r##",
-      "SS###SSS",
-      "SyG##GyS",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["########","########","r######r","#RR##RR#","########","########","#BB##BB#","b######b","########","##BBBB##"]
   },
   {
     "id": 58,
@@ -1799,18 +1491,7 @@ const STAGES = [
     "types": 24,
     "gravity": "fixed",
     "time": 320,
-    "map": [
-      "#.BBB.##",
-      "SBS##SBS",
-      "SgS##SgS",
-      "SSS##SSS",
-      "##r##r##",
-      "SSS##SSS",
-      "SyG##GyS",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRR#SRRS"
-    ]
+    "map": ["#######.","########","########","########","########","########","########","########","########",".#######"]
   },
   {
     "id": 59,
@@ -1819,18 +1500,7 @@ const STAGES = [
     "types": 24,
     "gravity": "fixed",
     "time": 324,
-    "map": [
-      "#.BBB.##",
-      "SBS##SBS",
-      "SgS##SgS",
-      "SSS##SSS",
-      "##r##r##",
-      "SSS##SSS",
-      "SyG##GyS",
-      "SSS##SSS",
-      "SbS##SbS",
-      "S#R#S#RS"
-    ]
+    "map": ["###BBB##","#B####B#","#gS###g#","#S######","##r##r##","#S######","#yG##Gy#","SSS##S##","SbS##SbS","SRS##SRS"]
   },
   {
     "id": 60,
@@ -1839,18 +1509,7 @@ const STAGES = [
     "types": 24,
     "gravity": "fixed",
     "time": 330,
-    "map": [
-      "#.BBB.##",
-      "SBS##SBS",
-      "SgS##SgS",
-      "SSS##SSS",
-      "#Sr##rS#",
-      "SS###SSS",
-      "SyG##GyS",
-      "SSS##SSS",
-      "SbS##SbS",
-      "SRS##SRS"
-    ]
+    "map": ["##BBB###","#B####B#","#g###Sg#","######S#","##r##r##","######S#","#yG##Gy#","##S##SSS","SbS##SbS","SRS##SRS"]
   }
 ];
 
@@ -3310,7 +2969,7 @@ function renderStages() {
         roundRectPath(x + cw - 88, y + 20, 68, 34, 10);
         ctx.fillStyle = '#65a30d'; ctx.fill();
         ctx.font = '700 16px "Jua","Noto Sans JP",sans-serif'; ctx.fillStyle = '#ffffff';
-        ctx.fillText(T('silhouetteWord'), x + cw - 54, y + 38);
+        ctx.fillText(st.id >= 30 ? T('fullCardWord') : T('silhouetteWord'), x + cw - 54, y + 38);
       }
       ctx.font = '700 22px "Jua","Noto Sans JP",sans-serif'; ctx.fillStyle = '#7c4a21';
       fitText(T('stageNames')[st.id - 1], cw - 36, 22, 14);
@@ -3323,7 +2982,7 @@ function renderStages() {
       ctx.font = '700 32px "Jua",sans-serif'; ctx.fillStyle = '#8c7a6e';
       ctx.fillText('🔒 ST.' + st.id, x + cw / 2, y + 68);
       ctx.font = '700 18px "Jua","Noto Sans JP",sans-serif'; ctx.fillStyle = '#756459';
-      ctx.fillText(kCount > 0 ? T('keyBadge')(kCount) : (st.steelCount ? T('steelWord') : T('silhouetteWord')), x + cw / 2, y + 114);
+      ctx.fillText(kCount > 0 ? T('keyBadge')(kCount) : (st.steelCount ? T('steelWord') : (st.id >= 30 ? T('fullCardWord') : T('silhouetteWord'))), x + cw / 2, y + 114);
     }
   });
 
@@ -3399,7 +3058,7 @@ function renderPlay() {
   ctx.fillText(T('stageShort')(st.id), 106, 49);
   const kCount = st.keyColors ? st.keyColors.length : 0;
   const badgeCol = kCount >= 2 ? '#be123c' : (kCount === 1 ? '#0284c7' : (st.steelCount ? '#334155' : '#16a34a'));
-  const badgeTxt = kCount > 0 ? T('keyBadge')(kCount) : (st.steelCount ? T('steelWord') : T('silhouetteWord'));
+  const badgeTxt = kCount > 0 ? T('keyBadge')(kCount) : (st.steelCount ? T('steelWord') : (st.id >= 30 ? T('fullCardWord') : T('silhouetteWord')));
   roundRectPath(188, 29, 78, 38, 10); ctx.fillStyle = badgeCol; ctx.fill();
   ctx.textAlign = 'center'; ctx.font = '700 19px "Jua","Noto Sans JP",sans-serif'; ctx.fillStyle = '#ffffff';
   ctx.fillText(badgeTxt, 227, 49);
@@ -4140,8 +3799,6 @@ function tick(now) {
 
   updateTheme(dt);
   hitAreas = [];
-  // High-DPI backing store: draw in logical coordinates so text/UI stay crisp.
-  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
   if (screen === 'title') renderTitle();
   else if (screen === 'stages') renderStages();
   else if (screen === 'howto') renderHowTo();
@@ -4151,17 +3808,11 @@ function tick(now) {
 }
 
 /* ==================== Input & Fit ==================== */
-let RS = 1;
 function fit() {
   const vw = window.innerWidth, vh = window.innerHeight;
   const scale = Math.min(vw / W, vh / H);
-  const cssW = Math.floor(W * scale), cssH = Math.floor(H * scale);
-  canvas.style.width = cssW + 'px';
-  canvas.style.height = cssH + 'px';
-  const dpr = window.devicePixelRatio || 1;
-  RS = Math.max(1, Math.min(3, (cssW * dpr) / W));
-  const bw = Math.round(W * RS), bh = Math.round(H * RS);
-  if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
+  canvas.style.width = Math.floor(W * scale) + 'px';
+  canvas.style.height = Math.floor(H * scale) + 'px';
 }
 window.addEventListener('resize', fit);
 fit();
