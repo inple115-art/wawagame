@@ -150,6 +150,7 @@ const I18N = {
     soundOn: '소리 켜기',
     soundOff: '소리 끄기',
     goTitle: '타이틀로 가기',
+    changeStage: '스테이지 변경',
     goList: '게임 목록으로 가기',
     itemTriple: '공 3개',
     itemPlus: '공 +1',
@@ -220,6 +221,7 @@ const I18N = {
     soundOn: 'Sound On',
     soundOff: 'Sound Off',
     goTitle: 'Title Screen',
+    changeStage: 'Change Stage',
     goList: 'Game List',
     itemTriple: '3 Balls!',
     itemPlus: 'Ball +1',
@@ -290,6 +292,7 @@ const I18N = {
     soundOn: '音 ON',
     soundOff: '音 OFF',
     goTitle: 'タイトルへ',
+    changeStage: 'ステージ変更',
     goList: 'ゲーム一覧へ',
     itemTriple: 'ボール3個',
     itemPlus: 'ボール+1',
@@ -357,7 +360,7 @@ const SRC = {
   bg: 'assets/bg_stage1.jpg?v=3',
   bg2: 'assets/bg_stage2.jpg',
   bg3: 'assets/bg_stage3.jpg?v=2',
-  bg4: 'assets/bg_stage4.jpg?v=4',
+  bg4: 'assets/bg_stage4.jpg?v=5',
   bg5: 'assets/bg_stage5.jpg',
   bg6: 'assets/bg_stage6.jpg',
   // 옆모습 와와: 대기 · 출발(앞발을 뻗으며 출발) · 달리기 · 멈춤(대기로 돌아옴). 모두 오른쪽을 보는 옆모습, 192x128 칸
@@ -1232,6 +1235,7 @@ const MENU_BTN = { x: W - 54, y: 10, w: 44, h: 44 };
 const PAUSE_ITEMS = [
   { id: 'resume', label: T().resume },
   { id: 'sound', label: T().soundOff },
+  { id: 'stages', label: T().changeStage },
   { id: 'title', label: T().goTitle },
   { id: 'list', label: T().goList },
 ];
@@ -1272,6 +1276,7 @@ function cornerPointer(x, y) {
       sfxButton();
       if (id === 'resume') setPaused(false);
       else if (id === 'sound') toggleMute();
+      else if (id === 'stages') { setPaused(false); openStageSelect(); }
       else if (id === 'title') goTitle();
       else if (id === 'list') goHub();
       return true;
@@ -1320,7 +1325,7 @@ function drawPauseMenu() {
     ctx.lineWidth = 5; ctx.strokeStyle = '#7a4510'; rr(r.x, r.y, r.w, r.h, 18); ctx.stroke();
     ctx.fillStyle = i === 0 ? '#fff8e6' : '#5a3a1e';
     ctx.font = 'bold 34px "Noto Sans CJK KR", "Gothic A1", sans-serif';
-    const label = it.id === 'sound' ? (SND.muted ? T().soundOn : T().soundOff) : it.id === 'resume' ? T().resume : it.id === 'title' ? T().goTitle : T().goList;
+    const label = it.id === 'sound' ? (SND.muted ? T().soundOn : T().soundOff) : it.id === 'resume' ? T().resume : it.id === 'stages' ? T().changeStage : it.id === 'title' ? T().goTitle : T().goList;
     ctx.fillText(label, W / 2, r.y + r.h / 2 + 2);
   });
   wawaDrawLangPicker(ctx, W / 2, pauseLangRect(0).y, LANG, { center: true, labelW: PAUSE_LANG.labelW, bw: PAUSE_LANG.bw, bh: PAUSE_LANG.bh, gap: PAUSE_LANG.gap, fw: 34, fh: 23, labelSize: 22 });
@@ -2808,62 +2813,94 @@ function drawStageSelect() {
 // ---------- 26~33스테이지 밤 까마귀 불량배 공원: 까마귀들이 양아치 말투로 번갈아 떠드는 말풍선 ----------
 const CROW_CHAT = {
   ko: [
-    ['어이, 담배 한 대만 줘봐', '야 내가 네 셔틀이냐?'],
-    ['저 강아지 뭐냐, 공 치네?', '너보다 잘 칠 것 같은데? ㅋㅋ'],
-    ['오늘 밤 폭주 뛸 거냐?', '당연하지, 시동 걸어 둬!'],
-    ['어이! 공 여기로 튀기지 마라!', '크크, 저 녀석 제법인데?'],
-    ['배고프다, 붕어빵이나 먹을까', '야, 네가 쏠 거냐?'],
-    ['야, 내 리젠트 안 망가졌냐?', '아니, 오늘따라 더 삐딱한데?'],
-    ['야, 니 머플러 소리 좀 죽인다?', '당연하지, 어젯밤에 새로 갈았거든'],
-    ['자... 슬슬 순찰 돌 시간인데?', '가자, 공원은 우리가 접수다!'],
-    ['좋아, 폭주 뛰기 전에 마지막 한 대 더 빨자고!', '스읍~ 하~~'],
-    ['에이, 담배 다 떨어졌네...'],   // 1번 대사를 하는 왼쪽 까마귀가 혼자 말하고 → 다시 1번으로
+    [0, '야! 너 담배 한 대만 줘라'],
+    [1, '닥쳐! 내가 네 꼬봉이냐?'],
+    [2, '저 강아지 뭐냐, 공 치네?'],
+    [3, '너보다 잘 치는 거 아니냐? ㅋㅋ'],
+    [0, '오늘 밤 오토바이로 밟아 버린다!'],
+    [1, '오, 기합 빡 넣어라!'],
+    [2, '야! 공 이쪽으로 날리지 마라!'],
+    [3, '크크, 저 녀석 제법인데?'],
+    [3, '배고프네, 붕어빵이나 먹을까'],
+    [0, '너, 한턱 쏘는 거냐?'],
+    [1, '내 리젠트 머리 안 망가졌냐?'],
+    [2, '아니, 오늘도 각 딱 잡혔어'],
+    [3, '야, 니 머플러 소리 좀 죽이는데?'],
+    [0, '어젯밤에 내가 튜닝해 놨거든!'],
+    [1, '슬슬 순찰 돌러 갈까?'],
+    [3, '좋았어, 이 공원은 우리 구역이다!'],
+    [0, '좋아, 폭주 뛰기 전에 마지막 한 대 더 빨자고!'],
+    [2, '스읍~ 하~~'],
+    [0, '칫, 담배 다 떨어졌네...'],   // 선글라스 리젠트 까마귀(0)가 말하고 → 다시 1번(0)으로
   ],
   en: [
-    ['Yo, gimme a smoke.', 'Shut up! Am I your lackey?'],
-    ["What's that pup doin'?", "Bet he's better than you lol"],
-    ["Ridin' out tonight?", 'Hell yeah, rev it up!'],
-    ['Hey! Watch that ball!', 'Heh, not bad, kid.'],
-    ["I'm starvin', grab taiyaki?", "You buyin', punk?"],
-    ['My pompadour still sharp?', 'Sharp as ever, boss.'],
-    ['Yo, your muffler sounds sick!', 'Tuned it myself last night.'],
-    ['Time to cruise the block?', "Let's roll, this park is ours!"],
-    ['Alright, one last smoke before we ride!', 'Puff... ahhh~~'],
-    ["Aw man, I'm out of smokes..."],
+    [0, 'Yo, gimme a smoke.'],
+    [1, 'Shut up! Am I your lackey?'],
+    [2, "What's with that puppy, hitting a ball?"],
+    [3, "Bet he's better than you lol"],
+    [0, "Ridin' out tonight?"],
+    [1, 'Hell yeah, rev it up!'],
+    [2, 'Hey! Watch that ball!'],
+    [3, 'Heh, not bad, kid.'],
+    [3, "I'm starvin', grab taiyaki?"],
+    [0, "You buyin', punk?"],
+    [1, 'My pompadour still sharp?'],
+    [2, 'Sharp as ever, boss.'],
+    [3, 'Yo, your muffler sounds sick!'],
+    [0, 'Tuned it myself last night.'],
+    [1, 'Time to cruise the block?'],
+    [3, "Let's roll, this park is ours!"],
+    [0, 'Alright, one last smoke before we ride!'],
+    [2, 'Puff... ahhh~~'],
+    [0, "Aw man, I'm out of smokes..."],
   ],
   ja: [
-    ['コラッ！ワレ、タバコ1本くれや', '黙れ！俺がおめぇの子分かよ？'],
-    ['あの犬、何さらしとんねん？', 'お前よりうまいんちゃうか？ww'],
-    ['今夜、単車でぶっ飛ばすで！', 'おう、気合い入れたれや！'],
-    ['コラッ！玉こっち飛ばすなや！', 'へっ、なかなかやりよるやんけ'],
-    ['腹減ったな、たい焼き食うか', 'ワレ、奢ってくれんのか？'],
-    ['ワイのリーゼント、崩れてへん？', 'いや、今日もビシッと決まっとるで'],
-    ['ワレのマフラー、ええ音しとるやんけ', '昨夜チューンしたったんや！'],
-    ['そろそろ巡回行くか？', 'よっしゃ、この公園はワイらのもんや！'],
-    ['よっしゃ、走る前に最後の1本吸うたろか！', 'スゥ〜… ハァ〜〜'],
-    ['ちっ、タバコ切れたわ…'],
+    [0, 'コラッ！ワレ、タバコ1本くれや'],
+    [1, '黙れ！俺がおめぇの子分かよ？'],
+    [2, 'なんやあの犬、玉打っとるやんけ？'],
+    [3, 'お前よりうまいんちゃうか？ww'],
+    [0, '今夜、単車でぶっ飛ばすで！'],
+    [1, 'おう、気合い入れたれや！'],
+    [2, 'コラッ！玉こっち飛ばすなや！'],
+    [3, 'へっ、なかなかやりよるやんけ'],
+    [3, '腹減ったな、たい焼き食うか'],
+    [0, 'ワレ、奢ってくれんのか？'],
+    [1, 'ワイのリーゼント、崩れてへん？'],
+    [2, 'いや、今日もビシッと決まっとるで'],
+    [3, 'ワレのマフラー、ええ音しとるやんけ'],
+    [0, '昨夜チューンしたったんや！'],
+    [1, 'そろそろ巡回行くか？'],
+    [3, 'よっしゃ、この公園はワイらのもんや！'],
+    [0, 'よっしゃ、走る前に最後の1本吸うたろか！'],
+    [2, 'スゥ〜… ハァ〜〜'],
+    [0, 'ちっ、タバコ切れたわ…'],
   ],
 };
-// 한 마디 2.6초 → 잠깐 쉼 0.4초 → 대답 2.6초 → 교환 사이 쉼 1.0초
+// 한 마디 2.6초 → 짝 안의 대답 앞은 0.4초 쉼, 다음 짝(또는 처음으로) 넘어갈 땐 1.0초 쉼
 const CROW_SAY = 2.6, CROW_GAP = 0.4, CROW_REST = 1.0;
-const CROW_CYCLE = CROW_SAY * 2 + CROW_GAP + CROW_REST;
+// 까마귀 4마리 부리 위치: bg_stage4.jpg 기준 0..1 좌표 (배경이 캔버스 전체에 그려짐)
+// 0 선글라스 검은 리젠트(벤치 왼쪽) · 1 노란 리젠트(벤치 오른쪽) · 2 흰 머리띠+담배(가운데) · 3 흰 특공복(앞쪽)
 const CROW_SPEAKERS = [
-  { x: 215, y: 652 },   // 벤치 쪽 왼쪽 까마귀들 (오른쪽을 보고 있음)
-  { x: 372, y: 676 },   // 가운데 무리 오른쪽 까마귀들 (왼쪽을 보고 있음)
+  { x: 0.261, y: 0.566 },
+  { x: 0.397, y: 0.559 },
+  { x: 0.442, y: 0.583 },
+  { x: 0.386, y: 0.663 },
 ];
-// 대사 묶음을 [말하는 쪽, 대사] 순서로 편다. 2개짜리 묶음은 왼쪽(0) → 오른쪽(1), 1개짜리 마지막 묶음은 왼쪽(0) 혼자
+// 머리띠 까마귀(2)의 담배 끝 불씨 위치
+const CROW_CIG = { x: 0.417, y: 0.594 };
 function crowTurns(list) {
   const turns = [];
   for (const e of list) {
+    if (typeof e[0] === 'number') { turns.push({ side: e[0], text: e[1] }); continue; }
     turns.push({ side: 0, text: e[0] });
     if (e.length > 1) turns.push({ side: 1, text: e[1] });
   }
   return turns;
 }
-// 한 마디 2.6초 → 대답으로 넘어갈 땐 0.4초 쉼, 다음 묶음(또는 처음으로) 넘어갈 땐 1.0초 쉼
 function crowChatState(now, turns) {
   const n = turns.length;
-  const pauseAfter = (i) => (turns[i].side === 0 && turns[(i + 1) % n].side === 1) ? CROW_GAP : CROW_REST;
+  // 1~18번째는 두 마디씩 짝, 19번째는 혼자
+  const pauseAfter = (i) => (i % 2 === 0 && i < n - 1) ? CROW_GAP : CROW_REST;
   let total = 0;
   for (let i = 0; i < n; i++) total += CROW_SAY + pauseAfter(i);
   let t = (now / 1000) % total;
@@ -2876,14 +2913,20 @@ function crowChatState(now, turns) {
   }
   return null;
 }
+function crowSceneOn() {
+  return bgThemeIndex(S.stage) === 3 && (S.mode === 'ready' || S.mode === 'play');
+}
+function crowSpeakerPoint(side) {
+  const c = CROW_SPEAKERS[side] || CROW_SPEAKERS[0];
+  return { x: c.x * W, y: c.y * H };
+}
 function drawCrowChat() {
-  if (bgThemeIndex(S.stage) !== 3) return;
-  if (!(S.mode === 'ready' || S.mode === 'play')) return;
+  if (!crowSceneOn()) return;
   const list = CROW_CHAT[LANG] || CROW_CHAT.ko;
   const st = crowChatState(performance.now(), crowTurns(list));
   if (!st) return;
   const text = st.text;
-  const sp = CROW_SPEAKERS[st.side];
+  const sp = crowSpeakerPoint(st.side);
   const pop = Math.min(1, st.age / 0.16);
   const scale = 0.7 + 0.3 * (1 - Math.pow(1 - pop, 3));
   ctx.save();
@@ -2896,7 +2939,9 @@ function drawCrowChat() {
   const bw = Math.min(W - 40, tw + 30), bh = 40;
   let bx = sp.x - bw / 2;
   bx = Math.max(WALL + 8, Math.min(W - WALL - 8 - bw, bx));
-  const by = sp.y - 14 - bh;
+  // 말풍선은 머리 위쪽에 띄우고, 꼬리는 부리까지 길게 내려 가리킨다
+  const lift = [58, 96, 92, 50][st.side] || 58;
+  const by = sp.y - lift - bh;
   ctx.translate(sp.x, sp.y);
   ctx.scale(scale, scale);
   ctx.translate(-sp.x, -sp.y);
@@ -2906,17 +2951,18 @@ function drawCrowChat() {
   ctx.lineWidth = 3;
   rr(bx, by, bw, bh, 12);
   ctx.fill(); ctx.stroke();
-  // 말하는 까마귀 쪽으로 내려가는 꼬리
+  // 말하는 까마귀 부리 쪽으로 내려가는 꼬리
   const tx = Math.max(bx + 16, Math.min(bx + bw - 16, sp.x));
+  const lean = sp.x < bx + bw / 2 ? -4 : 4;
   ctx.beginPath();
   ctx.moveTo(tx - 9, by + bh - 1.5);
-  ctx.lineTo(tx + (st.side === 0 ? -4 : 4), sp.y);
+  ctx.lineTo(sp.x + (tx === sp.x ? lean : 0), sp.y);
   ctx.lineTo(tx + 9, by + bh - 1.5);
   ctx.closePath();
   ctx.fillStyle = '#fff8e8'; ctx.fill();
   ctx.beginPath();
   ctx.moveTo(tx - 9, by + bh - 1);
-  ctx.lineTo(tx + (st.side === 0 ? -4 : 4), sp.y);
+  ctx.lineTo(sp.x + (tx === sp.x ? lean : 0), sp.y);
   ctx.lineTo(tx + 9, by + bh - 1);
   ctx.strokeStyle = '#1a1220'; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = '#fff8e8';
@@ -2926,6 +2972,101 @@ function drawCrowChat() {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   while (ctx.measureText(text).width > bw - 22 && size > 12) { size--; ctx.font = 'bold ' + size + CROW_FONT; }
   ctx.fillText(text, bx + bw / 2, by + bh / 2 + 1);
+  ctx.restore();
+}
+
+// 머리띠 까마귀 담배 연기: 평소엔 불씨 깜빡임 + 가느다란 연기, 가끔 부리로 작게 내뿜고,
+// 18번째 대사(스읍~ 하~~) 때는 처음 0.8초 동안 불씨가 확 달아올랐다가 부리에서 큰 연기 구름과 연기 고리를 뿜는다
+function crowPuff(x, y, r, a) {
+  if (a <= 0.01 || r <= 0.5) return;
+  const g = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
+  g.addColorStop(0, 'rgba(236,238,244,' + a.toFixed(3) + ')');
+  g.addColorStop(0.65, 'rgba(206,210,222,' + (a * 0.75).toFixed(3) + ')');
+  g.addColorStop(1, 'rgba(190,194,208,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+}
+function drawCrowSmoke() {
+  if (!crowSceneOn()) return;
+  const now = performance.now() / 1000;
+  const list = CROW_CHAT[LANG] || CROW_CHAT.ko;
+  const st = crowChatState(performance.now(), crowTurns(list));
+  const beat18 = st && st.turn === 17;
+  const inhale = beat18 && st.age < 0.8;
+  const exhale = beat18 && st.age >= 0.8;
+  const cx = CROW_CIG.x * W, cy = CROW_CIG.y * H;
+  const beak = crowSpeakerPoint(2);
+  ctx.save();
+  // 불씨
+  let glow = 0.45 + 0.25 * Math.sin(now * 3.1) + 0.1 * Math.sin(now * 7.3);
+  if (inhale) glow = 1;
+  if (exhale) glow = 0.7;
+  const gr = inhale ? 13 : 7;
+  const eg = ctx.createRadialGradient(cx, cy, 0.5, cx, cy, gr);
+  eg.addColorStop(0, 'rgba(255,236,170,' + Math.min(1, glow + 0.2).toFixed(3) + ')');
+  eg.addColorStop(0.35, 'rgba(255,120,40,' + (glow * 0.85).toFixed(3) + ')');
+  eg.addColorStop(1, 'rgba(255,60,20,0)');
+  ctx.fillStyle = eg;
+  ctx.beginPath(); ctx.arc(cx, cy, gr, 0, Math.PI * 2); ctx.fill();
+  // 담배 끝에서 올라가는 가느다란 곱슬 연기
+  const strands = inhale ? 1 : 2;
+  for (let s = 0; s < strands; s++) {
+    ctx.beginPath();
+    for (let k = 0; k <= 26; k++) {
+      const u = k / 26;
+      const rise = u * 120;
+      const sway = Math.sin(u * 9 - now * 1.6 + s * 2.2) * (3 + u * 11) + u * u * 14;
+      const px = cx + sway + s * 3, py = cy - 3 - rise;
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = 'rgba(222,224,232,' + (inhale ? 0.22 : 0.42) + ')';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+  // 가끔 부리에서 작게 내뿜는 연기 (5.5초마다)
+  if (!beat18) {
+    const per = 5.5, ph = (now % per) / 2.2;
+    if (ph < 1) {
+      for (let k = 0; k < 4; k++) {
+        const q = Math.max(0, ph - k * 0.12);
+        if (q <= 0) continue;
+        const x = beak.x - 6 - q * 26 - k * 3;
+        const y = beak.y - 2 - q * 34 - k * 5;
+        crowPuff(x, y, 4 + q * 11 + k, 0.5 * (1 - q));
+      }
+    }
+  }
+  // 18번째: 들이마신 뒤 크게 내뿜기
+  if (exhale) {
+    const e = st.age - 0.8;          // 0 ~ 1.8초
+    const n = 9;
+    for (let k = 0; k < n; k++) {
+      const born = k * 0.13;
+      const q = e - born;
+      if (q <= 0) continue;
+      const life = 1.5;
+      const f = Math.min(1, q / life);
+      const x = beak.x - 18 - q * 52 - Math.sin(k * 1.7) * 8;
+      const y = beak.y - 6 - q * 30 - k * 3;
+      const a = 0.95 * (1 - f) * Math.min(1, q / 0.15);
+      crowPuff(x, y, 18 + q * 30, a);
+      crowPuff(x + 12 + q * 8, y + 4, 11 + q * 20, a * 0.9);
+    }
+    // 연기 고리 하나
+    const rq = e - 0.25;
+    if (rq > 0 && rq < 1.6) {
+      const f = rq / 1.6;
+      const rx = beak.x - 14 - rq * 30;
+      const ry = beak.y - 16 - rq * 58;
+      const rr2 = 7 + rq * 13;
+      ctx.strokeStyle = 'rgba(232,234,242,' + (0.85 * (1 - f)).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(2, 6 - rq * 2);
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, rr2, rr2 * 0.72, -0.3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
   ctx.restore();
 }
 
@@ -3091,6 +3232,7 @@ function render() {
   drawRocketAim();
   drawItems();
   drawDog();
+  drawCrowSmoke();   // 머리띠 까마귀 담배 연기
   drawCrowChat();
   drawBall();
   drawRocketFlight();
