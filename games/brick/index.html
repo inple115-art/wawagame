@@ -30,14 +30,14 @@ const I18N = {
   ko: {
     docTitle: '와와 벽돌깨기 · 와와게임즈',
     title: '와와 벽돌깨기',
-    titleLines: ['와와가 좌우로 뛰어다니며', '장난감 공을 받아쳐요!', '뼈다귀 블록을 모두 깨면 다음 스테이지!', '마우스를 따라가거나, 화면 반쪽 누르기, ← → 로 이동'],
+    titleLines: ['와와가 좌우로 뛰어다니며', '장난감 공을 받아쳐요!', '뼈다귀 블록을 모두 깨면 다음 스테이지!', '마우스를 따라가거나, 터치 후 좌우 슬라이드, ← → 로 이동'],
     blocks: ['일반 · 1번', '강한 · 2번', '강철 · 3번', '무지개 · 아이템'],
     titlePrompt: '클릭 · 터치 · 스페이스로 조작법 보기',
     controlsTitle: '조작법',
     left: '왼쪽', right: '오른쪽',
     controlLines: [
-      '화면 왼쪽 반을 누르고 있으면 계속 왼쪽으로 이동',
-      '화면 오른쪽 반을 누르고 있으면 계속 오른쪽으로 이동',
+      '화면 어디든 터치한 뒤 좌우로 슬라이드하면',
+      '슬라이드한 방향과 거리만큼 와와가 따라 이동해요',
       '손을 떼면 멈춰요 (휴대폰 · 터치)',
       '컴퓨터는 클릭하지 않아도 마우스를 따라가요',
       '키보드 ← → 또는 A / D 로도 이동할 수 있어요',
@@ -72,14 +72,14 @@ const I18N = {
   en: {
     docTitle: 'Wawa Breakout · WAWAGAMES',
     title: 'Wawa Breakout',
-    titleLines: ['Wawa dashes left and right,', 'bouncing the toy ball!', 'Break all bone blocks for the next stage!', 'Follow mouse, hold screen halves, or use ← →'],
+    titleLines: ['Wawa dashes left and right,', 'bouncing the toy ball!', 'Break all bone blocks for the next stage!', 'Follow mouse, touch & slide left/right, or use ← →'],
     blocks: ['Normal · 1 hit', 'Strong · 2 hits', 'Steel · 3 hits', 'Rainbow · Item'],
     titlePrompt: 'Tap · Click · Space for Controls',
     controlsTitle: 'How to Play',
     left: 'LEFT', right: 'RIGHT',
     controlLines: [
-      'Hold the left half of the screen to move left',
-      'Hold the right half of the screen to move right',
+      'Touch anywhere, then slide left or right',
+      'Wawa follows the direction and distance you slide',
       'Release to stop (Phone · Touch)',
       'On PC, Wawa follows your mouse automatically',
       'You can also move with ← → or A / D keys',
@@ -114,14 +114,14 @@ const I18N = {
   ja: {
     docTitle: 'ワワのブロック崩し · WAWAGAMES',
     title: 'ワワのブロック崩し',
-    titleLines: ['ワワが左右に走りまわって', 'おもちゃのボールを打ちかえすよ！', 'ホネブロックを全部こわすと次のステージ！', 'マウス・画面の左右タップ・← →キーで移動'],
+    titleLines: ['ワワが左右に走りまわって', 'おもちゃのボールを打ちかえすよ！', 'ホネブロックを全部こわすと次のステージ！', 'マウス・タッチして左右にスライド・← →キーで移動'],
     blocks: ['ふつう・1回', 'かたい・2回', 'はがね・3回', 'にじ・アイテム'],
     titlePrompt: 'タップ・クリック・スペースで操作を見る',
     controlsTitle: 'あそびかた',
     left: 'ひだり', right: 'みぎ',
     controlLines: [
-      '画面の左半分を押しつづけると左に移動',
-      '画面の右半分を押しつづけると右に移動',
+      '画面のどこでもタッチして左右にスライドすると',
+      'スライドした向きと距離だけワワがついて動くよ',
       '指をはなすと止まるよ（スマホ・タッチ）',
       'PCはクリックなしでマウスについていくよ',
       'キーボード ← → または A / D でも動かせるよ',
@@ -291,8 +291,9 @@ const S = {
   growT: 0, stickyT: 0,
   keys: { l: false, r: false },
   pointerX: null, pointerActive: false,
-  holdDir: 0,            // 화면 반쪽 누르기: -1 왼쪽, 1 오른쪽, 0 안 누름
+  holdDir: 0,            // (예전 화면 반쪽 누르기: 사용 안 함)
   holdLock: false,
+  dragOn: false, dragLastX: 0, slideDx: 0,   // 터치 후 좌우 슬라이드: 기준 X좌표
   paused: false,            // 오른쪽 아래 메뉴(일시정지) 버튼
   mouseX: null, mouseFollow: false,   // 컴퓨터: 클릭 없이 마우스 가로 위치를 따라감       // 시작 누름이 이동으로 이어지지 않게, 뗄 때까지 반쪽 조작 무시
   parts: [], floats: [],
@@ -727,7 +728,7 @@ function inRect(x, y, r) { return x >= r.x && x <= r.x + r.w && y >= r.y && y <=
 function canPause() { return ['ready', 'play', 'lost', 'stageclear'].includes(S.mode); }
 function setPaused(v) {
   S.paused = v;
-  S.holdDir = 0; S.keys.l = false; S.keys.r = false;
+  S.holdDir = 0; S.dragOn = false; S.keys.l = false; S.keys.r = false;
   if (SND.music && SND.ctx) SND.music.gain.setTargetAtTime(v ? 0.18 : 0.55, SND.ctx.currentTime, 0.05);
 }
 function goTitle() {
@@ -812,9 +813,11 @@ function canvasY(clientY) {
   return (clientY - r.top) * (H / r.height);
 }
 const START_BTN = { x: 230, y: 0, w: 260, h: 70 };   // drawControls 가 위치를 맞춘다
-function halfDir(x) { return x < W / 2 ? -1 : 1; }
-// 화면을 정가운데로 나눠, 누르고 있는 동안 그쪽으로 계속 이동한다. 마우스와 터치 공통.
+const SLIDE_SENS = 1.2;   // 슬라이드 감도: 손가락이 움직인 거리(캔버스 좌표) × 1.2 만큼 와와가 이동
+const SLIDE_MODES = ['ready', 'play', 'lost', 'stageclear'];
+// 화면 어디든 터치하고 좌우로 슬라이드하면, 슬라이드한 방향과 거리만큼 와와가 따라 움직인다 (터치 전용).
 function pointerDown(x, y) {
+  S.dragOn = false;
   if (cornerPointer(x, y)) { S.holdLock = true; return; }
   sfxButton();
   if (S.mode === 'title') { S.mode = 'controls'; S.holdDir = 0; S.holdLock = true; return; }
@@ -828,16 +831,20 @@ function pointerDown(x, y) {
   if (S.mode === 'ready') launch();
   else if (S.mode === 'play') releaseStuck();
   if (S.mode === 'stageclear') nextStage();
-  S.holdDir = S.holdLock ? 0 : halfDir(x);
+  if (!S.holdLock && SLIDE_MODES.includes(S.mode)) { S.dragOn = true; S.dragLastX = x; }
 }
 function pointerMove(x, held) {
-  if (S.paused) return;
+  if (S.paused || !S.dragOn) return;
   if (!held || S.holdLock) return;
-  if (S.mode === 'title' || S.mode === 'controls') return;
-  S.holdDir = halfDir(x);
+  if (!SLIDE_MODES.includes(S.mode)) { S.dragOn = false; return; }
+  const dx = x - S.dragLastX;
+  S.dragLastX = x;
+  if (dx === 0) return;
+  S.mouseFollow = false;   // 슬라이드 중에는 터치가 만든 마우스 따라가기를 끈다
+  S.slideDx += dx * SLIDE_SENS;   // updateDog 에서 적용해 vx·moving·face·달리기 애니메이션이 정상 갱신되게 한다
 }
 function pointerUp() {
-  S.holdDir = 0; S.holdLock = false;
+  S.holdDir = 0; S.holdLock = false; S.dragOn = false;
 }
 // 컴퓨터 마우스: 클릭은 화면 넘기기/공 던지기에만 쓰고, 이동은 누르지 않아도 마우스 x 를 따라간다.
 function mouseDown(x, y) {
@@ -865,7 +872,7 @@ window.addEventListener('mouseup', () => pointerUp());
 cv.addEventListener('mouseleave', () => { S.holdDir = 0; });
 cv.addEventListener('touchstart', e => { e.preventDefault(); pointerDown(canvasX(e.touches[0].clientX), canvasY(e.touches[0].clientY)); }, { passive: false });
 cv.addEventListener('touchmove', e => { e.preventDefault(); pointerMove(canvasX(e.touches[0].clientX), e.touches.length > 0); }, { passive: false });
-cv.addEventListener('touchend', e => { e.preventDefault(); if (e.touches.length > 0) S.holdDir = halfDir(canvasX(e.touches[0].clientX)); else pointerUp(); }, { passive: false });
+cv.addEventListener('touchend', e => { e.preventDefault(); if (e.touches.length > 0) { if (S.dragOn) S.dragLastX = canvasX(e.touches[0].clientX); } else pointerUp(); }, { passive: false });
 cv.addEventListener('touchcancel', () => pointerUp());
 window.addEventListener('keydown', e => {
   const k = e.key;
@@ -931,8 +938,10 @@ function updateDog(dt) {
   const keyDir = (S.keys.r ? 1 : 0) - (S.keys.l ? 1 : 0);
   if (keyDir !== 0) {
     d.x += keyDir * 620 * dt;
-  } else if (S.holdDir !== 0 && !S.holdLock && S.mode !== 'title' && S.mode !== 'controls') {
-    d.x += S.holdDir * 620 * dt;
+  } else if (S.slideDx !== 0 && !S.paused) {
+    // 터치 슬라이드: 슬라이드한 방향·거리만큼 이동
+    d.x += S.slideDx;
+    S.slideDx = 0;
   } else if (S.mouseFollow && S.mouseX !== null && S.mode !== 'title' && S.mode !== 'controls') {
     // 마우스 포인터의 가로 위치로 바로 옮긴다
     d.x = S.mouseX;
@@ -1368,19 +1377,26 @@ function drawControls() {
   ctx.font = 'bold 52px "Noto Sans CJK KR", "Gothic A1", sans-serif';
   ctx.fillText(T().controlsTitle, W / 2, py + 76);
 
-  // 화면을 반으로 나눈 그림 (설명용)
+  // 터치 후 좌우 슬라이드 그림 (설명용)
   const bw = 440, bh = 170, bx = (W - bw) / 2, by = py + 120;
   ctx.fillStyle = '#e9d3a8'; rr(bx, by, bw, bh, 14); ctx.fill();
   ctx.lineWidth = 4; ctx.strokeStyle = '#8a5a2e'; rr(bx, by, bw, bh, 14); ctx.stroke();
-  ctx.setLineDash([10, 8]); ctx.lineWidth = 3; ctx.strokeStyle = '#a8743e';
-  ctx.beginPath(); ctx.moveTo(W / 2, by + 8); ctx.lineTo(W / 2, by + bh - 8); ctx.stroke();
+  const ay = by + bh / 2 - 14, ax0 = bx + 60, ax1 = bx + bw - 60;
+  ctx.strokeStyle = '#a8743e'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.setLineDash([14, 10]);
+  ctx.beginPath(); ctx.moveTo(ax0 + 26, ay); ctx.lineTo(ax1 - 26, ay); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = '#6b3a16'; ctx.font = 'bold 64px "Noto Sans CJK KR", sans-serif';
-  ctx.fillText('◀', bx + bw / 4, by + bh / 2 - 14);
-  ctx.fillText('▶', bx + bw * 3 / 4, by + bh / 2 - 14);
+  ctx.fillStyle = '#6b3a16';
+  ctx.beginPath(); ctx.moveTo(ax0, ay); ctx.lineTo(ax0 + 30, ay - 20); ctx.lineTo(ax0 + 30, ay + 20); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(ax1, ay); ctx.lineTo(ax1 - 30, ay - 20); ctx.lineTo(ax1 - 30, ay + 20); ctx.closePath(); ctx.fill();
+  // 손가락 터치 표시
+  ctx.fillStyle = 'rgba(255,248,230,.95)'; ctx.beginPath(); ctx.arc(W / 2, ay, 24, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#8a5a2e'; ctx.stroke();
+  ctx.fillStyle = '#f2a33a'; ctx.beginPath(); ctx.arc(W / 2, ay, 11, 0, Math.PI * 2); ctx.fill();
   ctx.font = 'bold 22px "Noto Sans CJK KR", sans-serif';
-  ctx.fillText(T().left, bx + bw / 4, by + bh / 2 + 44);
-  ctx.fillText(T().right, bx + bw * 3 / 4, by + bh / 2 + 44);
+  ctx.fillStyle = '#6b3a16';
+  ctx.fillText(T().left, ax0 + 14, by + bh / 2 + 52);
+  ctx.fillText(T().right, ax1 - 14, by + bh / 2 + 52);
 
   ctx.fillStyle = '#3d2616'; ctx.font = (LANG === 'en' ? 'bold 22px' : 'bold 24px') + ' "Noto Sans CJK KR", sans-serif';
   const lines = T().controlLines;
