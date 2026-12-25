@@ -6,11 +6,11 @@
 <title>와와의 붕어빵 타이쿤</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Jua&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #140c08; display: flex; align-items: center; justify-content: center; font-family: 'Jua', 'Do Hyeon', 'Noto Sans KR', 'Noto Sans JP', sans-serif; }
-  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,0.7); }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #140c08; display: flex; align-items: center; justify-content: center; font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans JP', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+  canvas { display: block; image-rendering: auto; touch-action: none; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,0.7); }
 </style>
 </head>
 <body>
@@ -364,7 +364,7 @@ document.title = T().docTitle;
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
 const W = 720, H = 1280;
-const STAGE_COUNT = 15;
+const STAGE_COUNT = 30;
 // Stage time: stages 1-4 = 60s, stage 5+ = 90s
 function stageTime(st) { return st < 5 ? 60 : 90; }
 const MAX_RACK = 10;
@@ -372,29 +372,46 @@ const MAX_CUST = 4;
 const GOLDEN_WINDOW = 0.5;
 const SAVE_KEY = 'wawa_bungeoppang_save_v1';
 const TUT_KEY = 'wawa_bungeoppang_tut_seen_v1';
-const FONT = '"Jua","Do Hyeon","Noto Sans KR","Noto Sans JP",system-ui,sans-serif';
+const FONT = '"Pretendard","Noto Sans KR","Noto Sans JP","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
 
 const BASE_PRICE = { red: 80, cus: 100 };
 
 const STAGES = [
   { goal: 1600, spawnInt: 6.2, patience: 38, maxQty: 2, vipRate: 0.08 },
-  { goal: 2000, spawnInt: 5.7, patience: 32, maxQty: 2, vipRate: 0.10 },
-  { goal: 2600, spawnInt: 5.3, patience: 31, maxQty: 3, vipRate: 0.12 },
-  { goal: 3300, spawnInt: 5.0, patience: 30, maxQty: 3, vipRate: 0.14 },
-  { goal: 6600, spawnInt: 4.8, patience: 26, maxQty: 3, vipRate: 0.16 },
-  { goal: 7500, spawnInt: 4.5, patience: 25, maxQty: 4, vipRate: 0.18 },
-  { goal: 8200, spawnInt: 4.3, patience: 24, maxQty: 4, vipRate: 0.19 },
-  { goal: 8800, spawnInt: 4.1, patience: 23, maxQty: 4, vipRate: 0.20 },
-  { goal: 9400, spawnInt: 3.9, patience: 22, maxQty: 4, vipRate: 0.22 },
-  { goal: 10000, spawnInt: 3.7, patience: 21, maxQty: 5, vipRate: 0.23 },
-  { goal: 15500, spawnInt: 3.5, patience: 20, maxQty: 5, vipRate: 0.25 },
-  { goal: 17200, spawnInt: 3.4, patience: 19, maxQty: 5, vipRate: 0.26 },
-  { goal: 18800, spawnInt: 3.2, patience: 18, maxQty: 5, vipRate: 0.28 },
-  { goal: 20200, spawnInt: 3.1, patience: 17, maxQty: 6, vipRate: 0.30 },
-  { goal: 21000, spawnInt: 2.9, patience: 16, maxQty: 6, vipRate: 0.32 }
+  { goal: 2500, spawnInt: 5.6, patience: 33, maxQty: 2, vipRate: 0.10 },
+  { goal: 3100, spawnInt: 5.2, patience: 31, maxQty: 3, vipRate: 0.12 },
+  { goal: 3500, spawnInt: 4.9, patience: 29, maxQty: 3, vipRate: 0.14 },
+  { goal: 6000, spawnInt: 4.6, patience: 27, maxQty: 3, vipRate: 0.16 },
+  { goal: 9000, spawnInt: 4.4, patience: 26, maxQty: 4, vipRate: 0.18 },
+  { goal: 10500, spawnInt: 4.33, patience: 25.5, maxQty: 4, vipRate: 0.19 },
+  { goal: 12000, spawnInt: 4.25, patience: 25.1, maxQty: 4, vipRate: 0.19 },
+  { goal: 13200, spawnInt: 4.18, patience: 24.6, maxQty: 4, vipRate: 0.20 },
+  { goal: 14400, spawnInt: 4.1, patience: 24.2, maxQty: 4, vipRate: 0.21 },
+  { goal: 15600, spawnInt: 4.03, patience: 23.7, maxQty: 5, vipRate: 0.22 },
+  { goal: 17000, spawnInt: 3.95, patience: 23.2, maxQty: 5, vipRate: 0.22 },
+  { goal: 18400, spawnInt: 3.88, patience: 22.8, maxQty: 5, vipRate: 0.23 },
+  { goal: 19800, spawnInt: 3.8, patience: 22.3, maxQty: 5, vipRate: 0.24 },
+  { goal: 21200, spawnInt: 3.73, patience: 21.9, maxQty: 5, vipRate: 0.24 },
+  { goal: 22600, spawnInt: 3.65, patience: 21.4, maxQty: 5, vipRate: 0.25 },
+  { goal: 24000, spawnInt: 3.58, patience: 21, maxQty: 5, vipRate: 0.26 },
+  { goal: 25400, spawnInt: 3.5, patience: 20.5, maxQty: 5, vipRate: 0.27 },
+  { goal: 26800, spawnInt: 3.43, patience: 20, maxQty: 5, vipRate: 0.27 },
+  { goal: 28200, spawnInt: 3.35, patience: 19.6, maxQty: 5, vipRate: 0.28 },
+  { goal: 29000, spawnInt: 3.28, patience: 19.1, maxQty: 5, vipRate: 0.29 },
+  { goal: 29800, spawnInt: 3.2, patience: 18.7, maxQty: 5, vipRate: 0.29 },
+  { goal: 30600, spawnInt: 3.12, patience: 18.2, maxQty: 5, vipRate: 0.30 },
+  { goal: 31400, spawnInt: 3.05, patience: 17.8, maxQty: 5, vipRate: 0.31 },
+  { goal: 32200, spawnInt: 2.98, patience: 17.3, maxQty: 5, vipRate: 0.31 },
+  { goal: 32600, spawnInt: 2.9, patience: 16.8, maxQty: 6, vipRate: 0.32 },
+  { goal: 33200, spawnInt: 2.83, patience: 16.4, maxQty: 6, vipRate: 0.33 },
+  { goal: 33800, spawnInt: 2.75, patience: 15.9, maxQty: 6, vipRate: 0.34 },
+  { goal: 34400, spawnInt: 2.67, patience: 15.5, maxQty: 6, vipRate: 0.34 },
+  { goal: 35000, spawnInt: 2.6, patience: 15, maxQty: 6, vipRate: 0.35 }
 ];
 
-const UP_COSTS = [600, 1400, 2600, 4500, 5500];
+// 30-stage rebalance: 10 levels per upgrade, costs paced so upgrades keep mattering through stage 30
+const UP_COSTS = [350, 650, 1000, 1450, 2000, 2650, 3400, 4250, 5200, 6300];
+const UP_MAX = UP_COSTS.length;
 
 /* ==================== Save Data ==================== */
 let save = loadSave();
@@ -404,17 +421,19 @@ function loadSave() {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
     return {
       unlocked: Math.max(1, Math.min(STAGE_COUNT, raw.unlocked || 1)),
-      stars: Array.isArray(raw.stars) ? raw.stars : new Array(STAGE_COUNT).fill(0),
+      stars: Array.from({ length: STAGE_COUNT }, (_, i) => (Array.isArray(raw.stars) ? (raw.stars[i] || 0) : 0)),
       // 2026-12-25: all money scaled to 1/10; convert coins saved at the old scale once
       coins: typeof raw.coins === 'number' ? (raw.moneyScale === 10 ? raw.coins : Math.round(raw.coins / 10)) : 0,
       moneyScale: 10,
-      up: Array.isArray(raw.up) && raw.up.length === 4 ? raw.up : [0, 0, 0, 0],
+      up: Array.isArray(raw.up) && raw.up.length === 4 ? raw.up.map(v => Math.max(0, Math.min(UP_MAX, v | 0))) : [0, 0, 0, 0],
       muted: !!raw.muted
     };
   } catch {
     return { unlocked: 1, stars: new Array(STAGE_COUNT).fill(0), coins: 0, up: [0, 0, 0, 0], muted: false };
   }
 }
+// Old 15-stage saves: players who already cleared stage 15 can continue into stage 16.
+if (save.unlocked === 15 && (save.stars[14] || 0) > 0) { save.unlocked = 16; writeSave(); }
 function writeSave() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
 }
@@ -430,7 +449,7 @@ const IMG = { title: new Image(), wawa: new Image(), bg: new Image(), cust: new 
 IMG.title.src = 'assets/title_bungeoppang.jpg';
 IMG.wawa.src  = 'assets/wawa_bungeo_sheet.png';
 IMG.bg.src    = 'assets/bg_bungeo_night.jpg';
-IMG.cust.src  = 'assets/customers_winter.png?v=12';
+IMG.cust.src  = 'assets/customers_winter.png?v=10';
 IMG.fish.src  = 'assets/bungeo_pixel_sheet.png';
 const WAWA_FW = 320, WAWA_FH = 320;
 const CUST_FW = 240, CUST_FH = 260;
@@ -670,7 +689,7 @@ function spawnCustomer() {
     if (total === 1) {
       if (Math.random() < 0.5) cus = 1; else red = 1;
     } else {
-      const mixedRate = Math.min(0.75, 0.42 + (S.stage - 4) * 0.03);
+      const mixedRate = Math.min(0.88, 0.42 + (S.stage - 4) * 0.018);
       if (Math.random() < mixedRate) {
         red = 1 + Math.floor(Math.random() * (total - 1));
         cus = total - red;
@@ -1159,7 +1178,7 @@ function drawCoin(cx, cy, r) {
 // Draws [coin][number]; x is left/center/right anchor per align. Returns total width.
 function drawMoney(n, x, y, sz, col, align = 'left', prefix = '', stroke = null, lw = 4) {
   const str = prefix + fmtMoney(n);
-  ctx.font = 'bold ' + sz + 'px ' + FONT;
+  ctx.font = '700 ' + sz + 'px ' + FONT;
   const tw = ctx.measureText(str).width;
   const r = coinR(sz);
   const gap = Math.max(4, sz * 0.2);
@@ -1175,7 +1194,7 @@ function moneyW(n, sz, prefix = '') {
   const r = coinR(sz);
   return r * 2 + Math.max(4, sz * 0.2) + textW(prefix + fmtMoney(n), sz);
 }
-function textW(str, sz) { ctx.font = 'bold ' + sz + 'px ' + FONT; return ctx.measureText(str).width; }
+function textW(str, sz) { ctx.font = '700 ' + sz + 'px ' + FONT; return ctx.measureText(str).width; }
 
 function rr(x, y, w, h, r) {
   r = Math.min(r, w / 2, h / 2);
@@ -1188,7 +1207,8 @@ function rr(x, y, w, h, r) {
   ctx.closePath();
 }
 function txt(s, x, y, sz, col, align = 'center', base = 'middle', stroke = null, lw = 5) {
-  ctx.font = 'bold ' + sz + 'px ' + FONT;
+  ctx.font = '700 ' + sz + 'px ' + FONT;
+  ctx.imageSmoothingEnabled = true;
   ctx.textAlign = align;
   ctx.textBaseline = base;
   if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
@@ -1369,7 +1389,9 @@ function custBubbleRect(slot) {
 function drawBackdrop() {
   // Generated winter Korean night street background
   if (IMG.bg.complete && IMG.bg.naturalWidth) {
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(IMG.bg, 0, 96, W, 370);
+    ctx.imageSmoothingEnabled = true;
     // Gentle dark vignette at top so bubbles pop cleanly
     const vg = ctx.createLinearGradient(0, 96, 0, 466);
     vg.addColorStop(0, 'rgba(10,16,36,0.35)');
@@ -1452,7 +1474,9 @@ function drawCustomer(c) {
     const maxFrames = Math.max(1, Math.floor(IMG.cust.naturalWidth / CUST_FW));
     const fIdx = (c.spriteIdx >= 0 && c.spriteIdx < maxFrames) ? c.spriteIdx : (Math.abs(c.spriteIdx || 0) % maxFrames);
     const sh = Math.min(CUST_FH, IMG.cust.naturalHeight);
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(IMG.cust, fIdx * CUST_FW, 0, CUST_FW, sh, cx - dw / 2, baseY - dh, dw, dh);
+    ctx.imageSmoothingEnabled = true;
   }
 
   // Mood / Expression Emotes
@@ -1626,7 +1650,9 @@ function drawRacksAndWawa() {
 
   if (IMG.wawa.complete && IMG.wawa.naturalWidth) {
     const bob = Math.sin(S.t * (S.feverT > 0 ? 11 : 5)) * 4;
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(IMG.wawa, S.wawaPose * WAWA_FW, 0, WAWA_FW, WAWA_FH, 497, 488 + bob, 200, 200);
+    ctx.imageSmoothingEnabled = true;
   }
   rr(504, 704, 186, 30, 8);
   ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fill();
@@ -1888,7 +1914,9 @@ function drawTutorialModal() {
     for (let i = 0; i < 4; i++) drawFish(199, 392 + i * 44, 94, 34, 'red', i === 0 ? 'golden' : 'good', false);
     txt('➜', 340, 456, 48, '#69db7c');
     if (IMG.cust.complete && IMG.cust.naturalWidth) {
+      ctx.imageSmoothingEnabled = false;
       ctx.drawImage(IMG.cust, 0, 0, CUST_FW, CUST_FH, 415, 420, 150, 162);
+      ctx.imageSmoothingEnabled = true;
     }
     rr(400, 306, 180, 96, 14);
     ctx.fillStyle = '#fffdf7'; ctx.fill();
@@ -1909,7 +1937,9 @@ function drawTutorialModal() {
   } else {
     // Step 5: High Heat + Wawa + Fever
     if (IMG.wawa.complete && IMG.wawa.naturalWidth) {
+      ctx.imageSmoothingEnabled = false;
       ctx.drawImage(IMG.wawa, 2 * WAWA_FW, 0, WAWA_FW, WAWA_FH, cx - 105, 315, 210, 210);
+      ctx.imageSmoothingEnabled = true;
     }
     txt('🔥 ' + T().heatHigh + '  •  ' + T().comboWord + '  •  ' + T().feverWord, cx, 575, 22, '#ffe066');
   }
@@ -2205,7 +2235,9 @@ function drawResetConfirm() {
 
 function drawTitle() {
   if (IMG.title.complete && IMG.title.naturalWidth) {
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(IMG.title, 0, 0, W, H);
+    ctx.imageSmoothingEnabled = true;
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, 'rgba(20,10,5,0.68)');
     g.addColorStop(0.35, 'rgba(20,10,5,0.12)');
@@ -2266,24 +2298,26 @@ function drawTitle() {
   txt(T().tip, W / 2, 1188, 20, '#ffe082', 'center', 'middle', '#1a0c05', 4);
 }
 
+const STAGE_COLS = 5;
+const SG = { x0: 25, y0: 112, dx: 136, dy: 166, w: 126, h: 152 };
 function drawStageSelect() {
   ctx.fillStyle = '#1f120b'; ctx.fillRect(0, 0, W, H);
-  txt(T().stageSelect, W / 2, 76, 42, '#ffe066', 'center', 'middle', '#120703', 6);
+  txt(T().stageSelect, W / 2, 62, 42, '#ffe066', 'center', 'middle', '#120703', 6);
   for (let i = 0; i < STAGE_COUNT; i++) {
-    const col = i % 3, row = Math.floor(i / 3);
-    const x = 44 + col * 218, y = 148 + row * 190, w = 196, h = 166;
+    const col = i % STAGE_COLS, row = Math.floor(i / STAGE_COLS);
+    const x = SG.x0 + col * SG.dx, y = SG.y0 + row * SG.dy, w = SG.w, h = SG.h;
     const unlocked = (i + 1) <= save.unlocked;
     rr(x, y, w, h, 18);
     ctx.fillStyle = unlocked ? '#4a2816' : '#261a14'; ctx.fill();
     ctx.strokeStyle = unlocked ? '#f59f00' : '#4a3a32'; ctx.lineWidth = 3; ctx.stroke();
-    txt('ST.' + (i + 1), x + w / 2, y + 42, 32, unlocked ? '#fff' : '#6e5e56');
+    txt('ST.' + (i + 1), x + w / 2, y + 32, 27, unlocked ? '#fff' : '#6e5e56');
     if (unlocked) {
-      drawMoney(STAGES[i].goal, x + w / 2, y + 86, 19, '#ffd8a8', 'center');
+      drawMoney(STAGES[i].goal, x + w / 2, y + 68, 16, '#ffd8a8', 'center');
       const st = save.stars[i] || 0;
-      txt('★'.repeat(st) + '☆'.repeat(3 - st), x + w / 2, y + 128, 28, '#ffd43b');
-      if (i + 1 === 4) txt(T().custard + '!', x + w / 2, y + 152, 13, '#ffe066');
+      txt('★'.repeat(st) + '☆'.repeat(3 - st), x + w / 2, y + 102, 21, '#ffd43b');
+      if (i + 1 === 4) txt(T().custard + '!', x + w / 2, y + 128, 12, '#ffe066');
     } else {
-      txt('🔒', x + w / 2, y + 104, 34, '#6e5e56');
+      txt('🔒', x + w / 2, y + 86, 30, '#6e5e56');
     }
   }
   rr(160, 1140, 400, 76, 18);
@@ -2322,10 +2356,10 @@ function drawShop() {
     ctx.fillStyle = '#361e12'; ctx.fill();
     ctx.strokeStyle = '#9c6644'; ctx.lineWidth = 3; ctx.stroke();
 
-    txt(T().upNames[i] + '  Lv.' + lv + '/5', 70, y + 48, 28, '#fff', 'left');
+    txt(T().upNames[i] + '  Lv.' + lv + '/' + UP_MAX, 70, y + 48, 28, '#fff', 'left');
     txt(T().upDesc[i], 70, y + 96, 21, '#ffd8a8', 'left');
-    for (let k = 0; k < 5; k++) {
-      rr(70 + k * 48, y + 132, 38, 16, 6);
+    for (let k = 0; k < UP_MAX; k++) {
+      rr(70 + k * 34, y + 132, 27, 16, 6);
       ctx.fillStyle = k < lv ? '#ffd43b' : '#1f120b'; ctx.fill();
     }
 
@@ -2437,6 +2471,9 @@ function frame(now) {
   const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
   lastT = now;
   update(dt);
+  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   if (S.screen === 'title') drawTitle();
   else if (S.screen === 'stages') drawStageSelect();
   else if (S.screen === 'shop') drawShop();
@@ -2500,8 +2537,8 @@ function onTap(x, y) {
   if (S.screen === 'stages') {
     if (hit({ x: 160, y: 1140, w: 400, h: 76 }, x, y)) { sfx.click(); S.screen = 'title'; return; }
     for (let i = 0; i < STAGE_COUNT; i++) {
-      const col = i % 3, row = Math.floor(i / 3);
-      if (hit({ x: 44 + col * 218, y: 148 + row * 190, w: 196, h: 166 }, x, y)) {
+      const col = i % STAGE_COLS, row = Math.floor(i / STAGE_COLS);
+      if (hit({ x: SG.x0 + col * SG.dx, y: SG.y0 + row * SG.dy, w: SG.w, h: SG.h }, x, y)) {
         if (i + 1 <= save.unlocked) { sfx.click(); startStage(i + 1); }
         else sfx.blocked();
         return;
@@ -2707,13 +2744,24 @@ window.addEventListener('keydown', e => {
 });
 
 /* ==================== Responsive Canvas Fit ==================== */
+// Crisp text/UI: render the backing store at device-pixel resolution (up to 3 times logical),
+// while pixel-art sprites are still drawn with nearest-neighbour smoothing off.
+let RS = 1;
 function fit() {
   const vw = window.innerWidth, vh = window.innerHeight;
   const sc = Math.min(vw / W, vh / H);
-  cv.style.width = Math.floor(W * sc) + 'px';
-  cv.style.height = Math.floor(H * sc) + 'px';
+  const cssW = Math.floor(W * sc), cssH = Math.floor(H * sc);
+  cv.style.width = cssW + 'px';
+  cv.style.height = cssH + 'px';
+  const dpr = window.devicePixelRatio || 1;
+  RS = Math.max(1, Math.min(3, (cssW * dpr) / W));
+  const bw = Math.round(W * RS), bh = Math.round(H * RS);
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
 }
 window.addEventListener('resize', fit);
+if (window.matchMedia) {
+  try { window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)').addEventListener('change', fit); } catch {}
+}
 fit();
 
 window.__BUNGEO_DEBUG = {
