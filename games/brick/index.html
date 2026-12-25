@@ -357,7 +357,7 @@ const SRC = {
   bg: 'assets/bg_stage1.jpg?v=3',
   bg2: 'assets/bg_stage2.jpg',
   bg3: 'assets/bg_stage3.jpg?v=2',
-  bg4: 'assets/bg_stage4.jpg?v=3',
+  bg4: 'assets/bg_stage4.jpg?v=4',
   bg5: 'assets/bg_stage5.jpg',
   bg6: 'assets/bg_stage6.jpg',
   // 옆모습 와와: 대기 · 출발(앞발을 뻗으며 출발) · 달리기 · 멈춤(대기로 돌아옴). 모두 오른쪽을 보는 옆모습, 192x128 칸
@@ -2804,6 +2804,107 @@ function drawStageSelect() {
   ctx.restore();
 }
 
+
+// ---------- 26~33스테이지 밤 까마귀 불량배 공원: 까마귀들이 양아치 말투로 번갈아 떠드는 말풍선 ----------
+const CROW_CHAT = {
+  ko: [
+    ['어이, 담배 한 대만 줘봐', '야 내가 네 셔틀이냐?'],
+    ['저 강아지 뭐냐, 공 치네?', '야 냅둬, 꽤 잘 치는데?'],
+    ['오늘 밤 폭주 뛸 거냐?', '당연하지, 시동 걸어 둬!'],
+    ['어이! 공 여기로 튀기지 마라!', '크크, 저 녀석 제법인데?'],
+    ['배고프다, 붕어빵이나 먹을까', '야, 네가 쏠 거냐?'],
+    ['야, 내 리젠트 흐트러졌냐?', '아니, 오늘따라 더 삐딱한데?'],
+    ['저 보라색 오토바이 소리 죽이냐?', '당연하지, 어젯밤에 새로 갈았거든'],
+    ['슬슬 순찰 돌 시간인데?', '가자, 공원은 우리가 접수다!'],
+  ],
+  en: [
+    ['Yo, gimme a smoke.', 'Buy your own, punk!'],
+    ["What's that pup doin'?", "Leave him, he's got moves."],
+    ["Ridin' out tonight?", 'Hell yeah, rev it up!'],
+    ['Hey! Watch that ball!', 'Heh, not bad, kid.'],
+    ["I'm starvin', grab taiyaki?", "You buyin', punk?"],
+    ['My pompadour still sharp?', 'Sharp as ever, boss.'],
+    ['Hear that purple bike purr?', 'Tuned it myself last night.'],
+    ['Time to cruise the block?', "Let's roll, this park is ours!"],
+  ],
+  ja: [
+    ['コラッ！ワレ、タバコ1本くれや', 'あぁ？自分で買えやボケ！'],
+    ['あの犬、何さらしとんねん？', 'ほっとけや、結構うまいやんけ'],
+    ['今夜、単車でぶっ飛ばすで！', 'おう、気合い入れたれや！'],
+    ['コラッ！玉こっち飛ばすなや！', 'へっ、なかなかやりよるやんけ'],
+    ['腹減ったな、たい焼き食うか', 'ワレ、奢ってくれんのか？'],
+    ['ワイのリーゼント、崩れてへん？', 'いや、今日もビシッと決まっとるで'],
+    ['あの紫の単車、ええ音やなぁ', '昨夜チューンしたったんや！'],
+    ['そろそろ巡回行くか？', 'よっしゃ、この公園はワイらのもんや！'],
+  ],
+};
+// 한 마디 2.6초 → 잠깐 쉼 0.4초 → 대답 2.6초 → 교환 사이 쉼 1.0초
+const CROW_SAY = 2.6, CROW_GAP = 0.4, CROW_REST = 1.0;
+const CROW_CYCLE = CROW_SAY * 2 + CROW_GAP + CROW_REST;
+const CROW_SPEAKERS = [
+  { x: 215, y: 652 },   // 벤치 쪽 왼쪽 까마귀들 (오른쪽을 보고 있음)
+  { x: 372, y: 676 },   // 가운데 무리 오른쪽 까마귀들 (왼쪽을 보고 있음)
+];
+function crowChatState(now, n) {
+  const t = (now / 1000) % (CROW_CYCLE * n);
+  const ex = Math.floor(t / CROW_CYCLE);
+  const u = t - ex * CROW_CYCLE;
+  if (u < CROW_SAY) return { ex, side: 0, age: u };
+  if (u < CROW_SAY + CROW_GAP) return null;
+  if (u < CROW_SAY * 2 + CROW_GAP) return { ex, side: 1, age: u - CROW_SAY - CROW_GAP };
+  return null;
+}
+function drawCrowChat() {
+  if (bgThemeIndex(S.stage) !== 3) return;
+  if (!(S.mode === 'ready' || S.mode === 'play')) return;
+  const list0 = CROW_CHAT[LANG] || CROW_CHAT.ko;
+  const st = crowChatState(performance.now(), list0.length);
+  if (!st) return;
+  const list = CROW_CHAT[LANG] || CROW_CHAT.ko;
+  const text = list[st.ex % list.length][st.side];
+  const sp = CROW_SPEAKERS[st.side];
+  const pop = Math.min(1, st.age / 0.16);
+  const scale = 0.7 + 0.3 * (1 - Math.pow(1 - pop, 3));
+  ctx.save();
+  ctx.font = 'bold 21px "Noto Sans CJK KR", "Noto Sans JP", sans-serif';
+  const tw = ctx.measureText(text).width;
+  const bw = Math.min(W - 40, tw + 30), bh = 40;
+  let bx = sp.x - bw / 2;
+  bx = Math.max(WALL + 8, Math.min(W - WALL - 8 - bw, bx));
+  const by = sp.y - 14 - bh;
+  ctx.translate(sp.x, sp.y);
+  ctx.scale(scale, scale);
+  ctx.translate(-sp.x, -sp.y);
+  ctx.globalAlpha = 0.94;
+  ctx.fillStyle = '#fff8e8';
+  ctx.strokeStyle = '#1a1220';
+  ctx.lineWidth = 3;
+  rr(bx, by, bw, bh, 12);
+  ctx.fill(); ctx.stroke();
+  // 말하는 까마귀 쪽으로 내려가는 꼬리
+  const tx = Math.max(bx + 16, Math.min(bx + bw - 16, sp.x));
+  ctx.beginPath();
+  ctx.moveTo(tx - 9, by + bh - 1.5);
+  ctx.lineTo(tx + (st.side === 0 ? -4 : 4), sp.y);
+  ctx.lineTo(tx + 9, by + bh - 1.5);
+  ctx.closePath();
+  ctx.fillStyle = '#fff8e8'; ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(tx - 9, by + bh - 1);
+  ctx.lineTo(tx + (st.side === 0 ? -4 : 4), sp.y);
+  ctx.lineTo(tx + 9, by + bh - 1);
+  ctx.strokeStyle = '#1a1220'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#fff8e8';
+  ctx.fillRect(tx - 7, by + bh - 3, 14, 3);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#1e1424';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let size = 21;
+  while (ctx.measureText(text).width > bw - 22 && size > 14) { size--; ctx.font = 'bold ' + size + 'px "Noto Sans CJK KR", "Noto Sans JP", sans-serif'; }
+  ctx.fillText(text, bx + bw / 2, by + bh / 2 + 1);
+  ctx.restore();
+}
+
 function drawOverlay() {
   const blink = Math.floor(performance.now() / 450) % 2 === 0;
   if (S.mode === 'title') {
@@ -2966,6 +3067,7 @@ function render() {
   drawRocketAim();
   drawItems();
   drawDog();
+  drawCrowChat();
   drawBall();
   drawRocketFlight();
   drawParts();
