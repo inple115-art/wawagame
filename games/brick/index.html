@@ -1176,7 +1176,7 @@ function tickPowers(dt) {
 
 function loadStage(i) {
   S.stage = Math.max(0, Math.min(TOTAL_STAGES - 1, i | 0));
-  crowChatElapsed = 0;   // 까마귀 대화·연기 타이밍을 스테이지 시작 기준으로
+  crowChatElapsed = -2.0;   // 스테이지 시작 후 2초 뒤에 1번째 대사부터
   S.blocks = []; S.items = [];
   clearPowers();
   const rows = STAGES[S.stage];
@@ -2911,7 +2911,7 @@ function crowTurns(list) {
   return turns;
 }
 // 까마귀 대화는 스테이지 안에서만 흐르는 시계로 진행한다. 까마귀 공원 스테이지에 들어올 때마다 0으로 되돌려 항상 1번째 대사부터 시작한다
-let crowChatElapsed = 0;
+let crowChatElapsed = -2.0;
 function crowChatState(now, turns) {
   const n = turns.length;
   // 1~18번째는 두 마디씩 짝, 19번째는 혼자
@@ -2937,6 +2937,7 @@ function crowSpeakerPoint(side) {
 }
 function drawCrowChat() {
   if (!crowSceneOn()) return;
+  if (crowChatElapsed < 0) return;   // 시작 후 2초 동안은 말풍선 없음
   const list = CROW_CHAT[LANG] || CROW_CHAT.ko;
   const st = crowChatState(crowChatElapsed * 1000, crowTurns(list));
   if (!st) return;
