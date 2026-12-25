@@ -891,9 +891,9 @@ function drawPauseMenu() {
 
 // ---------- 타이틀 버튼 · 스테이지 선택 · 초기화 확인 ----------
 const TITLE_BTN = {
-  start:    { x: 170, y: 826, w: 380, h: 78 },
-  cont:     { x: 170, y: 818, w: 380, h: 64 },
-  reset:    { x: 170, y: 892, w: 380, h: 54 },
+  start:    { x: 170, y: 846, w: 380, h: 78 },
+  cont:     { x: 170, y: 838, w: 380, h: 64 },
+  reset:    { x: 170, y: 912, w: 380, h: 54 },
   yes:      { x: 116, y: 672, w: 230, h: 70 },
   no:       { x: 374, y: 672, w: 230, h: 70 },
 };
@@ -1884,28 +1884,29 @@ function drawOverlay() {
   const blink = Math.floor(performance.now() / 450) % 2 === 0;
   if (S.mode === 'title') {
     // 아이템 설명 4줄이 들어가도록 타이틀 카드만 아래로 늘린다
-    const p = panel(T().title, T().titleLines, '#b8531b', { py: 190, ph: 790 });
+    const p = panel(T().title, T().titleLines, '#b8531b', { py: 170, ph: 850 });
     ctx.imageSmoothingEnabled = false;
-    const items = [['normal', T().blocks[0]], ['strong', T().blocks[1]], ['steel', T().blocks[2]], ['rainbow', T().blocks[3]]];
+    // 뼈다귀 설명과 아이템 설명: 같은 두 열, 같은 아이콘 칸(74px) 가운데 정렬, 같은 아이콘-글자 간격(16px), 같은 줄 간격
+    const COL_X = [p.px + 64, p.px + 64 + 284], SLOT_W = 74, TEXT_DX = SLOT_W + 16, ROW_H = 56;
+    const BONE_Y = p.py + 344, ITEM_Y = p.py + 500;
     ctx.font = 'bold 21px "Noto Sans CJK KR", sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a3a1e';
+    const items = [['normal', T().blocks[0]], ['strong', T().blocks[1]], ['steel', T().blocks[2]], ['rainbow', T().blocks[3]]];
     items.forEach((it, i) => {
-      const col = i % 2, row = Math.floor(i / 2);
-      const x = p.px + 80 + col * 270, y = p.py + 322 + row * 62;
-      ctx.drawImage(IMG[it[0]], x, y, 74, 34);
-      ctx.textAlign = 'left'; ctx.fillText(it[1], x + 84, y + 18);
+      const x = COL_X[i % 2], y = BONE_Y + Math.floor(i / 2) * ROW_H;
+      ctx.drawImage(IMG[it[0]], x, y, SLOT_W, 34);
+      ctx.textAlign = 'left'; ctx.fillText(it[1], x + TEXT_DX, y + 17);
     });
-    // 아이템 설명: 뼈다귀 종류 아래, 버튼 위. 게임 속 캡슐 모양 그대로 2열 2행
     ctx.strokeStyle = 'rgba(138,90,46,.35)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(p.px + 50, p.py + 440); ctx.lineTo(p.px + p.pw - 50, p.py + 440); ctx.stroke();
+    const divY = p.py + 466;
+    ctx.beginPath(); ctx.moveTo(p.px + 50, divY); ctx.lineTo(p.px + p.pw - 50, divY); ctx.stroke();
     const legend = [['triple', T().legendTriple], ['plus', T().legendPlus], ['big', T().legendBig], ['splash', T().legendSplash]];
     legend.forEach((it, i) => {
-      const col = i % 2, row = Math.floor(i / 2);
-      const x = p.px + 80 + col * 270, y = p.py + 482 + row * 58;
-      ctx.save(); ctx.translate(x + 37, y + 17); drawItemCapsule(it[0]); ctx.restore();
+      const x = COL_X[i % 2], y = ITEM_Y + Math.floor(i / 2) * ROW_H;
+      ctx.save(); ctx.translate(x + SLOT_W / 2, y + 17); drawItemCapsule(it[0]); ctx.restore();
       ctx.font = 'bold 21px "Noto Sans CJK KR", sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a3a1e';
       ctx.textAlign = 'left';
-      fitText(it[1], 176, 21, 14);
-      ctx.fillText(it[1], x + 84, y + 18);
+      fitText(it[1], 180, 21, 14);
+      ctx.fillText(it[1], x + TEXT_DX, y + 17);
     });
     drawTitleButtons(blink);
     drawVersion();
