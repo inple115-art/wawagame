@@ -1479,7 +1479,13 @@
     if (G.bookOpen) return;
 
     if (G.mode === 'title') {
-      if (inRect(x, y, TITLE_START_BTN)) { SFX.btn(); newGame(); return; }
+      if (inRect(x, y, TITLE_START_BTN)) {
+        SFX.btn();
+        // First-ever start: show the How-to-Play booklet before dealing
+        if (!bookletSeen()) openBooklet('firstStart');
+        else newGame();
+        return;
+      }
       if (inRect(x, y, TITLE_BOOK_BTN)) { openBooklet('title'); return; }
       if (inRect(x, y, TITLE_LIST_BTN)) { exitToHub(); return; }
       return;
@@ -2399,7 +2405,15 @@
   const bkEl = {};
   let bkSpread = 0;       // 0 => pages 1-2, 1 => pages 3-4
   let bkTurning = false;
-  let bkFrom = 'title';   // 'title' | 'play' | 'pause'
+  let bkFrom = 'title';   // 'title' | 'play' | 'pause' | 'firstStart'
+  const BOOKLET_SEEN_KEY = 'wawa_solitaire_booklet_seen';
+  function bookletSeen() {
+    try { return localStorage.getItem(BOOKLET_SEEN_KEY) === '1'; } catch { return false; }
+  }
+  function markBookletSeen() {
+    try { localStorage.setItem(BOOKLET_SEEN_KEY, '1'); } catch {}
+  }
+  const bkStartsGame = () => bkFrom === 'title' || bkFrom === 'firstStart';
   let bkFrozenAt = 0;
 
   function buildBooklet() {
@@ -2437,7 +2451,7 @@
     bkEl.bkCurlPrev.addEventListener('click', () => bookTurn(-1));
     bkEl.bkCurlNext.addEventListener('click', () => bookTurn(1));
     bkEl.bkX.addEventListener('click', () => closeBooklet(false));
-    bkEl.bkStart.addEventListener('click', () => closeBooklet(bkFrom === 'title'));
+    bkEl.bkStart.addEventListener('click', () => closeBooklet(bkStartsGame()));
 
     let sx = 0, sy = 0, st = 0, tracking = false;
     const book = bkEl.bkBook;
@@ -2492,8 +2506,8 @@
     const startBtn = bkEl.bkStart;
     if (bkSpread === 1) {
       startBtn.style.display = '';
-      startBtn.textContent = bkFrom === 'title' ? b.start : b.close;
-      startBtn.classList.toggle('soft', bkFrom !== 'title');
+      startBtn.textContent = bkStartsGame() ? b.start : b.close;
+      startBtn.classList.toggle('soft', !bkStartsGame());
     } else {
       startBtn.style.display = 'none';
     }
@@ -2565,7 +2579,16 @@
       bkFrozenAt = 0;
     }
     SFX.btn();
-    if (startGame && G.mode === 'title') newGame();
+    if (bkFrom === 'firstStart') {
+      // Opened by the first Start click: any close (start button, X, Esc) begins the game
+      markBookletSeen();
+      if (G.mode === 'title') newGame();
+      return;
+    }
+    if (startGame && G.mode === 'title') {
+      markBookletSeen();
+      newGame();
+    }
   }
 
   window.addEventListener('keydown', e => {
