@@ -187,16 +187,17 @@ const I18N = {
     buy: '강화',
     maxLv: '최고 레벨',
     vipTag: 'VIP',
-    wrongOrder: '주문이 달라요! 하트 -1',
-    custLeft: '손님이 떠났어요! 하트 -1',
+    wrongOrder: '주문이 달라요! -3초',
+    timePenalty: '-3초',
+    custLeft: '손님이 떠났어요! -3초',
     noCust: '기다리는 손님이 없어요!',
     goalReached: '목표 달성! 끝까지 벌어봐요!',
     tip: '손님 말풍선의 완성된 버거 모양대로 쌓아 건네주세요!',
-    upNames: ['프리미엄 재료', '친절한 서비스', '튼튼한 마음', '세트 보너스'],
+    upNames: ['프리미엄 재료', '친절한 서비스', '피버·콤보 부스터', '세트 보너스'],
     upDesc: [
       '모든 버거·세트 가격 +10%',
       '손님 대기 인내심 +12%',
-      '스테이지 시작 하트 +1 (최대 5)',
+      '콤보 배율 증가 +20% · 피버 보너스/지속시간 강화',
       '세트·VIP 보너스 +10%'
     ],
     ing: {
@@ -280,7 +281,7 @@ const I18N = {
       { title: '1. 말풍선 버거 모양 확인!', body: '맨 앞(NEXT) 손님의 말풍선을 보세요!\n완성된 버거 모양 그대로 속재료와\n음료·사이드디쉬 세트를 한눈에 확인할 수 있어요.' },
       { title: '2. 아래빵부터 차례대로 쌓기', body: '아래 재료 버튼을 눌러 접시 위에 버거를 쌓아요.\n맨 아래는 아래빵, 맨 위는 윗빵!\n실수했으면 [하나 빼기]나 [버리기]를 누르세요.' },
       { title: '3. 음료·사이드디쉬 세트 챙기기', body: '말풍선에 음료가 보이면 와와 아래 음료 머신에서,\n감자튀김·치킨너겟이 보이면 아래 재료판에서 눌러 담으세요!\n세트 주문은 +15%, 버거+사이드+음료 풀 콤보는 보너스가 더 커요!' },
-      { title: '4. 말풍선을 눌러 건네주기!', body: '완성한 버거를 들고 손님의 말풍선을 눌러 건네주세요!\n연속 성공하면 콤보와 피버 타임 발동!\n틀리거나 손님이 떠나면 하트가 줄어드니 주의!' }
+      { title: '4. 말풍선을 눌러 건네주기!', body: '완성한 버거를 들고 손님의 말풍선을 눌러 건네주세요!\n연속 성공하면 콤보와 피버 타임 발동!\n틀리거나 손님이 떠나면 남은 시간이 3초 줄어드니 주의!' }
     ]
   },
   en: {
@@ -340,16 +341,17 @@ const I18N = {
     buy: 'Upgrade',
     maxLv: 'MAX',
     vipTag: 'VIP',
-    wrongOrder: 'Wrong order! Heart -1',
-    custLeft: 'Customer left! Heart -1',
+    wrongOrder: 'Wrong order! -3s',
+    timePenalty: '-3s',
+    custLeft: 'Customer left! -3s',
     noCust: 'No waiting customer!',
     goalReached: 'Goal reached! Keep earning!',
     tip: "Match the completed burger in the customer's speech bubble!",
-    upNames: ['Premium Goods', 'Friendly Smile', 'Extra Hearts', 'Set Bonus'],
+    upNames: ['Premium Goods', 'Friendly Smile', 'Fever & Combo', 'Set Bonus'],
     upDesc: [
       'All burger & set prices +10%',
       'Customer patience +12%',
-      'Starting hearts +1 (max 5)',
+      'Combo growth +20% · Stronger & longer Fever',
       'Set & VIP bonus +10%'
     ],
     ing: {
@@ -433,7 +435,7 @@ const I18N = {
       { title: '1. Check the Speech Bubble!', body: "Look at the front (NEXT) customer's bubble!\nIt shows the exact completed burger\nand any drink or side dish they want." },
       { title: '2. Stack Bottom Bun to Top Bun', body: 'Tap ingredient buttons below to build the burger.\nStart with Bottom Bun and finish with Top Bun!\nUse [Undo] or [Trash] if you make a slip.' },
       { title: '3. Add Drinks & Side Dishes for Sets', body: 'If a drink appears in the speech bubble, tap it on the drink machine under Wawa!\nIf Fries or Chicken Nuggets appear, tap them on the ingredient tray!\nSet orders pay +15%, and a full combo (burger + side + drink) pays even more!' },
-      { title: '4. Tap a Speech Bubble to Serve!', body: 'Tap a customer\'s speech bubble to hand them your burger!\nChain perfect orders for Combos & Fever Time!\nWatch your hearts — mistakes cost 1 heart.' }
+      { title: '4. Tap a Speech Bubble to Serve!', body: 'Tap a customer\'s speech bubble to hand them your burger!\nChain perfect orders for Combos & Fever Time!\nWatch the clock — mistakes and customers leaving cost 3 seconds.' }
     ]
   },
   ja: {
@@ -493,16 +495,17 @@ const I18N = {
     buy: '強化',
     maxLv: '最大',
     vipTag: 'VIP',
-    wrongOrder: '注文が違います！ ハート -1',
-    custLeft: 'お客さんが帰った！ ハート -1',
+    wrongOrder: '注文が違うよ！ -3秒',
+    timePenalty: '-3秒',
+    custLeft: 'お客さんが帰ったよ！ -3秒',
     noCust: '待っているお客さんがいません！',
     goalReached: '目標達成！時間まで稼ごう！',
     tip: '吹き出しの完成バーガーそのままに積んで渡そう！',
-    upNames: ['高級食材', 'スマイル接客', 'タフな心', 'セット強化'],
+    upNames: ['高級食材', 'スマイル接客', 'フィーバー強化', 'セット強化'],
     upDesc: [
       '全バーガー・セット価格 +10%',
       'お客さんの待ち時間 +12%',
-      '開始ハート +1 (最大5)',
+      'コンボ倍率UP +20%・フィーバー効果＆時間延長',
       'セット・VIPボーナス +10%'
     ],
     ing: {
@@ -586,7 +589,7 @@ const I18N = {
       { title: '1. 吹き出しの完成バーガーを確認！', body: '先頭(NEXT)のお客さんの吹き出しを見よう！\n完成したハンバーガーの形と\nドリンク・サイドメニューのセットが一目でわかります。' },
       { title: '2. 下バンズから順に積もう', body: '下の具材ボタンをタップしてお皿に積みます。\n一番下は下バンズ、一番上は上バンズ！\n間違えたら[1つ戻す]か[すてる]を使ってね。' },
       { title: '3. ドリンク・サイドメニューもセットで', body: '吹き出しにドリンクがあればワワの下のドリンクマシンで、\nポテト・チキンナゲットがあれば下の具材トレイでタップして添えよう！\nセット注文は +15%、バーガー＋サイド＋ドリンクのフルコンボはさらに大きなボーナス！' },
-      { title: '4. 吹き出しをタップして渡そう！', body: 'できたバーガーを持って、お客さんの吹き出しをタップして渡そう！\n連続成功でコンボ＆フィーバー発動！\nミスや帰還でハートが減るので気をつけて！' }
+      { title: '4. 吹き出しをタップして渡そう！', body: 'できたバーガーを持って、お客さんの吹き出しをタップして渡そう！\n連続成功でコンボ＆フィーバー発動！\nミスやお客さんが帰ると、のこり時間が3秒減るので気をつけて！' }
     ]
   }
 };
@@ -687,7 +690,7 @@ function loadSave() {
       // 2026-12-25: all money scaled to 1/10; convert coins saved at the old scale once
       coins: typeof raw.coins === 'number' ? (raw.moneyScale === 10 ? raw.coins : Math.round(raw.coins / 10)) : 0,
       moneyScale: 10,
-      up: Array.isArray(raw.up) && raw.up.length === 4 ? raw.up : [0, 0, 0, 0],
+      up: Array.isArray(raw.up) && raw.up.length === 4 ? raw.up.map(v => Math.max(0, Math.min(5, Math.floor(Number(v) || 0)))) : [0, 0, 0, 0],
       muted: !!raw.muted
     };
   } catch {
@@ -891,8 +894,7 @@ const S = {
   time: stageTime(1),
   maxTime: stageTime(1),
   money: 0,
-  hearts: 3,
-  maxHearts: 3,
+  timeFlashT: 0,
   goalShown: false,
   streak: 0,
   maxStreak: 0,
@@ -924,10 +926,22 @@ const S = {
   dev: { open: false, from: 'title' }
 };
 
+// Upgrade #3 Fever & Combo Booster (Lv.0..5): combo bonus grows +20% per level,
+// Fever payout bonus +0.1x per level, Fever duration +1s per level.
+function boosterLv() { return Math.max(0, Math.min(5, Math.floor(save.up[2] || 0))); }
 function comboMult() {
-  if (S.streak >= 5) return 1.5;
-  if (S.streak >= 3) return 1.25;
+  const boost = 1 + 0.20 * boosterLv();
+  if (S.streak >= 5) return 1 + 0.5 * boost;
+  if (S.streak >= 3) return 1 + 0.25 * boost;
   return 1.0;
+}
+function feverMult() { return 1.5 + 0.1 * boosterLv(); }
+function feverDuration() { return 10 + 1.0 * boosterLv(); }
+// Mistake penalty: wrong order or a customer leaving costs 3 seconds of stage time.
+function applyTimePenalty() {
+  S.time = Math.max(0, S.time - 3);
+  S.timeFlashT = 0.8;
+  floatText(T().timePenalty, 384, 112, '#ff4d4f', 30);
 }
 // Diminishing returns past Lv.3 so maxed upgrades help without trivializing late stages
 const UP_PRICE_BONUS = [0, 0.10, 0.20, 0.30, 0.33, 0.35];
@@ -1366,8 +1380,7 @@ function beginStage(st) {
   S.time = S.maxTime;
   resetHurry(true);
   S.money = 0;
-  S.maxHearts = Math.min(5, 3 + save.up[2]);
-  S.hearts = S.maxHearts;
+  S.timeFlashT = 0;
   S.goalShown = false;
   S.streak = 0;
   S.maxStreak = 0;
@@ -1415,11 +1428,9 @@ function endStage(reason) {
   }
   const goal = STAGES[S.stage - 1].goal;
   let stars = 0;
-  if (reason !== 'hearts') {
-    if (S.money >= goal * 1.45) stars = 3;
-    else if (S.money >= goal * 1.2) stars = 2;
-    else if (S.money >= goal) stars = 1;
-  }
+  if (S.money >= goal * 1.45) stars = 3;
+  else if (S.money >= goal * 1.2) stars = 2;
+  else if (S.money >= goal) stars = 1;
   const cleared = stars > 0;
   const coinsEarned = Math.round(S.money * (cleared ? 0.12 : 0.04)) + stars * 30;
   save.coins += coinsEarned;
@@ -1534,12 +1545,12 @@ function serveCustomer(c) {
 
   if (!ok) {
     S.streak = 0;
-    S.hearts = Math.max(0, S.hearts - 1);
     c.state = 'angry'; c.stateT = 0;
     sfx.wrong();
     burst(c.x, 380, '#ff595e', 14);
     floatText(T().wrongOrder, W / 2, 490, '#ff6b6b', 29);
-    if (S.hearts <= 0) endStage('hearts');
+    applyTimePenalty();
+    if (S.time <= 0 && S.screen === 'play') endStage('time');
     return;
   }
 
@@ -1548,15 +1559,15 @@ function serveCustomer(c) {
   S.served++;
   S.fever = Math.min(100, S.fever + 20);
   if (S.fever >= 100 && S.feverT <= 0) {
-    S.fever = 0; S.feverT = 10;
+    S.fever = 0; S.feverT = feverDuration();
     sfx.fever();
-    S.banner = { text: '🔥 ' + T().feverWord + ' x1.5 🔥', t: 2.2, col: '#ffd43b' };
+    S.banner = { text: '🔥 ' + T().feverWord + ' x' + feverMult().toFixed(1) + ' 🔥', t: 2.2, col: '#ffd43b' };
   }
 
   let pay = c.ord.price * priceMult() * comboMult();
   let vipSpd = 1;
   if (c.vip) { vipSpd = vipSpeedMult(c); pay *= 1.5 * setVipMult() * vipSpd; }
-  if (S.feverT > 0) pay *= 1.5;
+  if (S.feverT > 0) pay *= feverMult();
   pay = Math.round(pay);
   S.money += pay;
 
@@ -1612,8 +1623,15 @@ function syncHurry() {
 }
 function hurryLive() { return !!(S.hurryMode && S.screen === 'play' && !S.paused); }
 function drawHurryTimerText(label, cx) {
+  if (S.timeFlashT > 0 && S.screen === 'play') {
+    const fa = Math.min(1, S.timeFlashT / 0.5);
+    ctx.save();
+    rr(276, 8, 216, 42, 12);
+    ctx.fillStyle = 'rgba(220,30,30,' + (0.55 * fa).toFixed(3) + ')'; ctx.fill();
+    ctx.restore();
+  }
   if (!hurryLive()) {
-    txt(label, cx, 30, 27, S.time <= 20 ? '#ff6b6b' : '#fff', 'center', 'middle', '#120905', 4);
+    txt(label, cx, 30, 27, (S.time <= 20 || S.timeFlashT > 0) ? '#ff6b6b' : '#fff', 'center', 'middle', '#120905', 4);
     return;
   }
   const final5 = S.time <= 5;
@@ -1687,6 +1705,7 @@ function update(dt) {
   S.time = Math.max(0, S.time - dt);
   if (S.time <= 0) { endStage('time'); return; }
   if (S.feverT > 0) S.feverT = Math.max(0, S.feverT - dt);
+  if (S.timeFlashT > 0) S.timeFlashT = Math.max(0, S.timeFlashT - dt);
   if (S.banner.t > 0) S.banner.t = Math.max(0, S.banner.t - dt);
   if (S.wawaPoseT > 0) { S.wawaPoseT -= dt; if (S.wawaPoseT <= 0) S.wawaPose = 0; }
   if (S.platePop > 0) S.platePop = Math.max(0, S.platePop - dt);
@@ -1708,10 +1727,10 @@ function update(dt) {
       if (c.left <= 0) {
         c.state = 'leave'; c.stateT = 0;
         S.streak = 0;
-        S.hearts = Math.max(0, S.hearts - 1);
         sfx.wrong();
         floatText(T().custLeft, c.x, 260, '#ff6b6b', 25);
-        if (S.hearts <= 0) { endStage('hearts'); return; }
+        applyTimePenalty();
+        if (S.time <= 0) { endStage('time'); return; }
       }
     } else {
       c.stateT += dt;
@@ -2613,13 +2632,13 @@ function drawPlay() {
   const mm = Math.floor(S.time / 60), ss = Math.floor(S.time % 60);
   drawHurryTimerText(T().timeWord + ' ' + mm + ':' + String(ss).padStart(2, '0'), 384);
   rr(286, 56, 196, 14, 7); ctx.fillStyle = '#120905'; ctx.fill();
-  const fp = S.feverT > 0 ? (S.feverT / 10) : (S.fever / 100);
+  const fp = S.feverT > 0 ? (S.feverT / feverDuration()) : (S.fever / 100);
   rr(286, 56, Math.max(0, 196 * fp), 14, 7);
   ctx.fillStyle = S.feverT > 0 ? '#ffd43b' : '#ff922b'; ctx.fill();
 
-  // Hearts & Combo
-  txt('❤️'.repeat(S.hearts) + '🖤'.repeat(Math.max(0, S.maxHearts - S.hearts)), 568, 30, 22, '#ff6b6b');
-  txt(T().comboWord + ' x' + comboMult().toFixed(2), 568, 66, 19, S.streak >= 3 ? '#ffe066' : '#ffd8a8');
+  // Combo (right side of the top bar, vertically centered)
+  txt(T().comboWord, 568, 32, 18, '#ffd8a8');
+  txt('x' + comboMult().toFixed(2), 568, 62, 26, S.streak >= 3 ? '#ffe066' : '#fff', 'center', 'middle', '#120905', 4);
 
   // Menu button
   rr(MENU_BTN.x, MENU_BTN.y, MENU_BTN.w, MENU_BTN.h, 12);
@@ -2851,7 +2870,6 @@ function finishInteractiveTutorial(skipped = false) {
   const cfg = STAGES[st - 1];
   S.time = S.maxTime;
   S.money = 0;
-  S.hearts = S.maxHearts;
   S.goalShown = false;
   S.streak = 0; S.maxStreak = 0; S.served = 0;
   S.fever = 0; S.feverT = 0;
@@ -3480,7 +3498,7 @@ function drawStages() {
 
 function shopAffordable() {
   for (let i = 0; i < 4; i++) {
-    const lv = save.up[i], maxLv = i === 2 ? 2 : UP_COSTS.length;
+    const lv = save.up[i], maxLv = UP_COSTS.length;
     if (lv < maxLv && save.coins >= UP_COSTS[lv]) return true;
   }
   return false;
@@ -3500,7 +3518,7 @@ function drawShop() {
   }
   for (let i = 0; i < 4; i++) {
     const y = 196 + i * 210;
-    const lv = save.up[i], maxLv = i === 2 ? 2 : UP_COSTS.length;
+    const lv = save.up[i], maxLv = UP_COSTS.length;
     const maxed = lv >= maxLv, cost = maxed ? 0 : UP_COSTS[lv];
     const canBuy = !maxed && save.coins >= cost;
     rr(40, y, W - 80, 184, 20);
@@ -3654,7 +3672,7 @@ function onTap(x, y) {
   if (S.screen === 'shop') {
     if (hit({ x: 160, y: 1120, w: 400, h: 76 }, x, y)) { sfx.click(); S.screen = S.shopFrom === 'result' ? 'result' : 'title'; S.shopFrom = null; return; }
     for (let i = 0; i < 4; i++) {
-      const y0 = 196 + i * 210, maxLv = i === 2 ? 2 : UP_COSTS.length;
+      const y0 = 196 + i * 210, maxLv = UP_COSTS.length;
       if (hit({ x: W - 228, y: y0 + 52, w: 162, h: 80 }, x, y)) {
         const lv = save.up[i];
         if (lv < maxLv && save.coins >= UP_COSTS[lv]) { save.coins -= UP_COSTS[lv]; save.up[i]++; writeSave(); playCoinSpend(); }
