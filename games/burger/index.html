@@ -501,7 +501,7 @@ function makeOrder(st) {
   VEGS.forEach(k => { if (unl.has(k)) pool.push(k); });
   SAUCES.forEach(k => { if (unl.has(k)) pool.push(k); });
   if (st >= 6 && Math.random() < 0.35 && fill < wantFill) {
-    add(pats[Math.floor(Math.random() * pats.length)], 1);
+    add(pat, 1); // double patty: same kind as the main patty only
     fill++;
   }
   let guard = 0;
@@ -646,7 +646,10 @@ function burst(x, y, col, n = 10) {
 function addIngredient(k) {
   if (!unlockedAt(S.stage).has(k)) { sfx.blocked(); return; }
   if (S.stack.length >= 12) { sfx.blocked(); return; }
-  S.stack.push(k);
+  // Once the top bun is on, any filling or sauce goes INSIDE: directly under the top bun.
+  const topIdx = S.stack.lastIndexOf('top');
+  if (k !== 'top' && topIdx !== -1) S.stack.splice(topIdx, 0, k);
+  else S.stack.push(k);
   if (SAUCES.includes(k)) {
     S.sauceAnim[k] = 0.4;
     S.sauceDrops.push({ k, t: 0, life: 0.42 });
@@ -655,7 +658,19 @@ function addIngredient(k) {
   S.wawaPose = (PATTIES.includes(k)) ? 1 : 2;
   S.wawaPoseT = 0.45;
   sfx.stack();
-  burst(210, 680 - S.stack.length * 14, ING[k].col, 7);
+  burst(210, stackLayerY(k), ING[k].col, 7);
+}
+// Screen Y of the topmost occurrence of ingredient k on the plate stack (plate base at y=738)
+function stackLayerY(k) {
+  let y = 738;
+  const stepScale = 210 / 170;
+  let found = null;
+  for (const it of S.stack) {
+    const h = ING[it].h * stepScale;
+    if (it === k) found = y - h * 0.46;
+    y -= h * (it === 'top' ? 0.85 : 0.76);
+  }
+  return found == null ? 680 - S.stack.length * 14 : found;
 }
 function toggleFries() {
   if (!friesUnlocked()) { sfx.blocked(); return; }
@@ -1235,7 +1250,7 @@ function drawSauceDrops() {
     const r = sauceBottleRect(i);
     const u = d.t / d.life;
     const sx = r.x + r.w / 2 - 14, sy = r.y + 4;
-    const ex = 214, ey = 640 - Math.min(6, S.stack.length) * 12;
+    const ex = 206, ey = stackLayerY(d.k) - 4; // land on the sauce layer inside the burger
     const col = SAUCE_STYLE[d.k].body;
     for (let j = 0; j < 5; j++) {
       const q = Math.max(0, Math.min(1, u * 1.3 - j * 0.08));
