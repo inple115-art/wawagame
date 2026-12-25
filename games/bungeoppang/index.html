@@ -127,6 +127,16 @@ const I18N = {
       step4: '손님이 왔어요!\n말풍선을 클릭해 붕어빵을 판매하세요!',
       step5Title: '손님 주문 확인 방법!',
       step5Body: '말풍선에는 손님이 원하는 붕어빵의 개수와\n종류(팥·슈크림 등)가 표시돼요.\n트레이에 만들어 둔 붕어빵과 맞춰서\n말풍선을 눌러 판매해 보세요!',
+      step6Title: '동시 굽기 & 트레이 주의!',
+      step6Body: '한 번에 여러 개를 동시에 구울 수도 있어요!\n다만 트레이(10칸)가 가득 차면 굽고 있는\n붕어빵을 더 넣지 못해 계속 구워져 타 버려요.\n한 번에 굽는 양을 너무 많지 않게\n잘 조율해서 넣어 주세요!',
+      cStep1: '먼저 팥을 선택해 주세요!',
+      cStep2: '1번 틀을 클릭해\n팥 반죽을 넣어 주세요!',
+      cStep3: '이제 슈크림을 선택해 주세요!',
+      cStep4: '2번 틀을 클릭해\n슈크림 반죽을 넣어 주세요!',
+      cStep5: '다 익었어요! 1번·2번 틀을 클릭해\n팥 1개와 슈크림 1개를 트레이로 옮기세요!',
+      cStep6: '팥 1개 + 슈크림 1개 주문이에요!\n말풍선을 클릭해 한 번에 판매하세요!',
+      cStep7Title: '혼합 주문 완료!',
+      cStep7Body: '잘했어요! 팥과 슈크림을 함께 요구하는\n손님이 오면 마찬가지로 트레이에 두 종류를\n준비해 한 번에 주면 돼요!',
       touch: 'TOUCH'
     }
   },
@@ -225,6 +235,16 @@ const I18N = {
       step4: 'A customer arrived!\nClick the speech bubble to sell!',
       step5Title: 'How to Read Customer Orders!',
       step5Body: 'The speech bubble shows how many bungeoppang\nand which flavor (Red Bean, Custard, etc.) they want.\nMatch it with the bungeoppang in your tray\nand tap the speech bubble to serve!',
+      step6Title: 'Multi-Bake & 10-Slot Tray Tip!',
+      step6Body: "You can bake several at once!\nHowever, if the 10-slot tray fills up,\nyou won't be able to take baking fish off the grill\nand they'll keep cooking until they burn—\nso pace how many you bake at a time!",
+      cStep1: 'First, select Red Bean!',
+      cStep2: 'Click Mold #1 to pour\nRed Bean batter!',
+      cStep3: 'Now, select Choux Cream!',
+      cStep4: 'Click Mold #2 to pour\nChoux Cream batter!',
+      cStep5: 'Both are ready! Click Mold #1 & #2\nto move 1 Red Bean & 1 Choux Cream to the tray!',
+      cStep6: 'Mixed order: 1 Red Bean + 1 Choux Cream!\nClick the speech bubble to serve both together!',
+      cStep7Title: 'Mixed Order Complete!',
+      cStep7Body: 'Great job! When a customer orders both\nred bean and choux cream, just have both ready\non the tray and tap to serve them together!',
       touch: 'TOUCH'
     }
   },
@@ -323,6 +343,16 @@ const I18N = {
       step4: 'お客さんが来ました！\n吹き出しをクリックして販売しましょう！',
       step5Title: 'お客さんの注文の見方！',
       step5Body: '吹き出しには必要なたい焼きの個数と\n種類（あんこ・カスタードなど）が表示されます。\nトレイのたい焼きと合わせて\n吹き出しをタップして販売しましょう！',
+      step6Title: '同時焼き＆トレー満杯に注意！',
+      step6Body: '一度に複数焼くこともできます！\nただしトレー(10個)がいっぱいになると\n焼き中のたい焼きを移せず焦げてしまうので、\n一度に焼く数をうまく調整してください！',
+      cStep1: 'まずあんこを選んでください！',
+      cStep2: '1番の型をクリックして\nあんこ生地を入れてください！',
+      cStep3: '次はカスタードを選んでください！',
+      cStep4: '2番の型をクリックして\nカスタード生地を入れてください！',
+      cStep5: '焼き上がり！1番・2番の型をクリックして\nあんこ1個とカスタード1個をトレーへ移そう！',
+      cStep6: 'あんこ1個＋カスタード1個の注文です！\n吹き出しをクリックして一緒に販売しましょう！',
+      cStep7Title: 'ミックス注文クリア！',
+      cStep7Body: 'お見事！あんことカスタードを両方注文する\nお客さんが来たら、同じように2種類そろえて\n一度に渡せばOKです！',
       touch: 'TOUCH'
     }
   }
@@ -400,7 +430,7 @@ const IMG = { title: new Image(), wawa: new Image(), bg: new Image(), cust: new 
 IMG.title.src = 'assets/title_bungeoppang.jpg';
 IMG.wawa.src  = 'assets/wawa_bungeo_sheet.png';
 IMG.bg.src    = 'assets/bg_bungeo_night.jpg';
-IMG.cust.src  = 'assets/customers_winter.png';
+IMG.cust.src  = 'assets/customers_winter.png?v=8';
 IMG.fish.src  = 'assets/bungeo_pixel_sheet.png';
 const WAWA_FW = 320, WAWA_FH = 320;
 const CUST_FW = 240, CUST_FH = 260;
@@ -597,7 +627,7 @@ const S = {
   t: 0,
   result: null,
   tut: { open: false, step: 0, returnTo: 'title', startAfter: false },
-  s1Tut: { active: false, phase: null, waitAnim: 0 },
+  s1Tut: { active: false, mode: null, phase: null, waitAnim: 0 },
   resetAsk: false
 };
 
@@ -637,8 +667,16 @@ function spawnCustomer() {
   const total = 1 + Math.floor(Math.random() * cfg.maxQty);
   let red = 0, cus = 0;
   if (custardUnlocked()) {
-    for (let k = 0; k < total; k++) {
-      if (Math.random() < 0.48) cus++; else red++;
+    if (total === 1) {
+      if (Math.random() < 0.5) cus = 1; else red = 1;
+    } else {
+      const mixedRate = Math.min(0.75, 0.42 + (S.stage - 4) * 0.03);
+      if (Math.random() < mixedRate) {
+        red = 1 + Math.floor(Math.random() * (total - 1));
+        cus = total - red;
+      } else {
+        if (Math.random() < 0.5) cus = total; else red = total;
+      }
     }
   } else {
     red = total;
@@ -675,14 +713,14 @@ function closeTutorial() {
   }
 }
 
-function spawnTutorialCustomer() {
+function spawnTutorialCustomer(red = 1, cus = 0) {
   const cfg = STAGES[S.stage - 1];
   const maxP = cfg.patience * patienceMult();
   S.customers[0] = {
     id: S.nextCid++,
     slot: 0, x: slotX(0),
     spriteIdx: 0,
-    vip: false, red: 1, cus: 0,
+    vip: false, red, cus,
     max: maxP, left: maxP,
     state: 'wait', stateT: 0,
     xFlash: 0,
@@ -691,19 +729,30 @@ function spawnTutorialCustomer() {
 }
 
 function startStage1Tutorial() {
-  S.s1Tut = { active: true, phase: 'pour', waitAnim: 0 };
+  S.s1Tut = { active: true, mode: 'stage1', phase: 'pour', waitAnim: 0 };
   S.filling = 'red';
   S.customers = new Array(MAX_CUST).fill(null);
   S.banner = { text: '', t: 0, color: '#ffe082' };
 }
 
+function startStage4Tutorial() {
+  S.s1Tut = { active: true, mode: 'stage4', phase: 'c_pick_red', waitAnim: 0 };
+  S.filling = 'red';
+  S.customers = new Array(MAX_CUST).fill(null);
+  S.banner = { text: '', t: 0, color: '#ffd43b' };
+}
+
 function finishStage1Tutorial() {
+  const wasStage4 = S.s1Tut.mode === 'stage4';
   S.s1Tut.active = false;
+  S.s1Tut.mode = null;
   S.s1Tut.phase = null;
   S.s1Tut.waitAnim = 0;
   markTutorialSeen();
   S.spawnTimer = 1.0;
-  S.banner = { text: T().stageWord + ' 1 — ' + T().goalWord, coin: STAGES[0].goal, t: 2.2, color: '#ffe082' };
+  S.banner = wasStage4
+    ? { text: T().custardUnlockBanner, t: 2.8, color: '#ffd43b' }
+    : { text: T().stageWord + ' ' + S.stage + ' — ' + T().goalWord, coin: STAGES[S.stage - 1].goal, t: 2.2, color: '#ffe082' };
 }
 
 function startStage(st, skipTutCheck = false) {
@@ -715,6 +764,8 @@ function startStage(st, skipTutCheck = false) {
   initStageState();
   if (S.stage === 1) {
     startStage1Tutorial();
+  } else if (S.stage === 4) {
+    startStage4Tutorial();
   }
 }
 
@@ -740,7 +791,7 @@ function initStageState() {
   S.flies = [];
   S.wawaPose = 0;
   S.wawaPoseT = 0;
-  S.s1Tut = { active: false, phase: null, waitAnim: 0 };
+  S.s1Tut = { active: false, mode: null, phase: null, waitAnim: 0 };
   S.banner = S.stage === 4
     ? { text: T().custardUnlockBanner, t: 3.2, color: '#ffd43b' }
     : { text: T().stageWord + ' ' + S.stage + ' — ' + T().goalWord, coin: STAGES[S.stage - 1].goal, t: 2.4, color: '#ffe082' };
@@ -967,6 +1018,27 @@ function update(dt) {
           playTone(987, 0.08, 'sine', 0.08);
           S.s1Tut.phase = 'golden_grab';
         }
+      }
+    } else if (S.s1Tut.phase === 'c_cooking') {
+      const spd = cookSpeedMult();
+      let bothReady = true;
+      for (const idx of [0, 1]) {
+        const m = S.molds[idx];
+        if (!m || !m.active) { bothReady = false; continue; }
+        if (m.popped > 0) m.popped = Math.max(0, m.popped - dt);
+        if (m.t < T_GOOD) {
+          m.t = Math.min(T_GOOD, m.t + dt * spd);
+          if (m.t >= T_GOOD) {
+            m.sparkle = true;
+            m.goldenLeft = GOLDEN_WINDOW;
+            playTone(987, 0.08, 'sine', 0.08);
+          } else {
+            bothReady = false;
+          }
+        }
+      }
+      if (bothReady) {
+        S.s1Tut.phase = 'c_take_both';
       }
     }
     for (let i = S.fx.length - 1; i >= 0; i--) {
@@ -1377,7 +1449,10 @@ function drawCustomer(c) {
   // Draw pixel-art winter animal customer sprite
   const dw = 152, dh = 165;
   if (IMG.cust.complete && IMG.cust.naturalWidth) {
-    ctx.drawImage(IMG.cust, c.spriteIdx * CUST_FW, 0, CUST_FW, CUST_FH, cx - dw / 2, baseY - dh, dw, dh);
+    const maxFrames = Math.max(1, Math.floor(IMG.cust.naturalWidth / CUST_FW));
+    const fIdx = (c.spriteIdx >= 0 && c.spriteIdx < maxFrames) ? c.spriteIdx : (Math.abs(c.spriteIdx || 0) % maxFrames);
+    const sh = Math.min(CUST_FH, IMG.cust.naturalHeight);
+    ctx.drawImage(IMG.cust, fIdx * CUST_FW, 0, CUST_FW, sh, cx - dw / 2, baseY - dh, dw, dh);
   }
 
   // Mood / Expression Emotes
@@ -1448,8 +1523,10 @@ function drawCustomer(c) {
     rows.forEach((row, idx) => {
       const ry = startY + idx * 42;
       drawFish(bx + 28, ry, 42, 27, row.type, 'good', false);
-      const fsz = LANG === 'ko' ? 18 : (LANG === 'ja' ? 14 : 15);
-      txt(row.label + ' ×' + row.n, bx + 54, ry + 1, fsz, row.col, 'left');
+      const lblTxt = row.label + ' ×' + row.n;
+      let fsz = LANG === 'ko' ? 18 : (LANG === 'ja' ? 14 : 15);
+      while (fsz > 11 && textW(lblTxt, fsz) > 98) fsz--;
+      txt(lblTxt, bx + 54, ry + 1, fsz, row.col, 'left');
     });
 
     // Red X flash on short stock
@@ -1895,7 +1972,9 @@ function drawSpotlightDim(rect, alpha = 0.62) {
 function drawPixelArrow(cx, cy, dir) {
   const bob = Math.sin(S.t * 8) * 6;
   ctx.save();
-  ctx.translate(Math.round(cx + (dir === 'left' ? bob : 0)), Math.round(cy + (dir === 'down' ? bob : 0)));
+  const dx = dir === 'left' ? bob : 0;
+  const dy = dir === 'down' ? bob : (dir === 'up' ? -bob : 0);
+  ctx.translate(Math.round(cx + dx), Math.round(cy + dy));
   ctx.fillStyle = '#1a0c05';
   ctx.strokeStyle = '#1a0c05';
   ctx.lineWidth = 6;
@@ -1904,6 +1983,9 @@ function drawPixelArrow(cx, cy, dir) {
   if (dir === 'down') {
     ctx.moveTo(-10, -24); ctx.lineTo(10, -24); ctx.lineTo(10, -4);
     ctx.lineTo(22, -4); ctx.lineTo(0, 20); ctx.lineTo(-22, -4); ctx.lineTo(-10, -4);
+  } else if (dir === 'up') {
+    ctx.moveTo(-10, 24); ctx.lineTo(10, 24); ctx.lineTo(10, 4);
+    ctx.lineTo(22, 4); ctx.lineTo(0, -20); ctx.lineTo(-22, 4); ctx.lineTo(-10, 4);
   } else {
     ctx.moveTo(24, -10); ctx.lineTo(24, 10); ctx.lineTo(4, 10);
     ctx.lineTo(4, 22); ctx.lineTo(-20, 0); ctx.lineTo(4, -22); ctx.lineTo(4, -10);
@@ -1942,15 +2024,15 @@ function drawTutCallout(x, y, w, h, textStr, baseSz = 23) {
   });
 }
 
-function drawTutInfoCard(title, body, touchLabel) {
-  drawSpotlightDim(null, 0.58);
+function drawTutInfoCard(title, body, touchLabel, spotlightRect = null, customY = null) {
+  drawSpotlightDim(spotlightRect, spotlightRect ? 0.64 : 0.58);
   const arr = String(body).split('\n');
   const cw = 640;
   const cx = (W - cw) / 2;
   const bodySz = fitFontSize(arr, cw - 60, 22, 15);
   const lh = Math.round(bodySz * 1.52);
   const ch = 175 + arr.length * lh;
-  const cy = Math.round((H - ch) / 2) - 10;
+  const cy = customY !== null ? customY : (Math.round((H - ch) / 2) - 10);
 
   pixelPanel(cx, cy, cw, ch, '#26150d', '#ffd43b', 4);
   ctx.strokeStyle = '#7d4a28';
@@ -2006,6 +2088,45 @@ function drawStage1Tutorial() {
     drawPixelArrow(204, 201, 'left');
   } else if (ph === 'order_info') {
     drawTutInfoCard(st.step5Title, st.step5Body, st.touch);
+  } else if (ph === 'tray_info') {
+    const trayR = { x: 18, y: 466, w: 226, h: 278 };
+    drawTutInfoCard(st.step6Title, st.step6Body, st.touch, trayR, 804);
+    drawPixelArrow(trayR.x + trayR.w / 2, trayR.y + trayR.h + 32, 'up');
+  } else if (ph === 'c_pick_red') {
+    drawSpotlightDim(FILL_RED_BTN, 0.64);
+    drawTutCallout(208, FILL_RED_BTN.y + 24, 480, 102, st.cStep1, 24);
+    drawPixelArrow(FILL_RED_BTN.x + FILL_RED_BTN.w + 30, FILL_RED_BTN.y + FILL_RED_BTN.h / 2, 'left');
+  } else if (ph === 'c_pour_m1') {
+    const mr = moldRect(0);
+    drawSpotlightDim(mr, 0.64);
+    drawTutCallout(24, mr.y - 150, 520, 102, st.cStep2, 22);
+    drawPixelArrow(mr.x + mr.w / 2, mr.y - 26, 'down');
+  } else if (ph === 'c_pick_cus') {
+    drawSpotlightDim(FILL_CUS_BTN, 0.64);
+    drawTutCallout(208, FILL_CUS_BTN.y + 24, 480, 102, st.cStep3, 24);
+    drawPixelArrow(FILL_CUS_BTN.x + FILL_CUS_BTN.w + 30, FILL_CUS_BTN.y + FILL_CUS_BTN.h / 2, 'left');
+  } else if (ph === 'c_pour_m2') {
+    const mr = moldRect(1);
+    drawSpotlightDim(mr, 0.64);
+    drawTutCallout(160, mr.y - 150, 530, 102, st.cStep4, 22);
+    drawPixelArrow(mr.x + mr.w / 2, mr.y - 26, 'down');
+  } else if (ph === 'c_take_both') {
+    const a0 = S.molds[0] && S.molds[0].active;
+    const a1 = S.molds[1] && S.molds[1].active;
+    const mr0 = moldRect(0), mr1 = moldRect(1);
+    const spot = (a0 && a1)
+      ? { x: mr0.x, y: mr0.y, w: (mr1.x + mr1.w) - mr0.x, h: mr0.h }
+      : (a0 ? mr0 : mr1);
+    drawSpotlightDim(spot, 0.64);
+    drawTutCallout(24, spot.y - 152, 672, 104, st.cStep5, 21);
+    drawPixelArrow(spot.x + spot.w / 2, spot.y - 26, 'down');
+  } else if (ph === 'c_serve') {
+    const br = custBubbleRect(0);
+    drawSpotlightDim(br, 0.64);
+    drawTutCallout(226, 140, 470, 120, st.cStep6, 20);
+    drawPixelArrow(204, 201, 'left');
+  } else if (ph === 'c_order_info') {
+    drawTutInfoCard(st.cStep7Title, st.cStep7Body, st.touch);
   }
 }
 
@@ -2427,7 +2548,7 @@ function onTap(x, y) {
           else if (b.id === 'restart') { S.paused = false; startStage(S.stage, true); }
           else if (b.id === 'sound') toggleMute();
           else if (b.id === 'tut') { S.paused = false; openTutorial('play', false); }
-          else if (b.id === 'title') { S.paused = false; S.s1Tut.active = false; S.s1Tut.phase = null; S.screen = 'title'; }
+          else if (b.id === 'title') { S.paused = false; S.s1Tut.active = false; S.s1Tut.mode = null; S.s1Tut.phase = null; S.screen = 'title'; }
           else if (b.id === 'hub') goHub();
           return;
         }
@@ -2462,6 +2583,55 @@ function onTap(x, y) {
           S.s1Tut.waitAnim = 0.2;
         }
       } else if (ph === 'order_info') {
+        if (S.s1Tut.waitAnim <= 0) {
+          sfx.click();
+          S.s1Tut.phase = 'tray_info';
+          S.s1Tut.waitAnim = 0.2;
+        }
+      } else if (ph === 'tray_info') {
+        if (S.s1Tut.waitAnim <= 0) {
+          sfx.click();
+          finishStage1Tutorial();
+        }
+      } else if (ph === 'c_pick_red') {
+        if (hit(FILL_RED_BTN, x, y)) {
+          sfx.click();
+          S.filling = 'red';
+          S.s1Tut.phase = 'c_pour_m1';
+        }
+      } else if (ph === 'c_pour_m1') {
+        if (hit(moldRect(0), x, y)) {
+          S.filling = 'red';
+          tapMold(0);
+          S.s1Tut.phase = 'c_pick_cus';
+        }
+      } else if (ph === 'c_pick_cus') {
+        if (hit(FILL_CUS_BTN, x, y)) {
+          sfx.click();
+          S.filling = 'cus';
+          S.s1Tut.phase = 'c_pour_m2';
+        }
+      } else if (ph === 'c_pour_m2') {
+        if (hit(moldRect(1), x, y)) {
+          S.filling = 'cus';
+          tapMold(1);
+          S.s1Tut.phase = 'c_cooking';
+        }
+      } else if (ph === 'c_take_both') {
+        if (S.molds[0].active && hit(moldRect(0), x, y)) tapMold(0);
+        else if (S.molds[1].active && hit(moldRect(1), x, y)) tapMold(1);
+        if (S.racks.red.length >= 1 && S.racks.cus.length >= 1) {
+          spawnTutorialCustomer(1, 1);
+          S.s1Tut.phase = 'c_serve';
+          S.s1Tut.waitAnim = 0.2;
+        }
+      } else if (ph === 'c_serve') {
+        if (S.s1Tut.waitAnim <= 0 && S.customers[0] && hit(custBubbleRect(0), x, y)) {
+          serveCustomer(0);
+          S.s1Tut.phase = 'c_order_info';
+          S.s1Tut.waitAnim = 0.2;
+        }
+      } else if (ph === 'c_order_info') {
         if (S.s1Tut.waitAnim <= 0) {
           sfx.click();
           finishStage1Tutorial();
@@ -2511,11 +2681,17 @@ window.addEventListener('keydown', e => {
   if (S.paused) return;
   if (S.s1Tut.active) {
     const ph = S.s1Tut.phase;
-    if ((ph === 'pour' || ph === 'golden_grab') && e.key === '1') {
+    if ((ph === 'pour' || ph === 'golden_grab' || ph === 'c_pour_m1' || ph === 'c_take_both') && e.key === '1') {
       const r = moldRect(0); onTap(r.x + r.w / 2, r.y + r.h / 2);
-    } else if ((ph === 'golden_info' || ph === 'order_info') && (e.key === 'Enter' || e.key === ' ')) {
+    } else if ((ph === 'c_pour_m2' || ph === 'c_take_both') && e.key === '2') {
+      const r = moldRect(1); onTap(r.x + r.w / 2, r.y + r.h / 2);
+    } else if (ph === 'c_pick_red' && (e.key === 'q' || e.key === 'Q')) {
+      onTap(FILL_RED_BTN.x + FILL_RED_BTN.w / 2, FILL_RED_BTN.y + FILL_RED_BTN.h / 2);
+    } else if (ph === 'c_pick_cus' && (e.key === 'w' || e.key === 'W')) {
+      onTap(FILL_CUS_BTN.x + FILL_CUS_BTN.w / 2, FILL_CUS_BTN.y + FILL_CUS_BTN.h / 2);
+    } else if ((ph === 'golden_info' || ph === 'order_info' || ph === 'tray_info' || ph === 'c_order_info') && (e.key === 'Enter' || e.key === ' ')) {
       onTap(W / 2, H / 2);
-    } else if (ph === 'serve' && (e.key === 'a' || e.key === 'A')) {
+    } else if ((ph === 'serve' || ph === 'c_serve') && (e.key === 'a' || e.key === 'A')) {
       const r = custBubbleRect(0); onTap(r.x + r.w / 2, r.y + r.h / 2);
     }
     return;
@@ -2546,7 +2722,10 @@ window.__BUNGEO_DEBUG = {
   openTutorial: () => openTutorial('play', false),
   setLang: l => { LANG = l; document.documentElement.lang = l; document.title = T().docTitle; },
   moldRect,
-  custBubbleRect
+  custBubbleRect,
+  spawnCustomer,
+  serveCustomer,
+  IMG
 };
 
 requestAnimationFrame(frame);
