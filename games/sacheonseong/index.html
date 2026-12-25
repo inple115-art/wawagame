@@ -696,7 +696,7 @@ function unlockAudio() {
 const tileSheet = new Image();
 let tileSheetReady = false;
 tileSheet.onload = () => { tileSheetReady = true; };
-tileSheet.src = (window.__TILE_SHEET_DATA__) || './assets/tiles_sheet.png';
+tileSheet.src = (window.__TILE_SHEET_DATA__) || './assets/tiles_sheet.png?v=2';
 const TOTAL_TILE_TYPES = 24;
 
 function drawTileIcon(tileId, dx, dy, size) {
