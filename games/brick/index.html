@@ -2891,11 +2891,11 @@ const CROW_SAY = 2.6, CROW_GAP = 0.4, CROW_REST = 1.0;
 const CROW_SPEAKERS = [
   { x: 0.261, y: 0.566 },
   { x: 0.397, y: 0.559 },
-  { x: 0.442, y: 0.583 },
+  { x: 318 / 720, y: 746 / 1280 },
   { x: 0.386, y: 0.663 },
 ];
 // 머리띠 까마귀(2)의 담배 끝 불씨 위치
-const CROW_CIG = { x: 0.417, y: 0.594 };
+const CROW_CIG = { x: 303 / 720, y: 760 / 1280 };   // 머리띠 까마귀 담배 왼쪽 끝 불씨
 function crowTurns(list) {
   const turns = [];
   for (const e of list) {
@@ -2985,14 +2985,22 @@ function drawCrowChat() {
 
 // 머리띠 까마귀 담배 연기: 평소엔 불씨 깜빡임 + 가느다란 연기, 가끔 부리로 작게 내뿜고,
 // 18번째 대사(스읍~ 하~~) 때는 처음 0.8초 동안 불씨가 확 달아올랐다가 부리에서 큰 연기 구름과 연기 고리를 뿜는다
-function crowPuff(x, y, r, a) {
-  if (a <= 0.01 || r <= 0.5) return;
-  const g = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
-  g.addColorStop(0, 'rgba(236,238,244,' + a.toFixed(3) + ')');
-  g.addColorStop(0.65, 'rgba(206,210,222,' + (a * 0.75).toFixed(3) + ')');
-  g.addColorStop(1, 'rgba(190,194,208,0)');
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+function crowSnap(v) { return Math.round(v / 2) * 2; }
+// 픽셀 덩어리: 2px 격자에 맞춘 반투명 사각형 몇 개
+function crowPixelBlob(x, y, size, alpha, color) {
+  if (alpha <= 0.02) return;
+  const px = crowSnap(x), py = crowSnap(y);
+  const s = size >= 6 ? 4 : 2;
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.fillStyle = color;
+  ctx.fillRect(px - s, py - s, s * 2, s * 2);
+  if (size >= 5) {
+    ctx.fillRect(px - s * 2, py - s, s, s * 2);
+    ctx.fillRect(px + s, py - s, s, s * 2);
+    ctx.fillRect(px - s, py - s * 2, s * 2, s);
+    ctx.fillRect(px - s, py + s, s * 2, s);
+  }
+  ctx.globalAlpha = 1;
 }
 function drawCrowSmoke() {
   if (!crowSceneOn()) return;
@@ -3005,74 +3013,72 @@ function drawCrowSmoke() {
   const cx = CROW_CIG.x * W, cy = CROW_CIG.y * H;
   const beak = crowSpeakerPoint(2);
   ctx.save();
-  // 불씨
-  let glow = 0.45 + 0.25 * Math.sin(now * 3.1) + 0.1 * Math.sin(now * 7.3);
-  if (inhale) glow = 1;
-  if (exhale) glow = 0.7;
-  const gr = inhale ? 13 : 7;
-  const eg = ctx.createRadialGradient(cx, cy, 0.5, cx, cy, gr);
-  eg.addColorStop(0, 'rgba(255,236,170,' + Math.min(1, glow + 0.2).toFixed(3) + ')');
-  eg.addColorStop(0.35, 'rgba(255,120,40,' + (glow * 0.85).toFixed(3) + ')');
-  eg.addColorStop(1, 'rgba(255,60,20,0)');
-  ctx.fillStyle = eg;
-  ctx.beginPath(); ctx.arc(cx, cy, gr, 0, Math.PI * 2); ctx.fill();
-  // 담배 끝에서 올라가는 가느다란 곱슬 연기
+  ctx.imageSmoothingEnabled = false;
+  // 불씨: 담배 끝 위에 2~4px 픽셀 덩어리, 깜빡임
+  let glow = 0.55 + 0.2 * Math.sin(now * 3.1) + 0.08 * Math.sin(now * 7.3);
+  if (inhale) glow = 0.85;
+  if (exhale) glow = 0.68;
+  glow = Math.max(0.45, Math.min(0.85, glow));
+  const ex = crowSnap(cx), ey = crowSnap(cy);
+  ctx.globalAlpha = glow * 0.55;
+  ctx.fillStyle = '#ff6a22';
+  ctx.fillRect(ex - 4, ey - 2, 8, 4);
+  ctx.fillRect(ex - 2, ey - 4, 4, 8);
+  ctx.globalAlpha = glow;
+  ctx.fillStyle = inhale ? '#ffe08a' : '#ffb040';
+  ctx.fillRect(ex - 2, ey - 2, 4, 4);
+  ctx.globalAlpha = 1;
+  // 담배 끝에서 올라가는 픽셀 연기
   const strands = inhale ? 1 : 2;
   for (let s = 0; s < strands; s++) {
-    ctx.beginPath();
-    for (let k = 0; k <= 26; k++) {
-      const u = k / 26;
-      const rise = u * 120;
-      const sway = Math.sin(u * 9 - now * 1.6 + s * 2.2) * (3 + u * 11) + u * u * 14;
-      const px = cx + sway + s * 3, py = cy - 3 - rise;
-      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    for (let k = 0; k < 14; k++) {
+      const u = k / 13;
+      const rise = u * 110;
+      const sway = Math.sin(u * 8 - now * 1.5 + s * 2.1) * (2 + u * 10) + u * u * 10;
+      const a = (inhale ? 0.28 : 0.42) * (1 - u * 0.75);
+      crowPixelBlob(cx + sway + s * 4, cy - 4 - rise, u > 0.55 ? 6 : 3, a, '#d8dce6');
     }
-    ctx.strokeStyle = 'rgba(222,224,232,' + (inhale ? 0.22 : 0.42) + ')';
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = 'round';
-    ctx.stroke();
   }
-  // 가끔 부리에서 작게 내뿜는 연기 (5.5초마다)
+  // 가끔 부리 끝에서 왼쪽으로 작게 내뿜는 픽셀 연기
   if (!beat18) {
     const per = 5.5, ph = (now % per) / 2.2;
     if (ph < 1) {
-      for (let k = 0; k < 4; k++) {
-        const q = Math.max(0, ph - k * 0.12);
+      for (let k = 0; k < 5; k++) {
+        const q = Math.max(0, ph - k * 0.1);
         if (q <= 0) continue;
-        const x = beak.x - 6 - q * 26 - k * 3;
-        const y = beak.y - 2 - q * 34 - k * 5;
-        crowPuff(x, y, 4 + q * 11 + k, 0.5 * (1 - q));
+        const x = beak.x - 2 - q * 36 - k * 4;
+        const y = beak.y - q * 8 + Math.sin(k * 1.4) * 3;
+        crowPixelBlob(x, y, 4 + q * 4, 0.46 * (1 - q), '#e2e6ee');
       }
     }
   }
-  // 18번째: 들이마신 뒤 크게 내뿜기
+  // 18번째: 들이마신 뒤 부리 끝에서 왼쪽으로 곧게 큰 픽셀 연기
   if (exhale) {
-    const e = st.age - 0.8;          // 0 ~ 1.8초
-    const n = 9;
+    const e = st.age - 0.8;
+    const n = 12;
     for (let k = 0; k < n; k++) {
-      const born = k * 0.13;
+      const born = k * 0.08;
       const q = e - born;
       if (q <= 0) continue;
-      const life = 1.5;
+      const life = 1.45;
       const f = Math.min(1, q / life);
-      const x = beak.x - 18 - q * 52 - Math.sin(k * 1.7) * 8;
-      const y = beak.y - 6 - q * 30 - k * 3;
-      const a = 0.95 * (1 - f) * Math.min(1, q / 0.15);
-      crowPuff(x, y, 18 + q * 30, a);
-      crowPuff(x + 12 + q * 8, y + 4, 11 + q * 20, a * 0.9);
+      const x = beak.x - 2 - q * 58 - (k % 3) * 3;
+      const y = beak.y + ((k % 5) - 2) * 3 - q * 6;
+      const a = (0.55 - f * 0.27) * Math.min(1, q / 0.12);
+      crowPixelBlob(x, y, 5 + q * 5, Math.max(0.28, Math.min(0.55, a + 0.12)), '#e6e8f0');
+      crowPixelBlob(x - 4, y + 4, 4 + q * 3, Math.max(0.28, Math.min(0.5, a)), '#d4d8e4');
     }
-    // 연기 고리 하나
-    const rq = e - 0.25;
-    if (rq > 0 && rq < 1.6) {
-      const f = rq / 1.6;
-      const rx = beak.x - 14 - rq * 30;
-      const ry = beak.y - 16 - rq * 58;
-      const rr2 = 7 + rq * 13;
-      ctx.strokeStyle = 'rgba(232,234,242,' + (0.85 * (1 - f)).toFixed(3) + ')';
-      ctx.lineWidth = Math.max(2, 6 - rq * 2);
-      ctx.beginPath();
-      ctx.ellipse(rx, ry, rr2, rr2 * 0.72, -0.3, 0, Math.PI * 2);
-      ctx.stroke();
+    const rq = e - 0.2;
+    if (rq > 0 && rq < 1.5) {
+      const f = rq / 1.5;
+      const rx = beak.x - 10 - rq * 42;
+      const ry = beak.y - 4 - rq * 10;
+      const rad = 6 + rq * 8;
+      const a = 0.5 * (1 - f);
+      for (let k = 0; k < 12; k++) {
+        const ang = (k / 12) * Math.PI * 2;
+        crowPixelBlob(rx + Math.cos(ang) * rad, ry + Math.sin(ang) * rad * 0.75, 3, a, '#eef0f6');
+      }
     }
   }
   ctx.restore();
