@@ -47,6 +47,11 @@ const I18N = {
     shopBtn: '트럭 업그레이드',
     shopShort: '상점',
     howToBtn: '게임 방법',
+    challengeBtn: '🏆 챌린지 모드', challengeLocked: '🔒 챌린지 모드 (스테이지 20 클리어)', challengeWord: '챌린지',
+    challengeBanner: '챌린지 모드 — 3분 러시!', challengeEnd: '챌린지 종료!', challengeScore: '챌린지 점수', challengeBest: '최고 점수', challengeNewBest: '신기록!',
+    challengeUnlockedMsg: '🏆 챌린지 모드 해금!',
+    devTitle: '🛠 개발자 메뉴', devJump: '스테이지 이동', devUnlockAll: '전체 해금', devUnlockAllCh: '전체 해금 + 챌린지', devCoins: '+10,000 코인',
+    devResetTut: '튜토리얼 초기화', devChallenge: '챌린지 바로 시작', devClose: '닫기', devDone: '완료!',
     stageWord: '스테이지',
     timeWord: '남은 시간',
     hurryBadge: '마감 임박!',
@@ -57,6 +62,9 @@ const I18N = {
     setTag: '세트 +15%',
     fries: '감자튀김',
     cola: '콜라',
+    nugget: '치킨너겟',
+    orange: '오렌지주스',
+    cider: '사이다',
     undo: '하나 빼기',
     trash: '버리기',
     serve: '건네주기',
@@ -95,15 +103,18 @@ const I18N = {
       '세트·VIP 보너스 +10%'
     ],
     ing: {
-      bot:'아래빵', top:'윗빵', let:'양상추', oni:'양파', pic:'피클',
-      tom:'토마토', che:'치즈', beef:'소고기', chic:'치킨', shr:'새우',
-ket:'케첩', mayo:'마요네즈', bbq:'바비큐'
+      bot:'아래빵', top:'윗빵', let:'양상추', oni:'양파',
+      tom:'토마토', che:'치즈', beef:'소고기', chic:'치킨패티',
     },
     itut: {
       "skip": "건너뛰기",
       "stepWord": "단계",
       "touch": "TOUCH",
+      "startGame": "▶ 게임 시작",
       "s1": {
+        "arrive": "첫 손님이 방문했어요!\n손님이 요구한 버거를\n만들어 주면 돼요!",
+        "doneTitle": "잘했어요!",
+        "doneBody": "잘했어요! 앞으로 손님이 요구하는\n햄버거대로 만들어 주면 돼요!",
         "bot": "아래빵을 눌러 버거를 시작해요!",
         "beef": "소고기 패티를 올려 주세요!",
         "top": "윗빵을 덮으면 버거 완성!",
@@ -112,26 +123,55 @@ ket:'케첩', mayo:'마요네즈', bbq:'바비큐'
         "tipBody": "말풍선 속 완성된 버거 모양 그대로 쌓으면 돼요.\n재료는 누른 순서대로 쌓이고, 윗빵을 덮은 뒤\n누른 재료는 윗빵 바로 아래에 들어가요.\n실수하면 [하나 빼기]나 [버리기]로 고치세요!\n연속 성공하면 콤보 보너스!"
       },
       "s2": {
-        "introTitle": "치즈 & 양상추 등장!",
-        "introBody": "스테이지 2부터 치즈와 양상추가 풀려요!\n말풍선 버거에 치즈나 양상추가 보이면\n아래 재료판에서 같이 쌓아 주세요.",
-        "che": "이번 주문엔 치즈가 있어요!\n치즈를 올려 주세요!",
-        "let": "양상추도 올려 주세요!",
-        "tipTitle": "치즈 & 양상추 주문 완료!",
-        "tipBody": "잘했어요! 치즈·양상추가 들어간 주문도\n말풍선 모양대로 똑같이 쌓으면 돼요.\n재료 순서는 상관없지만, 개수는 꼭 맞춰 주세요!"
+        "introTitle": "양상추 등장!",
+        "introBody": "스테이지 2부터 양상추가 풀려요!\n말풍선 버거에 양상추가 보이면\n아래 재료판에서 같이 쌓아 주세요.",
+        "tipTitle": "양상추 주문 완료!",
+        "tipBody": "잘했어요! 양상추가 들어간 주문도\n말풍선 모양대로 똑같이 쌓으면 돼요.\n재료 순서는 상관없지만, 개수는 꼭 맞춰 주세요!"
       },
       "s3": {
-        "introTitle": "토마토 & 케첩 등장!",
-        "introBody": "스테이지 3부터 토마토와 케첩이 풀려요!\n소스는 아래 재료판이 아니라\n와와 아래 소스 선반의 소스 병을 눌러 뿌려요.",
-        "ket": "케첩 병을 눌러\n소스를 뿌려 주세요!",
-        "tipTitle": "소스 주문 완료!",
-        "tipBody": "잘했어요! 말풍선 왼쪽의 작은 소스 병이\n손님이 원하는 소스예요.\n나중에 마요네즈·바비큐 소스도 같은 방법으로 뿌려요!"
+        "introTitle": "치즈 등장!",
+        "introBody": "스테이지 3부터 치즈가 풀려요!\n말풍선 버거에 치즈가 보이면\n아래 재료판에서 같이 쌓아 주세요.",
+        "tipTitle": "치즈 주문 완료!",
+        "tipBody": "잘했어요! 치즈가 들어간 주문도\n말풍선 모양대로 똑같이 쌓으면 돼요!"
       },
-      "s4": {
-        "introTitle": "사이드 메뉴 등장! 감자튀김",
-        "introBody": "스테이지 4부터 감자튀김을 같이 주문하는\n손님이 와요! 말풍선 오른쪽에 감자튀김이 보이면\n재료판의 감자튀김을 눌러 접시 옆에 담아 주세요.",
+      "s5": {
+        "introTitle": "토마토 등장!",
+        "introBody": "스테이지 5부터 토마토가 풀려요!\n말풍선 버거에 토마토가 보이면\n아래 재료판에서 같이 쌓아 주세요.",
+        "tipTitle": "토마토 주문 완료!",
+        "tipBody": "잘했어요! 토마토가 들어간 주문도\n말풍선 모양대로 똑같이 쌓으면 돼요!"
+      },
+      "s7": {
+        "introTitle": "치킨패티 등장!",
+        "introBody": "스테이지 7부터 치킨패티가 풀려요!\n황금빛 치킨패티는 소고기 패티와 달라요.\n말풍선에 치킨패티가 보이면 치킨패티를 올려 주세요.",
+        "tipTitle": "치킨 버거 주문 완료!",
+        "tipBody": "잘했어요! 한 버거에는 패티 종류가\n말풍선과 똑같아야 해요!"
+      },
+      "s8": {
+        "introTitle": "양파 등장!",
+        "introBody": "스테이지 8부터 양파가 풀려요!\n말풍선 버거에 양파가 보이면\n아래 재료판에서 같이 쌓아 주세요.",
+        "tipTitle": "양파 주문 완료!",
+        "tipBody": "잘했어요! 양파가 들어간 주문도\n말풍선 모양대로 똑같이 쌓으면 돼요!"
+      },
+      "s10": {
+        "introTitle": "더블버거 등장!",
+        "introBody": "스테이지 10부터 패티가 2장 들어간\n더블버거를 주문하는 손님이 와요!\n말풍선에 패티가 2장 보이면\n같은 패티를 두 번 올려 주세요.",
+        "tipTitle": "더블버거 주문 완료!",
+        "tipBody": "잘했어요! 더블버거는 패티 개수까지\n말풍선과 똑같아야 해요!"
+      },
+      "s13": {
+        "introTitle": "음료 머신 등장!",
+        "introBody": "스테이지 13부터 음료를 같이 주문하는 손님이 와요!\n와와 아래 3구 음료 머신에서\n콜라 · 오렌지주스 · 사이다 중\n말풍선에 보이는 음료를 눌러 주세요.",
+        "drink": "말풍선에 콜라가 있어요!\n음료 머신의 콜라를 눌러 주세요!",
+        "tipTitle": "음료 세트 주문 완료!",
+        "tipBody": "잘했어요! 음료가 함께 있는 세트 주문은\n+15% 보너스를 받아요.\n버거와 음료가 모두 맞아야 성공이에요!"
+      },
+      "s16": {
+        "introTitle": "사이드디쉬 등장!",
+        "introBody": "스테이지 16부터 감자튀김·치킨너겟을\n같이 주문하는 손님이 와요!\n말풍선 오른쪽에 보이는 사이드를\n재료판에서 눌러 접시 옆에 담아 주세요.",
         "fries": "말풍선에 감자튀김이 있어요!\n감자튀김을 눌러 담아 주세요!",
-        "tipTitle": "세트 주문 완료!",
-        "tipBody": "잘했어요! 감자튀김·콜라가 함께 있는 세트 주문은\n+15% 보너스를 받아요.\n세트는 버거와 사이드가 모두 맞아야 성공이에요!"
+        "drink": "이번엔 음료도 있어요!\n음료 머신의 콜라를 눌러 주세요!",
+        "tipTitle": "풀 콤보 주문 완료!",
+        "tipBody": "잘했어요! 버거 + 사이드 + 음료가 모두 있는\n풀 콤보 주문은 보너스가 더 커요!\n버거, 사이드, 음료가 모두 맞아야 성공이에요!"
       }
     },
     tutTitle: '햄버거가게 게임 방법',
@@ -140,9 +180,9 @@ ket:'케첩', mayo:'마요네즈', bbq:'바비큐'
     tutNext: '다음',
     tutStart: '장사 시작!',
     tutSteps: [
-      { title: '1. 말풍선 버거 모양 확인!', body: '맨 앞(NEXT) 손님의 말풍선을 보세요!\n완성된 버거 모양 그대로 속재료와\n감자튀김·콜라 세트를 한눈에 확인할 수 있어요.' },
+      { title: '1. 말풍선 버거 모양 확인!', body: '맨 앞(NEXT) 손님의 말풍선을 보세요!\n완성된 버거 모양 그대로 속재료와\n음료·사이드디쉬 세트를 한눈에 확인할 수 있어요.' },
       { title: '2. 아래빵부터 차례대로 쌓기', body: '아래 재료 버튼을 눌러 접시 위에 버거를 쌓아요.\n맨 아래는 아래빵, 맨 위는 윗빵!\n실수했으면 [하나 빼기]나 [버리기]를 누르세요.' },
-      { title: '3. 감자튀김·콜라 세트 챙기기', body: '말풍선에 감자튀김이나 콜라가 함께 보이면\n아래 재료판의 감자튀김·콜라 버튼도 눌러 추가하세요!\n소스는 조리대 옆 소스 병을 눌러 뿌려요!\n세트 주문은 +15% 추가 보너스를 받아요.' },
+      { title: '3. 음료·사이드디쉬 세트 챙기기', body: '말풍선에 음료가 보이면 와와 아래 음료 머신에서,\n감자튀김·치킨너겟이 보이면 아래 재료판에서 눌러 담으세요!\n세트 주문은 +15%, 버거+사이드+음료 풀 콤보는 보너스가 더 커요!' },
       { title: '4. 말풍선을 눌러 건네주기!', body: '완성한 버거를 들고 손님의 말풍선을 눌러 건네주세요!\n연속 성공하면 콤보와 피버 타임 발동!\n틀리거나 손님이 떠나면 하트가 줄어드니 주의!' }
     ]
   },
@@ -160,6 +200,11 @@ ket:'케첩', mayo:'마요네즈', bbq:'바비큐'
     shopBtn: 'Truck Upgrades',
     shopShort: 'Shop',
     howToBtn: 'How to Play',
+    challengeBtn: '🏆 Challenge Mode', challengeLocked: '🔒 Challenge Mode (Clear Stage 20)', challengeWord: 'Challenge',
+    challengeBanner: 'Challenge Mode — 3-minute rush!', challengeEnd: 'Challenge Over!', challengeScore: 'Challenge Score', challengeBest: 'Best Score', challengeNewBest: 'New Best!',
+    challengeUnlockedMsg: '🏆 Challenge Mode Unlocked!',
+    devTitle: '🛠 Developer Menu', devJump: 'Stage Jump', devUnlockAll: 'Unlock All', devUnlockAllCh: 'Unlock All + Challenge', devCoins: '+10,000 Coins',
+    devResetTut: 'Reset Tutorial', devChallenge: 'Challenge Quick Start', devClose: 'Close', devDone: 'Done!',
     stageWord: 'Stage',
     timeWord: 'Time Left',
     hurryBadge: 'HURRY!',
@@ -170,6 +215,9 @@ ket:'케첩', mayo:'마요네즈', bbq:'바비큐'
     setTag: 'SET +15%',
     fries: 'Fries',
     cola: 'Cola',
+    nugget: 'Nuggets',
+    orange: 'Orange Juice',
+    cider: 'Cider',
     undo: 'Undo',
     trash: 'Trash',
     serve: 'Serve',
@@ -208,15 +256,18 @@ ket:'케첩', mayo:'마요네즈', bbq:'바비큐'
       'Set & VIP bonus +10%'
     ],
     ing: {
-      bot:'Bot Bun', top:'Top Bun', let:'Lettuce', oni:'Onion', pic:'Pickle',
-      tom:'Tomato', che:'Cheese', beef:'Beef', chic:'Chicken', shr:'Shrimp',
-ket:'Ketchup', mayo:'Mayo', bbq:'BBQ'
+      bot:'Bot Bun', top:'Top Bun', let:'Lettuce', oni:'Onion',
+      tom:'Tomato', che:'Cheese', beef:'Beef', chic:'Chicken',
     },
     itut: {
       "skip": "Skip",
       "stepWord": "STEP",
       "touch": "TOUCH",
+      "startGame": "▶ Start Game",
       "s1": {
+        "arrive": "Your first customer arrived!\nMake the burger\nthey're asking for!",
+        "doneTitle": "Nice job!",
+        "doneBody": "Nice job! From now on, just make\nwhatever burger each customer asks for!",
         "bot": "Tap the Bottom Bun to start the burger!",
         "beef": "Put the Beef Patty on top!",
         "top": "Cover it with the Top Bun. Done!",
@@ -225,26 +276,55 @@ ket:'Ketchup', mayo:'Mayo', bbq:'BBQ'
         "tipBody": "Stack the burger exactly like the one in the bubble.\nIngredients stack in the order you tap them; after the\nTop Bun is on, new fillings slide in just under it.\nMade a slip? Fix it with [Undo] or [Trash]!\nChain perfect orders for a combo bonus!"
       },
       "s2": {
-        "introTitle": "New! Cheese & Lettuce",
-        "introBody": "From Stage 2, Cheese and Lettuce are unlocked!\nIf the bubble burger shows cheese or lettuce,\nadd them from the ingredient tray too.",
-        "che": "This order wants Cheese!\nAdd the Cheese!",
-        "let": "Add the Lettuce too!",
-        "tipTitle": "Cheese & Lettuce Order Done!",
-        "tipBody": "Nice! Orders with cheese or lettuce work the same:\nstack them just like the bubble shows.\nThe order of fillings is free, but the counts must match!"
+        "introTitle": "New! Lettuce",
+        "introBody": "From Stage 2, Lettuce is unlocked!\nIf the bubble burger shows lettuce,\nadd it from the ingredient tray too.",
+        "tipTitle": "Lettuce Order Done!",
+        "tipBody": "Nice! Orders with lettuce work the same:\nstack them just like the bubble shows.\nFilling order is free, but counts must match!"
       },
       "s3": {
-        "introTitle": "New! Tomato & Ketchup",
-        "introBody": "From Stage 3, Tomato and Ketchup are unlocked!\nSauces are not on the bottom tray: tap the\nsqueeze bottles on the shelf under Wawa.",
-        "ket": "Tap the Ketchup bottle\nto squeeze on some sauce!",
-        "tipTitle": "Sauce Order Done!",
-        "tipBody": "Nice! The tiny sauce bottle on the left of the bubble\nshows which sauce the customer wants.\nMayo and BBQ sauce later work the same way!"
+        "introTitle": "New! Cheese",
+        "introBody": "From Stage 3, Cheese is unlocked!\nIf the bubble burger shows cheese,\nadd it from the ingredient tray too.",
+        "tipTitle": "Cheese Order Done!",
+        "tipBody": "Nice! Orders with cheese work the same:\nstack them just like the bubble shows!"
       },
-      "s4": {
-        "introTitle": "New Side! French Fries",
-        "introBody": "From Stage 4, some customers also order Fries!\nIf Fries appear on the right of the bubble,\ntap Fries on the tray to put them beside the plate.",
+      "s5": {
+        "introTitle": "New! Tomato",
+        "introBody": "From Stage 5, Tomato is unlocked!\nIf the bubble burger shows tomato,\nadd it from the ingredient tray too.",
+        "tipTitle": "Tomato Order Done!",
+        "tipBody": "Nice! Orders with tomato work the same:\nstack them just like the bubble shows!"
+      },
+      "s7": {
+        "introTitle": "New! Chicken Patty",
+        "introBody": "From Stage 7, the Chicken Patty is unlocked!\nThe golden chicken patty is different from beef.\nIf the bubble shows chicken, add the Chicken Patty.",
+        "tipTitle": "Chicken Burger Done!",
+        "tipBody": "Nice! The patty kind in a burger\nmust match the bubble!"
+      },
+      "s8": {
+        "introTitle": "New! Onion",
+        "introBody": "From Stage 8, Onion is unlocked!\nIf the bubble burger shows onion,\nadd it from the ingredient tray too.",
+        "tipTitle": "Onion Order Done!",
+        "tipBody": "Nice! Orders with onion work the same:\nstack them just like the bubble shows!"
+      },
+      "s10": {
+        "introTitle": "New! Double Burger",
+        "introBody": "From Stage 10, some customers order\na Double Burger with 2 patties!\nIf the bubble shows 2 patties,\nadd the same patty twice.",
+        "tipTitle": "Double Burger Done!",
+        "tipBody": "Nice! For a double burger, the patty\ncount must match the bubble too!"
+      },
+      "s13": {
+        "introTitle": "New! Drink Machine",
+        "introBody": "From Stage 13, some customers also order a drink!\nOn the 3-spout drink machine under Wawa,\ntap the drink shown in the bubble:\nCola, Orange Juice or Cider.",
+        "drink": "The bubble shows Cola!\nTap Cola on the drink machine!",
+        "tipTitle": "Drink Set Order Done!",
+        "tipBody": "Nice! Set orders with a drink\npay a +15% bonus.\nBoth the burger and the drink must match!"
+      },
+      "s16": {
+        "introTitle": "New! Side Dishes",
+        "introBody": "From Stage 16, some customers also order\nFries or Chicken Nuggets!\nTap the side shown on the right of the bubble\non the ingredient tray to put it by the plate.",
         "fries": "The bubble shows Fries!\nTap Fries to add them!",
-        "tipTitle": "Set Order Done!",
-        "tipBody": "Nice! Set orders with Fries or Cola\npay a +15% bonus.\nA set only counts if both the burger and the sides match!"
+        "drink": "This order also wants a drink!\nTap Cola on the drink machine!",
+        "tipTitle": "Full Combo Order Done!",
+        "tipBody": "Nice! A full combo with burger + side + drink\npays an even bigger bonus!\nThe burger, side and drink must all match!"
       }
     },
     tutTitle: 'How to Play Burger Shop',
@@ -253,9 +333,9 @@ ket:'Ketchup', mayo:'Mayo', bbq:'BBQ'
     tutNext: 'Next',
     tutStart: 'Open Truck!',
     tutSteps: [
-      { title: '1. Check the Speech Bubble!', body: "Look at the front (NEXT) customer's bubble!\nIt shows the exact completed burger\nand any Fries or Cola they want." },
+      { title: '1. Check the Speech Bubble!', body: "Look at the front (NEXT) customer's bubble!\nIt shows the exact completed burger\nand any drink or side dish they want." },
       { title: '2. Stack Bottom Bun to Top Bun', body: 'Tap ingredient buttons below to build the burger.\nStart with Bottom Bun and finish with Top Bun!\nUse [Undo] or [Trash] if you make a slip.' },
-      { title: '3. Add Fries & Cola for Sets', body: 'If Fries or Cola appear in the speech bubble,\ntap the Fries or Cola buttons on the ingredient tray!\nSauces go on by tapping the squeeze bottles beside the counter!\nSet orders pay a +15% bonus!' },
+      { title: '3. Add Drinks & Side Dishes for Sets', body: 'If a drink appears in the speech bubble, tap it on the drink machine under Wawa!\nIf Fries or Chicken Nuggets appear, tap them on the ingredient tray!\nSet orders pay +15%, and a full combo (burger + side + drink) pays even more!' },
       { title: '4. Tap a Speech Bubble to Serve!', body: 'Tap a customer\'s speech bubble to hand them your burger!\nChain perfect orders for Combos & Fever Time!\nWatch your hearts — mistakes cost 1 heart.' }
     ]
   },
@@ -273,6 +353,11 @@ ket:'Ketchup', mayo:'Mayo', bbq:'BBQ'
     shopBtn: 'トラック強化',
     shopShort: 'ショップ',
     howToBtn: 'あそびかた',
+    challengeBtn: '🏆 チャレンジモード', challengeLocked: '🔒 チャレンジモード (ステージ20クリア)', challengeWord: 'チャレンジ',
+    challengeBanner: 'チャレンジモード — 3分ラッシュ！', challengeEnd: 'チャレンジ終了！', challengeScore: 'チャレンジスコア', challengeBest: 'ベストスコア', challengeNewBest: '新記録！',
+    challengeUnlockedMsg: '🏆 チャレンジモード解放！',
+    devTitle: '🛠 開発者メニュー', devJump: 'ステージ移動', devUnlockAll: '全解放', devUnlockAllCh: '全解放＋チャレンジ', devCoins: '+10,000コイン',
+    devResetTut: 'チュートリアルリセット', devChallenge: 'チャレンジですぐ開始', devClose: '閉じる', devDone: '完了！',
     stageWord: 'ステージ',
     timeWord: 'のこり時間',
     hurryBadge: 'まもなく終了!',
@@ -283,6 +368,9 @@ ket:'Ketchup', mayo:'Mayo', bbq:'BBQ'
     setTag: 'セット +15%',
     fries: 'ポテト',
     cola: 'コーラ',
+    nugget: 'チキンナゲット',
+    orange: 'オレンジジュース',
+    cider: 'サイダー',
     undo: '1つ戻す',
     trash: 'すてる',
     serve: 'わたす',
@@ -321,15 +409,18 @@ ket:'Ketchup', mayo:'Mayo', bbq:'BBQ'
       'セット・VIPボーナス +10%'
     ],
     ing: {
-      bot:'下バンズ', top:'上バンズ', let:'レタス', oni:'オニオン', pic:'ピクルス',
-      tom:'トマト', che:'チーズ', beef:'ビーフ', chic:'チキン', shr:'エビ',
-ket:'ケチャップ', mayo:'マヨネーズ', bbq:'BBQ'
+      bot:'下バンズ', top:'上バンズ', let:'レタス', oni:'オニオン',
+      tom:'トマト', che:'チーズ', beef:'ビーフ', chic:'チキン',
     },
     itut: {
       "skip": "スキップ",
       "stepWord": "ステップ",
       "touch": "TOUCH",
+      "startGame": "▶ ゲームスタート",
       "s1": {
+        "arrive": "最初のお客さんが来店しました！\n注文されたハンバーガーを\n作ってあげよう！",
+        "doneTitle": "よくできました！",
+        "doneBody": "よくできました！これからもお客さんの\n注文どおりにハンバーガーを作ってね！",
         "bot": "下バンズをタップしてバーガー作りスタート！",
         "beef": "ビーフパティをのせてね！",
         "top": "上バンズをかぶせたら完成！",
@@ -338,26 +429,55 @@ ket:'ケチャップ', mayo:'マヨネーズ', bbq:'BBQ'
         "tipBody": "吹き出しの完成バーガーと同じように積めばOK！\n具材はタップした順に積まれ、上バンズをかぶせた後に\nタップした具材は上バンズのすぐ下に入ります。\n間違えたら[1つ戻す]か[すてる]で直そう！\n連続成功でコンボボーナス！"
       },
       "s2": {
-        "introTitle": "チーズ＆レタス登場！",
-        "introBody": "ステージ2からチーズとレタスが使えるよ！\n吹き出しのバーガーにチーズやレタスが見えたら\n下の具材トレイから一緒に積んでね。",
-        "che": "この注文にはチーズがあるよ！\nチーズをのせてね！",
-        "let": "レタスものせてね！",
-        "tipTitle": "チーズ＆レタス注文クリア！",
-        "tipBody": "よくできた！チーズやレタス入りの注文も\n吹き出しのとおりに積めばOK。\n具材の順番は自由だけど、数は必ず合わせてね！"
+        "introTitle": "レタス登場！",
+        "introBody": "ステージ2からレタスが使えるよ！\n吹き出しのバーガーにレタスが見えたら\n下の具材トレイから一緒に積んでね。",
+        "tipTitle": "レタス注文クリア！",
+        "tipBody": "よくできた！レタス入りの注文も\n吹き出しのとおりに積めばOK。\n具材の順番は自由だけど、数は必ず合わせてね！"
       },
       "s3": {
-        "introTitle": "トマト＆ケチャップ登場！",
-        "introBody": "ステージ3からトマトとケチャップが使えるよ！\nソースは下のトレイではなく、ワワの下の\n棚にあるソースボトルをタップしてかけるよ。",
-        "ket": "ケチャップのボトルをタップして\nソースをかけてね！",
-        "tipTitle": "ソース注文クリア！",
-        "tipBody": "よくできた！吹き出しの左側にある小さなソースボトルが\nお客さんのほしいソースだよ。\nあとで出てくるマヨネーズやBBQソースも同じやり方！"
+        "introTitle": "チーズ登場！",
+        "introBody": "ステージ3からチーズが使えるよ！\n吹き出しのバーガーにチーズが見えたら\n下の具材トレイから一緒に積んでね。",
+        "tipTitle": "チーズ注文クリア！",
+        "tipBody": "よくできた！チーズ入りの注文も\n吹き出しのとおりに積めばOK！"
       },
-      "s4": {
-        "introTitle": "サイドメニュー登場！ポテト",
-        "introBody": "ステージ4からポテトも一緒に注文する\nお客さんが来るよ！吹き出しの右側にポテトが見えたら\nトレイのポテトをタップしてお皿の横に添えてね。",
+      "s5": {
+        "introTitle": "トマト登場！",
+        "introBody": "ステージ5からトマトが使えるよ！\n吹き出しのバーガーにトマトが見えたら\n下の具材トレイから一緒に積んでね。",
+        "tipTitle": "トマト注文クリア！",
+        "tipBody": "よくできた！トマト入りの注文も\n吹き出しのとおりに積めばOK！"
+      },
+      "s7": {
+        "introTitle": "チキンパティ登場！",
+        "introBody": "ステージ7からチキンパティが使えるよ！\n金色のチキンパティはビーフと違うよ。\n吹き出しにチキンが見えたらチキンパティをのせてね。",
+        "tipTitle": "チキンバーガー注文クリア！",
+        "tipBody": "よくできた！バーガーのパティの種類は\n吹き出しと同じでないとダメだよ！"
+      },
+      "s8": {
+        "introTitle": "オニオン登場！",
+        "introBody": "ステージ8からオニオンが使えるよ！\n吹き出しのバーガーにオニオンが見えたら\n下の具材トレイから一緒に積んでね。",
+        "tipTitle": "オニオン注文クリア！",
+        "tipBody": "よくできた！オニオン入りの注文も\n吹き出しのとおりに積めばOK！"
+      },
+      "s10": {
+        "introTitle": "ダブルバーガー登場！",
+        "introBody": "ステージ10からパティ2枚の\nダブルバーガーを注文するお客さんが来るよ！\n吹き出しにパティが2枚見えたら\n同じパティを2回のせてね。",
+        "tipTitle": "ダブルバーガー注文クリア！",
+        "tipBody": "よくできた！ダブルバーガーはパティの数も\n吹き出しと同じでないとダメだよ！"
+      },
+      "s13": {
+        "introTitle": "ドリンクマシン登場！",
+        "introBody": "ステージ13からドリンクも注文するお客さんが来るよ！\nワワの下の3口ドリンクマシンで\n吹き出しに見えるドリンクをタップしてね：\nコーラ・オレンジジュース・サイダー。",
+        "drink": "吹き出しにコーラがあるよ！\nドリンクマシンのコーラをタップしてね！",
+        "tipTitle": "ドリンクセット注文クリア！",
+        "tipBody": "よくできた！ドリンク付きのセット注文は\n+15%ボーナスがもらえるよ。\nバーガーとドリンクが両方合っていないと成功しないよ！"
+      },
+      "s16": {
+        "introTitle": "サイドメニュー登場！",
+        "introBody": "ステージ16からポテトやチキンナゲットも\n注文するお客さんが来るよ！\n吹き出しの右側に見えるサイドを\n具材トレイでタップしてお皿の横に添えてね。",
         "fries": "吹き出しにポテトがあるよ！\nポテトをタップして添えてね！",
-        "tipTitle": "セット注文クリア！",
-        "tipBody": "よくできた！ポテトやコーラ付きのセット注文は\n+15%ボーナスがもらえるよ。\nセットはバーガーとサイドが両方合っていないと成功しないよ！"
+        "drink": "この注文はドリンクもあるよ！\nドリンクマシンのコーラをタップしてね！",
+        "tipTitle": "フルコンボ注文クリア！",
+        "tipBody": "よくできた！バーガー＋サイド＋ドリンクの\nフルコンボはさらに大きなボーナス！\nバーガー・サイド・ドリンクが全部合っていないと成功しないよ！"
       }
     },
     tutTitle: 'ハンバーガー屋の遊び方',
@@ -366,9 +486,9 @@ ket:'ケチャップ', mayo:'マヨネーズ', bbq:'BBQ'
     tutNext: '次へ',
     tutStart: '営業スタート！',
     tutSteps: [
-      { title: '1. 吹き出しの完成バーガーを確認！', body: '先頭(NEXT)のお客さんの吹き出しを見よう！\n完成したハンバーガーの形と\nポテト・コーラのセットが一目でわかります。' },
+      { title: '1. 吹き出しの完成バーガーを確認！', body: '先頭(NEXT)のお客さんの吹き出しを見よう！\n完成したハンバーガーの形と\nドリンク・サイドメニューのセットが一目でわかります。' },
       { title: '2. 下バンズから順に積もう', body: '下の具材ボタンをタップしてお皿に積みます。\n一番下は下バンズ、一番上は上バンズ！\n間違えたら[1つ戻す]か[すてる]を使ってね。' },
-      { title: '3. ポテト・コーラのセットも忘れずに', body: '吹き出しにポテトやコーラがあれば\n下の具材トレイのポテト・コーラボタンも押して添えよう！\nソースはカウンター横のソースボトルをタップ！\nセット注文は +15% ボーナスがつきます！' },
+      { title: '3. ドリンク・サイドメニューもセットで', body: '吹き出しにドリンクがあればワワの下のドリンクマシンで、\nポテト・チキンナゲットがあれば下の具材トレイでタップして添えよう！\nセット注文は +15%、バーガー＋サイド＋ドリンクのフルコンボはさらに大きなボーナス！' },
       { title: '4. 吹き出しをタップして渡そう！', body: 'できたバーガーを持って、お客さんの吹き出しをタップして渡そう！\n連続成功でコンボ＆フィーバー発動！\nミスや帰還でハートが減るので気をつけて！' }
     ]
   }
@@ -398,8 +518,7 @@ const ING = {
   tom:  { price: 45,  col: '#ff5252', h: 14, key: '6', rank: 50 },
   che:  { price: 50,  col: '#ffd43b', h: 12, key: '35', rank: 35 },
   beef: { price: 160, col: '#6d391c', h: 21, key: '8', rank: 20 },
-  chic: { price: 150, col: '#e39b39', h: 20, key: '9', rank: 21 },
-  shr:  { price: 170, col: '#f28735', h: 20, key: '0', rank: 22 },
+  chic: { price: 180, col: '#e39b39', h: 20, key: '9', rank: 21 },
   ket:  { price: 25,  col: '#e03131', h: 10, key: 'w', rank: 60 },
   mayo: { price: 25,  col: '#fff8db', h: 10, key: 'e', rank: 61 },
   bbq:  { price: 30,  col: '#5c2810', h: 10, key: 'r', rank: 63 }
@@ -407,32 +526,43 @@ const ING = {
 ING.che.key = '7';
 
 // Bottom tray: 4 columns x 3 rows (fries & cola live in the tray now)
-const TRAY_ORDER = ['bot','top','fries','cola', 'beef','chic','shr','che', 'let','tom','oni','pic'];
-const KEY_ORDER = ['bot','top','let','oni','pic','tom','che','beef','chic','shr','ket','mayo','bbq'];
-const PATTIES = ['beef','chic','shr'];
-const SAUCES  = ['ket','mayo','bbq'];
-const VEGS    = ['let','oni','pic','tom'];
+// Top row: bottom bun, top bun, fries (next to top bun), nuggets (next to fries), beef. Bottom row: chicken, lettuce, cheese, tomato, onion.
+const TRAY_ORDER = ['bot','top','fries','nugget','beef', 'chic','let','che','tom','oni'];
+const KEY_ORDER = ['bot','top','let','oni','tom','che','beef','chic'];
+const PATTIES = ['beef','chic'];
+const VEGS    = ['let','oni','tom'];
 
+// Unlock schedule (final, 2026-12-26): 1 buns+beef, 2 lettuce, 3 cheese, 5 tomato, 7 chicken patty, 8 onion,
+// 10 double burger orders, 13 side dishes (fries / nuggets) + 3-spout drink machine (cola / orange / cider), 15-20 full combos.
+// Pickle, shrimp and sauces are not part of this game.
 const UNLOCK_MAP = {
   1: ['bot','top','beef'],
-  2: ['che','let'],
-  3: ['tom','ket'],
-  4: ['oni'],
-  5: ['mayo'],
+  2: ['let'],
+  3: ['che'],
+  5: ['tom'],
   7: ['chic'],
-  9: ['pic'],
-  11: ['shr'],
-  13: ['bbq']
+  8: ['oni']
 };
 function unlockedAt(st) {
   const set = new Set();
+  if (S && S.challenge && st === S.stage) {
+    ['bot','top','beef','let','che','tom','chic','oni'].forEach(k => set.add(k));
+    return set;
+  }
   for (let s = 1; s <= st; s++) if (UNLOCK_MAP[s]) UNLOCK_MAP[s].forEach(k => set.add(k));
   return set;
 }
-function friesUnlocked(st = S.stage) { return st >= 4; }
-function colaUnlocked(st = S.stage)  { return st >= 6; }
+function sidesUnlocked(st = S.stage) { return st >= 16 || !!S.challenge; }
+function friesUnlocked(st = S.stage) { return sidesUnlocked(st); }
+function drinksUnlocked(st = S.stage) { return st >= 13 || !!S.challenge; }
+function colaUnlocked(st = S.stage)  { return sidesUnlocked(st); }
+const SIDES = ['fries', 'nugget'];
+// Drinks sit in the former sauce slot under Wawa, in this exact order
+const DRINKS = ['cola', 'orange', 'cider'];
+const SIDE_PRICE = { fries: 120, nugget: 140, cola: 90, orange: 90, cider: 90 };
+const FULL_COMBO_BONUS = 1.10; // burger + side + drink
 
-const STAGE_GOALS = [2500, 2800, 3100, 3600, 7000, 8200, 9200, 10000, 10800, 11600, 14500, 15600, 16800, 18000, 19200, 20500, 21800, 23000, 24200, 25500];
+const STAGE_GOALS = [2500, 2800, 3100, 3600, 7000, 8200, 9200, 10000, 10800, 11600, 14500, 15600, 16800, 18000, 19200, 25500, 32000, 36000, 38000, 40500];
 const STAGES = Array.from({ length: STAGE_COUNT }, (_, idx) => {
   const st = idx + 1;
   return {
@@ -468,6 +598,19 @@ function loadSave() {
 function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
 function hasSeenTutorial() { try { return localStorage.getItem(TUT_KEY) === '1'; } catch { return false; } }
 function markTutorialSeen() { try { localStorage.setItem(TUT_KEY, '1'); } catch {} }
+// First-start How-to-Play guide: shown before Stage 1 until dismissed once; reset by 처음부터 / Replay Tutorial
+const GUIDE_KEY = 'wawa_burger_first_guide_v1';
+function hasSeenFirstGuide() { try { return localStorage.getItem(GUIDE_KEY) === '1'; } catch { return false; } }
+function markFirstGuideSeen() { try { localStorage.setItem(GUIDE_KEY, '1'); } catch {} }
+const CHALLENGE_KEY = 'wawa_burger_challenge_v1';
+const CHALLENGE_BEST_KEY = 'wawa_burger_challenge_best_v1';
+const CHALLENGE_TIME = 180;
+function challengeUnlocked() {
+  try { if (localStorage.getItem(CHALLENGE_KEY) === '1') return true; } catch {}
+  return (save.stars[STAGE_COUNT - 1] || 0) > 0;
+}
+function challengeBest() { try { return Number(localStorage.getItem(CHALLENGE_BEST_KEY) || 0) || 0; } catch { return 0; } }
+function resetFirstGuide() { try { localStorage.removeItem(GUIDE_KEY); } catch {} }
 
 /* ==================== Assets ==================== */
 const IMG = { title: new Image(), wawa: new Image(), bg: new Image(), cust: new Image() };
@@ -659,12 +802,11 @@ const S = {
   feverT: 0,
   queue: [],
   spawnT: 1.2,
-  sauceAnim: { ket: 0, mayo: 0, bbq: 0 },
-  sauceDrops: [],
   nextId: 1,
   stack: [],
   hasFries: false,
-  hasCola: false,
+  hasNugget: false,
+  drink: null,
   wawaPose: 0,
   wawaPoseT: 0,
   platePop: 0,
@@ -673,12 +815,14 @@ const S = {
   parts: [],
   t: 0,
   result: null,
-  tut: { open: false, step: 0, returnTo: 'title' },
+  tut: { open: false, step: 0, returnTo: 'title', firstStart: false },
   itut: { active: false, mode: null, idx: 0, wait: 0 },
   hurryMode: false,
   hurryChimed: false,
   hurryTickSec: -1,
-  resetAsk: false
+  resetAsk: false,
+  challenge: false,
+  dev: { open: false, from: 'title' }
 };
 
 function comboMult() {
@@ -686,9 +830,12 @@ function comboMult() {
   if (S.streak >= 3) return 1.25;
   return 1.0;
 }
-function priceMult() { return 1 + 0.10 * save.up[0]; }
+// Diminishing returns past Lv.3 so maxed upgrades help without trivializing late stages
+const UP_PRICE_BONUS = [0, 0.10, 0.20, 0.30, 0.33, 0.35];
+const UP_SET_BONUS = [0, 0.10, 0.20, 0.30, 0.33, 0.35];
+function priceMult() { return 1 + UP_PRICE_BONUS[Math.min(5, save.up[0] || 0)]; }
 function patienceMult() { return 1 + 0.12 * save.up[1]; }
-function setVipMult() { return 1 + 0.10 * save.up[3]; }
+function setVipMult() { return 1 + UP_SET_BONUS[Math.min(5, save.up[3] || 0)]; }
 
 function buildCanonicalLayers(order) {
   const mids = [];
@@ -707,12 +854,12 @@ function buildCanonicalLayers(order) {
 function orderCategories(st) {
   const unl = unlockedAt(st);
   const cats = ['plain', 'plain'];
-  if (SAUCES.some(k => unl.has(k))) cats.push('sauced');
   if (unl.has('che')) cats.push('cheese', 'cheese');
   if (unl.has('let')) cats.push('lettuce');
   if (unl.has('che') && unl.has('let')) cats.push('cheeseLettuce');
   if (VEGS.filter(v => unl.has(v)).length >= 2) cats.push('fullveg', 'fullveg');
-  if (st >= 6) cats.push('double');
+  if (st >= 10 || S.challenge) cats.push('double');
+  if (st >= 15 || S.challenge) cats.push('double');
   return cats;
 }
 let catBag = [], catBagStage = -1, lastCat = '';
@@ -742,53 +889,50 @@ function makeOrder(st) {
   const order = { bot: 1, top: 1 };
   const pats = PATTIES.filter(p => unl.has(p));
   const pat = pats.length ? pickOne(pats) : 'beef';
-  const sauces = SAUCES.filter(k => unl.has(k));
   const vegs = VEGS.filter(v => unl.has(v));
   const cat = nextCategory(st);
-  const addSauce = (chance) => { if (sauces.length && Math.random() < chance) { const s = pickOne(sauces); order[s] = 1; } };
 
   order[pat] = 1;
   if (cat === 'plain') {
     // bun + patty + bun
-  } else if (cat === 'sauced') {
-    if (sauces.length) order[pickOne(sauces)] = 1;
   } else if (cat === 'cheese') {
     order.che = 1;
-    addSauce(0.45);
     // sometimes one non-lettuce veggie
     const others = vegs.filter(v => v !== 'let');
     if (others.length && Math.random() < 0.35) order[pickOne(others)] = 1;
   } else if (cat === 'lettuce') {
     order.let = 1;
-    addSauce(0.4);
   } else if (cat === 'cheeseLettuce') {
     order.che = 1; order.let = 1;
-    addSauce(0.4);
   } else if (cat === 'fullveg') {
     // all unlocked veggies (lettuce included only once it is unlocked, Stage 2+)
     for (const v of vegs) order[v] = 1;
     if (unl.has('che') && Math.random() < 0.5) order.che = 1;
-    addSauce(0.5);
   } else if (cat === 'double') {
     order[pat] = 2;
     if (unl.has('che')) order.che = Math.random() < 0.5 ? 2 : 1;
     const dv = vegs.length ? pickOne(vegs) : null;
     if (dv && Math.random() < 0.6) order[dv] = 1;
-    addSauce(0.6);
   }
   // Safety: never lettuce before it is unlocked
   if (!unl.has('let')) delete order.let;
 
-  const wantFries = friesUnlocked(st) && Math.random() < 0.45;
-  const wantCola  = colaUnlocked(st)  && Math.random() < 0.42;
+  // Stage 13+: side dish (fries OR chicken nuggets) and/or one drink (cola / orange / cider)
+  let side = null, drink = null;
+  const finale = st >= 17 && !S.challenge;
+  if (drinksUnlocked(st) && Math.random() < (finale ? 0.5 : 0.42)) drink = pickOne(DRINKS);
+  if (sidesUnlocked(st) && Math.random() < (finale ? 0.55 : 0.45)) side = pickOne(SIDES);
+  const wantFries = side === 'fries';
+  const wantNugget = side === 'nugget';
   let price = 0;
   for (const k in order) price += ING[k].price * order[k];
-  if (wantFries) price += 120;
-  if (wantCola)  price += 90;
-  const isSet = wantFries || wantCola;
+  if (side) price += SIDE_PRICE[side];
+  if (drink) price += SIDE_PRICE[drink];
+  const isSet = !!side || !!drink;
   if (isSet) price = Math.round(price * (1.15 * setVipMult()));
+  if (side && drink) price = Math.round(price * FULL_COMBO_BONUS);
   const layers = buildCanonicalLayers(order);
-  return { burger: order, layers, fries: wantFries, cola: wantCola, isSet, price, recipe: cat };
+  return { burger: order, layers, fries: wantFries, nugget: wantNugget, drink, cola: drink === 'cola', isSet, price, recipe: cat };
 }
 
 function stackCounts(arr) {
@@ -796,8 +940,8 @@ function stackCounts(arr) {
   for (const k of arr) c[k] = (c[k] || 0) + 1;
   return c;
 }
-function checkOrder(stack, hasFries, hasCola, ord) {
-  if (hasFries !== ord.fries || hasCola !== ord.cola) return false;
+function checkOrder(stack, hasFries, drink, ord, hasNugget = false) {
+  if (hasFries !== !!ord.fries || hasNugget !== !!ord.nugget || (drink || null) !== (ord.drink || null)) return false;
   if (stack.length < 3) return false;
   if (stack[0] !== 'bot' || stack[stack.length - 1] !== 'top') return false;
   const sc = stackCounts(stack);
@@ -844,15 +988,37 @@ function openTutorial(returnTo) {
 function closeTutorial() {
   markTutorialSeen();
   S.tut.open = false;
+  if (S.tut.firstStart) {
+    S.tut.firstStart = false;
+    markFirstGuideSeen();
+    beginStage(1);
+  }
 }
 
 function startStage(st, skipTutCheck = false) {
+  const target = Math.max(1, Math.min(STAGE_COUNT, st));
+  if (target === 1 && !hasSeenFirstGuide()) {
+    // First start: show the How-to-Play window first; closing it launches Stage 1
+    ensureAudio();
+    S.paused = false;
+    S.itut.active = false;
+    S.tut.open = true;
+    S.tut.step = 0;
+    S.tut.returnTo = 'first';
+    S.tut.firstStart = true;
+    return;
+  }
+  beginStage(st);
+}
+
+function beginStage(st) {
   ensureAudio();
-  S.stage = Math.max(1, Math.min(STAGE_COUNT, st));
+  if (!S._startingChallenge) S.challenge = false;
+  S.stage = S.challenge ? STAGE_COUNT : Math.max(1, Math.min(STAGE_COUNT, st));
   S.screen = 'play';
   S.paused = false;
   const cfg = STAGES[S.stage - 1];
-  S.maxTime = stageTime(S.stage);
+  S.maxTime = S.challenge ? CHALLENGE_TIME : stageTime(S.stage);
   S.time = S.maxTime;
   resetHurry(true);
   S.money = 0;
@@ -866,24 +1032,43 @@ function startStage(st, skipTutCheck = false) {
   S.feverT = 0;
   S.queue = [];
   S.spawnT = S.stage === 1 ? 0.55 : 1.2; // start empty: stage 1 first customer arrives sooner
-  S.sauceDrops = [];
-  for (const sk of SAUCES) S.sauceAnim[sk] = 0;
   S.stack = [];
   S.hasFries = false;
-  S.hasCola = false;
+  S.hasNugget = false; S.drink = null;
   S.wawaPose = 0;
   S.wawaPoseT = 0;
   S.platePop = 0;
   S.fx = [];
   S.parts = [];
-  S.banner = { text: T().stageWord + ' ' + S.stage + ' — ' + T().goalWord, coin: cfg.goal, t: 2.3, col: '#ffe066' };
+  S.banner = S.challenge ? { text: '🏆 ' + T().challengeBanner, t: 2.3, col: '#ffe066' } : { text: T().stageWord + ' ' + S.stage + ' — ' + T().goalWord, coin: cfg.goal, t: 2.3, col: '#ffe066' };
   // Interactive tutorial (Bungeoppang-style): Stage 1 every start, brief unlock walkthroughs on 2/3/4
-  const tutMode = ITUT_STAGE_MODE[S.stage];
+  const tutMode = S.challenge ? null : ITUT_STAGE_MODE[S.stage];
   if (tutMode) startInteractiveTutorial(tutMode);
+}
+
+function startChallenge() {
+  S._startingChallenge = true;
+  S.challenge = true;
+  beginStage(STAGE_COUNT);
+  S._startingChallenge = false;
+  S.itut.active = false;
 }
 
 function endStage(reason) {
   resetHurry(false);
+  if (S.challenge) {
+    resetHurry(false);
+    const best = challengeBest();
+    const newBest = S.money > best;
+    if (newBest) { try { localStorage.setItem(CHALLENGE_BEST_KEY, String(S.money)); } catch {} }
+    const coinsEarnedC = Math.round(S.money * 0.06);
+    save.coins += coinsEarnedC;
+    writeSave();
+    sfx.clear();
+    S.result = { cleared: true, stars: 0, money: S.money, goal: 0, served: S.served, maxStreak: S.maxStreak, coinsEarned: coinsEarnedC, challenge: true, best: Math.max(best, S.money), newBest };
+    S.screen = 'result';
+    return;
+  }
   const goal = STAGES[S.stage - 1].goal;
   let stars = 0;
   if (reason !== 'hearts') {
@@ -897,6 +1082,7 @@ function endStage(reason) {
   if (cleared) {
     if (stars > (save.stars[S.stage - 1] || 0)) save.stars[S.stage - 1] = stars;
     if (S.stage >= save.unlocked && S.stage < STAGE_COUNT) save.unlocked = S.stage + 1;
+    if (S.stage === STAGE_COUNT) { try { localStorage.setItem(CHALLENGE_KEY, '1'); } catch {} }
     sfx.clear();
   } else {
     sfx.fail();
@@ -922,10 +1108,6 @@ function addIngredient(k) {
   const topIdx = S.stack.lastIndexOf('top');
   if (k !== 'top' && topIdx !== -1) S.stack.splice(topIdx, 0, k);
   else S.stack.push(k);
-  if (SAUCES.includes(k)) {
-    S.sauceAnim[k] = 0.4;
-    S.sauceDrops.push({ k, t: 0, life: 0.42 });
-  }
   S.platePop = 0.22;
   S.wawaPose = (PATTIES.includes(k)) ? 1 : 2;
   S.wawaPoseT = 0.45;
@@ -953,24 +1135,33 @@ function stackLayerY(k) {
 function toggleFries() {
   if (!friesUnlocked()) { sfx.blocked(); return; }
   S.hasFries = !S.hasFries;
+  if (S.hasFries) S.hasNugget = false; // one side dish at a time
   sfx.side();
 }
-function toggleCola() {
-  if (!colaUnlocked()) { sfx.blocked(); return; }
-  S.hasCola = !S.hasCola;
+function toggleNugget() {
+  if (!sidesUnlocked()) { sfx.blocked(); return; }
+  S.hasNugget = !S.hasNugget;
+  if (S.hasNugget) S.hasFries = false; // one side dish at a time
   sfx.side();
 }
+function toggleDrink(k) {
+  if (!drinksUnlocked()) { sfx.blocked(); return; }
+  S.drink = (S.drink === k) ? null : k; // one drink at a time
+  sfx.side();
+}
+function toggleCola() { toggleDrink('cola'); }
 function undoStack() {
   if (S.stack.length) { S.stack.pop(); sfx.undo(); }
-  else if (S.hasCola) { S.hasCola = false; sfx.undo(); }
+  else if (S.drink) { S.drink = null; sfx.undo(); }
   else if (S.hasFries) { S.hasFries = false; sfx.undo(); }
+  else if (S.hasNugget) { S.hasNugget = false; sfx.undo(); }
 }
 function trashStack() {
-  S.stack = []; S.hasFries = false; S.hasCola = false;
+  S.stack = []; S.hasFries = false; S.hasNugget = false; S.drink = null;
   sfx.undo();
 }
 
-function burgerReadyToServe() { return S.stack.length > 0 || S.hasFries || S.hasCola; }
+function burgerReadyToServe() { return S.stack.length > 0 || S.hasFries || S.hasNugget || !!S.drink; }
 function frontWaiting() { return S.queue.find(q => q.state === 'wait'); }
 // Speech bubble hit areas (same geometry as drawCustomer)
 function bubbleRectFor(c, isFront) {
@@ -994,8 +1185,8 @@ function serveCustomer(c) {
   // Nothing assembled yet: ignore the tap instead of punishing a mis-tap on the bubble
   if (!burgerReadyToServe()) { sfx.blocked(); return; }
   if (!c) { sfx.blocked(); floatText(T().noCust, W / 2, 540, '#ffd43b', 26); return; }
-  const ok = checkOrder(S.stack, S.hasFries, S.hasCola, c.ord);
-  S.stack = []; S.hasFries = false; S.hasCola = false;
+  const ok = checkOrder(S.stack, S.hasFries, S.drink, c.ord, S.hasNugget);
+  S.stack = []; S.hasFries = false; S.hasNugget = false; S.drink = null;
 
   if (!ok) {
     S.streak = 0;
@@ -1032,7 +1223,7 @@ function serveCustomer(c) {
   if (S.streak >= 3) floatText(S.streak + ' ' + T().comboWord + ' x' + comboMult().toFixed(2), c.x + 60, 300, '#ffd43b', 23);
 
   const goal = STAGES[S.stage - 1].goal;
-  if (!S.goalShown && S.money >= goal) {
+  if (!S.challenge && !S.goalShown && S.money >= goal) {
     S.goalShown = true;
     S.banner = { text: '🎉 ' + T().goalReached, t: 2.6, col: '#69db7c' };
     sfx.vip();
@@ -1140,6 +1331,8 @@ function drawHurryFx(cx, barX, barW) {
 function update(dt) {
   syncHurry();
   S.t += dt;
+  if (S.dev && S.dev.msgT > 0) S.dev.msgT = Math.max(0, S.dev.msgT - dt);
+  if (S.dev && S.dev.open) return;
   if (S.screen !== 'play' || S.paused || S.tut.open) return;
 
   if (S.itut.active) { updateInteractiveTutorial(dt); return; }
@@ -1150,14 +1343,13 @@ function update(dt) {
   if (S.banner.t > 0) S.banner.t = Math.max(0, S.banner.t - dt);
   if (S.wawaPoseT > 0) { S.wawaPoseT -= dt; if (S.wawaPoseT <= 0) S.wawaPose = 0; }
   if (S.platePop > 0) S.platePop = Math.max(0, S.platePop - dt);
-  for (const sk of SAUCES) if (S.sauceAnim[sk] > 0) S.sauceAnim[sk] = Math.max(0, S.sauceAnim[sk] - dt);
-  for (let i = S.sauceDrops.length - 1; i >= 0; i--) { S.sauceDrops[i].t += dt; if (S.sauceDrops[i].t >= S.sauceDrops[i].life) S.sauceDrops.splice(i, 1); }
 
   S.spawnT -= dt;
   const cfg = STAGES[S.stage - 1];
   if (S.spawnT <= 0 && S.queue.length < MAX_CUST) {
     spawnCustomer();
-    S.spawnT = cfg.spawnInt * (0.85 + Math.random() * 0.35);
+    const chMul = S.challenge ? Math.max(0.7, 1 - 0.3 * (1 - S.time / CHALLENGE_TIME)) : 1;
+    S.spawnT = cfg.spawnInt * chMul * (0.85 + Math.random() * 0.35);
   }
 
   for (let i = S.queue.length - 1; i >= 0; i--) {
@@ -1382,22 +1574,6 @@ function renderIngToCtx(c, k, w, h, ps) {
     c.moveTo(-w * 0.28, 0); c.lineTo(w * 0.28, 0);
     c.stroke();
 
-  } else if (k === 'pic') {
-    // Overlapping dark-green bumpy dill pickle slices
-    const drawSlice = (ox) => {
-      c.fillStyle = '#2b8a3e';
-      c.strokeStyle = '#14451f'; c.lineWidth = lw;
-      rrOn(c, ox - w * 0.25, -h * 0.48, w * 0.5, h * 0.96, h * 0.45);
-      c.fill(); c.stroke();
-      c.fillStyle = '#94d82d';
-      rrOn(c, ox - w * 0.19, -h * 0.24, w * 0.38, h * 0.48, h * 0.2); c.fill();
-      c.fillStyle = '#d8f5a2';
-      c.beginPath(); c.arc(ox - w * 0.06, 0, Math.max(ps * 0.75, h * 0.14), 0, Math.PI * 2); c.fill();
-      c.beginPath(); c.arc(ox + w * 0.06, 0, Math.max(ps * 0.75, h * 0.14), 0, Math.PI * 2); c.fill();
-    };
-    drawSlice(-w * 0.18);
-    drawSlice(w * 0.18);
-
   } else if (k === 'che') {
     // Vibrant cheddar cheese slice with iconic melted triangular corners draping down!
     c.fillStyle = '#fcc419';
@@ -1452,51 +1628,8 @@ function renderIngToCtx(c, k, w, h, ps) {
       c.fill();
     }
 
-  } else if (k === 'shr') {
-    // Warm orange-gold shrimp katsu with pink shrimp flecks peeking out
-    const g = c.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
-    g.addColorStop(0, '#ff9f43');
-    g.addColorStop(1, '#d95f18');
-    c.fillStyle = g;
-    c.strokeStyle = '#6e2806'; c.lineWidth = lw;
-    rrOn(c, -w * 0.47, -h * 0.48, w * 0.94, h * 0.96, h * 0.45);
-    c.fill(); c.stroke();
-    c.fillStyle = '#ffb3b3';
-    for (let i = -1; i <= 1; i++) {
-      c.beginPath();
-      c.ellipse(i * w * 0.22, 0, w * 0.08, h * 0.22, 0.2, 0, Math.PI * 2);
-      c.fill();
     }
 
-  } else if (SAUCES.includes(k)) {
-    // Glossy thick wavy sauce drizzle ribbon (Ketchup / Mayo / BBQ)
-    const fillMap = { ket: '#e03131', mayo: '#fff9e6', bbq: '#59230e' };
-    const rimMap  = { ket: '#7a1010', mayo: '#a8946e', bbq: '#240b03' };
-    const hiMap   = { ket: '#ff8787', mayo: '#ffffff', bbq: '#a65732' };
-    c.strokeStyle = rimMap[k];
-    c.lineWidth = Math.max(ps * 2.4, h * 0.95);
-    c.beginPath();
-    for (let i = 0; i <= 8; i++) {
-      const px = -w * 0.42 + (w * 0.84 * i) / 8;
-      const py = (i % 2 === 0 ? -h * 0.22 : h * 0.24);
-      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
-    }
-    c.stroke();
-
-    c.strokeStyle = fillMap[k];
-    c.lineWidth = Math.max(ps * 1.4, h * 0.62);
-    c.stroke();
-
-    c.strokeStyle = hiMap[k];
-    c.lineWidth = Math.max(ps * 0.75, h * 0.2);
-    c.beginPath();
-    for (let i = 0; i <= 8; i++) {
-      const px = -w * 0.42 + (w * 0.84 * i) / 8;
-      const py = (i % 2 === 0 ? -h * 0.3 : h * 0.14);
-      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
-    }
-    c.stroke();
-  }
 }
 
 function drawIngPiece(k, cx, cy, w, h, scaleY = 1) {
@@ -1669,171 +1802,11 @@ const MENU_BTN  = { x: 652, y: 18, w: 52, h: 52 };
 const UNDO_BTN  = { x: 18,  y: 1184, w: 336, h: 78 };
 const TRASH_BTN = { x: 366, y: 1184, w: 336, h: 78 };
 
+// Bottom ingredient station: 5 columns x 2 rows, centered (10 buttons, no pickle / shrimp)
 function trayRect(i) {
-  const col = i % 4, row = Math.floor(i / 4);
-  const bw = 166, bh = 108, gx = 10, gy = 8;
-  return { x: 13 + col * (bw + gx), y: 826 + row * (bh + gy), w: bw, h: bh };
-}
-// Sauce squeeze bottles standing on a shelf on the right counter (under Wawa)
-function sauceBottleRect(i) {
-  return { x: 462 + i * 82, y: 664, w: 76, h: 116 };
-}
-
-/* ==================== Sauce Squeeze Bottles ==================== */
-const SAUCE_STYLE = {
-  ket:  { body: '#e03131', dark: '#8f1414', light: '#ff8787', cap: '#f1f3f5', capDark: '#adb5bd' },
-  mayo: { body: '#fff4d6', dark: '#c9b27c', light: '#ffffff', cap: '#f8f9fa', capDark: '#adb5bd' },
-  bbq:  { body: '#5c2a12', dark: '#2b1006', light: '#a0603a', cap: '#f1f3f5', capDark: '#adb5bd' }
-};
-function getSauceBottleSprite(k) {
-  const st = SAUCE_STYLE[k];
-  const ps = 2;
-  const boxW = 64, boxH = 112;
-  const ox = 32, oy = 104;
-  return getHdPixSprite('bottle_' + k, boxW, boxH, ox, oy, ps, (c) => {
-    c.scale(1.22, 1.12);
-    c.lineJoin = 'round';
-    const ol = '#2a1208';
-    // Tapered squeeze bottle body
-    const g = c.createLinearGradient(-20, 0, 20, 0);
-    g.addColorStop(0, st.dark); g.addColorStop(0.32, st.body); g.addColorStop(0.72, st.body); g.addColorStop(1, st.dark);
-    c.fillStyle = g; c.strokeStyle = ol; c.lineWidth = 2.4;
-    c.beginPath();
-    c.moveTo(-19, 0);
-    c.lineTo(-19, -46);
-    c.quadraticCurveTo(-19, -58, -8, -62);
-    c.lineTo(8, -62);
-    c.quadraticCurveTo(19, -58, 19, -46);
-    c.lineTo(19, 0);
-    c.closePath();
-    c.fill(); c.stroke();
-    // Glossy highlight stripe
-    c.fillStyle = st.light;
-    rrOn(c, -13, -50, 4.5, 40, 2); c.fill();
-    // Neck + pointed white nozzle cap
-    c.fillStyle = st.cap; c.strokeStyle = ol; c.lineWidth = 2.2;
-    rrOn(c, -7, -68, 14, 8, 2); c.fill(); c.stroke();
-    c.beginPath();
-    c.moveTo(-6, -67);
-    c.lineTo(-1.8, -86);
-    c.quadraticCurveTo(0, -89, 1.8, -86);
-    c.lineTo(6, -67);
-    c.closePath();
-    c.fill(); c.stroke();
-    c.strokeStyle = st.capDark; c.lineWidth = 1.6;
-    c.beginPath(); c.moveTo(-5.5, -72); c.lineTo(5.5, -72); c.stroke();
-    // Cream label with wavy sauce icon
-    rrOn(c, -15, -40, 30, 26, 5);
-    c.fillStyle = '#fffaf0'; c.fill();
-    c.strokeStyle = st.dark; c.lineWidth = 1.8; c.stroke();
-    c.save();
-    c.translate(0, -27);
-    renderIngToCtx(c, k, 24, 7, 1.5);
-    c.restore();
-  });
-}
-
-function drawSauceBottle(k, rect, locked, stageUnlock) {
-  const anim = S.sauceAnim[k] || 0;
-  const p = anim > 0 ? Math.sin((1 - anim / 0.4) * Math.PI) : 0;
-  const cx = rect.x + rect.w / 2;
-  const baseY = rect.y + rect.h - 22;
-  const sp = getSauceBottleSprite(k);
-  ctx.save();
-  if (locked) ctx.globalAlpha = 0.42;
-  // pixel contact shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.fillRect(Math.round(cx - 24), Math.round(baseY + 1), 48, 4);
-  ctx.fillRect(Math.round(cx - 18), Math.round(baseY + 5), 36, 3);
-  ctx.save();
-  ctx.translate(Math.round(cx), Math.round(baseY - p * 9));
-  ctx.rotate(-0.62 * p);
-  blitHdPix(sp, 0, 0);
-  ctx.restore();
-  if (locked) {
-    ctx.globalAlpha = 1;
-    txt('🔒', cx, baseY - 16, 18, '#fff', 'center', 'middle', '#1a0c05', 3);
-  }
-  ctx.restore();
-
-  const name = T().ing[k];
-  txt(name, cx, rect.y + rect.h - 10, name.length > 5 ? 12 : 14, locked ? '#9a8474' : '#ffe8cc', 'center', 'middle', '#2a1208', 3);
-  txt(ING[k].key.toUpperCase(), rect.x + rect.w - 8, rect.y + 8, 10, locked ? '#8a766a' : '#ffd8a8', 'right');
-}
-
-function drawSauceDrops() {
-  for (const d of S.sauceDrops) {
-    const i = SAUCES.indexOf(d.k);
-    const r = sauceBottleRect(i);
-    const u = d.t / d.life;
-    const sx = r.x + r.w / 2 - 14, sy = r.y + 4;
-    const ex = 206, ey = stackLayerY(d.k) - 4;
-    const col = SAUCE_STYLE[d.k].body;
-    for (let j = 0; j < 5; j++) {
-      const q = Math.max(0, Math.min(1, u * 1.3 - j * 0.08));
-      if (q <= 0) continue;
-      const x = sx + (ex - sx) * q;
-      const y = sy + (ey - sy) * q - Math.sin(q * Math.PI) * 70;
-      const sz = Math.max(4, 8 - j);
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - q * 0.6);
-      ctx.fillStyle = SAUCE_STYLE[d.k].dark;
-      ctx.fillRect(Math.round(x - sz / 2) - 2, Math.round(y - sz / 2) - 2, sz + 4, sz + 4);
-      ctx.fillStyle = col;
-      ctx.fillRect(Math.round(x - sz / 2), Math.round(y - sz / 2), sz, sz);
-      ctx.restore();
-    }
-  }
-}
-
-// Mini squeeze-bottle icon for speech bubbles (high-res pixel art)
-function drawMiniSauceBottle(k, cx, cy, s = 1) {
-  const st = SAUCE_STYLE[k];
-  const ps = 2;
-  const sc = Math.round(s * 20) / 20;
-  const boxW = Math.ceil(26 * sc) + ps * 2;
-  const boxH = Math.ceil(44 * sc) + ps * 2;
-  const ox = boxW / 2, oy = Math.ceil(25 * sc) + ps;
-  const sp = getHdPixSprite('mini_bottle_' + k + '_' + sc, boxW, boxH, ox, oy, ps, (c) => {
-    c.scale(sc, sc);
-    c.lineJoin = 'round';
-    const ol = '#1e0c04';
-    // Body
-    c.fillStyle = st.body; c.strokeStyle = ol; c.lineWidth = Math.max(2, ps / sc);
-    c.beginPath();
-    c.moveTo(-9, 12);
-    c.lineTo(-9, -6);
-    c.quadraticCurveTo(-9, -12, -4, -13);
-    c.lineTo(4, -13);
-    c.quadraticCurveTo(9, -12, 9, -6);
-    c.lineTo(9, 12);
-    c.quadraticCurveTo(9, 14, 7, 14);
-    c.lineTo(-7, 14);
-    c.quadraticCurveTo(-9, 14, -9, 12);
-    c.closePath();
-    c.fill(); c.stroke();
-    // Glossy highlight
-    c.fillStyle = st.light;
-    rrOn(c, -6.5, -8, 2.5, 16, 1.2); c.fill();
-    // Cap + pointed nozzle
-    c.fillStyle = st.cap; c.strokeStyle = ol; c.lineWidth = Math.max(1.8, ps * 0.9 / sc);
-    rrOn(c, -4.5, -16, 9, 4, 1); c.fill(); c.stroke();
-    c.beginPath();
-    c.moveTo(-3.5, -16); c.lineTo(0, -23); c.lineTo(3.5, -16); c.closePath();
-    c.fill(); c.stroke();
-    // Mini label band
-    c.fillStyle = '#fffaf0';
-    c.fillRect(-6, -2, 12, 8);
-    c.fillStyle = st.dark;
-    c.fillRect(-4, 1, 8, 2.5);
-  });
-  blitHdPix(sp, cx, cy);
-}
-
-function orderSauces(ord) {
-  const out = [];
-  for (const k of SAUCES) for (let i = 0; i < (ord.burger[k] || 0); i++) out.push(k);
-  return out.slice(0, 2);
+  const col = i % 5, row = Math.floor(i / 5);
+  const bw = 132, bh = 150, gx = 9, gy = 12;
+  return { x: 13 + col * (bw + gx), y: 832 + row * (bh + gy), w: bw, h: bh };
 }
 function drawCustomer(c, isFront) {
   const urgent = c.state === 'wait' && (c.left / c.max) < 0.3;
@@ -1881,7 +1854,7 @@ function drawCustomer(c, isFront) {
 
   // Speech Bubble with COMPLETED BURGER directly inside!
   if (c.state === 'wait') {
-    const hasSide = c.ord.fries || c.ord.cola;
+    const hasSide = !!(c.ord.fries || c.ord.nugget || c.ord.drink);
     if (isFront) {
       // LARGE HERO SPEECH BUBBLE for NEXT customer
       const bx = 12, by = 132, bw = 216, bh = 176;
@@ -1914,10 +1887,8 @@ function drawCustomer(c, isFront) {
 
       // Completed Burger inside speech bubble!
       const layers = c.ord.layers;
-      const sauces = orderSauces(c.ord);
-      const hasSauce = sauces.length > 0;
-      const burgerX = hasSide ? (bx + 92) : (hasSauce ? bx + 122 : bx + bw / 2);
-      const burgerW = hasSide ? 100 : (hasSauce ? 118 : 132);
+      const burgerX = hasSide ? (bx + 92) : (bx + bw / 2);
+      const burgerW = hasSide ? 100 : 132;
       // Scale vertical height cleanly if many layers so it always fits inside the bubble
       const estH = layers.reduce((acc, k) => acc + ING[k].h * (burgerW / 170) * 0.78, 0);
       const maxH = 118;
@@ -1925,24 +1896,19 @@ function drawCustomer(c, isFront) {
       const baseBurgerY = by + bh - 18;
       drawBurgerStack(layers, burgerX, baseBurgerY, burgerW, sy);
 
-      // Mini sauce bottles on the LEFT inside bubble (sides stay on the right)
-      if (hasSauce) {
-        sauces.forEach((k, i) => {
-          const sy = sauces.length === 1 ? by + 104 : by + 80 + i * 50;
-          drawMiniSauceBottle(k, bx + 24, sy, 1.15);
-        });
-      }
 
       // Side items (Fries / Cola) + SET badge on right inside bubble
       if (hasSide) {
         const sx = bx + 172;
-        if (c.ord.fries && c.ord.cola) {
-          drawFriesIcon(sx, by + 76, 0.85);
-          drawColaIcon(sx, by + 132, 0.85);
-        } else if (c.ord.fries) {
-          drawFriesIcon(sx, by + 104, 1.05);
-        } else if (c.ord.cola) {
-          drawColaIcon(sx, by + 104, 1.05);
+        const sideK = c.ord.fries ? 'fries' : (c.ord.nugget ? 'nugget' : null);
+        const drawSide = (k, x, y, sc) => { if (k === 'fries') drawFriesIcon(x, y, sc); else drawNuggetIcon(x, y, sc); };
+        if (sideK && c.ord.drink) {
+          drawSide(sideK, sx, by + 76, 0.85);
+          drawDrinkCup(c.ord.drink, sx, by + 132, 0.8);
+        } else if (sideK) {
+          drawSide(sideK, sx, by + 104, 1.05);
+        } else if (c.ord.drink) {
+          drawDrinkCup(c.ord.drink, sx, by + 104, 1.0);
         }
         rr(bx + 136, by + bh - 26, 72, 20, 7);
         ctx.fillStyle = '#ffd43b'; ctx.fill();
@@ -1972,30 +1938,24 @@ function drawCustomer(c, isFront) {
       }
 
       const layers = c.ord.layers;
-      const sauces = orderSauces(c.ord);
-      const hasSauce = sauces.length > 0;
-      const burgerX = hasSide ? (bx + 60) : (hasSauce ? bx + 82 : bx + bw / 2);
-      const burgerW = hasSide ? 70 : (hasSauce ? 80 : 96);
+      const burgerX = hasSide ? (bx + 60) : (bx + bw / 2);
+      const burgerW = hasSide ? 70 : 96;
       const estH = layers.reduce((acc, k) => acc + ING[k].h * (burgerW / 170) * 0.78, 0);
       const maxH = 96;
       const sy = estH > maxH ? (maxH / estH) : Math.min(1.25, maxH / Math.max(36, estH));
       drawBurgerStack(layers, burgerX, by + bh - 18, burgerW, sy);
 
-      if (hasSauce) {
-        sauces.forEach((k, i) => {
-          const sy = sauces.length === 1 ? by + 84 : by + 64 + i * 40;
-          drawMiniSauceBottle(k, bx + 17, sy, 0.85);
-        });
-      }
       if (hasSide) {
         const sx = bx + 116;
-        if (c.ord.fries && c.ord.cola) {
-          drawFriesIcon(sx, by + 48, 0.65);
-          drawColaIcon(sx, by + 98, 0.65);
-        } else if (c.ord.fries) {
-          drawFriesIcon(sx, by + 74, 0.78);
-        } else {
-          drawColaIcon(sx, by + 74, 0.78);
+        const sideK2 = c.ord.fries ? 'fries' : (c.ord.nugget ? 'nugget' : null);
+        const drawSide2 = (k, x, y, sc) => { if (k === 'fries') drawFriesIcon(x, y, sc); else drawNuggetIcon(x, y, sc); };
+        if (sideK2 && c.ord.drink) {
+          drawSide2(sideK2, sx, by + 48, 0.65);
+          drawDrinkCup(c.ord.drink, sx, by + 98, 0.62);
+        } else if (sideK2) {
+          drawSide2(sideK2, sx, by + 74, 0.78);
+        } else if (c.ord.drink) {
+          drawDrinkCup(c.ord.drink, sx, by + 74, 0.74);
         }
       }
     }
@@ -2023,6 +1983,109 @@ function drawCustomer(c, isFront) {
   }
 
   ctx.restore();
+}
+
+
+/* ==================== Stage 13 sides & 3-spout drink machine ==================== */
+const DRINK_STYLE = {
+  cola:   { cup: '#b3201c', cupDark: '#5c0d0b', band: '#ffffff', tap: '#d62828', liquid: '#3b1a0d' },
+  orange: { cup: '#ff922b', cupDark: '#a34a05', band: '#fff4e6', tap: '#ff922b', liquid: '#ffb347' },
+  cider:  { cup: '#66d9e8', cupDark: '#0b7285', band: '#ffffff', tap: '#3bc9db', liquid: '#d0f4f8' }
+};
+const DRINK_MACHINE = { x: 456, y: 640, w: 252, h: 140 };
+function drinkSlotRect(i) {
+  return { x: 462 + i * 82, y: 664, w: 76, h: 116 };
+}
+function drawDrinkCup(k, cx, cy, s = 1) {
+  const st = DRINK_STYLE[k] || DRINK_STYLE.cola;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  // straw
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(2, -15); ctx.lineTo(6, -30); ctx.lineTo(15, -33); ctx.stroke();
+  ctx.strokeStyle = st.cupDark; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(2, -15); ctx.lineTo(6, -30); ctx.lineTo(15, -33); ctx.stroke();
+  // cup
+  ctx.beginPath();
+  ctx.moveTo(-15, -14); ctx.lineTo(15, -14); ctx.lineTo(11, 21); ctx.lineTo(-11, 21); ctx.closePath();
+  ctx.fillStyle = st.cup; ctx.fill();
+  ctx.strokeStyle = st.cupDark; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.fillStyle = st.band; ctx.fillRect(-12, -2, 24, 8);
+  if (k === 'orange') { ctx.fillStyle = '#fff4e6'; ctx.beginPath(); ctx.arc(0, 2, 3, 0, Math.PI * 2); ctx.fill(); }
+  // lid
+  rr(-17, -19, 34, 7, 3); ctx.fillStyle = '#f8f9fa'; ctx.fill();
+  ctx.strokeStyle = '#495057'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+}
+function drawNuggetIcon(cx, cy, s = 1) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  // red nugget box
+  ctx.beginPath();
+  ctx.moveTo(-26, -6); ctx.lineTo(26, -6); ctx.lineTo(21, 24); ctx.lineTo(-21, 24); ctx.closePath();
+  ctx.fillStyle = '#e03131'; ctx.fill();
+  ctx.strokeStyle = '#6b1010'; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.fillStyle = '#fff3bf'; ctx.fillRect(-17, 6, 34, 10);
+  // golden nuggets piled on top
+  const nug = [[-15, -10], [-2, -15], [12, -10], [-8, -5], [6, -5]];
+  for (const [nx, ny] of nug) {
+    rr(nx - 8, ny - 6, 16, 12, 5);
+    ctx.fillStyle = '#f2b134'; ctx.fill();
+    ctx.strokeStyle = '#9c5a0b'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.fillStyle = '#ffd97a'; ctx.fillRect(nx - 4, ny - 3, 5, 2);
+  }
+  ctx.restore();
+}
+function drawDrinkMachine() {
+  const M = DRINK_MACHINE;
+  const unlocked = drinksUnlocked();
+  // machine body
+  rr(M.x, M.y, M.w, M.h, 14);
+  const g = ctx.createLinearGradient(M.x, M.y, M.x, M.y + M.h);
+  g.addColorStop(0, unlocked ? '#f1f3f5' : '#8d8a86');
+  g.addColorStop(1, unlocked ? '#adb5bd' : '#5f5c59');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = '#343a40'; ctx.lineWidth = 3; ctx.stroke();
+  // top header strip with colored flavor lamps
+  rr(M.x + 8, M.y + 6, M.w - 16, 18, 6);
+  ctx.fillStyle = unlocked ? '#343a40' : '#4a4744'; ctx.fill();
+  DRINKS.forEach((k, i) => {
+    ctx.fillStyle = unlocked ? DRINK_STYLE[k].tap : '#6c6966';
+    ctx.fillRect(M.x + 22 + i * 82, M.y + 11, 50, 8);
+  });
+  DRINKS.forEach((k, i) => {
+    const r = drinkSlotRect(i);
+    const st = DRINK_STYLE[k];
+    const active = S.drink === k;
+    // slot panel
+    rr(r.x, r.y + 2, r.w, r.h - 4, 8);
+    ctx.fillStyle = active ? '#d3f9d8' : (unlocked ? '#ffffff' : '#77736f');
+    ctx.fill();
+    ctx.strokeStyle = active ? '#2f9e44' : '#495057'; ctx.lineWidth = active ? 4 : 2; ctx.stroke();
+    const cx = r.x + r.w / 2;
+    if (unlocked) {
+      // dispenser tap
+      ctx.fillStyle = st.tap; ctx.fillRect(cx - 9, r.y + 6, 18, 12);
+      ctx.strokeStyle = '#212529'; ctx.lineWidth = 1.6; ctx.strokeRect(cx - 9, r.y + 6, 18, 12);
+      ctx.fillStyle = '#212529'; ctx.fillRect(cx - 3, r.y + 18, 6, 8);
+      ctx.fillStyle = st.liquid; ctx.fillRect(cx - 2, r.y + 26, 4, 6);
+      drawDrinkCup(k, cx, r.y + 52, 0.82);
+      const label = T()[k];
+      const lsz = textW(label, 14) > r.w - 6 ? 11 : 14;
+      txt(label, cx, r.y + r.h - 16, lsz, active ? '#1b5e20' : '#212529');
+      if (active) txt('✓', r.x + 10, r.y + 12, 16, '#2f9e44');
+    } else {
+      txt('🔒', cx, r.y + 44, 24, '#d0ccc8');
+      const label = T()[k];
+      const lsz = textW(label, 13) > r.w - 6 ? 10 : 13;
+      txt(label, cx, r.y + r.h - 16, lsz, '#e6e2de');
+    }
+  });
+  // drip tray
+  rr(M.x + 6, M.y + M.h - 8, M.w - 12, 6, 3);
+  ctx.fillStyle = '#495057'; ctx.fill();
 }
 
 /* ==================== Draw Play Screen ==================== */
@@ -2096,23 +2159,18 @@ function drawPlay() {
   ctx.restore();
 
   // Side items placed right beside the plate
-  if (S.hasFries) drawFriesIcon(356, 720, 1.35);
-  if (S.hasCola)  drawColaIcon(412, 720, 1.35);
+  if (S.hasFries) drawFriesIcon(356, 720, 1.25);
+  if (S.hasNugget) drawNuggetIcon(356, 720, 1.2);
+  if (S.drink) drawDrinkCup(S.drink, 414, 720, 1.2);
 
   // Wawa Chef on the right counter
   if (IMG.wawa.complete && IMG.wawa.naturalWidth) {
-    const bob = Math.sin(S.t * (S.feverT > 0 ? 11 : 5)) * 4;
-    ctx.drawImage(IMG.wawa, S.wawaPose * COOK_FW, 0, COOK_FW, COOK_FH, 502, 478 + bob, 168, 186);
+    // Wawa stays still (no continuous up-and-down bobbing)
+    ctx.drawImage(IMG.wawa, S.wawaPose * COOK_FW, 0, COOK_FW, COOK_FH, 502, 478, 168, 186);
   }
 
-  // Sauce shelf with 4 squeeze bottles under Wawa
-  rr(454, 756, 256, 24, 6);
-  ctx.fillStyle = '#5a3318'; ctx.fill();
-  ctx.strokeStyle = '#3a1d0b'; ctx.lineWidth = 2.5; ctx.stroke();
-  ctx.fillStyle = '#8a5428'; ctx.fillRect(458, 758, 248, 4);
-  const unlS = unlockedAt(S.stage);
-  SAUCES.forEach((k, i) => drawSauceBottle(k, sauceBottleRect(i), !unlS.has(k)));
-  drawSauceDrops();
+  // 3-spout drink dispenser machine in the former sauce-bottle spot under Wawa
+  drawDrinkMachine();
 
   // Red & white striped counter divider
   const aw = 36;
@@ -2133,9 +2191,9 @@ function drawPlay() {
   TRAY_ORDER.forEach((k, i) => {
     const r = trayRect(i);
     const row = Math.floor(i / 4);
-    const isSide = (k === 'fries' || k === 'cola');
-    const ok = isSide ? (k === 'fries' ? friesUnlocked() : colaUnlocked()) : unl.has(k);
-    const active = (k === 'fries' && S.hasFries) || (k === 'cola' && S.hasCola);
+    const isSide = (k === 'fries' || k === 'nugget');
+    const ok = isSide ? sidesUnlocked() : unl.has(k);
+    const active = (k === 'fries' && S.hasFries) || (k === 'nugget' && S.hasNugget);
     rr(r.x, r.y, r.w, r.h, 16);
     ctx.fillStyle = ok ? (active ? '#d3f9d8' : ROW_TINT[row]) : ROW_TINT_LOCK[row];
     ctx.fill();
@@ -2143,17 +2201,19 @@ function drawPlay() {
     ctx.lineWidth = active ? 5 : 3;
     ctx.stroke();
     const label = isSide ? T()[k] : T().ing[k];
-    const keyLbl = isSide ? (k === 'fries' ? 'F' : 'C') : ING[k].key.toUpperCase();
+    const keyLbl = isSide ? (k === 'fries' ? 'F' : 'N') : ING[k].key.toUpperCase();
     if (ok) {
-      if (k === 'fries') drawFriesIcon(r.x + r.w / 2, r.y + 44, 1.25);
-      else if (k === 'cola') drawColaIcon(r.x + r.w / 2, r.y + 46, 1.25);
-      else drawIngPiece(k, r.x + r.w / 2, r.y + 42, 112, Math.min(34, ING[k].h * 1.3));
-      txt(label, r.x + r.w / 2, r.y + 86, 20, active ? '#1b5e20' : '#3d1e0d');
+      if (k === 'fries') drawFriesIcon(r.x + r.w / 2, r.y + 62, 1.35);
+      else if (k === 'nugget') drawNuggetIcon(r.x + r.w / 2, r.y + 62, 1.3);
+      else drawIngPiece(k, r.x + r.w / 2, r.y + 60, 112, Math.min(40, ING[k].h * 1.5));
+      const lsz = textW(label, 20) > r.w - 12 ? 16 : 20;
+      txt(label, r.x + r.w / 2, r.y + 122, lsz, active ? '#1b5e20' : '#3d1e0d');
       txt(keyLbl, r.x + r.w - 14, r.y + 15, 12, '#9c7a62');
       if (active) txt('✓', r.x + 16, r.y + 16, 20, '#2f9e44');
     } else {
-      txt('🔒', r.x + r.w / 2, r.y + 40, 28, '#7a665a');
-      txt(label, r.x + r.w / 2, r.y + 84, 18, '#8a766a');
+      txt('🔒', r.x + r.w / 2, r.y + 58, 30, '#7a665a');
+      const lsz2 = textW(label, 18) > r.w - 12 ? 15 : 18;
+      txt(label, r.x + r.w / 2, r.y + 120, lsz2, '#8a766a');
     }
   });
 
@@ -2181,16 +2241,20 @@ function drawPlay() {
   ctx.fillStyle = '#805130'; ctx.fillRect(0, 94, W, 3);
 
   const goal = STAGES[S.stage - 1].goal;
-  txt(T().stageWord + ' ' + S.stage + '/' + STAGE_COUNT, 18, 25, 22, '#ffd8a8', 'left');
-  {
+  txt(S.challenge ? '🏆 ' + T().challengeWord : T().stageWord + ' ' + S.stage + '/' + STAGE_COUNT, 18, 25, 22, '#ffd8a8', 'left');
+  if (S.challenge) {
+    const w1 = drawMoney(S.money, 18, 54, 21, '#ffe066', 'left');
+    txt(T().challengeBest, 18, 79, 13, '#ffd8a8', 'left');
+    drawMoney(Math.max(challengeBest(), S.money), 18 + textW(T().challengeBest, 13) + 8, 79, 13, '#ffe066', 'left');
+  } else {
     const mc = S.money >= goal ? '#69db7c' : '#fff';
     const w1 = drawMoney(S.money, 18, 54, 21, mc, 'left');
     txt('/', 18 + w1 + 7, 54, 21, mc, 'left');
     drawMoney(goal, 18 + w1 + 7 + textW('/', 21) + 7, 54, 21, mc, 'left');
+    rr(18, 73, 240, 12, 6); ctx.fillStyle = '#120905'; ctx.fill();
+    rr(18, 73, Math.min(240, 240 * (S.money / goal)), 12, 6);
+    ctx.fillStyle = S.money >= goal ? '#51cf66' : '#f59f00'; ctx.fill();
   }
-  rr(18, 73, 240, 12, 6); ctx.fillStyle = '#120905'; ctx.fill();
-  rr(18, 73, Math.min(240, 240 * (S.money / goal)), 12, 6);
-  ctx.fillStyle = S.money >= goal ? '#51cf66' : '#f59f00'; ctx.fill();
 
   const mm = Math.floor(S.time / 60), ss = Math.floor(S.time % 60);
   drawHurryTimerText(T().timeWord + ' ' + mm + ':' + String(ss).padStart(2, '0'), 384);
@@ -2258,47 +2322,97 @@ function drawPlay() {
 
 /* ==================== Interactive Tutorial (Stage 1 + unlock stages) ==================== */
 // Step lists. tap = spotlight a tray/sauce button and add it; serve = spotlight front bubble; card = info card advanced by TOUCH.
-const ITUT_STAGE_MODE = { 1: 's1', 2: 's2', 3: 's3', 4: 's4' };
+const ITUT_STAGE_MODE = { 1: 's1', 2: 's2', 3: 's3', 5: 's5', 7: 's7', 8: 's8', 10: 's10', 13: 's13', 16: 's16' };
 const ITUT_ORDERS = {
-  s1: { burger: { beef: 1 }, fries: false },
-  s2: { burger: { beef: 1, che: 1, let: 1 }, fries: false },
-  s3: { burger: { beef: 1, tom: 1, ket: 1 }, fries: false },
-  s4: { burger: { beef: 1 }, fries: true }
+  s1:  { burger: { beef: 1 } },
+  s2:  { burger: { beef: 1, let: 1 } },
+  s3:  { burger: { beef: 1, che: 1 } },
+  s5:  { burger: { beef: 1, tom: 1 } },
+  s7:  { burger: { chic: 1 } },
+  s8:  { burger: { beef: 1, oni: 1 } },
+  s10: { burger: { beef: 2 } },
+  s13: { burger: { beef: 1 }, drink: 'cola' },
+  s16: { burger: { beef: 1 }, fries: true, drink: 'cola' }
 };
 const ITUT_STEPS = {
   s1: [
+    { kind: 'wait' },
+    { kind: 'arrive' },
     { kind: 'tap', k: 'bot', text: 'bot' },
     { kind: 'tap', k: 'beef', text: 'beef' },
     { kind: 'tap', k: 'top', text: 'top' },
     { kind: 'serve', text: 'serve' },
-    { kind: 'card', title: 'tipTitle', body: 'tipBody', spot: 'actions' }
+    { kind: 'card', title: 'doneTitle', body: 'doneBody', spot: null }
   ],
   s2: [
-    { kind: 'card', title: 'introTitle', body: 'introBody', spot: 'new:che,let' },
+    { kind: 'card', title: 'introTitle', body: 'introBody', spot: 'new:let' },
     { kind: 'tap', k: 'bot' },
     { kind: 'tap', k: 'beef' },
-    { kind: 'tap', k: 'che', text: 'che' },
-    { kind: 'tap', k: 'let', text: 'let' },
+    { kind: 'tap', k: 'let', text: 'add' },
     { kind: 'tap', k: 'top' },
     { kind: 'serve' },
     { kind: 'card', title: 'tipTitle', body: 'tipBody', spot: 'bubble' }
   ],
   s3: [
-    { kind: 'card', title: 'introTitle', body: 'introBody', spot: 'new:tom,ket' },
+    { kind: 'card', title: 'introTitle', body: 'introBody', spot: 'new:che' },
     { kind: 'tap', k: 'bot' },
     { kind: 'tap', k: 'beef' },
-    { kind: 'tap', k: 'tom' },
-    { kind: 'tap', k: 'ket', text: 'ket' },
+    { kind: 'tap', k: 'che', text: 'add' },
     { kind: 'tap', k: 'top' },
     { kind: 'serve' },
     { kind: 'card', title: 'tipTitle', body: 'tipBody', spot: 'bubble' }
   ],
-  s4: [
-    { kind: 'card', title: 'introTitle', body: 'introBody', spot: 'new:fries' },
+  s5: [
+    { kind: 'card', title: 'introTitle', body: 'introBody', spot: 'new:tom' },
+    { kind: 'tap', k: 'bot' },
+    { kind: 'tap', k: 'beef' },
+    { kind: 'tap', k: 'tom', text: 'add' },
+    { kind: 'tap', k: 'top' },
+    { kind: 'serve' },
+    { kind: 'card', title: 'tipTitle', body: 'tipBody', spot: 'bubble' }
+  ],
+  s7: [
+    { kind: 'card', title: 'introTitle', body: 'introBody', spot: 'new:chic' },
+    { kind: 'tap', k: 'bot' },
+    { kind: 'tap', k: 'chic', text: 'add' },
+    { kind: 'tap', k: 'top' },
+    { kind: 'serve' },
+    { kind: 'card', title: 'tipTitle', body: 'tipBody', spot: 'bubble' }
+  ],
+  s8: [
+    { kind: 'card', title: 'introTitle', body: 'introBody', spot: 'new:oni' },
+    { kind: 'tap', k: 'bot' },
+    { kind: 'tap', k: 'beef' },
+    { kind: 'tap', k: 'oni', text: 'add' },
+    { kind: 'tap', k: 'top' },
+    { kind: 'serve' },
+    { kind: 'card', title: 'tipTitle', body: 'tipBody', spot: 'bubble' }
+  ],
+  s10: [
+    { kind: 'card', title: 'introTitle', body: 'introBody', spot: 'bubble' },
+    { kind: 'tap', k: 'bot' },
+    { kind: 'tap', k: 'beef', text: 'add' },
+    { kind: 'tap', k: 'beef', text: 'add2' },
+    { kind: 'tap', k: 'top' },
+    { kind: 'serve' },
+    { kind: 'card', title: 'tipTitle', body: 'tipBody', spot: 'bubble' }
+  ],
+  s13: [
+    { kind: 'card', title: 'introTitle', body: 'introBody', spot: 'new:cola,orange,cider' },
+    { kind: 'tap', k: 'bot' },
+    { kind: 'tap', k: 'beef' },
+    { kind: 'tap', k: 'top' },
+    { kind: 'tap', k: 'cola', text: 'drink' },
+    { kind: 'serve' },
+    { kind: 'card', title: 'tipTitle', body: 'tipBody', spot: 'plate' }
+  ],
+  s16: [
+    { kind: 'card', title: 'introTitle', body: 'introBody', spot: 'new:fries,nugget' },
     { kind: 'tap', k: 'bot' },
     { kind: 'tap', k: 'beef' },
     { kind: 'tap', k: 'top' },
     { kind: 'tap', k: 'fries', text: 'fries' },
+    { kind: 'tap', k: 'cola', text: 'drink' },
     { kind: 'serve' },
     { kind: 'card', title: 'tipTitle', body: 'tipBody', spot: 'plate' }
   ]
@@ -2311,8 +2425,8 @@ function itutTrayRectOf(k) {
   return i >= 0 ? trayRect(i) : null;
 }
 function itutTargetRect(k) {
-  const si = SAUCES.indexOf(k);
-  if (si >= 0) return sauceBottleRect(si);
+  const di = DRINKS.indexOf(k);
+  if (di >= 0) return drinkSlotRect(di);
   return itutTrayRectOf(k);
 }
 function itutUnion(rects) {
@@ -2327,7 +2441,15 @@ function itutSpotRects(spot) {
   if (spot === 'actions') return [itutUnion([UNDO_BTN, TRASH_BTN])];
   if (spot === 'bubble') { const f = frontWaiting() || S.queue[0]; return f ? [bubbleRectFor(f, true)] : []; }
   if (spot === 'plate') return [{ x: 18, y: 490, w: 434, h: 286 }];
-  if (spot.startsWith('new:')) return spot.slice(4).split(',').map(itutTargetRect).filter(Boolean);
+  if (spot.startsWith('new:')) {
+    const keys = spot.slice(4).split(',');
+    // stage 13: group the drink slots into the whole machine so the card stays clear of it
+    const rs = [];
+    if (keys.includes('fries') || keys.includes('nugget')) rs.push(itutTargetRect('fries'), itutTargetRect('nugget'));
+    if (keys.includes('cola')) rs.push({ ...DRINK_MACHINE });
+    if (rs.length) return rs;
+    return keys.map(itutTargetRect).filter(Boolean);
+  }
   return [];
 }
 function itutSteps() { return ITUT_STEPS[S.itut.mode] || []; }
@@ -2338,29 +2460,40 @@ function makeItutOrder(mode) {
   const order = { bot: 1, top: 1, ...spec.burger };
   let price = 0;
   for (const k in order) price += ING[k].price * order[k];
-  if (spec.fries) price += 120;
-  const isSet = !!spec.fries;
+  if (spec.fries) price += SIDE_PRICE.fries;
+  if (spec.drink) price += SIDE_PRICE[spec.drink];
+  const isSet = !!spec.fries || !!spec.drink;
   if (isSet) price = Math.round(price * (1.15 * setVipMult()));
-  return { burger: order, layers: buildCanonicalLayers(order), fries: isSet, cola: false, isSet, price, recipe: 'tutorial' };
+  if (spec.fries && spec.drink) price = Math.round(price * FULL_COMBO_BONUS);
+  return { burger: order, layers: buildCanonicalLayers(order), fries: !!spec.fries, nugget: false, drink: spec.drink || null, cola: spec.drink === 'cola', isSet, price, recipe: 'tutorial' };
 }
-function spawnItutCustomer(mode) {
+function spawnItutCustomer(mode, walkIn = false) {
   const cfg = STAGES[S.stage - 1];
   const ord = makeItutOrder(mode);
   const maxP = (cfg.patience + ord.layers.length * 2.2) * patienceMult();
-  S.queue = [{ id: S.nextId++, x: slotX(0), spriteIdx: 0, vip: false, ord, max: maxP, left: maxP, state: 'wait', stateT: 0 }];
+  S.queue = [{ id: S.nextId++, x: walkIn ? W + 140 : slotX(0), spriteIdx: 0, vip: false, ord, max: maxP, left: maxP, state: 'wait', stateT: 0 }];
 }
 function startInteractiveTutorial(mode) {
   S.tut.open = false;
-  S.itut = { active: true, mode, idx: 0, wait: 0 };
-  S.stack = []; S.hasFries = false; S.hasCola = false;
+  S.itut = { active: true, mode, idx: 0, wait: 0, arriveT: 1.0 };
+  S.stack = []; S.hasFries = false; S.hasNugget = false; S.drink = null;
   S.banner = { text: '', t: 0, col: '#ffd43b' };
-  spawnItutCustomer(mode);
+  // Stage 1 opens on an empty counter; the first customer walks in after ~1s
+  if (mode === 's1') S.queue = [];
+  else spawnItutCustomer(mode);
 }
-function finishInteractiveTutorial() {
+function finishInteractiveTutorial(skipped = false) {
   const st = S.stage;
+  const mode = S.itut.mode;
   S.itut = { active: false, mode: null, idx: 0, wait: 0 };
   markTutorialSeen();
-  // fresh normal start of this stage: full timer, empty plate, customers arrive as usual
+  if (mode === 's1') {
+    // seamless handoff: keep the same Stage 1 session, coins from the first customer included
+    if (skipped) { S.stack = []; S.hasFries = false; S.hasNugget = false; S.drink = null; }
+    if (!S.queue.some(q => q.state === 'wait')) S.spawnT = 0.9;
+    return;
+  }
+  // unlock tutorials: fresh normal start of this stage
   const cfg = STAGES[st - 1];
   S.time = S.maxTime;
   S.money = 0;
@@ -2370,8 +2503,7 @@ function finishInteractiveTutorial() {
   S.fever = 0; S.feverT = 0;
   S.queue = [];
   S.spawnT = st === 1 ? 0.55 : 1.2;
-  S.stack = []; S.hasFries = false; S.hasCola = false;
-  S.sauceDrops = [];
+  S.stack = []; S.hasFries = false; S.hasNugget = false; S.drink = null;
   S.fx = []; S.parts = [];
   S.banner = { text: T().stageWord + ' ' + st + ' — ' + T().goalWord, coin: cfg.goal, t: 2.3, col: '#ffe066' };
 }
@@ -2382,10 +2514,17 @@ function itutAdvance() {
 }
 function updateInteractiveTutorial(dt) {
   if (S.itut.wait > 0) S.itut.wait = Math.max(0, S.itut.wait - dt);
+  const cur = itutStep();
+  if (cur && cur.kind === 'wait') {
+    S.itut.arriveT -= dt;
+    if (S.itut.arriveT <= 0) {
+      spawnItutCustomer('s1', true);
+      S.itut.idx++;
+      S.itut.wait = 0.35;
+    }
+  }
   if (S.wawaPoseT > 0) { S.wawaPoseT -= dt; if (S.wawaPoseT <= 0) S.wawaPose = 0; }
   if (S.platePop > 0) S.platePop = Math.max(0, S.platePop - dt);
-  for (const sk of SAUCES) if (S.sauceAnim[sk] > 0) S.sauceAnim[sk] = Math.max(0, S.sauceAnim[sk] - dt);
-  for (let i = S.sauceDrops.length - 1; i >= 0; i--) { S.sauceDrops[i].t += dt; if (S.sauceDrops[i].t >= S.sauceDrops[i].life) S.sauceDrops.splice(i, 1); }
   // patience frozen; keep slide-in / happy-leave motion only
   for (let i = S.queue.length - 1; i >= 0; i--) {
     const c = S.queue[i];
@@ -2406,15 +2545,18 @@ function updateInteractiveTutorial(dt) {
   }
 }
 function handleItutTap(x, y) {
-  if (hit(ITUT_SKIP_BTN, x, y)) { sfx.click(); finishInteractiveTutorial(); return; }
+  if (hit(ITUT_SKIP_BTN, x, y)) { sfx.click(); finishInteractiveTutorial(true); return; }
   if (S.itut.wait > 0) return;
   const stp = itutStep();
   if (!stp) { finishInteractiveTutorial(); return; }
-  if (stp.kind === 'card') { sfx.click(); itutAdvance(); return; }
+  if (stp.kind === 'wait') return;
+  if (stp.kind === 'card' || stp.kind === 'arrive') { sfx.click(); itutAdvance(); return; }
   if (stp.kind === 'tap') {
     const r = itutTargetRect(stp.k);
     if (r && hit(r, x, y)) {
       if (stp.k === 'fries') { if (!S.hasFries) toggleFries(); }
+      else if (stp.k === 'nugget') { if (!S.hasNugget) toggleNugget(); }
+      else if (DRINKS.includes(stp.k)) { if (S.drink !== stp.k) toggleDrink(stp.k); }
       else addIngredient(stp.k);
       itutAdvance();
     } else sfx.blocked();
@@ -2518,7 +2660,7 @@ function drawItutCard(title, body, spot) {
   drawItutDim(spots, spots.length ? 0.64 : 0.58);
   const arr = String(body).split('\n');
   // Stage 3 intro spotlights the ketchup bottle on the counter shelf, so its card sits higher, right of the bubble
-  const shelfCard = S.itut.mode === 's3' && spot && spot.startsWith('new:');
+  const shelfCard = S.itut.mode === 's13' && spot && spot.startsWith('new:');
   const cw = shelfCard ? 420 : 640, cx = shelfCard ? 290 : (W - cw) / 2;
   const bodySz = itutFitFont(arr, cw - 56, 22, 15);
   const lh = Math.round(bodySz * 1.5);
@@ -2571,17 +2713,50 @@ function itutStepText(stp) {
   const L = T().itut[S.itut.mode];
   if (stp.text && L[stp.text]) return L[stp.text];
   if (stp.k && L[stp.k]) return L[stp.k];
+  if (stp.text === 'add' || stp.text === 'add2') {
+    const nm = T().ing[stp.k] || T()[stp.k];
+    const two = stp.text === 'add2';
+    if (LANG === 'en') return two ? 'Add a second ' + nm + '!' : 'Add ' + nm + '!';
+    if (LANG === 'ja') return two ? nm + 'をもう1枚のせてね！' : nm + 'をのせてね！';
+    return two ? nm + '를 하나 더 올려 주세요!' : nm + '를 올려 주세요!';
+  }
   if (stp.k === 'bot') return T().itut.s1.bot;
   if (stp.k === 'beef') return T().itut.s1.beef;
   if (stp.k === 'top') return T().itut.s1.top;
   if (stp.kind === 'serve') return T().itut.s1.serve;
   return '';
 }
+function drawItutArriveCallout(textStr) {
+  const arr = String(textStr).split('\n');
+  const w = 456, x = 250;
+  const sz = itutFitFont(arr, w - 40, 24, 15);
+  const lh = Math.round(sz * 1.4);
+  const h = 36 + arr.length * lh + 52;
+  const y = 344;
+  drawItutPanel(x, y, w, h);
+  drawItutBadge(x + 76, y);
+  const startY = y + 34 + lh / 2;
+  arr.forEach((ln, i) => txt(ln, x + w / 2, startY + i * lh, sz, '#fff9db', 'center', 'middle', '#1a0c05', 4));
+  const pulse = 0.55 + 0.45 * Math.sin(S.t * 6.5);
+  ctx.save();
+  ctx.globalAlpha = 0.72 + 0.28 * pulse;
+  txt('▼  ' + T().itut.touch + '  ▼', x + w / 2, y + h - 26, 22, '#ffd43b', 'center', 'middle', '#1a0c05', 4);
+  ctx.restore();
+}
+
 function drawInteractiveTutorial() {
   if (!S.itut.active) return;
   const stp = itutStep();
   if (!stp) return;
-  if (stp.kind === 'card') {
+  if (stp.kind === 'wait') {
+    // empty counter beat before the first customer walks in
+  } else if (stp.kind === 'arrive') {
+    const f = frontWaiting();
+    const br = f ? bubbleRectFor(f, true) : { x: 6, y: 126, w: 228, h: 196 };
+    drawItutDim(br, 0.6);
+    drawItutArriveCallout(T().itut.s1.arrive);
+    drawItutArrow(br.x + br.w / 2, br.y + br.h + 36, 'up');
+  } else if (stp.kind === 'card') {
     const L = T().itut[S.itut.mode];
     drawItutCard(L[stp.title], L[stp.body], stp.spot);
   } else if (stp.kind === 'tap') {
@@ -2603,6 +2778,7 @@ function drawInteractiveTutorial() {
 const TUT_PREV_BTN = { x: 64, y: 1030, w: 170, h: 74 };
 const TUT_SKIP_BTN = { x: 256, y: 1030, w: 208, h: 74 };
 const TUT_NEXT_BTN = { x: 486, y: 1030, w: 170, h: 74 };
+const TUT_CLOSE_BTN = { x: 596, y: 164, w: 56, h: 56 };
 
 function drawTutorialModal() {
   ctx.fillStyle = 'rgba(10,6,4,0.84)';
@@ -2701,12 +2877,18 @@ function drawTutorialModal() {
   rr(TUT_SKIP_BTN.x, TUT_SKIP_BTN.y, TUT_SKIP_BTN.w, TUT_SKIP_BTN.h, 16);
   ctx.fillStyle = '#472a1d'; ctx.fill();
   ctx.strokeStyle = '#8c6148'; ctx.lineWidth = 3; ctx.stroke();
-  txt(T().tutSkip, TUT_SKIP_BTN.x + TUT_SKIP_BTN.w / 2, TUT_SKIP_BTN.y + 37, 23, '#ffd8a8');
+  txt(S.tut.firstStart ? T().itut.startGame : T().tutSkip, TUT_SKIP_BTN.x + TUT_SKIP_BTN.w / 2, TUT_SKIP_BTN.y + 37, 23, '#ffd8a8');
+  if (S.tut.firstStart) {
+    rr(TUT_CLOSE_BTN.x, TUT_CLOSE_BTN.y, TUT_CLOSE_BTN.w, TUT_CLOSE_BTN.h, 12);
+    ctx.fillStyle = '#472a1d'; ctx.fill();
+    ctx.strokeStyle = '#ffd8a8'; ctx.lineWidth = 3; ctx.stroke();
+    txt('✕', TUT_CLOSE_BTN.x + TUT_CLOSE_BTN.w / 2, TUT_CLOSE_BTN.y + TUT_CLOSE_BTN.h / 2 + 1, 28, '#fff');
+  }
 
   rr(TUT_NEXT_BTN.x, TUT_NEXT_BTN.y, TUT_NEXT_BTN.w, TUT_NEXT_BTN.h, 16);
   ctx.fillStyle = isLast ? '#2f9e44' : '#e03131'; ctx.fill();
   ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3; ctx.stroke();
-  txt(isLast ? T().tutStart : T().tutNext, TUT_NEXT_BTN.x + TUT_NEXT_BTN.w / 2, TUT_NEXT_BTN.y + 37, 24, '#fff');
+  txt(isLast ? (S.tut.firstStart ? T().itut.startGame : T().tutStart) : T().tutNext, TUT_NEXT_BTN.x + TUT_NEXT_BTN.w / 2, TUT_NEXT_BTN.y + 37, isLast && S.tut.firstStart ? 20 : 24, '#fff');
 }
 
 /* ==================== Pause, Title, Stages, Shop, Result ==================== */
@@ -2744,6 +2926,78 @@ const T_BTN_PLAY   = { x: 110, y: 790, w: 500, h: 84 };
 // title: no separate stage-select button; Continue opens the stage select screen
 const T_BTN_SHOP   = { x: 110, y: 894, w: 500, h: 74 };
 const T_BTN_HOWTO  = { x: 110, y: 988, w: 500, h: 70 };
+const T_BTN_CHALLENGE = { x: 110, y: 1074, w: 500, h: 66 };
+// Hidden developer menu: tap the title logo 5 times within 2.5s (title) or the PAUSED heading 5 times (pause)
+const DEV_LOGO_ZONE = { x: 120, y: 110, w: 480, h: 150 };
+const DEV_PAUSE_ZONE = { x: 200, y: 290, w: 320, h: 56 };
+let devTapTimes = [];
+function devTapCheck(zone, x, y, from) {
+  if (!hit(zone, x, y)) return false;
+  const now = performance.now();
+  devTapTimes = devTapTimes.filter(t => now - t < 2500);
+  devTapTimes.push(now);
+  if (devTapTimes.length >= 5) { devTapTimes = []; S.dev = { open: true, from, msg: '', msgT: 0 }; sfx.click(); }
+  return true;
+}
+function devStageRect(i) {
+  const col = i % 5, row = Math.floor(i / 5);
+  return { x: 92 + col * 110, y: 330 + row * 92, w: 96, h: 78 };
+}
+const DEV_BTNS = [
+  { id: 'unlock', x: 92, y: 712 }, { id: 'unlockCh', x: 366, y: 712 },
+  { id: 'coins', x: 92, y: 792 }, { id: 'resetTut', x: 366, y: 792 },
+  { id: 'challenge', x: 92, y: 872 }, { id: 'close', x: 366, y: 872 }
+];
+function devAction(id) {
+  sfx.click();
+  if (id === 'close') { S.dev.open = false; return; }
+  if (id === 'unlock' || id === 'unlockCh') {
+    save.unlocked = STAGE_COUNT; writeSave();
+    if (id === 'unlockCh') { try { localStorage.setItem(CHALLENGE_KEY, '1'); } catch {} }
+  } else if (id === 'coins') {
+    save.coins += 10000; writeSave();
+  } else if (id === 'resetTut') {
+    try { localStorage.removeItem(TUT_KEY); } catch {}
+    resetFirstGuide();
+  } else if (id === 'challenge') {
+    S.dev.open = false; S.paused = false; startChallenge(); return;
+  }
+  S.dev.msg = T().devDone; S.dev.msgT = 1.4;
+}
+function devJump(st) {
+  sfx.click();
+  S.dev.open = false; S.paused = false; S.challenge = false;
+  startStage(st, true);
+}
+function drawDeveloperMenu() {
+  ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(0, 0, W, H);
+  rr(60, 200, W - 120, 790, 26);
+  ctx.fillStyle = '#1f2a33'; ctx.fill();
+  ctx.strokeStyle = '#74c0fc'; ctx.lineWidth = 4; ctx.stroke();
+  txt(T().devTitle, W / 2, 250, 36, '#a5d8ff', 'center', 'middle', '#0b1620', 5);
+  txt(T().devJump, W / 2, 302, 22, '#d0ebff');
+  for (let i = 0; i < STAGE_COUNT; i++) {
+    const r = devStageRect(i);
+    rr(r.x, r.y, r.w, r.h, 12);
+    ctx.fillStyle = '#2b4a5e'; ctx.fill();
+    ctx.strokeStyle = '#74c0fc'; ctx.lineWidth = 2; ctx.stroke();
+    txt(String(i + 1), r.x + r.w / 2, r.y + r.h / 2, 30, '#fff');
+  }
+  const labels = { unlock: T().devUnlockAll, unlockCh: T().devUnlockAllCh, coins: T().devCoins, resetTut: T().devResetTut, challenge: T().devChallenge, close: T().devClose };
+  for (const b of DEV_BTNS) {
+    rr(b.x, b.y, 262, 66, 14);
+    ctx.fillStyle = b.id === 'close' ? '#495057' : (b.id === 'challenge' ? '#7048e8' : '#2f6f9f'); ctx.fill();
+    ctx.strokeStyle = '#d0ebff'; ctx.lineWidth = 3; ctx.stroke();
+    const lbl = labels[b.id];
+    const sz = textW(lbl, 23) > 246 ? 18 : 23;
+    txt(lbl, b.x + 131, b.y + 33, sz, '#fff');
+  }
+  if (S.dev.msgT > 0) txt(S.dev.msg, W / 2, 962, 22, '#8ce99a');
+}
+function handleDevTap(x, y) {
+  for (let i = 0; i < STAGE_COUNT; i++) if (hit(devStageRect(i), x, y)) { devJump(i + 1); return; }
+  for (const b of DEV_BTNS) if (hit({ x: b.x, y: b.y, w: 262, h: 66 }, x, y)) { devAction(b.id); return; }
+}
 
 const T_BTN_CONT  = { x: 110, y: 790, w: 242, h: 84 };
 const T_BTN_RESET = { x: 368, y: 790, w: 242, h: 84 };
@@ -2757,6 +3011,9 @@ function resetProgressAndStart() {
   save = { unlocked: 1, stars: new Array(STAGE_COUNT).fill(0), coins: 0, up: [0, 0, 0, 0], muted, moneyScale: 10 };
   writeSave();
   S.resetAsk = false;
+  resetFirstGuide();
+  try { localStorage.removeItem(CHALLENGE_KEY); localStorage.removeItem(CHALLENGE_BEST_KEY); } catch {}
+  S.challenge = false;
   startStage(1);
 }
 function drawResetConfirm() {
@@ -2831,7 +3088,20 @@ function drawTitle() {
     drawMoney(save.coins, left + lw + 16, cy, sz, '#ffe066', 'left', '', '#2e1205', 4);
   }
   drawB(T_BTN_HOWTO, '📖 ' + T().howToBtn, '#3c2518', '#d9a066');
-  txt(T().tip, W / 2, 1188, 19, '#ffe082', 'center', 'middle', '#1a0c05', 4);
+  {
+    const open = challengeUnlocked();
+    const r = T_BTN_CHALLENGE;
+    rr(r.x, r.y, r.w, r.h, 18);
+    ctx.fillStyle = open ? '#7048e8' : '#3a2e2a'; ctx.fill();
+    ctx.strokeStyle = open ? '#ffd43b' : '#6e5e56'; ctx.lineWidth = 4; ctx.stroke();
+    const lbl = open ? T().challengeBtn : T().challengeLocked;
+    const sz = textW(lbl, 27) > r.w - 24 ? 21 : 27;
+    txt(lbl, r.x + r.w / 2, r.y + r.h / 2, sz, open ? '#fff' : '#9a8a80', 'center', 'middle', '#1a0c05', 4);
+    if (open && challengeBest() > 0) {
+      txt(T().challengeBest, r.x + r.w - 150, r.y + r.h / 2, 14, '#ffe8cc', 'right');
+    }
+  }
+  txt(T().tip, W / 2, 1216, 19, '#ffe082', 'center', 'middle', '#1a0c05', 4);
 }
 
 function drawStages() {
@@ -2911,9 +3181,15 @@ function drawResult() {
   rr(48, 130, W - 96, 730, 28);
   ctx.fillStyle = '#331c11'; ctx.fill();
   ctx.strokeStyle = R.cleared ? '#ffd43b' : '#ff6b6b'; ctx.lineWidth = 5; ctx.stroke();
-  txt(R.cleared ? T().clearTitle : T().failTitle, W / 2, 210, 46, R.cleared ? '#ffe066' : '#ff8787', 'center', 'middle', '#120703', 6);
-  txt('★'.repeat(R.stars) + '☆'.repeat(3 - R.stars), W / 2, 290, 56, '#ffd43b');
-  const rows = [
+  txt(R.challenge ? '🏆 ' + T().challengeEnd : (R.cleared ? T().clearTitle : T().failTitle), W / 2, 210, R.challenge ? 40 : 46, R.cleared ? '#ffe066' : '#ff8787', 'center', 'middle', '#120703', 6);
+  txt(R.challenge ? (R.newBest ? '🎉 ' + T().challengeNewBest : '') : '★'.repeat(R.stars) + '☆'.repeat(3 - R.stars), W / 2, 290, R.challenge ? 34 : 56, '#ffd43b');
+  const rows = R.challenge ? [
+    [T().challengeScore, R.money, true, ''],
+    [T().challengeBest, R.best, true, ''],
+    [T().servedCnt, String(R.served), false, ''],
+    [T().maxCombo, String(R.maxStreak), false, ''],
+    [T().coinsGot, R.coinsEarned, true, '+']
+  ] : [
     [T().earned, R.money, true, ''],
     [T().target, R.goal, true, ''],
     [T().servedCnt, String(R.served), false, ''],
@@ -2932,7 +3208,7 @@ function drawResult() {
     ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 3; ctx.stroke();
     txt(label, W / 2, y + 41, 30, '#fff');
   };
-  drawB(900, (R.cleared && S.stage < STAGE_COUNT) ? T().nextStage : T().retry, '#e03131');
+  drawB(900, R.challenge ? T().retry : ((R.cleared && S.stage < STAGE_COUNT) ? T().nextStage : T().retry), '#e03131');
   rr(110, 1002, 500, 82, 20);
   ctx.fillStyle = '#6e3b1e'; ctx.fill();
   ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 3; ctx.stroke();
@@ -2963,6 +3239,7 @@ function frame(now) {
   else if (S.screen === 'result') drawResult();
   if (S.tut.open) drawTutorialModal();
   if (S.resetAsk) drawResetConfirm();
+  if (S.dev && S.dev.open) drawDeveloperMenu();
   requestAnimationFrame(frame);
 }
 
@@ -2976,6 +3253,8 @@ function goHub() {
 function onTap(x, y) {
   ensureAudio();
 
+  if (S.dev && S.dev.open) { handleDevTap(x, y); return; }
+
   if (S.resetAsk) {
     if (hit(RESET_YES_BTN, x, y)) { sfx.click(); resetProgressAndStart(); return; }
     if (hit(RESET_NO_BTN, x, y)) { sfx.click(); S.resetAsk = false; return; }
@@ -2986,6 +3265,7 @@ function onTap(x, y) {
     const maxStep = T().tutSteps.length - 1;
     if (hit(TUT_PREV_BTN, x, y) && S.tut.step > 0) { sfx.click(); S.tut.step--; return; }
     if (hit(TUT_SKIP_BTN, x, y)) { sfx.click(); closeTutorial(); return; }
+    if (S.tut.firstStart && hit(TUT_CLOSE_BTN, x, y)) { sfx.click(); closeTutorial(); return; }
     if (hit(TUT_NEXT_BTN, x, y)) {
       sfx.click();
       if (S.tut.step < maxStep) S.tut.step++;
@@ -3004,6 +3284,8 @@ function onTap(x, y) {
       }
     }
     if (hit({ x: W - 150, y: 22, w: 130, h: 40 }, x, y)) { sfx.click(); goHub(); return; }
+    if (devTapCheck(DEV_LOGO_ZONE, x, y, 'title')) return;
+    if (hit(T_BTN_CHALLENGE, x, y)) { if (challengeUnlocked()) { sfx.click(); startChallenge(); } else sfx.blocked(); return; }
     if (hasProgress()) {
       if (hit(T_BTN_CONT, x, y)) { sfx.click(); S.screen = 'stages'; return; }
       if (hit(T_BTN_RESET, x, y)) { sfx.click(); S.resetAsk = true; return; }
@@ -3039,7 +3321,8 @@ function onTap(x, y) {
   if (S.screen === 'result') {
     if (hit({ x: 110, y: 900, w: 500, h: 82 }, x, y)) {
       sfx.click();
-      if (S.result.cleared && S.stage < STAGE_COUNT) startStage(S.stage + 1, true);
+      if (S.challenge) startChallenge();
+      else if (S.result.cleared && S.stage < STAGE_COUNT) startStage(S.stage + 1, true);
       else startStage(S.stage, true);
       return;
     }
@@ -3049,13 +3332,14 @@ function onTap(x, y) {
   }
   if (S.screen === 'play') {
     if (S.paused) {
+      if (devTapCheck(DEV_PAUSE_ZONE, x, y, 'pause')) return;
       for (const b of PAUSE_BTNS) {
         if (hit({ x: 155, y: b.y, w: 410, h: 72 }, x, y)) {
           sfx.click();
           if (b.id === 'resume') S.paused = false;
-          else if (b.id === 'restart') { S.paused = false; startStage(S.stage, true); }
+          else if (b.id === 'restart') { S.paused = false; if (S.challenge) startChallenge(); else startStage(S.stage, true); }
           else if (b.id === 'sound') toggleMute();
-          else if (b.id === 'tut') { S.paused = false; openTutorial('play'); }
+          else if (b.id === 'tut') { S.paused = false; resetFirstGuide(); openTutorial('play'); }
           else if (b.id === 'title') { S.paused = false; S.itut.active = false; S.screen = 'title'; }
           else if (b.id === 'hub') goHub();
           return;
@@ -3069,14 +3353,14 @@ function onTap(x, y) {
     if (hit(TRASH_BTN, x, y)) { trashStack(); return; }
     const bc = customerBubbleAt(x, y);
     if (bc) { serveCustomer(bc); return; }
-    for (let i = 0; i < SAUCES.length; i++) {
-      if (hit(sauceBottleRect(i), x, y)) { addIngredient(SAUCES[i]); return; }
+    for (let i = 0; i < DRINKS.length; i++) {
+      if (hit(drinkSlotRect(i), x, y)) { toggleDrink(DRINKS[i]); return; }
     }
     for (let i = 0; i < TRAY_ORDER.length; i++) {
       if (hit(trayRect(i), x, y)) {
         const k = TRAY_ORDER[i];
         if (k === 'fries') toggleFries();
-        else if (k === 'cola') toggleCola();
+        else if (k === 'nugget') toggleNugget();
         else addIngredient(k);
         return;
       }
@@ -3121,7 +3405,7 @@ window.addEventListener('keydown', e => {
     const stp = itutStep();
     const k2 = e.key.toLowerCase();
     if (!stp) return;
-    if (stp.kind === 'card' && (k2 === 'enter' || k2 === ' ')) { e.preventDefault(); handleItutTap(10, 600); return; }
+    if ((stp.kind === 'card' || stp.kind === 'arrive') && (k2 === 'enter' || k2 === ' ')) { e.preventDefault(); handleItutTap(10, 600); return; }
     if (stp.kind === 'serve' && (k2 === 'enter' || k2 === ' ')) {
       e.preventDefault();
       const f = frontWaiting();
@@ -3137,7 +3421,7 @@ window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   for (const id of KEY_ORDER) if (ING[id].key === k) { addIngredient(id); return; }
   if (k === 'f') toggleFries();
-  else if (k === 'c') toggleCola();
+  else if (k === 'n') toggleNugget();
   else if (k === 'backspace') undoStack();
   else if (k === 'delete') trashStack();
   else if (k === 'enter' || k === ' ') { e.preventDefault(); serveFront(); }
@@ -3171,7 +3455,9 @@ window.__BURGER_DEBUG = {
   makeOrder: st => makeOrder(st),
   unlockedAt: st => [...unlockedAt(st)],
   bubbleRectFor, frontWaiting,
-  trayRect, sauceBottleRect, ITUT_SKIP_BTN, itutTargetRect
+  trayRect, ITUT_SKIP_BTN, itutTargetRect,
+  startChallenge, challengeUnlocked, drinksUnlocked, sidesUnlocked,
+  getSave: () => save
 };
 
 requestAnimationFrame(frame);
