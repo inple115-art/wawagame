@@ -30,14 +30,14 @@ const I18N = {
   ko: {
     docTitle: '와와 벽돌깨기 · 와와게임즈',
     title: '와와 벽돌깨기',
-    titleLines: ['와와가 좌우로 뛰어다니며', '장난감 공을 받아쳐요!', '뼈다귀 블록을 모두 깨면 다음 스테이지!', '마우스를 따라가거나, 터치 후 좌우 슬라이드, ← → 로 이동'],
+    titleLines: ['와와가 좌우로 뛰어다니며', '장난감 공을 받아쳐요!', '뼈다귀 블록을 모두 깨면 다음 스테이지!', '마우스, 좌우 슬라이드나 꾹 누르기, ← → 로 이동'],
     blocks: ['일반 · 1번', '강한 · 2번', '강철 · 3번', '무지개 · 아이템'],
     titlePrompt: '클릭 · 터치 · 스페이스로 조작법 보기',
     controlsTitle: '조작법',
     left: '왼쪽', right: '오른쪽',
     controlLines: [
-      '화면 어디든 터치한 뒤 좌우로 슬라이드하면',
-      '슬라이드한 방향과 거리만큼 와와가 따라 이동해요',
+      '터치 후 좌우로 슬라이드하면 민 만큼 따라가요',
+      '왼쪽·오른쪽을 꾹 누르고 있어도 그쪽으로 가요',
       '손을 떼면 멈춰요 (휴대폰 · 터치)',
       '컴퓨터는 클릭하지 않아도 마우스를 따라가요',
       '키보드 ← → 또는 A / D 로도 이동할 수 있어요',
@@ -72,14 +72,14 @@ const I18N = {
   en: {
     docTitle: 'Wawa Breakout · WAWAGAMES',
     title: 'Wawa Breakout',
-    titleLines: ['Wawa dashes left and right,', 'bouncing the toy ball!', 'Break all bone blocks for the next stage!', 'Follow mouse, touch & slide left/right, or use ← →'],
+    titleLines: ['Wawa dashes left and right,', 'bouncing the toy ball!', 'Break all bone blocks for the next stage!', 'Mouse, slide or hold left/right, or ← →'],
     blocks: ['Normal · 1 hit', 'Strong · 2 hits', 'Steel · 3 hits', 'Rainbow · Item'],
     titlePrompt: 'Tap · Click · Space for Controls',
     controlsTitle: 'How to Play',
     left: 'LEFT', right: 'RIGHT',
     controlLines: [
-      'Touch anywhere, then slide left or right',
-      'Wawa follows the direction and distance you slide',
+      'Touch & slide left/right to follow your finger',
+      'Or hold the left/right side to keep moving',
       'Release to stop (Phone · Touch)',
       'On PC, Wawa follows your mouse automatically',
       'You can also move with ← → or A / D keys',
@@ -114,14 +114,14 @@ const I18N = {
   ja: {
     docTitle: 'ワワのブロック崩し · WAWAGAMES',
     title: 'ワワのブロック崩し',
-    titleLines: ['ワワが左右に走りまわって', 'おもちゃのボールを打ちかえすよ！', 'ホネブロックを全部こわすと次のステージ！', 'マウス・タッチして左右にスライド・← →キーで移動'],
+    titleLines: ['ワワが左右に走りまわって', 'おもちゃのボールを打ちかえすよ！', 'ホネブロックを全部こわすと次のステージ！', 'マウス・左右スライドや長押し・← →キーで移動'],
     blocks: ['ふつう・1回', 'かたい・2回', 'はがね・3回', 'にじ・アイテム'],
     titlePrompt: 'タップ・クリック・スペースで操作を見る',
     controlsTitle: 'あそびかた',
     left: 'ひだり', right: 'みぎ',
     controlLines: [
-      '画面のどこでもタッチして左右にスライドすると',
-      'スライドした向きと距離だけワワがついて動くよ',
+      'タッチして左右にスライドすると、その分ついて動くよ',
+      '左・右を押しつづけても、その向きに動くよ',
       '指をはなすと止まるよ（スマホ・タッチ）',
       'PCはクリックなしでマウスについていくよ',
       'キーボード ← → または A / D でも動かせるよ',
@@ -293,7 +293,7 @@ const S = {
   pointerX: null, pointerActive: false,
   holdDir: 0,            // (예전 화면 반쪽 누르기: 사용 안 함)
   holdLock: false,
-  dragOn: false, dragLastX: 0, slideDx: 0,   // 터치 후 좌우 슬라이드: 기준 X좌표
+  dragOn: false, dragLastX: 0, slideDx: 0, touchStartX: 0, touchDownT: 0, slid: false,   // slid: 이번 터치가 슬라이드로 인식됐는지   // 터치 후 좌우 슬라이드: 기준 X좌표
   paused: false,            // 오른쪽 아래 메뉴(일시정지) 버튼
   mouseX: null, mouseFollow: false,   // 컴퓨터: 클릭 없이 마우스 가로 위치를 따라감       // 시작 누름이 이동으로 이어지지 않게, 뗄 때까지 반쪽 조작 무시
   parts: [], floats: [],
@@ -728,7 +728,7 @@ function inRect(x, y, r) { return x >= r.x && x <= r.x + r.w && y >= r.y && y <=
 function canPause() { return ['ready', 'play', 'lost', 'stageclear'].includes(S.mode); }
 function setPaused(v) {
   S.paused = v;
-  S.holdDir = 0; S.dragOn = false; S.keys.l = false; S.keys.r = false;
+  S.holdDir = 0; S.dragOn = false; S.slid = false; S.keys.l = false; S.keys.r = false;
   if (SND.music && SND.ctx) SND.music.gain.setTargetAtTime(v ? 0.18 : 0.55, SND.ctx.currentTime, 0.05);
 }
 function goTitle() {
@@ -815,7 +815,13 @@ function canvasY(clientY) {
 const START_BTN = { x: 230, y: 0, w: 260, h: 70 };   // drawControls 가 위치를 맞춘다
 const SLIDE_SENS = 1.2;   // 슬라이드 감도: 손가락이 움직인 거리(캔버스 좌표) × 1.2 만큼 와와가 이동
 const SLIDE_MODES = ['ready', 'play', 'lost', 'stageclear'];
-// 화면 어디든 터치하고 좌우로 슬라이드하면, 슬라이드한 방향과 거리만큼 와와가 따라 움직인다 (터치 전용).
+const SLIDE_THRESHOLD = 8;   // 터치 시작점에서 이만큼(캔버스 px) 움직이면 슬라이드로 인식
+const HOLD_DELAY = 90;       // 드래그 없이 이만큼(ms) 누르고 있으면 누른 쪽 절반 방향으로 계속 이동
+const DOG_SPEED = 620;       // 키보드·꾹 누르기 이동 속도
+// 하이브리드 터치 (터치 전용):
+//  - 좌우로 슬라이드하면 민 방향·거리만큼 와와가 따라 움직이고, 멈추고 대고 있으면 그 자리에 대기
+//  - 드래그 없이 가만히 누르고 있으면 누른 쪽이 왼쪽 절반이면 왼쪽, 오른쪽 절반이면 오른쪽으로 계속 이동
+//  - 꾹 누르다 밀기 시작하면 슬라이드로 전환
 function pointerDown(x, y) {
   S.dragOn = false;
   if (cornerPointer(x, y)) { S.holdLock = true; return; }
@@ -831,7 +837,7 @@ function pointerDown(x, y) {
   if (S.mode === 'ready') launch();
   else if (S.mode === 'play') releaseStuck();
   if (S.mode === 'stageclear') nextStage();
-  if (!S.holdLock && SLIDE_MODES.includes(S.mode)) { S.dragOn = true; S.dragLastX = x; }
+  if (!S.holdLock && SLIDE_MODES.includes(S.mode)) { S.dragOn = true; S.dragLastX = x; S.touchStartX = x; S.touchDownT = performance.now(); S.slid = false; }
 }
 function pointerMove(x, held) {
   if (S.paused || !S.dragOn) return;
@@ -839,12 +845,19 @@ function pointerMove(x, held) {
   if (!SLIDE_MODES.includes(S.mode)) { S.dragOn = false; return; }
   const dx = x - S.dragLastX;
   S.dragLastX = x;
+  if (!S.slid) {
+    if (Math.abs(x - S.touchStartX) < SLIDE_THRESHOLD) return;   // 아직 가만히 누르는 중 (꾹 누르기 판정 유지)
+    S.slid = true;   // 슬라이드 시작: 시작점부터 움직인 만큼 바로 반영
+    S.mouseFollow = false;
+    S.slideDx += (x - S.touchStartX) * SLIDE_SENS;
+    return;
+  }
   if (dx === 0) return;
   S.mouseFollow = false;   // 슬라이드 중에는 터치가 만든 마우스 따라가기를 끈다
   S.slideDx += dx * SLIDE_SENS;   // updateDog 에서 적용해 vx·moving·face·달리기 애니메이션이 정상 갱신되게 한다
 }
 function pointerUp() {
-  S.holdDir = 0; S.holdLock = false; S.dragOn = false;
+  S.holdDir = 0; S.holdLock = false; S.dragOn = false; S.slid = false;
 }
 // 컴퓨터 마우스: 클릭은 화면 넘기기/공 던지기에만 쓰고, 이동은 누르지 않아도 마우스 x 를 따라간다.
 function mouseDown(x, y) {
@@ -937,11 +950,14 @@ function updateDog(dt) {
   const prev = d.x;
   const keyDir = (S.keys.r ? 1 : 0) - (S.keys.l ? 1 : 0);
   if (keyDir !== 0) {
-    d.x += keyDir * 620 * dt;
+    d.x += keyDir * DOG_SPEED * dt;
   } else if (S.slideDx !== 0 && !S.paused) {
     // 터치 슬라이드: 슬라이드한 방향·거리만큼 이동
     d.x += S.slideDx;
     S.slideDx = 0;
+  } else if (S.dragOn && !S.slid && !S.paused && SLIDE_MODES.includes(S.mode) && performance.now() - S.touchDownT >= HOLD_DELAY) {
+    // 드래그 없이 꾹 누르기: 누른 쪽이 왼쪽 절반이면 왼쪽, 오른쪽 절반이면 오른쪽으로 계속 이동
+    d.x += (S.touchStartX < W / 2 ? -1 : 1) * DOG_SPEED * dt;
   } else if (S.mouseFollow && S.mouseX !== null && S.mode !== 'title' && S.mode !== 'controls') {
     // 마우스 포인터의 가로 위치로 바로 옮긴다
     d.x = S.mouseX;
