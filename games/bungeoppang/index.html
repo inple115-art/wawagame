@@ -1061,31 +1061,72 @@ function drawPixelSpark(cx, cy, s, col) {
   pxRect(cx - u / 2, cy - arm, u, arm * 2, col);
   pxRect(cx - arm, cy - u / 2, arm * 2, u, col);
 }
-// Subtle hidden-bonus cue: tiny pixel glints that twinkle on and off over the pastry.
-function drawHiddenGlints(dx, dy, dw, dh) {
-  const u = Math.max(2, Math.round(dw / 40));
-  const spots = [
-    [0.20, 0.22, 0.0],
-    [0.50, 0.14, 1.7],
-    [0.40, 0.62, 3.1],
-    [0.70, 0.40, 4.6]
-  ];
-  for (const [fx, fy, ph] of spots) {
-    const tw = Math.sin(S.t * 9 + ph);
-    if (tw < 0.15) continue;
-    const gx = Math.round(dx + dw * fx);
-    const gy = Math.round(dy + dh * fy);
-    const big = tw > 0.7;
-    ctx.globalAlpha = 0.55 + 0.4 * tw;
-    pxRect(gx, gy, u, u, '#fffbe6');
-    if (big) {
-      pxRect(gx - u, gy, u, u, '#ffe9a0');
-      pxRect(gx + u, gy, u, u, '#ffe9a0');
-      pxRect(gx, gy - u, u, u, '#ffe9a0');
-      pxRect(gx, gy + u, u, u, '#ffe9a0');
+// Hidden golden window: clear, larger 4-point pixel stars that pop and twinkle on/around the pastry.
+function drawBigPixelStar(cx, cy, arm, col, outline) {
+  cx = Math.round(cx); cy = Math.round(cy);
+  const u = Math.max(2, Math.round(arm / 3));
+  const draw = (a, t, c) => {
+    pxRect(cx - t / 2, cy - a, t, a * 2, c);
+    pxRect(cx - a, cy - t / 2, a * 2, t, c);
+    if (a >= u * 3) {
+      // small diagonal pixels for a crisp star sparkle
+      const d = Math.round(a * 0.45);
+      pxRect(cx - d - t / 2, cy - d - t / 2, t, t, c);
+      pxRect(cx + d - t / 2, cy - d - t / 2, t, t, c);
+      pxRect(cx - d - t / 2, cy + d - t / 2, t, t, c);
+      pxRect(cx + d - t / 2, cy + d - t / 2, t, t, c);
     }
+  };
+  if (outline) draw(arm + Math.max(1, Math.round(u / 2)), u + 2, outline);
+  draw(arm, u, col);
+  pxRect(cx - u / 2, cy - u / 2, u, u, '#ffffff');
+}
+function drawHiddenGlints(dx, dy, dw, dh) {
+  const base = Math.max(6, dw * 0.105);
+  const spots = [
+    [0.10, 0.08, 0.0, 1.0],
+    [0.88, 0.16, 1.9, 0.85],
+    [0.30, 0.80, 3.3, 0.8],
+    [0.74, 0.86, 4.7, 0.95]
+  ];
+  for (const [fx, fy, ph, sc] of spots) {
+    const tw = 0.5 + 0.5 * Math.sin(S.t * 8 + ph);
+    const pop = 0.45 + 0.55 * Math.pow(tw, 1.4); // lively pop in/out, never fully gone
+    const arm = Math.max(4, base * sc * pop);
+    const gx = dx + dw * fx;
+    const gy = dy + dh * fy;
+    ctx.globalAlpha = 0.7 + 0.3 * tw;
+    drawBigPixelStar(gx, gy, arm, tw > 0.6 ? '#fffbe0' : '#ffe27a', 'rgba(120,70,10,0.55)');
   }
   ctx.globalAlpha = 1;
+}
+
+// Subtle golden-coating sheen on the pastry itself during the hidden 0.5s window.
+let glazeCv = null;
+function glazedFishSprite(type, state, dw, dh) {
+  if (!glazeCv) glazeCv = document.createElement('canvas');
+  if (glazeCv.width !== dw || glazeCv.height !== dh) { glazeCv.width = dw; glazeCv.height = dh; }
+  const g = glazeCv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, dw, dh);
+  g.drawImage(IMG.fish, fishFrame(type, state) * FISH_FW, 0, FISH_FW, FISH_FH, 0, 0, dw, dh);
+  // coat only the pastry pixels
+  g.globalCompositeOperation = 'source-atop';
+  const pulse = 0.5 + 0.5 * Math.sin(S.t * 7);
+  g.fillStyle = 'rgba(255,190,40,' + (0.36 + 0.08 * pulse).toFixed(3) + ')';
+  g.fillRect(0, 0, dw, dh);
+  // soft diagonal shine sweeping across the pastry
+  const sweep = ((S.t * 1.3) % 1.3) / 1.3;
+  const x0 = -dw * 0.45 + sweep * dw * 1.6;
+  const grad = g.createLinearGradient(x0, 0, x0 + dw * 0.42, dh * 0.6);
+  grad.addColorStop(0, 'rgba(255,244,190,0)');
+  grad.addColorStop(0.5, 'rgba(255,250,220,0.45)');
+  grad.addColorStop(1, 'rgba(255,244,190,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, dw, dh);
+  g.globalCompositeOperation = 'source-over';
+  return glazeCv;
 }
 
 function drawFish(cx, cy, w, h, type, state, sparkle = false) {
@@ -1097,42 +1138,26 @@ function drawFish(cx, cy, w, h, type, state, sparkle = false) {
   const dh = Math.max(1, Math.round(FISH_FH * scale));
   const dx = Math.round(cx - dw / 2);
   const dy = Math.round(cy - dh / 2);
+  const hiddenGold = sparkle && state !== 'golden' && state !== 'burnt' && state !== 'empty' && state !== 'batter';
   if (IMG.fish.complete && IMG.fish.naturalWidth) {
-    ctx.drawImage(IMG.fish, fishFrame(type, state) * FISH_FW, 0, FISH_FW, FISH_FH, dx, dy, dw, dh);
-  }
-
-  const px = Math.max(2, Math.round(dw / 26));
-  if (w >= 70 && (state === 'good' || state === 'golden' || state === 'raw')) {
-    const steam = state === 'golden' ? 'rgba(255,244,170,0.95)' : 'rgba(255,255,255,0.78)';
-    const step = Math.floor(S.t * 7);
-    for (let s = -1; s <= 1; s += 2) {
-      const bx = dx + dw * (s < 0 ? 0.28 : 0.52);
-      const rise = (step + (s > 0 ? 2 : 0)) % 5;
-      for (let k = 0; k < 3; k++) {
-        const yy = dy - px * 2 - (rise + k * 2) * px;
-        const xx = bx + ((k + rise) % 2 === 0 ? 0 : px);
-        pxRect(xx, yy, px, px, steam);
-      }
-    }
-  } else if (w >= 70 && state === 'burnt') {
-    for (let s = 0; s < 3; s++) {
-      const ph = (S.t * 1.3 + s * 0.35) % 1;
-      const sz = px + Math.round(ph * px * 1.6);
-      const xx = dx + dw * 0.28 + s * px * 3 + Math.round(Math.sin(S.t * 4 + s) * px);
-      const yy = dy - px * 2 - ph * px * 8;
-      pxRect(xx, yy, sz, sz, 'rgba(70,64,64,' + (0.75 * (1 - ph)).toFixed(2) + ')');
+    if (hiddenGold) {
+      ctx.drawImage(glazedFishSprite(type, state, dw, dh), dx, dy);
+    } else {
+      ctx.drawImage(IMG.fish, fishFrame(type, state) * FISH_FW, 0, FISH_FW, FISH_FH, dx, dy, dw, dh);
     }
   }
 
-  if (sparkle && state !== 'golden') {
-    // Hidden golden window: only small twinkling pixel glints on the pastry.
+  // Rising steam/smoke above the molds removed (cleaner grill).
+
+  if (hiddenGold) {
+    // Hidden golden window: larger twinkling pixel stars on the pastry.
     drawHiddenGlints(dx, dy, dw, dh);
   } else if (sparkle || state === 'golden') {
-    const pulse = 0.65 + 0.35 * Math.sin(S.t * 18);
+    const pulse = 0.7 + 0.3 * Math.sin(S.t * 12);
     ctx.globalAlpha = pulse;
-    drawPixelSpark(dx + dw * 0.12, dy + dh * 0.18, Math.max(4, dw * 0.08), '#fffbe6');
-    drawPixelSpark(dx + dw * 0.86, dy + dh * 0.28, Math.max(3, dw * 0.065), '#ffe066');
-    drawPixelSpark(dx + dw * 0.62, dy + dh * 0.86, Math.max(3, dw * 0.055), '#fff3bf');
+    drawBigPixelStar(dx + dw * 0.10, dy + dh * 0.14, Math.max(6, dw * 0.12), '#fffbe6', 'rgba(120,70,10,0.45)');
+    drawBigPixelStar(dx + dw * 0.88, dy + dh * 0.26, Math.max(5, dw * 0.095), '#ffe066', 'rgba(120,70,10,0.45)');
+    drawBigPixelStar(dx + dw * 0.64, dy + dh * 0.88, Math.max(5, dw * 0.085), '#fff3bf', 'rgba(120,70,10,0.45)');
     ctx.globalAlpha = 1;
   }
   ctx.restore();
