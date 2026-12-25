@@ -104,10 +104,10 @@ const I18N = {
     sec: n => n + '초',
     upNames: ['고급 반죽', '황금 눈썰미', '온열 램프', '화력 버너'],
     upDesc: [
-      '모든 붕어빵 판매가 +10%',
-      '황금 붕어빵 보너스 +0.1배',
-      '손님 대기 인내심 +12%',
-      '굽는 속도 +10% 빨라짐'
+      '모든 붕어빵 판매가 +3% (Lv.8~10은 +1.5%)',
+      '황금 붕어빵 보너스 +0.03배 (Lv.8~10은 +0.015배)',
+      '손님 대기 인내심 +3.6% (Lv.8~10은 +1.8%)',
+      '굽는 속도 +3% (Lv.8~10은 +1.5%)'
     ],
     tutTitle: '붕어빵 타이쿤 게임 방법',
     tutSkip: '건너뛰기',
@@ -213,10 +213,10 @@ const I18N = {
     sec: n => n + 's',
     upNames: ['Rich Batter', 'Golden Eye', 'Heat Lamp', 'Turbo Burner'],
     upDesc: [
-      'All pastry prices +10%',
-      'Golden bonus +0.1x',
-      'Customer patience +12%',
-      'Baking speed +10%'
+      'All pastry prices +3% (Lv.8-10: +1.5%)',
+      'Golden bonus +0.03x (Lv.8-10: +0.015x)',
+      'Customer patience +3.6% (Lv.8-10: +1.8%)',
+      'Baking speed +3% (Lv.8-10: +1.5%)'
     ],
     tutTitle: 'How to Play Bungeoppang',
     tutSkip: 'Skip',
@@ -322,10 +322,10 @@ const I18N = {
     sec: n => n + '秒',
     upNames: ['高級生地', '黄金の目', '保温ランプ', '強火バーナー'],
     upDesc: [
-      'たい焼きの販売価格 +10%',
-      '黄金ボーナス +0.1倍',
-      'お客さんの待ち時間 +12%',
-      '焼き速度 +10%アップ'
+      'たい焼きの販売価格 +3%（Lv.8〜10は +1.5%）',
+      '黄金ボーナス +0.03倍（Lv.8〜10は +0.015倍）',
+      'お客さんの待ち時間 +3.6%（Lv.8〜10は +1.8%）',
+      '焼き速度 +3%アップ（Lv.8〜10は +1.5%）'
     ],
     tutTitle: 'たい焼きタイクーンの遊び方',
     tutSkip: 'スキップ',
@@ -401,16 +401,16 @@ const STAGES = [
   { goal: 25400, spawnInt: 3.5, patience: 20.5, maxQty: 5, vipRate: 0.27 },
   { goal: 26800, spawnInt: 3.43, patience: 20, maxQty: 5, vipRate: 0.27 },
   { goal: 28200, spawnInt: 3.35, patience: 19.6, maxQty: 5, vipRate: 0.28 },
-  { goal: 29000, spawnInt: 3.28, patience: 19.1, maxQty: 5, vipRate: 0.29 },
-  { goal: 29800, spawnInt: 3.2, patience: 18.7, maxQty: 5, vipRate: 0.29 },
-  { goal: 30600, spawnInt: 3.12, patience: 18.2, maxQty: 5, vipRate: 0.30 },
-  { goal: 31400, spawnInt: 3.05, patience: 17.8, maxQty: 5, vipRate: 0.31 },
-  { goal: 32200, spawnInt: 2.98, patience: 17.3, maxQty: 5, vipRate: 0.31 },
-  { goal: 32600, spawnInt: 2.9, patience: 16.8, maxQty: 6, vipRate: 0.32 },
-  { goal: 33200, spawnInt: 2.83, patience: 16.4, maxQty: 6, vipRate: 0.33 },
-  { goal: 33800, spawnInt: 2.75, patience: 15.9, maxQty: 6, vipRate: 0.34 },
-  { goal: 34400, spawnInt: 2.67, patience: 15.5, maxQty: 6, vipRate: 0.34 },
-  { goal: 35000, spawnInt: 2.6, patience: 15, maxQty: 6, vipRate: 0.35 }
+  { goal: 29000, spawnInt: 3.28, patience: 21.5, maxQty: 5, vipRate: 0.29 },
+  { goal: 29800, spawnInt: 3.2, patience: 21.5, maxQty: 5, vipRate: 0.29 },
+  { goal: 30600, spawnInt: 3.12, patience: 21.5, maxQty: 5, vipRate: 0.30 },
+  { goal: 31400, spawnInt: 3.05, patience: 21.5, maxQty: 5, vipRate: 0.31 },
+  { goal: 36000, spawnInt: 2.98, patience: 22, maxQty: 5, vipRate: 0.31 },
+  { goal: 38000, spawnInt: 2.9, patience: 22, maxQty: 6, vipRate: 0.32 },
+  { goal: 40000, spawnInt: 2.83, patience: 22, maxQty: 6, vipRate: 0.33 },
+  { goal: 41500, spawnInt: 2.75, patience: 22, maxQty: 6, vipRate: 0.34 },
+  { goal: 43000, spawnInt: 2.67, patience: 22, maxQty: 6, vipRate: 0.34 },
+  { goal: 44000, spawnInt: 2.6, patience: 22, maxQty: 6, vipRate: 0.35 }
 ];
 
 // 30-stage rebalance: 10 levels per upgrade, costs paced so upgrades keep mattering through stage 30
@@ -452,10 +452,13 @@ function markTutorialSeen() {
 const IMG = { title: new Image(), wawa: new Image(), bg: new Image(), cust: new Image(), fish: new Image() };
 IMG.title.src = 'assets/title_bungeoppang.jpg?v=6';
 IMG.wawa.src  = 'assets/wawa_bungeo_sheet.png';
+IMG.wawaPour = new Image();
+IMG.wawaPour.src = 'assets/wawa_chef_pour.png';
 IMG.bg.src    = 'assets/bg_bungeo_night.jpg?v=6';
 IMG.cust.src  = 'assets/customers_winter.png?v=12';
 IMG.fish.src  = 'assets/bungeo_pixel_sheet.png';
 const WAWA_FW = 320, WAWA_FH = 320;
+const WAWA_POUR_DUR = 0.55; // seconds the kettle-pouring Wawa sprite stays on screen
 const CUST_FW = 240, CUST_FH = 260;
 
 /* ==================== WebAudio Synthesizer ==================== */
@@ -657,6 +660,7 @@ const S = {
   nextCid: 1,
   wawaPose: 0,
   wawaPoseT: 0,
+  wawaPourT: 0, // kettle-pouring Wawa sprite timer (seconds left)
   banner: { text: '', t: 0, color: '#ffd43b' },
   fx: [],
   parts: [],
@@ -685,11 +689,17 @@ const T_BURNT = 15.48;
 
 function custardUnlocked(st = S.stage) { return st >= 4; }
 function comboMult() { return 1 + 0.1 * Math.max(0, S.streak - 1); }
-function priceMult() { return 1 + 0.10 * save.up[0]; }
-function goldenMult() { return 1.5 + 0.10 * save.up[1]; }
-function patienceMult() { return 1 + 0.12 * save.up[2]; }
+// Upgrade effects by level (index = level). +3% / +0.03x / +3.6% per level up to Lv.7,
+// then smaller steps (+1.5% / +0.015x / +1.8%) for Lv.8-10 so max upgrades don't trivialize the finale.
+const UP_PRICE = [0, 0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.225, 0.24, 0.255];
+const UP_GOLD  = [0, 0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.225, 0.24, 0.255];
+const UP_PAT   = [0, 0.036, 0.072, 0.108, 0.144, 0.18, 0.216, 0.252, 0.27, 0.288, 0.306];
+const UP_SPD   = [0, 0.03, 0.06, 0.09, 0.12, 0.15, 0.18, 0.21, 0.225, 0.24, 0.255];
+function priceMult() { return 1 + UP_PRICE[save.up[0]]; }
+function goldenMult() { return 1.5 + UP_GOLD[save.up[1]]; }
+function patienceMult() { return 1 + UP_PAT[save.up[2]]; }
 function cookSpeedMult() {
-  return (1 + 0.10 * save.up[3]) * (S.highHeat ? 1.55 : 1.0) * (S.feverT > 0 ? 1.15 : 1.0);
+  return (1 + UP_SPD[save.up[3]]) * (S.highHeat ? 1.55 : 1.0) * (S.feverT > 0 ? 1.15 : 1.0);
 }
 
 function slotX(i) { return 96 + i * 176; }
@@ -699,6 +709,15 @@ function canServeCustomer(c) {
   return S.racks.red.length >= c.red && S.racks.cus.length >= c.cus;
 }
 
+// Order size: 1-3 pieces normally; stages 25-30 may occasionally ask for 4. Never 5+.
+const DEMAND_CAP = 11; // max total bungeoppang demanded across the 4 customer slots
+function rollOrderQty(cfg) {
+  const cap = Math.min(cfg.maxQty, S.stage >= 25 ? 4 : 3);
+  if (cap >= 4 && Math.random() < 0.12) return 4; // occasional 4-piece order on S25-30 only
+  const top = Math.min(cap, 3);
+  return 1 + Math.floor(Math.random() * top);
+}
+
 function spawnCustomer() {
   const free = [];
   for (let i = 0; i < MAX_CUST; i++) if (!S.customers[i]) free.push(i);
@@ -706,7 +725,11 @@ function spawnCustomer() {
   const slot = free[Math.floor(Math.random() * free.length)];
   const cfg = STAGES[S.stage - 1];
   const vip = Math.random() < cfg.vipRate;
-  const total = 1 + Math.floor(Math.random() * cfg.maxQty);
+  let total = rollOrderQty(cfg);
+  // Keep the total bungeoppang demanded by all waiting customers (4 slots) manageable for the 9-mold grill.
+  const waitingDemand = S.customers.reduce((a, c) => a + (c && c.state === 'wait' ? c.red + c.cus : 0), 0);
+  const room = DEMAND_CAP - waitingDemand;
+  if (total > room) total = Math.max(1, room);
   let red = 0, cus = 0;
   if (custardUnlocked()) {
     if (total === 1) {
@@ -834,6 +857,7 @@ function initStageState() {
   S.flies = [];
   S.wawaPose = 0;
   S.wawaPoseT = 0;
+  S.wawaPourT = 0;
   S.s1Tut = { active: false, mode: null, phase: null, waitAnim: 0 };
   S.banner = S.stage === 4
     ? { text: T().custardUnlockBanner, t: 3.2, color: '#ffd43b' }
@@ -895,6 +919,7 @@ function tapMold(idx) {
     m.goldenLeft = 0;
     m.popped = 0.25;
     S.wawaPose = 0; S.wawaPoseT = 0.4;
+    S.wawaPourT = WAWA_POUR_DUR; // swap to the kettle-pouring Wawa sprite
     sfx.pour();
     burst(cx, cy, type === 'cus' ? '#ffe066' : '#ff9f43', 8);
     return;
@@ -929,6 +954,7 @@ function tapMold(idx) {
 
   S.wawaPose = state === 'golden' ? 2 : 1;
   S.wawaPoseT = 0.6;
+  S.wawaPourT = 0;
 
   if (state === 'golden') {
     S.goldenCnt++;
@@ -1019,6 +1045,7 @@ function serveCustomer(slot) {
   c.stateT = 0;
   S.wawaPose = 2;
   S.wawaPoseT = 0.75;
+  S.wawaPourT = 0;
   playCashRegister((S.streak >= 2 || S.feverT > 0 || goldInOrder > 0) ? 1.12 : 1);
   burst(c.x, 330, goldInOrder ? '#ffd43b' : '#51cf66', goldInOrder ? 20 : 14);
   floatText('+' + fmtMoney(pay), c.x, 220, goldInOrder ? '#ffe066' : '#69db7c', 32, true);
@@ -1146,6 +1173,7 @@ function update(dt) {
   if (S.s1Tut.active) {
     if (S.s1Tut.waitAnim > 0) S.s1Tut.waitAnim = Math.max(0, S.s1Tut.waitAnim - dt);
     if (S.wawaPoseT > 0) { S.wawaPoseT -= dt; if (S.wawaPoseT <= 0) S.wawaPose = 0; }
+    if (S.wawaPourT > 0) S.wawaPourT = Math.max(0, S.wawaPourT - dt);
     if (S.s1Tut.phase === 'cooking') {
       const m = S.molds[0];
       if (m && m.active) {
@@ -1205,6 +1233,7 @@ function update(dt) {
   if (S.feverT > 0) S.feverT = Math.max(0, S.feverT - dt);
   if (S.banner.t > 0) S.banner.t = Math.max(0, S.banner.t - dt);
   if (S.wawaPoseT > 0) { S.wawaPoseT -= dt; if (S.wawaPoseT <= 0) S.wawaPose = 0; }
+    if (S.wawaPourT > 0) S.wawaPourT = Math.max(0, S.wawaPourT - dt);
 
   const spd = cookSpeedMult();
   for (const m of S.molds) {
@@ -1770,10 +1799,27 @@ function drawRacksAndWawa() {
   ctx.fillStyle = sp;
   ctx.beginPath(); ctx.arc(597, 590, 96, 0, Math.PI * 2); ctx.fill();
 
-  if (IMG.wawa.complete && IMG.wawa.naturalWidth) {
-    // Wawa stays steady: no continuous up-and-down bobbing.
+  // Wawa stands steady (no idle bobbing). Pouring batter swaps to the dedicated kettle-pouring sprite.
+  const pouring = S.wawaPourT > 0 && IMG.wawaPour && IMG.wawaPour.complete && IMG.wawaPour.naturalWidth;
+  if (pouring) {
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(IMG.wawa, S.wawaPose * WAWA_FW, 0, WAWA_FW, WAWA_FH, 497, 488, 200, 200);
+    ctx.drawImage(IMG.wawaPour, 0, 0, IMG.wawaPour.naturalWidth, IMG.wawaPour.naturalHeight, 497, 488, 200, 200);
+    ctx.imageSmoothingEnabled = true;
+  } else if (IMG.wawa.complete && IMG.wawa.naturalWidth) {
+    ctx.imageSmoothingEnabled = false;
+    // Picking up / serving: brief subtle tongs pulse (scale from the feet, no vertical bobbing)
+    let pulse = 0;
+    if (S.wawaPose !== 0 && S.wawaPoseT > 0) {
+      const dur = S.wawaPose === 2 ? 0.75 : 0.6;
+      const u = Math.max(0, Math.min(1, 1 - S.wawaPoseT / dur));
+      pulse = Math.sin(u * Math.PI) * 0.035;
+    }
+    if (pulse > 0) {
+      const dw = 200 * (1 + pulse), dh = 200 * (1 + pulse);
+      ctx.drawImage(IMG.wawa, S.wawaPose * WAWA_FW, 0, WAWA_FW, WAWA_FH, 497 + 100 - dw / 2, 488 + 200 - dh, dw, dh);
+    } else {
+      ctx.drawImage(IMG.wawa, S.wawaPose * WAWA_FW, 0, WAWA_FW, WAWA_FH, 497, 488, 200, 200);
+    }
     ctx.imageSmoothingEnabled = true;
   }
   rr(504, 704, 186, 30, 8);
