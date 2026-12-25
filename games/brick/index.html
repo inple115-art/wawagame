@@ -219,10 +219,17 @@ const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
 const W = 720, H = 1280;          // 세로 화면 (9:16)
 
+let RS = 1;
 function fit(){
-  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
-  cv.style.width = Math.floor(W * s) + 'px';
-  cv.style.height = Math.floor(H * s) + 'px';
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const s = Math.min(vw / W, vh / H);
+  const cssW = Math.floor(W * s), cssH = Math.floor(H * s);
+  cv.style.width = cssW + 'px';
+  cv.style.height = cssH + 'px';
+  const dpr = window.devicePixelRatio || 1;
+  RS = Math.max(1, Math.min(3, (cssW * dpr) / W));
+  const bw = Math.round(W * RS), bh = Math.round(H * RS);
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
 }
 window.addEventListener('resize', fit); fit();
 
@@ -2266,6 +2273,8 @@ function drawWalls() {
 }
 
 function render() {
+  // High-DPI backing store: draw in logical coordinates so text/UI stay crisp.
+  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
   ctx.save();
   if (S.shake > 0) ctx.translate((Math.random() - .5) * 10 * S.shake / 0.35, (Math.random() - .5) * 8 * S.shake / 0.35);
   drawBackground();

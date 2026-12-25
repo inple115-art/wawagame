@@ -4140,6 +4140,8 @@ function tick(now) {
 
   updateTheme(dt);
   hitAreas = [];
+  // High-DPI backing store: draw in logical coordinates so text/UI stay crisp.
+  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
   if (screen === 'title') renderTitle();
   else if (screen === 'stages') renderStages();
   else if (screen === 'howto') renderHowTo();
@@ -4149,11 +4151,17 @@ function tick(now) {
 }
 
 /* ==================== Input & Fit ==================== */
+let RS = 1;
 function fit() {
   const vw = window.innerWidth, vh = window.innerHeight;
   const scale = Math.min(vw / W, vh / H);
-  canvas.style.width = Math.floor(W * scale) + 'px';
-  canvas.style.height = Math.floor(H * scale) + 'px';
+  const cssW = Math.floor(W * scale), cssH = Math.floor(H * scale);
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+  const dpr = window.devicePixelRatio || 1;
+  RS = Math.max(1, Math.min(3, (cssW * dpr) / W));
+  const bw = Math.round(W * RS), bh = Math.round(H * RS);
+  if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
 }
 window.addEventListener('resize', fit);
 fit();

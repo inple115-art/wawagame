@@ -1770,9 +1770,9 @@ function drawRacksAndWawa() {
   ctx.beginPath(); ctx.arc(597, 590, 96, 0, Math.PI * 2); ctx.fill();
 
   if (IMG.wawa.complete && IMG.wawa.naturalWidth) {
-    const bob = Math.sin(S.t * (S.feverT > 0 ? 11 : 5)) * 4;
+    // Wawa stays steady: no continuous up-and-down bobbing.
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(IMG.wawa, S.wawaPose * WAWA_FW, 0, WAWA_FW, WAWA_FH, 497, 488 + bob, 200, 200);
+    ctx.drawImage(IMG.wawa, S.wawaPose * WAWA_FW, 0, WAWA_FW, WAWA_FH, 497, 488, 200, 200);
     ctx.imageSmoothingEnabled = true;
   }
   rr(504, 704, 186, 30, 8);

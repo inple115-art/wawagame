@@ -13,8 +13,7 @@
   canvas{
     display:block;touch-action:none;
     box-shadow:0 0 40px rgba(0,0,0,.65);
-    image-rendering:pixelated;
-    image-rendering:crisp-edges;
+    image-rendering:auto;
   }
 </style>
 </head>
@@ -25,18 +24,31 @@
 'use strict';
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
-ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+ctx.imageSmoothingEnabled = false;
 const W = 720, H = 1280;          // 세로 화면 (9:16)
 const GAME_VERSION = 'v2.2';
 const FONT = '"Noto Sans CJK KR","Gothic A1","Apple SD Gothic Neo",sans-serif';
 const MAX_UNDOS = 3;
 
+// Crisp text/UI: backing store at device-pixel resolution (up to 3x logical).
+// Pixel-art tiles stay nearest-neighbour via imageSmoothingEnabled = false.
+let RS = 1;
 function fit(){
-  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
-  cv.style.width = Math.floor(W * s) + 'px';
-  cv.style.height = Math.floor(H * s) + 'px';
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const s = Math.min(vw / W, vh / H);
+  const cssW = Math.floor(W * s), cssH = Math.floor(H * s);
+  cv.style.width = cssW + 'px';
+  cv.style.height = cssH + 'px';
+  const dpr = window.devicePixelRatio || 1;
+  RS = Math.max(1, Math.min(3, (cssW * dpr) / W));
+  const bw = Math.round(W * RS), bh = Math.round(H * RS);
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
 }
-window.addEventListener('resize', fit); fit();
+window.addEventListener('resize', fit);
+if (window.matchMedia) {
+  try { window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)').addEventListener('change', fit); } catch {}
+}
+fit();
 
 // ---------- 언어 (허브 ?lang= 및 localStorage wawa_lang 연동) ----------
 const LANG_KEY = 'wawa_lang';
@@ -1537,7 +1549,7 @@ function pxSpeakerIcon(cx, cy, muted, color = '#fff6e6'){
 }
 
 function drawBackground(){
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = false;
   // Subtle pixel-striped warm warehouse dark backdrop
   ctx.fillStyle = '#2b1b22';
   ctx.fillRect(0, 0, W, H);
@@ -1578,7 +1590,7 @@ function drawWawa(cx, bottomY, scale, face = 1, sheetKey = 'idle', frameIdx = 0,
   const dw = Math.round(WAWA_CW * scale);
   const dh = Math.round(WAWA_CH * scale);
   ctx.save();
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = false;
   ctx.translate(Math.round(cx), Math.round(bottomY));
   if (face < 0 && view === 'side') ctx.scale(-1, 1);
   ctx.drawImage(im, fi * WAWA_CW, 0, WAWA_CW, WAWA_CH, -Math.round(WAWA_AX * scale), -Math.round(WAWA_GROUND * scale), dw, dh);
@@ -1586,7 +1598,7 @@ function drawWawa(cx, bottomY, scale, face = 1, sheetKey = 'idle', frameIdx = 0,
 }
 
 function drawWallTile(x, y, px, py, cs){
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = false;
   const k = x + ',' + y;
   if (S.L.interiorObstacles.has(k)) {
     // Distinct fixed warehouse interior obstacle (barrel / steel rack / heavy steel cargo)
@@ -1604,7 +1616,7 @@ function drawWallTile(x, y, px, py, cs){
 }
 
 function drawBoard(){
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = false;
   const { w, h } = S.L;
   const cs = LAY.cs;
 
@@ -1788,7 +1800,7 @@ function drawTitle(){
   text(T('ctl'), W / 2, 434, 22, '#8a5a30', 'center', 'normal');
 
   // Pixel legend: Paw goal -> Crate (on goal / normal) + Fixed Obstacle
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = false;
   if (IMG.goal.complete) ctx.drawImage(IMG.goal, 174, 482, 64, 64);
   text('→', 262, 514, 30, '#8a5a30');
   if (IMG.crateGoal.complete) ctx.drawImage(IMG.crateGoal, 290, 482, 64, 64);
@@ -2027,6 +2039,9 @@ function loop(now){
   }
 
   S.buttons = [];
+  // Draw in logical 720x1280 coordinates on the high-DPI backing store.
+  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  ctx.imageSmoothingEnabled = false;
   if (S.screen === 'title') drawTitle();
   else if (S.screen === 'select') drawSelect();
   else if (S.screen === 'play') drawPlay();
@@ -2083,6 +2098,7 @@ function press(id){
 let touch = null;
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
+  try { window.focus(); } catch(_) {}
   BGM.onUserGesture();
   const p = toCanvas(e);
   const id = hitButton(p.x, p.y);
@@ -2112,8 +2128,15 @@ cv.addEventListener('pointercancel', () => { touch = null; S.pressKey = null; })
 
 const KEYMAP = {
   ArrowUp:'U', ArrowDown:'D', ArrowLeft:'L', ArrowRight:'R',
-  w:'U', s:'D', a:'L', d:'R', W:'U', S:'D', A:'L', D:'R'
+  w:'U', s:'D', a:'L', d:'R', W:'U', S:'D', A:'L', D:'R',
+  'ㅈ':'U', 'ㄴ':'D', 'ㅁ':'L', 'ㅇ':'R'
 };
+const CODEMAP = {
+  ArrowUp:'U', ArrowDown:'D', ArrowLeft:'L', ArrowRight:'R',
+  KeyW:'U', KeyS:'D', KeyA:'L', KeyD:'R',
+  Numpad8:'U', Numpad2:'D', Numpad4:'L', Numpad6:'R'
+};
+function keyDir(e){ return KEYMAP[e.key] || CODEMAP[e.code] || null; }
 window.addEventListener('keydown', e => {
   BGM.onUserGesture();
   const k = e.key;
@@ -2123,9 +2146,10 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (S.paused) return;
-  if (KEYMAP[k]) {
+  const dir = keyDir(e);
+  if (dir) {
     e.preventDefault();
-    if (S.screen === 'play') requestMove(KEYMAP[k]);
+    if (S.screen === 'play') requestMove(dir);
     return;
   }
   if (k === 'z' || k === 'Z' || k === 'Backspace' || ((k === 'u' || k === 'U') && !e.ctrlKey)) {
