@@ -65,6 +65,10 @@ const I18N = {
     itemBig: 'Up! 30s',
     itemSplash: '스플래시',
     hudSplash: n => '스플래시 x' + n,
+    legendTriple: '공 3개로 분리',
+    legendPlus: '공 1개 추가',
+    legendBig: '30초 동안 커짐',
+    legendSplash: '주변 1칸 폭발 (3회)',
     hudBig: s => '커짐 ' + s,
     hudBalls: n => '공 ' + n,
     startGame: '게임 시작',
@@ -118,6 +122,10 @@ const I18N = {
     itemBig: 'Up! 30s',
     itemSplash: 'Splash',
     hudSplash: n => 'SPLASH x' + n,
+    legendTriple: 'Splits into 3 balls',
+    legendPlus: 'Adds 1 ball',
+    legendBig: 'Wawa grows for 30s',
+    legendSplash: '1-cell blast (3 hits)',
     hudBig: s => 'BIG ' + s,
     hudBalls: n => 'BALLS ' + n,
     startGame: 'Start Game',
@@ -171,6 +179,10 @@ const I18N = {
     itemBig: 'ビッグ! 30s',
     itemSplash: 'スプラッシュ',
     hudSplash: n => 'スプラッシュ x' + n,
+    legendTriple: 'ボールが3個に分かれる',
+    legendPlus: 'ボールを1個追加',
+    legendBig: '30秒間大きくなる',
+    legendSplash: '周囲1マス爆発(3回)',
     hudBig: s => 'ビッグ ' + s,
     hudBalls: n => 'ボール ' + n,
     startGame: 'ゲームスタート',
@@ -879,9 +891,9 @@ function drawPauseMenu() {
 
 // ---------- 타이틀 버튼 · 스테이지 선택 · 초기화 확인 ----------
 const TITLE_BTN = {
-  start:    { x: 170, y: 772, w: 380, h: 78 },
-  cont:     { x: 170, y: 766, w: 380, h: 64 },
-  reset:    { x: 170, y: 840, w: 380, h: 54 },
+  start:    { x: 170, y: 826, w: 380, h: 78 },
+  cont:     { x: 170, y: 818, w: 380, h: 64 },
+  reset:    { x: 170, y: 892, w: 380, h: 54 },
   yes:      { x: 116, y: 672, w: 230, h: 70 },
   no:       { x: 374, y: 672, w: 230, h: 70 },
 };
@@ -1570,8 +1582,6 @@ function drawBlocks() {
     const T = TYPES[b.t];
     const dmg = T.hp - b.hp;
     const spr = IMG[T.spr[Math.min(dmg, T.spr.length - 1)]];
-    ctx.fillStyle = 'rgba(0,0,0,.35)';
-    rr(b.x + 3, b.y + 5, BW, BH, 8); ctx.fill();
     if (b.t === 4) {
       // 은은한 반짝임으로 무지개 뼈다귀를 눈에 띄게
       const g = 0.35 + 0.2 * Math.sin(time * 4 + b.c);
@@ -1609,27 +1619,32 @@ function drawSplashIcon(cx, cy, k) {
   ctx.restore();
 }
 
+// 아이템 캡슐 하나를 현재 원점 기준으로 그린다 (떨어지는 아이템 · 타이틀 아이템 설명 공용)
+function drawItemCapsule(kind) {
+  const info = ITEM_KINDS[kind] || ITEM_KINDS.plus;
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  rr(-28, -16, 58, 34, 10); ctx.fill();
+  ctx.fillStyle = info.col;
+  rr(-30, -18, 60, 34, 10); ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#fff8e8';
+  rr(-30, -18, 60, 34, 10); ctx.stroke();
+  if (kind === 'splash') {
+    drawSplashIcon(0, 0, 1);
+  } else {
+    ctx.fillStyle = '#2a1a10';
+    ctx.font = 'bold 20px "Noto Sans CJK KR", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(info.mark, 0, 1);
+  }
+}
+
 function drawItems() {
   for (const it of S.items) {
-    const info = ITEM_KINDS[it.kind] || ITEM_KINDS.plus;
     const sway = Math.sin(it.t * 6) * 6;
     ctx.save();
     ctx.translate(it.x + sway, it.y);
     ctx.rotate(Math.sin(it.t * 4) * 0.18);
-    ctx.fillStyle = 'rgba(0,0,0,.28)';
-    rr(-28, -16, 58, 34, 10); ctx.fill();
-    ctx.fillStyle = info.col;
-    rr(-30, -18, 60, 34, 10); ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#fff8e8';
-    rr(-30, -18, 60, 34, 10); ctx.stroke();
-    if (it.kind === 'splash') {
-      drawSplashIcon(0, 0, 1);
-    } else {
-      ctx.fillStyle = '#2a1a10';
-      ctx.font = 'bold 20px "Noto Sans CJK KR", sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(info.mark, 0, 1);
-    }
+    drawItemCapsule(it.kind);
     ctx.restore();
   }
 }
@@ -1675,9 +1690,9 @@ function drawHUD() {
   }
 }
 
-function panel(title, lines, accent) {
+function panel(title, lines, accent, size) {
   ctx.fillStyle = 'rgba(10,6,8,.55)'; ctx.fillRect(0, 0, W, H);
-  const pw = 640, ph = 560, px = (W - pw) / 2, py = (H - ph) / 2 - 20;
+  const pw = 640, ph = size ? size.ph : 560, px = (W - pw) / 2, py = size ? size.py : (H - ph) / 2 - 20;
   ctx.fillStyle = '#f6e7c8'; rr(px, py, pw, ph, 22); ctx.fill();
   ctx.lineWidth = 7; ctx.strokeStyle = '#8a5a2e'; rr(px, py, pw, ph, 22); ctx.stroke();
   ctx.lineWidth = 2; ctx.strokeStyle = '#c89a5a'; rr(px + 10, py + 10, pw - 20, ph - 20, 14); ctx.stroke();
@@ -1868,7 +1883,8 @@ function drawStageSelect() {
 function drawOverlay() {
   const blink = Math.floor(performance.now() / 450) % 2 === 0;
   if (S.mode === 'title') {
-    const p = panel(T().title, T().titleLines, '#b8531b');
+    // 아이템 설명 4줄이 들어가도록 타이틀 카드만 아래로 늘린다
+    const p = panel(T().title, T().titleLines, '#b8531b', { py: 190, ph: 790 });
     ctx.imageSmoothingEnabled = false;
     const items = [['normal', T().blocks[0]], ['strong', T().blocks[1]], ['steel', T().blocks[2]], ['rainbow', T().blocks[3]]];
     ctx.font = 'bold 21px "Noto Sans CJK KR", sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a3a1e';
@@ -1877,6 +1893,19 @@ function drawOverlay() {
       const x = p.px + 80 + col * 270, y = p.py + 322 + row * 62;
       ctx.drawImage(IMG[it[0]], x, y, 74, 34);
       ctx.textAlign = 'left'; ctx.fillText(it[1], x + 84, y + 18);
+    });
+    // 아이템 설명: 뼈다귀 종류 아래, 버튼 위. 게임 속 캡슐 모양 그대로 2열 2행
+    ctx.strokeStyle = 'rgba(138,90,46,.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(p.px + 50, p.py + 440); ctx.lineTo(p.px + p.pw - 50, p.py + 440); ctx.stroke();
+    const legend = [['triple', T().legendTriple], ['plus', T().legendPlus], ['big', T().legendBig], ['splash', T().legendSplash]];
+    legend.forEach((it, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const x = p.px + 80 + col * 270, y = p.py + 482 + row * 58;
+      ctx.save(); ctx.translate(x + 37, y + 17); drawItemCapsule(it[0]); ctx.restore();
+      ctx.font = 'bold 21px "Noto Sans CJK KR", sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a3a1e';
+      ctx.textAlign = 'left';
+      fitText(it[1], 176, 21, 14);
+      ctx.fillText(it[1], x + 84, y + 18);
     });
     drawTitleButtons(blink);
     drawVersion();
