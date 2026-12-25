@@ -63,6 +63,8 @@ const I18N = {
     itemTriple: '공 3개',
     itemPlus: '공 +1',
     itemBig: 'Up! 30s',
+    itemSplash: '스플래시',
+    hudSplash: n => '스플래시 x' + n,
     hudBig: s => '커짐 ' + s,
     hudBalls: n => '공 ' + n,
     startGame: '게임 시작',
@@ -114,6 +116,8 @@ const I18N = {
     itemTriple: '3 Balls!',
     itemPlus: 'Ball +1',
     itemBig: 'Up! 30s',
+    itemSplash: 'Splash',
+    hudSplash: n => 'SPLASH x' + n,
     hudBig: s => 'BIG ' + s,
     hudBalls: n => 'BALLS ' + n,
     startGame: 'Start Game',
@@ -165,6 +169,8 @@ const I18N = {
     itemTriple: 'ボール3個',
     itemPlus: 'ボール+1',
     itemBig: 'ビッグ! 30s',
+    itemSplash: 'スプラッシュ',
+    hudSplash: n => 'スプラッシュ x' + n,
     hudBig: s => 'ビッグ ' + s,
     hudBalls: n => 'ボール ' + n,
     startGame: 'ゲームスタート',
@@ -256,8 +262,10 @@ const ITEM_KINDS = {
   triple: { name: T().itemTriple, col: '#ff6b8a', mark: '3' },
   plus:   { name: T().itemPlus, col: '#6ec8ff', mark: '+1' },
   big:    { name: T().itemBig, col: '#ffd24a', mark: 'BIG' },
+  splash: { name: T().itemSplash, col: '#ff5a1f', mark: '' },   // 스플래시: 불꽃 주황빨강 캡슐 + 픽셀 폭발 무늬
 };
-const ITEM_ORDER = ['triple', 'plus', 'big'];
+const ITEM_ORDER = ['triple', 'plus', 'big', 'splash'];
+const SPLASH_CHARGES = 3;   // 스플래시: 모든 공이 함께 쓰는 블록 맞히기 3번
 const POWER_TIME = 30;
 const GROW = 1.45;
 const MAX_BALLS = 3;   // 공 3개, 공 +1 모두 최대 3개
@@ -315,6 +323,8 @@ const S = {
   ball: { x: W / 2, y: 0, vx: 0, vy: 0, speed: 470, spin: 0, trail: [] },
   balls: [],
   growT: 0,
+  splashCharges: 0,   // 스플래시 남은 횟수 (공 1~3개가 공유)
+  rings: [],          // 스플래시 폭발 고리
   keys: { l: false, r: false },
   pointerX: null, pointerActive: false,
   holdDir: 0,            // (예전 화면 반쪽 누르기: 사용 안 함)
@@ -485,6 +495,15 @@ function sfxWall() {
   const t = SND.ctx.currentTime;
   sndTone(520, t, 0.05, 'triangle', 0.16, -180);
   sndNoise(t, 0.03, 0.06, 1800, 0, 'bandpass', 1);
+}
+// 스플래시: 짧고 묵직한 "펑" (낮은 쿵 + 터지는 잡음)
+function sfxSplash() {
+  if (!sndReady()) return;
+  const t = SND.ctx.currentTime;
+  sndTone(180, t, 0.22, 'sine', 0.34, -120);
+  sndTone(90, t, 0.28, 'triangle', 0.26, -50);
+  sndNoise(t, 0.18, 0.30, 2600, 300, 'lowpass', 0.8);
+  sndNoise(t + 0.02, 0.10, 0.12, 5200, 1800, 'highpass', 0.7);
 }
 function sfxItem() {
   if (!sndReady()) return;
@@ -668,7 +687,7 @@ function makeBall(src) {
   };
 }
 function syncPrimary() { if (S.balls.length) S.ball = S.balls[0]; }
-function clearPowers() { S.growT = 0; }
+function clearPowers() { S.growT = 0; S.splashCharges = 0; S.rings = []; }
 function addBallFrom(src, angleDeg) {
   if (S.balls.length >= MAX_BALLS) return;
   const nb = makeBall(src);
@@ -696,6 +715,8 @@ function applyItem(kind) {
     if (S.balls.length < MAX_BALLS) addBallFrom(src, 32);
   } else if (kind === 'big') {
     S.growT = POWER_TIME;
+  } else if (kind === 'splash') {
+    S.splashCharges = SPLASH_CHARGES;   // 다시 먹으면 3번으로 새로 채움
   }
   let msg = ITEM_KINDS[kind].name;
   if (kind === 'big') msg = T().itemBig;
@@ -1085,8 +1106,8 @@ function updateDog(dt) {
   }
 }
 
-function hitBlock(b) {
-  sfxBlock(b);
+// 블록 하나에 데미지 1. 부서지면 점수·파티클·무지개 아이템 드롭까지 처리
+function damageBlock(b) {
   b.hp--;
   b.flash = 0.12;
   const cx = b.x + BW / 2, cy = b.y + BH / 2;
@@ -1100,6 +1121,34 @@ function hitBlock(b) {
   } else {
     burst(cx, cy, b.t, 4);
   }
+}
+
+// 스플래시 폭발 연출: 퍼지는 고리 + 불꽃 픽셀 파편
+function splashFx(x, y) {
+  S.rings.push({ x, y, t: 0, life: 0.42 });
+  const cols = ['#ff5a1f', '#ffb347', '#ffe08a', '#ff3b1f', '#fff4c8'];
+  for (let i = 0; i < 18; i++) {
+    const a = (Math.PI * 2 * i) / 18 + Math.random() * 0.2, sp = 170 + Math.random() * 190;
+    S.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, life: 0.35 + Math.random() * 0.25, t: 0, s: 5 + Math.random() * 4, col: cols[i % cols.length], rot: a });
+  }
+}
+// 공이 블록을 맞혔을 때: 스플래시가 남아 있으면 옆 1칸(대각선 포함 8방향) 블록에도 데미지 1.
+// 스플래시로 맞은 블록은 다시 스플래시를 일으키지 않는다 (연쇄 없음). 횟수는 모든 공이 함께 쓴다.
+function splashAround(hit) {
+  if (S.splashCharges <= 0) return;
+  S.splashCharges--;
+  splashFx(hit.x + BW / 2, hit.y + BH / 2);
+  sfxSplash();
+  for (const o of S.blocks) {
+    if (!o.alive || o === hit) continue;
+    if (Math.abs(o.r - hit.r) <= 1 && Math.abs(o.c - hit.c) <= 1) damageBlock(o);
+  }
+}
+
+function hitBlock(b) {
+  sfxBlock(b);
+  damageBlock(b);
+  splashAround(b);
 }
 
 function collideBlocks(ball) {
@@ -1267,6 +1316,8 @@ function update(dt) {
   for (const b of S.blocks) if (b.flash > 0) b.flash -= dt;
   for (const p of S.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; p.rot += dt * 8; }
   S.parts = S.parts.filter(p => p.t < p.life);
+  for (const g of S.rings) g.t += dt;
+  S.rings = S.rings.filter(g => g.t < g.life);
   for (const f of S.floats) { f.t += dt; f.y -= 30 * dt; }
   S.floats = S.floats.filter(f => f.t < 1.0);
 
@@ -1491,6 +1542,18 @@ function drawBall() {
       ctx.drawImage(IMG.ball, tr.x - BALL_R, tr.y - BALL_R, BALL_R * 2, BALL_R * 2);
     }
     ctx.globalAlpha = 1;
+    if (S.splashCharges > 0) {
+      // 스플래시 중: 공 둘레에 은은한 불꽃 기운
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 90 + b.x * 0.05);
+      ctx.save();
+      const grd = ctx.createRadialGradient(b.x, b.y, BALL_R * 0.6, b.x, b.y, BALL_R * (2.0 + 0.25 * pulse));
+      grd.addColorStop(0, 'rgba(255,170,60,' + (0.55 + 0.2 * pulse).toFixed(3) + ')');
+      grd.addColorStop(0.55, 'rgba(255,80,30,0.35)');
+      grd.addColorStop(1, 'rgba(255,60,20,0)');
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.arc(b.x, b.y, BALL_R * 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
     ctx.save();
     ctx.translate(b.x, b.y); ctx.rotate(b.spin);
     ctx.imageSmoothingEnabled = true;
@@ -1520,6 +1583,32 @@ function drawBlocks() {
   }
 }
 
+// 픽셀 폭발 무늬 (스플래시 아이템 표시)
+function drawSplashIcon(cx, cy, k) {
+  const px = 3 * k;
+  const shape = [
+    '....#....',
+    '.#..#..#.',
+    '..#...#..',
+    '...###...',
+    '##.###.##',
+    '...###...',
+    '..#...#..',
+    '.#..#..#.',
+    '....#....',
+  ];
+  const core = ['..#..', '.###.', '#####'];
+  ctx.save();
+  ctx.translate(cx - 4.5 * px, cy - 4.5 * px);
+  ctx.fillStyle = '#fff3b0';
+  shape.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === '#') ctx.fillRect(x * px, y * px, px, px); });
+  ctx.fillStyle = '#ffe14a';
+  ctx.fillRect(3 * px, 3 * px, 3 * px, 3 * px);
+  ctx.fillStyle = '#fffdf0';
+  ctx.fillRect(4 * px, 4 * px, px, px);
+  ctx.restore();
+}
+
 function drawItems() {
   for (const it of S.items) {
     const info = ITEM_KINDS[it.kind] || ITEM_KINDS.plus;
@@ -1533,10 +1622,14 @@ function drawItems() {
     rr(-30, -18, 60, 34, 10); ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = '#fff8e8';
     rr(-30, -18, 60, 34, 10); ctx.stroke();
-    ctx.fillStyle = '#2a1a10';
-    ctx.font = 'bold 20px "Noto Sans CJK KR", sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(info.mark, 0, 1);
+    if (it.kind === 'splash') {
+      drawSplashIcon(0, 0, 1);
+    } else {
+      ctx.fillStyle = '#2a1a10';
+      ctx.font = 'bold 20px "Noto Sans CJK KR", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(info.mark, 0, 1);
+    }
     ctx.restore();
   }
 }
@@ -1555,11 +1648,30 @@ function drawHUD() {
   const bits = [];
   if (S.growT > 0) bits.push(T().hudBig(Math.ceil(S.growT)));
   if (S.balls.length > 1) bits.push(T().hudBalls(S.balls.length));
-  if (bits.length && S.mode !== 'title' && S.mode !== 'controls') {
-    ctx.textAlign = 'center';
+  const showSplash = S.splashCharges > 0 && S.mode !== 'title' && S.mode !== 'controls';
+  if ((bits.length || showSplash) && S.mode !== 'title' && S.mode !== 'controls') {
     ctx.font = 'bold 20px "Noto Sans CJK KR", sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const gap = 26, iconW = 30;
+    const splashTxt = T().hudSplash(S.splashCharges);
+    let total = 0;
+    bits.forEach(b => { total += ctx.measureText(b).width + gap; });
+    if (showSplash) total += iconW + ctx.measureText(splashTxt).width;
+    else if (bits.length) total -= gap;
+    let x = W / 2 - total / 2;
+    const y = HUD_H + 22;
     ctx.fillStyle = '#fff4d0';
-    ctx.fillText(bits.join('   '), W / 2, HUD_H + 22);
+    bits.forEach(b => { ctx.fillText(b, x, y); x += ctx.measureText(b).width + gap; });
+    if (showSplash) {
+      // 스플래시 남은 횟수 배지
+      const w = iconW + ctx.measureText(splashTxt).width + 18;
+      ctx.fillStyle = 'rgba(255,90,31,.88)'; rr(x - 8, y - 15, w, 30, 9); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#ffe08a'; rr(x - 8, y - 15, w, 30, 9); ctx.stroke();
+      drawSplashIcon(x + 8, y, 0.62);
+      ctx.fillStyle = '#fff8e6';
+      ctx.fillText(splashTxt, x + iconW, y + 1);
+    }
+    ctx.textAlign = 'center';
   }
 }
 
@@ -1801,6 +1913,18 @@ function drawOverlay() {
 }
 
 function drawParts() {
+  for (const g of S.rings) {
+    const k = g.t / g.life;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - k);
+    ctx.lineWidth = 7 * (1 - k) + 2;
+    ctx.strokeStyle = '#ff7a2a';
+    ctx.beginPath(); ctx.arc(g.x, g.y, 14 + k * 120, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#ffe08a';
+    ctx.beginPath(); ctx.arc(g.x, g.y, 8 + k * 90, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
   for (const p of S.parts) {
     ctx.globalAlpha = Math.max(0, 1 - p.t / p.life);
     ctx.fillStyle = p.col;
@@ -1850,7 +1974,7 @@ function loop(now) {
 function start() { last = performance.now(); requestAnimationFrame(loop); }
 
 // test hook (no visible UI)
-window.__wawa = { PROG, hasSaveRecord, currentStageNo, TITLE_BTN, STAGE_BACK_BTN, stageCellRect, bgThemeIndex, BG_THEMES, ITEM_ORDER, dogFrame, DOG_ANIM, GAME_VERSION, S, TYPES, ITEM_KINDS, launch, newGame, loadStage, nextStage, stageClear, BW, BH, BALL_R, FLOOR_Y, DOG_TOP_OFF, STAGES, W, H, stageSpeed };
+window.__wawa = { hitBlock, collideBlocks, applyItem, dropItem, clearPowers, updateItems, SPLASH_CHARGES, PROG, hasSaveRecord, currentStageNo, TITLE_BTN, STAGE_BACK_BTN, stageCellRect, bgThemeIndex, BG_THEMES, ITEM_ORDER, dogFrame, DOG_ANIM, GAME_VERSION, S, TYPES, ITEM_KINDS, launch, newGame, loadStage, nextStage, stageClear, BW, BH, BALL_R, FLOOR_Y, DOG_TOP_OFF, STAGES, W, H, stageSpeed };
 })();
 </script>
 <script src="../../assets/wawa_fullscreen.js" data-orientation="portrait"></script>
