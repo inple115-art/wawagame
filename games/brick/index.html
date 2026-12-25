@@ -63,10 +63,7 @@ const I18N = {
     itemTriple: '공 3개',
     itemPlus: '공 +1',
     itemBig: 'Up! 30s',
-    itemSticky: '접착! 30s',
-    stickyMark: '붙',
     hudBig: s => '커짐 ' + s,
-    hudSticky: s => '접착 ' + s,
     hudBalls: n => '공 ' + n,
   },
   en: {
@@ -105,10 +102,7 @@ const I18N = {
     itemTriple: '3 Balls!',
     itemPlus: 'Ball +1',
     itemBig: 'Up! 30s',
-    itemSticky: 'Sticky! 30s',
-    stickyMark: 'S',
     hudBig: s => 'BIG ' + s,
-    hudSticky: s => 'STICKY ' + s,
     hudBalls: n => 'BALLS ' + n,
   },
   ja: {
@@ -147,10 +141,7 @@ const I18N = {
     itemTriple: 'ボール3個',
     itemPlus: 'ボール+1',
     itemBig: 'ビッグ! 30s',
-    itemSticky: 'くっつく! 30s',
-    stickyMark: '粘',
     hudBig: s => 'ビッグ ' + s,
-    hudSticky: s => 'くっつく ' + s,
     hudBalls: n => 'ボール ' + n,
   }
 };
@@ -223,15 +214,14 @@ const TYPES = {
   3: { name: '강철 뼈다귀블록', hp: 3, score: 500, spr: ['steel', 'steel1', 'steel2'] },
   4: { name: '무지개 뼈다귀블록', hp: 1, score: 300, spr: ['rainbow'] },
 };
-// 무지개 뼈다귀를 깨면 아래 네 가지 중 하나가 떨어진다.
-// 공 3개 / 공 1개 추가는 시간 제한이 없고, 몸 커지기 / 접착은 30초 뒤 풀린다.
+// 무지개 뼈다귀를 깨면 아래 세 가지 중 하나가 떨어진다.
+// 공 3개 / 공 1개 추가는 시간 제한이 없고, 몸 커지기는 30초 뒤 풀린다.
 const ITEM_KINDS = {
   triple: { name: T().itemTriple, col: '#ff6b8a', mark: '3' },
   plus:   { name: T().itemPlus, col: '#6ec8ff', mark: '+1' },
   big:    { name: T().itemBig, col: '#ffd24a', mark: 'BIG' },
-  sticky: { name: T().itemSticky, col: '#8be08a', mark: T().stickyMark },
 };
-const ITEM_ORDER = ['triple', 'plus', 'big', 'sticky'];
+const ITEM_ORDER = ['triple', 'plus', 'big'];
 const POWER_TIME = 30;
 const GROW = 1.45;
 const MAX_BALLS = 3;   // 공 3개, 공 +1 모두 최대 3개
@@ -239,36 +229,36 @@ const MAX_BALLS = 3;   // 공 3개, 공 +1 모두 최대 3개
 
 // stage layouts: 1 normal, 2 strong, 3 steel, 4 rainbow, 0 empty (7 columns)
 const STAGES = [
-    ['0411110', '1111111', '1111114', '0111110'],
-    ['4111111', '1111114', '0111110', '0011100', '0001000'],
-    ['0004000', '0011100', '0111110', '1111111', '4111111', '0111110', '0011100', '0001000'],
-    ['4010101', '0101010', '1010104', '0101010', '1010101', '0101010'],
-    ['4000001', '1100011', '1110111', '1114111', '1110111', '1100011', '1000001'],
-    ['0011100', '0100010', '1004001', '4010101', '1004001', '0100010', '0011100'],
-    ['4111111', '1000001', '1011101', '1010401', '1011101', '1000001', '4111111'],
-    ['4010101', '1010101', '1010401', '1010101', '1010101', '1040101', '1010101', '1010101'],
-    ['1110000', '1111000', '2111100', '4211110', '2221114', '0421111', '0022111'],
-    ['0020200', '0222220', '2222242', '4222221', '1122411', '0112110', '0011100'],
-    ['2010102', '0201020', '1040201', '0102010', '2010104', '0201020', '4020201'],
-    ['2200022', '2200042', '0011100', '0114110', '0011100', '2400022', '2200022'],
-    ['0022200', '0211120', '2104012', '2400012', '0211120', '0022200', '0004000'],
-    ['1121211', '0141210', '0022200', '0124210', '1121214', '0121210', '0022200'],
-    ['2222222', '2000002', '2033304', '2030302', '2033302', '2000002', '2242222', '1111114'],
-    ['3000003', '0200020', '0040400', '0004000', '0010100', '0200020', '3000003', '0200020', '0040100'],
-    ['3333333', '2224222', '3333333', '4111114', '2222422', '1111111'],
-    ['3203023', '2302042', '3203023', '2304032', '3203023', '2402032', '1101014'],
-    ['0033300', '0322230', '3204023', '3400023', '3204023', '0322230', '0033300', '0042200'],
-    ['2222222', '3334333', '2020202', '3334333', '2020202', '2224222', '4010101'],
-    ['3333333', '3000003', '4022403', '3020203', '3042203', '3000003', '3333433', '0222220'],
-    ['3020403', '3333333', '4030302', '2222222', '3040203', '3333333', '2020402', '2222222'],
-    ['0040400', '0333330', '3322233', '3204023', '3322233', '0333330', '0042200', '0002000'],
-    ['3333333', '3222243', '3200023', '3203023', '3200043', '3222223', '3333433', '0222220', '0041100'],
-    ['3333333', '2343232', '3333343', '2323232', '3433333', '2323432', '2222222'],
-    ['3303033', '3303034', '4202022', '3303034', '2202022', '3303034', '3303033', '0402020'],
-    ['3033303', '3333333', '3433343', '3333333', '0333330', '0034300', '0003000', '0042400'],
-    ['3333333', '3033303', '3403033', '3330333', '3303034', '3033303', '3333333', '3434323', '2222242'],
-    ['3333333', '3432324', '3333333', '2323234', '3333333', '3232324', '3333333', '0422220'],
-    ['3433343', '3333333', '3233323', '3333333', '4333334', '3233323', '3333333', '2333332', '0333330', '0024200']
+    ['0411114', '1111111', '1111114', '4111110'],
+    ['4111111', '1111114', '0111110', '0011140', '0041000'],
+    ['0004000', '0011100', '0111114', '1111111', '4111111', '0111110', '0011100', '0001004'],
+    ['4014101', '0101010', '1010104', '0101010', '1010101', '0141010'],
+    ['4000041', '1100011', '1110111', '1114111', '1110111', '1100011', '1400001'],
+    ['0411104', '0100010', '1004001', '4010101', '1004001', '0100010', '0011104'],
+    ['4111111', '1004001', '1411101', '1010401', '1011101', '1004001', '4111111'],
+    ['4014101', '1010101', '1410401', '1010101', '1010101', '1040101', '1010101', '1010141'],
+    ['1114004', '1111040', '2111100', '4211110', '2221114', '0421111', '0022111'],
+    ['0024200', '0222220', '2222242', '4222221', '1122411', '0112110', '0411104'],
+    ['2410142', '0201020', '1040201', '0102010', '2014104', '0201020', '4020201'],
+    ['2240022', '2200042', '4011100', '0114110', '0011100', '2400022', '2200422'],
+    ['4022204', '0211120', '2104012', '2400012', '0211124', '0022200', '0004000'],
+    ['1121211', '0141210', '0022240', '0124210', '1121214', '0121210', '4022240'],
+    ['2222222', '2400402', '2033304', '2034302', '2033302', '2000002', '2242222', '1111114'],
+    ['3004003', '4200020', '0040400', '0004000', '0010100', '4200020', '3000043', '0200020', '0040100'],
+    ['3333333', '2224222', '3333333', '4114114', '2222422', '4141141'],
+    ['3243423', '2302042', '3243023', '2304032', '3203023', '2402432', '1101014'],
+    ['4033304', '0322230', '3204023', '3400023', '3204023', '4322230', '0033304', '0042200'],
+    ['2222222', '3334333', '2420242', '3334333', '2420202', '2224222', '4010141'],
+    ['3333333', '3040003', '4022403', '3020203', '3042243', '3000003', '3333433', '4222224'],
+    ['3420403', '3333333', '4034302', '2222222', '3040243', '3333333', '2420402', '2222222'],
+    ['0040400', '4333334', '3322233', '3204023', '3322233', '0333334', '0042200', '0002400'],
+    ['3333333', '3222243', '3240023', '3203023', '3204043', '3222223', '3333433', '4222220', '0041104'],
+    ['3333333', '2343432', '3333343', '2343232', '3433333', '2323432', '2242224'],
+    ['3343433', '3303034', '4202422', '3303034', '2242022', '3303034', '3303433', '0402020'],
+    ['3433343', '3333333', '3433343', '3333333', '4333334', '0434300', '0003000', '0042400'],
+    ['3333333', '3033343', '3403433', '3334333', '3343434', '3033303', '3333333', '3434323', '2222242'],
+    ['3333333', '3434324', '3333333', '2343234', '3333333', '3234324', '3333333', '4422224'],
+    ['3433343', '3333333', '3233323', '3333333', '4333334', '3233323', '3333333', '2333332', '4333334', '4424240']
   ];
 const TOTAL_STAGES = STAGES.length;
 // 공 속도: 세로로 길어진 만큼 기본 속도를 올리고, 스테이지가 올라갈수록 조금씩 빨라진다
@@ -286,9 +276,9 @@ const S = {
   stage: 0, score: 0, best: 0, lives: 3,
   blocks: [], items: [], caught: [],
   dog: { x: W / 2, vx: 0, face: 1, anim: 0, moving: false, hop: 0, st: 'idle', stT: 0, runT: 0, stillT: 0 },
-  ball: { x: W / 2, y: 0, vx: 0, vy: 0, speed: 470, spin: 0, trail: [], stuck: false, stickOff: 0 },
+  ball: { x: W / 2, y: 0, vx: 0, vy: 0, speed: 470, spin: 0, trail: [] },
   balls: [],
-  growT: 0, stickyT: 0,
+  growT: 0,
   keys: { l: false, r: false },
   pointerX: null, pointerActive: false,
   holdDir: 0,            // (예전 화면 반쪽 누르기: 사용 안 함)
@@ -598,22 +588,10 @@ function makeBall(src) {
     vx: src ? src.vx : 0, vy: src ? src.vy : 0,
     speed: src ? src.speed : stageSpeed(S.stage),
     spin: src ? src.spin : 0, trail: [],
-    stuck: false, stickOff: 0,
   };
 }
 function syncPrimary() { if (S.balls.length) S.ball = S.balls[0]; }
-function clearPowers() { S.growT = 0; S.stickyT = 0; }
-function releaseStuck() {
-  for (const b of S.balls) {
-    if (!b.stuck) continue;
-    b.stuck = false;
-    const sp = Math.hypot(b.vx, b.vy) || b.speed;
-    const dir = Math.random() < 0.5 ? -1 : 1;
-    const ang = (Math.PI / 180) * (62 + Math.random() * 12);
-    b.vx = Math.cos(ang) * sp * dir;
-    b.vy = -Math.sin(ang) * sp;
-  }
-}
+function clearPowers() { S.growT = 0; }
 function addBallFrom(src, angleDeg) {
   if (S.balls.length >= MAX_BALLS) return;
   const nb = makeBall(src);
@@ -623,12 +601,11 @@ function addBallFrom(src, angleDeg) {
   nb.vx = Math.cos(a) * sp;
   nb.vy = Math.sin(a) * sp;
   if (nb.vy > -sp * 0.25 && Math.abs(nb.vy) < sp * 0.25) nb.vy = -Math.abs(nb.vy || sp * 0.6);
-  nb.stuck = false;
   S.balls.push(nb);
 }
 function applyItem(kind) {
   const live = S.balls.filter(b => b);
-  const src = live.find(b => !b.stuck) || live[0] || S.ball;
+  const src = live[0] || S.ball;
   if (kind === 'triple') {
     // 1개나 2개면 3개가 되고, 이미 3개면 더 늘지 않는다
     const angles = [-28, 28];
@@ -642,12 +619,9 @@ function applyItem(kind) {
     if (S.balls.length < MAX_BALLS) addBallFrom(src, 32);
   } else if (kind === 'big') {
     S.growT = POWER_TIME;
-  } else if (kind === 'sticky') {
-    S.stickyT = POWER_TIME;
   }
   let msg = ITEM_KINDS[kind].name;
   if (kind === 'big') msg = T().itemBig;
-  else if (kind === 'sticky') msg = T().itemSticky;
   floatText(S.dog.x, FLOOR_Y - 120, msg, ITEM_KINDS[kind].col);
   syncPrimary();
 }
@@ -656,10 +630,6 @@ function tickPowers(dt) {
   if (S.growT > 0) {
     S.growT -= dt;
     if (S.growT <= 0) S.growT = 0;
-  }
-  if (S.stickyT > 0) {
-    S.stickyT -= dt;
-    if (S.stickyT <= 0) { S.stickyT = 0; releaseStuck(); }
   }
 }
 
@@ -687,7 +657,7 @@ function resetServe() {
   clearPowers();
   const b = makeBall(S.ball);
   b.x = S.dog.x; b.y = FLOOR_Y - DOG_TOP_OFF - BALL_R - 2;
-  b.vx = 0; b.vy = 0; b.trail = []; b.stuck = false;
+  b.vx = 0; b.vy = 0; b.trail = [];
   b.speed = stageSpeed(S.stage);
   S.balls = [b];
   S.ball = b;
@@ -695,7 +665,6 @@ function resetServe() {
 }
 
 function launch() {
-  if (S.mode === 'play') { releaseStuck(); return; }
   if (S.mode !== 'ready') return;
   if (!S.balls.length) resetServe();
   for (const b of S.balls) {
@@ -703,7 +672,6 @@ function launch() {
     const ang = (Math.PI / 180) * (66 + Math.random() * 10); // from horizontal, mostly upward
     b.vx = Math.cos(ang) * b.speed * dir;
     b.vy = -Math.sin(ang) * b.speed;
-    b.stuck = false;
   }
   S.mode = 'play';
   syncPrimary();
@@ -835,7 +803,6 @@ function pointerDown(x, y) {
   }
   if (S.mode === 'gameover' || S.mode === 'allclear') { S.holdLock = true; newGame(); return; }
   if (S.mode === 'ready') launch();
-  else if (S.mode === 'play') releaseStuck();
   if (S.mode === 'stageclear') nextStage();
   if (!S.holdLock && SLIDE_MODES.includes(S.mode)) { S.dragOn = true; S.dragLastX = x; S.touchStartX = x; S.touchDownT = performance.now(); S.slid = false; }
 }
@@ -871,7 +838,6 @@ function mouseDown(x, y) {
   }
   if (S.mode === 'gameover' || S.mode === 'allclear') { S.holdLock = true; newGame(); return; }
   if (S.mode === 'ready') launch();
-  else if (S.mode === 'play') releaseStuck();
   if (S.mode === 'stageclear') nextStage();
 }
 function mouseMove(x) {
@@ -904,7 +870,6 @@ window.addEventListener('keydown', e => {
     if (S.mode === 'title') { S.mode = 'controls'; return; }
     if (S.mode === 'controls' || S.mode === 'gameover' || S.mode === 'allclear') newGame();
     else if (S.mode === 'ready') launch();
-    else if (S.mode === 'play') releaseStuck();
     else if (S.mode === 'stageclear') nextStage();
   }
   if (k === 'r' || k === 'R') { if (S.mode !== 'title' && !S.paused) newGame(); }
@@ -975,13 +940,6 @@ function updateDog(dt) {
     b.x = d.x - d.face * READY_BALL_BACK * growScale();
     b.y = FLOOR_Y - readyBackTop(d) * growScale() - BALL_R + 3;
     S.ball = b;
-  }
-  for (const b of S.balls) {
-    if (!b.stuck) continue;
-    b.x = d.x + b.stickOff;
-    const surf = dogSurfaceAt(d, b.x);
-    const top = surf >= 0 ? FLOOR_Y - surf : FLOOR_Y - DOG_TOP_OFF * growScale();
-    b.y = top - BALL_R;
   }
 }
 
@@ -1064,15 +1022,6 @@ function updateBall(dt) {
   const kept = [];
   let cleared = false;
   for (const b of S.balls) {
-    if (b.stuck) {
-      const d = S.dog;
-      b.x = d.x + b.stickOff;
-      const surf = dogSurfaceAt(d, b.x);
-      const top = surf >= 0 ? FLOOR_Y - surf : FLOOR_Y - DOG_TOP_OFF * growScale();
-      b.y = top - BALL_R;
-      kept.push(b);
-      continue;
-    }
     const steps = Math.max(1, Math.ceil(b.speed * dt / 6));
     const sdt = dt / steps;
     let lost = false;
@@ -1088,14 +1037,6 @@ function updateBall(dt) {
       const top = FLOOR_Y - surf;
       if (surf >= 0 && b.vy > 0 && b.y + BALL_R >= top && b.y - BALL_R < FLOOR_Y - 6) {
         const rel = Math.max(-1, Math.min(1, (b.x - d.x) / dogHalf()));
-        if (S.stickyT > 0) {
-          b.stuck = true;
-          b.stickOff = b.x - d.x;
-          b.vx = 0; b.vy = 0;
-          b.y = top - BALL_R;
-          sfxDog();
-          break;
-        }
         const ang = rel * (Math.PI / 180) * 62;
         // 받아칠 때 기본 속도로 되돌리지 않고, 지금까지 빨라진 속도를 유지한 채 조금 더 올린다
         let sp = Math.max(b.speed, Math.hypot(b.vx, b.vy));
@@ -1118,7 +1059,7 @@ function updateBall(dt) {
     b.trail.push({ x: b.x, y: b.y }); if (b.trail.length > 8) b.trail.shift();
     const cap = b.speed * stageAccelCap(S.stage);
     const cur = Math.hypot(b.vx, b.vy);
-    if (!b.stuck && cur > 1 && cur < cap) { const ns = Math.min(cap, cur + 14.0 * dt); b.vx *= ns / cur; b.vy *= ns / cur; }
+    if (cur > 1 && cur < cap) { const ns = Math.min(cap, cur + 14.0 * dt); b.vx *= ns / cur; b.vy *= ns / cur; }
     kept.push(b);
   }
   if (cleared) {
@@ -1200,7 +1141,133 @@ function update(dt) {
 // ---------- draw ----------
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
+// 5스테이지마다 배경 테마가 바뀐다: 1~5 거실(밤) / 6~10 노을 해변 / 11~15 깊은 숲 / 16~20 눈 내리는 밤 / 21~25 우주 / 26~30 벚꽃 황혼 (이후 순환)
+const BG_THEMES = ['living', 'sunset', 'forest', 'snow', 'space', 'sakura'];
+function bgThemeIndex(stage) { return Math.floor(Math.max(0, stage) / 5) % BG_THEMES.length; }
+function bgRand(seed) { const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function bgGrad(stops) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  for (const st of stops) g.addColorStop(st[0], st[1]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function bgStars(n, yMax, col, seedOff) {
+  ctx.fillStyle = col;
+  for (let i = 0; i < n; i++) {
+    const x = bgRand(i + seedOff) * W, y = HUD_H + bgRand(i + seedOff + 500) * (yMax - HUD_H);
+    const r = 1 + bgRand(i + seedOff + 900) * 2.2;
+    ctx.globalAlpha = 0.45 + 0.5 * bgRand(i + seedOff + 1300);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function bgHills(baseY, amp, col, seed) {
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 12) {
+    const y = baseY + Math.sin(x * 0.011 + seed) * amp + Math.sin(x * 0.027 + seed * 2) * amp * 0.4;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+}
+function bgFloor(col, line) {
+  ctx.fillStyle = col; ctx.fillRect(0, FLOOR_Y - 70, W, H - FLOOR_Y + 70);
+  ctx.fillStyle = line; ctx.fillRect(0, FLOOR_Y - 70, W, 4);
+}
+function drawThemeSunset() {
+  bgGrad([[0, '#3a1d5c'], [0.28, '#a83a6e'], [0.5, '#f0764a'], [0.66, '#f7b35a'], [1, '#5a2a4a']]);
+  const sx = W / 2, sy = 800;
+  const glow = ctx.createRadialGradient(sx, sy, 60, sx, sy, 260);
+  glow.addColorStop(0, 'rgba(255,230,150,.55)'); glow.addColorStop(1, 'rgba(255,200,120,0)');
+  ctx.fillStyle = glow; ctx.fillRect(sx - 260, sy - 260, 520, 520);
+  ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(sx, sy, 110, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(60,30,90,.55)'; ctx.fillRect(0, 880, W, H - 880);
+  ctx.fillStyle = 'rgba(255,220,140,.35)';
+  for (let i = 0; i < 9; i++) { const y = 905 + i * 30; const w = 150 - i * 10; ctx.fillRect(sx - w / 2 + Math.sin(i) * 20, y, w, 5); }
+  ctx.fillStyle = '#2a1230';
+  for (const palm of [[70, 330, 1], [660, 280, -1]]) {
+    const px = palm[0], ph = palm[1], dir = palm[2];
+    ctx.beginPath(); ctx.moveTo(px - 9, FLOOR_Y - 60); ctx.quadraticCurveTo(px + dir * 20, FLOOR_Y - 60 - ph * 0.6, px + dir * 40, FLOOR_Y - 60 - ph); ctx.lineTo(px + dir * 52, FLOOR_Y - 60 - ph + 8); ctx.quadraticCurveTo(px + dir * 30, FLOOR_Y - 60 - ph * 0.55, px + 9, FLOOR_Y - 60); ctx.closePath(); ctx.fill();
+    const tx = px + dir * 46, ty = FLOOR_Y - 60 - ph;
+    for (let k = 0; k < 6; k++) { const a = Math.PI + k * Math.PI / 5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + Math.cos(a) * 70, ty + Math.sin(a) * 50 - 30, tx + Math.cos(a) * 120, ty + Math.sin(a) * 40 + 30); ctx.quadraticCurveTo(tx + Math.cos(a) * 60, ty + Math.sin(a) * 30 - 6, tx, ty); ctx.fill(); }
+  }
+  bgFloor('#3a1a30', '#7a3a55');
+}
+function bgPine(x, baseY, h, col) {
+  ctx.fillStyle = col;
+  for (let k = 0; k < 3; k++) {
+    const top = baseY - h + k * h * 0.22, bot = top + h * 0.42, half = h * (0.16 + k * 0.07);
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x - half, bot); ctx.lineTo(x + half, bot); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillRect(x - h * 0.04, baseY - h * 0.16, h * 0.08, h * 0.16);
+}
+function drawThemeForest() {
+  bgGrad([[0, '#0d2a22'], [0.45, '#1d4a36'], [0.8, '#2c5a3a'], [1, '#173324']]);
+  ctx.fillStyle = 'rgba(200,255,210,.06)';
+  for (let i = 0; i < 4; i++) { const x = 80 + i * 180; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 60, 0); ctx.lineTo(x + 200, H); ctx.lineTo(x + 80, H); ctx.closePath(); ctx.fill(); }
+  for (let i = 0; i < 26; i++) {
+    const x = bgRand(i + 40) * W, y = 520 + bgRand(i + 80) * 620;
+    ctx.fillStyle = 'rgba(220,255,140,.75)'; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  for (let i = 0; i < 7; i++) bgPine(i * 120 - 20, 1010, 380 + bgRand(i + 3) * 120, '#123526');
+  for (let i = 0; i < 6; i++) bgPine(i * 140 + 40, 1130, 460 + bgRand(i + 9) * 140, '#0a2419');
+  bgFloor('#1a2a18', '#3d5a32');
+}
+function drawThemeSnow() {
+  bgGrad([[0, '#0b1a3a'], [0.4, '#1d3a6e'], [0.75, '#3d6aa0'], [1, '#6f93bd']]);
+  bgStars(70, 620, '#ffffff', 7);
+  ctx.fillStyle = '#f4f7ff'; ctx.beginPath(); ctx.arc(560, 230, 62, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1d3a6e'; ctx.beginPath(); ctx.arc(585, 214, 54, 0, Math.PI * 2); ctx.fill();
+  bgHills(930, 40, '#8fb0d6', 1.3);
+  bgHills(1040, 30, '#c9dcf0', 3.1);
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  for (let i = 0; i < 90; i++) {
+    const x = bgRand(i + 200) * W, y = bgRand(i + 400) * H, r = 2 + bgRand(i + 600) * 3.5;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  bgFloor('#dfeaf7', '#ffffff');
+}
+function drawThemeSpace() {
+  bgGrad([[0, '#05030f'], [0.5, '#120a2e'], [1, '#1e0f3a']]);
+  const neb = [[180, 420, 300, 'rgba(150,60,220,.28)'], [560, 820, 340, 'rgba(40,120,230,.25)'], [380, 1100, 260, 'rgba(230,70,160,.18)']];
+  for (const nb of neb) {
+    const g = ctx.createRadialGradient(nb[0], nb[1], 10, nb[0], nb[1], nb[2]);
+    g.addColorStop(0, nb[3]); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(nb[0] - nb[2], nb[1] - nb[2], nb[2] * 2, nb[2] * 2);
+  }
+  bgStars(150, H, '#ffffff', 21);
+  ctx.save(); ctx.translate(150, 900); ctx.rotate(-0.35);
+  ctx.fillStyle = '#e0a060'; ctx.beginPath(); ctx.arc(0, 0, 70, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,225,170,.8)'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.ellipse(0, 0, 125, 32, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#6fb7e8'; ctx.beginPath(); ctx.arc(600, 300, 40, 0, Math.PI * 2); ctx.fill();
+  bgFloor('#1a1230', '#4a3a78');
+}
+function drawThemeSakura() {
+  bgGrad([[0, '#4a2a6a'], [0.35, '#9a4f8a'], [0.65, '#e58aa8'], [1, '#f6c1b0']]);
+  ctx.fillStyle = '#ffe6c8'; ctx.beginPath(); ctx.arc(540, 760, 90, 0, Math.PI * 2); ctx.fill();
+  bgHills(960, 36, '#7a4a78', 0.7);
+  ctx.strokeStyle = '#3a1e2e'; ctx.lineCap = 'round';
+  ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(-10, 120); ctx.quadraticCurveTo(160, 170, 330, 110); ctx.stroke();
+  ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(150, 160); ctx.quadraticCurveTo(220, 230, 300, 260); ctx.stroke();
+  ctx.lineWidth = 20; ctx.beginPath(); ctx.moveTo(W + 10, 200); ctx.quadraticCurveTo(560, 230, 430, 150); ctx.stroke();
+  for (let i = 0; i < 70; i++) {
+    const x = bgRand(i + 700) * W, y = bgRand(i + 800) * H;
+    const r = 5 + bgRand(i + 850) * 6;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(bgRand(i + 880) * 6.28);
+    ctx.fillStyle = i % 3 ? 'rgba(255,190,215,.85)' : 'rgba(255,225,235,.9)';
+    for (let k = 0; k < 5; k++) { ctx.rotate(Math.PI * 2 / 5); ctx.beginPath(); ctx.ellipse(0, -r * 0.6, r * 0.42, r * 0.7, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+  bgFloor('#8a5a62', '#f2b8c4');
+}
 function drawBackground() {
+  const theme = BG_THEMES[bgThemeIndex(S.stage)];
+  if (theme === 'sunset') { drawThemeSunset(); return; }
+  if (theme === 'forest') { drawThemeForest(); return; }
+  if (theme === 'snow') { drawThemeSnow(); return; }
+  if (theme === 'space') { drawThemeSpace(); return; }
+  if (theme === 'sakura') { drawThemeSakura(); return; }
   // 거실 배경(16:9)을 비율 그대로 세로로 잘라 채운다 (늘리지 않음)
   const bg = IMG.bg;
   const sw = bg.height * (W / H);
@@ -1344,7 +1411,6 @@ function drawHUD() {
   // 오른쪽 위에는 목숨과 일시정지 버튼을 둔다 (drawCornerUI). 최고 점수와 소리 버튼은 HUD에서 뺐다.
   const bits = [];
   if (S.growT > 0) bits.push(T().hudBig(Math.ceil(S.growT)));
-  if (S.stickyT > 0) bits.push(T().hudSticky(Math.ceil(S.stickyT)));
   if (S.balls.length > 1) bits.push(T().hudBalls(S.balls.length));
   if (bits.length && S.mode !== 'title' && S.mode !== 'controls') {
     ctx.textAlign = 'center';
@@ -1556,7 +1622,7 @@ function loop(now) {
 function start() { last = performance.now(); requestAnimationFrame(loop); }
 
 // test hook (no visible UI)
-window.__wawa = { dogFrame, DOG_ANIM, GAME_VERSION, S, TYPES, ITEM_KINDS, launch, newGame, loadStage, nextStage, stageClear, BW, BH, BALL_R, FLOOR_Y, DOG_TOP_OFF, STAGES, W, H, stageSpeed };
+window.__wawa = { bgThemeIndex, BG_THEMES, ITEM_ORDER, dogFrame, DOG_ANIM, GAME_VERSION, S, TYPES, ITEM_KINDS, launch, newGame, loadStage, nextStage, stageClear, BW, BH, BALL_R, FLOOR_Y, DOG_TOP_OFF, STAGES, W, H, stageSpeed };
 })();
 </script>
 <script src="../../assets/wawa_fullscreen.js" data-orientation="portrait"></script>
