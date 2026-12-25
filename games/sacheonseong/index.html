@@ -696,8 +696,8 @@ function unlockAudio() {
 const tileSheet = new Image();
 let tileSheetReady = false;
 tileSheet.onload = () => { tileSheetReady = true; };
-tileSheet.src = (window.__TILE_SHEET_DATA__) || './assets/tiles_sheet.png?v=2';
-const TOTAL_TILE_TYPES = 24;
+tileSheet.src = (window.__TILE_SHEET_DATA__) || './assets/tiles_sheet.png?v=3';
+const TOTAL_TILE_TYPES = 30;
 
 function drawTileIcon(tileId, dx, dy, size) {
   if (!tileSheetReady || tileId < 1 || tileId > TOTAL_TILE_TYPES) return;
@@ -947,7 +947,7 @@ const STAGES = [
     "id": 11,
     "cols": 8,
     "rows": 10,
-    "types": 16,
+    "types": 18,
     "gravity": "fixed",
     "time": 150,
     "map": [
@@ -967,7 +967,7 @@ const STAGES = [
     "id": 12,
     "cols": 8,
     "rows": 10,
-    "types": 16,
+    "types": 18,
     "gravity": "fixed",
     "time": 155,
     "map": [
@@ -987,7 +987,7 @@ const STAGES = [
     "id": 13,
     "cols": 8,
     "rows": 10,
-    "types": 17,
+    "types": 19,
     "gravity": "fixed",
     "time": 160,
     "map": [
@@ -1007,7 +1007,7 @@ const STAGES = [
     "id": 14,
     "cols": 8,
     "rows": 10,
-    "types": 17,
+    "types": 19,
     "gravity": "fixed",
     "time": 160,
     "map": [
@@ -1027,7 +1027,7 @@ const STAGES = [
     "id": 15,
     "cols": 8,
     "rows": 10,
-    "types": 18,
+    "types": 20,
     "gravity": "fixed",
     "time": 165,
     "map": [
@@ -1047,7 +1047,7 @@ const STAGES = [
     "id": 16,
     "cols": 8,
     "rows": 10,
-    "types": 18,
+    "types": 20,
     "gravity": "fixed",
     "time": 165,
     "map": [
@@ -1067,7 +1067,7 @@ const STAGES = [
     "id": 17,
     "cols": 8,
     "rows": 10,
-    "types": 19,
+    "types": 21,
     "gravity": "fixed",
     "time": 170,
     "map": [
@@ -1087,7 +1087,7 @@ const STAGES = [
     "id": 18,
     "cols": 8,
     "rows": 10,
-    "types": 19,
+    "types": 21,
     "gravity": "fixed",
     "time": 175,
     "map": [
@@ -1107,7 +1107,7 @@ const STAGES = [
     "id": 19,
     "cols": 8,
     "rows": 10,
-    "types": 20,
+    "types": 22,
     "gravity": "fixed",
     "time": 180,
     "map": [
@@ -1127,7 +1127,7 @@ const STAGES = [
     "id": 20,
     "cols": 8,
     "rows": 10,
-    "types": 20,
+    "types": 22,
     "gravity": "fixed",
     "time": 185,
     "map": [
@@ -1147,7 +1147,7 @@ const STAGES = [
     "id": 21,
     "cols": 8,
     "rows": 10,
-    "types": 18,
+    "types": 21,
     "gravity": "fixed",
     "time": 175,
     "map": [
@@ -1167,7 +1167,7 @@ const STAGES = [
     "id": 22,
     "cols": 8,
     "rows": 10,
-    "types": 18,
+    "types": 21,
     "gravity": "fixed",
     "time": 180,
     "map": [
@@ -1187,7 +1187,7 @@ const STAGES = [
     "id": 23,
     "cols": 8,
     "rows": 10,
-    "types": 19,
+    "types": 22,
     "gravity": "fixed",
     "time": 185,
     "map": [
@@ -1207,7 +1207,7 @@ const STAGES = [
     "id": 24,
     "cols": 8,
     "rows": 10,
-    "types": 19,
+    "types": 22,
     "gravity": "fixed",
     "time": 190,
     "map": [
@@ -1227,7 +1227,7 @@ const STAGES = [
     "id": 25,
     "cols": 8,
     "rows": 10,
-    "types": 20,
+    "types": 23,
     "gravity": "fixed",
     "time": 190,
     "map": [
@@ -1247,7 +1247,7 @@ const STAGES = [
     "id": 26,
     "cols": 8,
     "rows": 10,
-    "types": 20,
+    "types": 23,
     "gravity": "fixed",
     "time": 195,
     "map": [
@@ -1267,7 +1267,7 @@ const STAGES = [
     "id": 27,
     "cols": 8,
     "rows": 10,
-    "types": 20,
+    "types": 23,
     "gravity": "fixed",
     "time": 195,
     "map": [
@@ -1287,7 +1287,7 @@ const STAGES = [
     "id": 28,
     "cols": 8,
     "rows": 10,
-    "types": 21,
+    "types": 24,
     "gravity": "fixed",
     "time": 200,
     "map": [
@@ -1307,7 +1307,7 @@ const STAGES = [
     "id": 29,
     "cols": 8,
     "rows": 10,
-    "types": 21,
+    "types": 24,
     "gravity": "fixed",
     "time": 200,
     "map": [
@@ -1327,7 +1327,7 @@ const STAGES = [
     "id": 30,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 25,
     "gravity": "fixed",
     "time": 205,
     "map": ["########","########","########","RRRRRRRR","########","###r##r#","########","########","########","########"]
@@ -1336,7 +1336,7 @@ const STAGES = [
     "id": 31,
     "cols": 8,
     "rows": 10,
-    "types": 20,
+    "types": 24,
     "gravity": "fixed",
     "time": 210,
     "map": ["########","########","########","########","########","########","########","########","########","########"]
@@ -1345,7 +1345,7 @@ const STAGES = [
     "id": 32,
     "cols": 8,
     "rows": 10,
-    "types": 21,
+    "types": 25,
     "gravity": "fixed",
     "time": 215,
     "map": ["r######r","########","########","########","###RR###","###RR###","########","########","########","###..###"]
@@ -1354,7 +1354,7 @@ const STAGES = [
     "id": 33,
     "cols": 8,
     "rows": 10,
-    "types": 21,
+    "types": 25,
     "gravity": "fixed",
     "time": 220,
     "map": ["########","##SSSS##","########","###r##r#","########","#RRRRRR#","########","#SS##SS#","########","##SSSS##"]
@@ -1363,7 +1363,7 @@ const STAGES = [
     "id": 34,
     "cols": 8,
     "rows": 10,
-    "types": 21,
+    "types": 25,
     "gravity": "fixed",
     "time": 220,
     "map": ["##....##","########","########","########","########","########","########","########","########","##....##"]
@@ -1372,7 +1372,7 @@ const STAGES = [
     "id": 35,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 25,
     "gravity": "fixed",
     "time": 225,
     "map": ["###BBB##","#B####B#","#gS###g#","#S######","########","##r##r##","#S######","SSS##SSS","SbS##SbS","SRS##SRS"]
@@ -1381,7 +1381,7 @@ const STAGES = [
     "id": 36,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 26,
     "gravity": "fixed",
     "time": 230,
     "map": ["########","########","b######b","########","##BBBB##","##BBBB##","########","########","########","########"]
@@ -1390,7 +1390,7 @@ const STAGES = [
     "id": 37,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 26,
     "gravity": "fixed",
     "time": 235,
     "map": ["########","#SS##SS#","########","###r##r#","RRRRRRRR","########","###b##b#","BBBBBBBB","########","#SS##SS#"]
@@ -1399,7 +1399,7 @@ const STAGES = [
     "id": 38,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 26,
     "gravity": "fixed",
     "time": 240,
     "map": ["########","########","########","########","###..###","###..###","########","########","########","########"]
@@ -1408,7 +1408,7 @@ const STAGES = [
     "id": 39,
     "cols": 8,
     "rows": 10,
-    "types": 23,
+    "types": 27,
     "gravity": "fixed",
     "time": 245,
     "map": ["########","#S####S#","########","##r##r##","#RRRRRR#","########","##b##b##","#BBBBBB#","#S####S#","###..###"]
@@ -1426,7 +1426,7 @@ const STAGES = [
     "id": 41,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 26,
     "gravity": "fixed",
     "time": 260,
     "map": ["########","########","##RRRR##","########","###r##r#","########","##BBBB##","########","###b##b#","########"]
@@ -1435,7 +1435,7 @@ const STAGES = [
     "id": 42,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 26,
     "gravity": "fixed",
     "time": 262,
     "map": [".######.",".######.","########","########","########","########","########","########",".######.",".######."]
@@ -1444,7 +1444,7 @@ const STAGES = [
     "id": 43,
     "cols": 8,
     "rows": 10,
-    "types": 22,
+    "types": 26,
     "gravity": "fixed",
     "time": 265,
     "map": ["########","##SSSS##","########","###r##r#","##RRRR##","########","###b##b#","##BBBB##","########","#SSSSSS#"]
@@ -1453,7 +1453,7 @@ const STAGES = [
     "id": 44,
     "cols": 8,
     "rows": 10,
-    "types": 23,
+    "types": 27,
     "gravity": "fixed",
     "time": 268,
     "map": ["########","########","###RR###","##r##r##","###RR###","########","########","###BB###","##b##b##","###BB###"]
@@ -1462,7 +1462,7 @@ const STAGES = [
     "id": 45,
     "cols": 8,
     "rows": 10,
-    "types": 23,
+    "types": 25,
     "gravity": "fixed",
     "time": 270,
     "map": ["##BBB###","#B####B#","#g###Sg#","######S#","########","##r##r##","######S#","SSS##SSS","SbS##SbS","SRS##SRS"]
@@ -1471,7 +1471,7 @@ const STAGES = [
     "id": 46,
     "cols": 8,
     "rows": 10,
-    "types": 23,
+    "types": 27,
     "gravity": "fixed",
     "time": 273,
     "map": ["########","########","########",".######.","..####..","..####..",".######.","########","########","########"]
@@ -1480,7 +1480,7 @@ const STAGES = [
     "id": 47,
     "cols": 8,
     "rows": 10,
-    "types": 23,
+    "types": 27,
     "gravity": "fixed",
     "time": 276,
     "map": ["r######r","########","#SS##SS#","########","RRR##RRR","########","#SS##SS#","########","b######b","BBBBBBBB"]
@@ -1489,7 +1489,7 @@ const STAGES = [
     "id": 48,
     "cols": 8,
     "rows": 10,
-    "types": 23,
+    "types": 27,
     "gravity": "fixed",
     "time": 280,
     "map": ["########","##r##r##","########","RRR##RRR","########","########","BBB##BBB","########","##b##b##","########"]
@@ -1498,7 +1498,7 @@ const STAGES = [
     "id": 49,
     "cols": 8,
     "rows": 10,
-    "types": 23,
+    "types": 25,
     "gravity": "fixed",
     "time": 284,
     "map": ["##BBB###","#B####B#","#g###Sg#","######S#","########","##r##r##","######S#","SSS##SSS","SbS##SbS","SRS##SRS"]
@@ -1516,7 +1516,7 @@ const STAGES = [
     "id": 51,
     "cols": 8,
     "rows": 10,
-    "types": 23,
+    "types": 27,
     "gravity": "fixed",
     "time": 292,
     "map": ["#......#","########","########","########","########","########","########","########","########","#......#"]
@@ -1525,7 +1525,7 @@ const STAGES = [
     "id": 52,
     "cols": 8,
     "rows": 10,
-    "types": 24,
+    "types": 28,
     "gravity": "fixed",
     "time": 296,
     "map": ["r######r","########","#RRRRRR#","########","b######b","########","#BBBBBB#","########","g######g","#GGGGGG#"]
@@ -1534,7 +1534,7 @@ const STAGES = [
     "id": 53,
     "cols": 8,
     "rows": 10,
-    "types": 24,
+    "types": 28,
     "gravity": "fixed",
     "time": 300,
     "map": ["########","#SS##SS#","########","##r##r##","#RRRRRR#","########","##b##b##","#BBBBBB#","#S####S#","########"]
@@ -1543,7 +1543,7 @@ const STAGES = [
     "id": 54,
     "cols": 8,
     "rows": 10,
-    "types": 24,
+    "types": 28,
     "gravity": "fixed",
     "time": 304,
     "map": ["########","########",".######.","########","########","########","########",".######.","########","########"]
@@ -1561,7 +1561,7 @@ const STAGES = [
     "id": 56,
     "cols": 8,
     "rows": 10,
-    "types": 24,
+    "types": 28,
     "gravity": "fixed",
     "time": 312,
     "map": ["########","###rr###","########","#RRRRRR#","########","########","#BBBBBB#","########","###bb###","########"]
@@ -1570,7 +1570,7 @@ const STAGES = [
     "id": 57,
     "cols": 8,
     "rows": 10,
-    "types": 24,
+    "types": 28,
     "gravity": "fixed",
     "time": 316,
     "map": ["########","########","r######r","#RR##RR#","########","########","#BB##BB#","b######b","########","##BBBB##"]
@@ -1579,7 +1579,7 @@ const STAGES = [
     "id": 58,
     "cols": 8,
     "rows": 10,
-    "types": 24,
+    "types": 28,
     "gravity": "fixed",
     "time": 320,
     "map": ["#######.","########","########","########","########","########","########","########","########",".#######"]
@@ -2054,6 +2054,19 @@ function applyGravity(mode) {
 }
 
 /* ==================== Stage Setup ==================== */
+function tilePoolMaxForStage(stageId) {
+  if (stageId <= 10) return 24;
+  if (stageId <= 20) return 26;
+  if (stageId <= 30) return 28;
+  return Math.min(30, TOTAL_TILE_TYPES);
+}
+function unlockedTileIdsForStage(stageId) {
+  if (stageId <= 10) return [];
+  if (stageId <= 20) return [25, 26];
+  if (stageId <= 30) return [25, 26, 27, 28];
+  return [25, 26, 27, 28, 29, 30];
+}
+
 function startStage(stageIndex) {
   curStageIdx = Math.max(0, Math.min(STAGES.length - 1, stageIndex));
   const st = STAGES[curStageIdx];
@@ -2081,10 +2094,21 @@ function startStage(stageIndex) {
   computeBoardMetrics();
 
   const regPlayable = tiles.filter(t => !t.steel && !t.keyColor);
-  const pool = Array.from({ length: TOTAL_TILE_TYPES }, (_, i) => i + 1);
+  const poolMax = tilePoolMaxForStage(st.id);
+  const pool = Array.from({ length: poolMax }, (_, i) => i + 1);
   const rest = pool.slice(3);
   shuffleArray(rest);
-  const chosen = pool.slice(0, 3).concat(rest).slice(0, st.types);
+  const pairCount = Math.floor(regPlayable.length / 2);
+  const typeCount = Math.max(1, Math.min(st.types, poolMax, Math.max(1, pairCount)));
+  let chosen = pool.slice(0, 3).concat(rest).slice(0, typeCount);
+  // Newly unlocked pictures should actually show up in the set that unlocks them.
+  const mustHave = unlockedTileIdsForStage(st.id).filter(id => id <= poolMax);
+  for (const id of mustHave) {
+    if (chosen.includes(id)) continue;
+    for (let i = chosen.length - 1; i >= 3; i--) {
+      if (!mustHave.includes(chosen[i])) { chosen[i] = id; break; }
+    }
+  }
   const deck = [];
   const pairIds = [];
   for (let i = 0; i < regPlayable.length / 2; i++) {
