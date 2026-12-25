@@ -319,13 +319,13 @@ function unlockedAt(st) {
 function friesUnlocked(st = S.stage) { return st >= 4; }
 function colaUnlocked(st = S.stage)  { return st >= 6; }
 
-const STAGE_GOALS = [3100, 3300, 3400, 4800, 9200, 12400, 13000, 13600, 14600, 15600, 20500, 21500, 24000, 25000, 26500, 27500, 29500, 31500, 33500, 35000];
+const STAGE_GOALS = [2500, 2800, 3100, 3600, 7000, 8200, 9200, 10000, 10800, 11600, 14500, 15600, 16800, 18000, 19200, 20500, 21800, 23000, 24200, 25500];
 const STAGES = Array.from({ length: STAGE_COUNT }, (_, idx) => {
   const st = idx + 1;
   return {
     goal: STAGE_GOALS[idx],
     spawnInt: Math.max(3.1, 6.2 - idx * 0.16),
-    patience: Math.max(18, 36 - idx * 0.85),
+    patience: Math.max(18, 36 - idx * 0.85) + (st === 1 ? 6 : (st <= 4 ? 3 : 0)),
     minFill: Math.min(4, 1 + Math.floor(idx / 4)),
     maxFill: Math.min(6, 2 + Math.floor(idx / 3)),
     vipRate: Math.min(0.35, 0.08 + idx * 0.015)
@@ -668,8 +668,8 @@ function spawnCustomer() {
   const layers = ord.layers.length;
   const maxP = (cfg.patience + layers * 2.2) * patienceMult() * (vip ? 0.85 : 1.0);
   const idx = S.queue.length;
-  // Regular customers: 0,1,2 and 4 (black Jindo friend), equal chance; 3 = VIP corgi
-  const REGULAR_SPRITES = [0, 1, 2, 4];
+  // Regular customers: 0,1,2,4,5,6 (dangdang, cat, rabbit, black jindo, crow, bulldog), equal chance; 3 = VIP shiba
+  const REGULAR_SPRITES = [0, 1, 2, 4, 5, 6];
   const spriteIdx = vip ? 3 : REGULAR_SPRITES[Math.floor(Math.random() * REGULAR_SPRITES.length)];
   S.queue.push({
     id: S.nextId++,
@@ -712,7 +712,7 @@ function startStage(st, skipTutCheck = false) {
   S.fever = 0;
   S.feverT = 0;
   S.queue = [];
-  S.spawnT = 1.2; // start empty: first customer walks in after ~1.2s
+  S.spawnT = S.stage === 1 ? 0.55 : 1.2; // start empty: stage 1 first customer arrives sooner
   S.sauceDrops = [];
   for (const sk of SAUCES) S.sauceAnim[sk] = 0;
   S.stack = [];

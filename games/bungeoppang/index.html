@@ -314,21 +314,21 @@ const FONT = '"Jua","Do Hyeon","Noto Sans KR","Noto Sans JP",system-ui,sans-seri
 const BASE_PRICE = { red: 80, cus: 100 };
 
 const STAGES = [
-  { goal: 2340, spawnInt: 6.2, patience: 30, maxQty: 2, vipRate: 0.08 },
-  { goal: 2520, spawnInt: 5.7, patience: 29, maxQty: 2, vipRate: 0.10 },
-  { goal: 3510, spawnInt: 5.3, patience: 28, maxQty: 3, vipRate: 0.12 },
-  { goal: 4680, spawnInt: 5.0, patience: 27, maxQty: 3, vipRate: 0.14 },
-  { goal: 9000, spawnInt: 4.8, patience: 26, maxQty: 3, vipRate: 0.16 },
-  { goal: 9900, spawnInt: 4.5, patience: 25, maxQty: 4, vipRate: 0.18 },
-  { goal: 10440, spawnInt: 4.3, patience: 24, maxQty: 4, vipRate: 0.19 },
-  { goal: 10800, spawnInt: 4.1, patience: 23, maxQty: 4, vipRate: 0.20 },
-  { goal: 10980, spawnInt: 3.9, patience: 22, maxQty: 4, vipRate: 0.22 },
-  { goal: 10080, spawnInt: 3.7, patience: 21, maxQty: 5, vipRate: 0.23 },
-  { goal: 26100, spawnInt: 3.5, patience: 20, maxQty: 5, vipRate: 0.25 },
-  { goal: 27450, spawnInt: 3.4, patience: 19, maxQty: 5, vipRate: 0.26 },
-  { goal: 29700, spawnInt: 3.2, patience: 18, maxQty: 5, vipRate: 0.28 },
-  { goal: 31500, spawnInt: 3.1, patience: 17, maxQty: 6, vipRate: 0.30 },
-  { goal: 33300, spawnInt: 2.9, patience: 16, maxQty: 6, vipRate: 0.32 }
+  { goal: 1600, spawnInt: 6.2, patience: 38, maxQty: 2, vipRate: 0.08 },
+  { goal: 2000, spawnInt: 5.7, patience: 32, maxQty: 2, vipRate: 0.10 },
+  { goal: 2600, spawnInt: 5.3, patience: 31, maxQty: 3, vipRate: 0.12 },
+  { goal: 3300, spawnInt: 5.0, patience: 30, maxQty: 3, vipRate: 0.14 },
+  { goal: 6600, spawnInt: 4.8, patience: 26, maxQty: 3, vipRate: 0.16 },
+  { goal: 7500, spawnInt: 4.5, patience: 25, maxQty: 4, vipRate: 0.18 },
+  { goal: 8200, spawnInt: 4.3, patience: 24, maxQty: 4, vipRate: 0.19 },
+  { goal: 8800, spawnInt: 4.1, patience: 23, maxQty: 4, vipRate: 0.20 },
+  { goal: 9400, spawnInt: 3.9, patience: 22, maxQty: 4, vipRate: 0.22 },
+  { goal: 10000, spawnInt: 3.7, patience: 21, maxQty: 5, vipRate: 0.23 },
+  { goal: 15500, spawnInt: 3.5, patience: 20, maxQty: 5, vipRate: 0.25 },
+  { goal: 17200, spawnInt: 3.4, patience: 19, maxQty: 5, vipRate: 0.26 },
+  { goal: 18800, spawnInt: 3.2, patience: 18, maxQty: 5, vipRate: 0.28 },
+  { goal: 20200, spawnInt: 3.1, patience: 17, maxQty: 6, vipRate: 0.30 },
+  { goal: 21000, spawnInt: 2.9, patience: 16, maxQty: 6, vipRate: 0.32 }
 ];
 
 const UP_COSTS = [600, 1400, 2600, 4500, 5500];
@@ -610,8 +610,8 @@ function spawnCustomer() {
   }
   const maxP = cfg.patience * patienceMult() * (vip ? 0.86 : 1.0);
   // Sprite index: 3 is VIP Shiba, 0..2 are regular winter animals
-  // Regular customers: 0,1,2 and 4 (black Jindo friend), equal chance; 3 = VIP corgi
-  const REGULAR_SPRITES = [0, 1, 2, 4];
+  // Regular customers: 0,1,2,4,5,6 (dangdang, cat, rabbit, black jindo, crow, bulldog), equal chance; 3 = VIP shiba
+  const REGULAR_SPRITES = [0, 1, 2, 4, 5, 6];
   const spriteIdx = vip ? 3 : REGULAR_SPRITES[Math.floor(Math.random() * REGULAR_SPRITES.length)];
   S.customers[slot] = {
     id: S.nextCid++,
@@ -671,7 +671,7 @@ function initStageState() {
   S.molds = makeMolds();
   S.racks = { red: [], cus: [] };
   S.customers = new Array(MAX_CUST).fill(null);
-  S.spawnTimer = 1.35;
+  S.spawnTimer = S.stage === 1 ? 0.55 : 1.35;
   S.fx = [];
   S.parts = [];
   S.flies = [];
