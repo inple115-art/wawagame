@@ -982,86 +982,202 @@ function comicBurstPath(cx, cy, rx, ry, spikes, seed) {
   }
   ctx.closePath();
 }
-function drawCrowShout(c, cx, alpha, maxW, counterTop) {
-  if (!isCrowCustomer(c) || c.state === 'happy') return;
-  const L = crowLines();
-  const angry = crowAngryNow(c);
-  const idx = ((c.crowBark | 0) % L.wait.length + L.wait.length) % L.wait.length;
-  const line = angry ? L.angry : L.wait[idx];
-  // Keep bubbles inside their customer slot so neighbours stay readable.
-  const slotW = Math.min(maxW, 168);
-  const padX = angry ? 10 : 11;
-  // burst: outer spikes reach rx, inner valleys sit at 0.76 rx -> text must fit inside the valleys
-  const innerK = angry ? 0.80 : 0.94;
+
+/* ==================== Customer character dialogue comic bubbles (KO/EN/JA) ==================== */
+// Sprite index mapping (verified on both customer sheets):
+// 0 Dangdang, 1 Cheese Cat, 2 White Rabbit, 3 VIP Crown Shiba, 4 Dalgomi, 5 Delinquent Crow, 6 Bulldog
+const CUST_LINES = {
+  ko: [
+    { order: '와와야! 맛있는 거 줘~', happy: '우와~ 최고야! 멍!', bad: '으앙, 이건 아니야...' },
+    { order: '흥, 제대로 만들어 와라냥.', happy: '흠... 뭐, 먹을 만하네.', bad: '장난하냐옹? 안 먹어!' },
+    { order: '저기... 이거 하나 주세요!', happy: '와아, 정말 맛있어요!', bad: '흑... 너무해요..' },
+    { order: '짐이 왔다! 신속히 대령하라!', happy: '훌륭하군! 팁은 넉넉히 주마!', bad: '감히!! 짐의 시간이 아깝도다!!' },
+    { order: '배고파! 맛있게 만들어주세요!', happy: '맛있다! 또올게요~', bad: '배고팠는데.. 이게뭐야..' },
+    { order: '오이! 빨리 내놔!', happy: '흥, 제법 맛 좀 치는데?', bad: '코노야로!! 다 부숴버린다!!' },
+    { order: '어이 꼬마, 하나 줘봐라.', happy: '크으~ 존맛탱이구만 !?', bad: '어린놈이 하는게 그렇지뭐, 쯧' }
+  ],
+  en: [
+    { order: 'Wawa! Something yummy~', happy: 'Yay~ The best! Woof!', bad: 'Aww, not like this...' },
+    { order: 'Hmph, make it right, meow.', happy: 'Hmm... not bad at all.', bad: 'Kidding me, meow? Nope!' },
+    { order: 'Um... one of these, please!', happy: 'Whoa, so delicious!', bad: "Sniff... that's so mean.." },
+    { order: 'I have arrived! Serve me swiftly!', happy: 'Splendid! Take a generous tip!', bad: 'How dare you waste my royal time!!' },
+    { order: "I'm hungry! Make it tasty, please!", happy: "Yummy! I'll be back~", bad: 'I was so hungry.. what is this..' },
+    { order: 'Oi! Hand it over fast!', happy: 'Heh, actually tastes pretty good?', bad: "You punk!! I'll wreck this place!!" },
+    { order: 'Hey kid, pass me one.', happy: 'Ooh~ This hits the spot!?', bad: 'Kids these days... tsk.' }
+  ],
+  ja: [
+    { order: 'ワワ！おいしいのちょうだい〜', happy: 'わぁ〜最高！ワン！', bad: 'うぅ、こんなのやだぁ…' },
+    { order: 'ふん、ちゃんと作れニャ。', happy: 'ふーん…まあ、悪くないニャ。', bad: 'ふざけてんのかニャ？いらない！' },
+    { order: 'あの…これ一つください！', happy: 'わぁ、すっごくおいしい！', bad: 'うっ…ひどいですぅ…' },
+    { order: '余が参った！速やかに献上せよ！', happy: '見事だ！チップは弾んでやろう！', bad: '無礼な！！余の時間が惜しいわ！！' },
+    { order: 'おなかペコペコ！おいしく作ってね！', happy: 'おいしい！また来るね〜', bad: 'おなかすいてたのに…なんだよこれ…' },
+    { order: 'おい！はよ出せや！', happy: 'へっ、なかなかうまいやんけ', bad: 'この野郎！！ぶっ壊したるわ！！' },
+    { order: 'おい坊主、ひとつくれや。', happy: 'くぅ〜バカうめぇじゃねぇか！？', bad: 'ガキの仕事なんてこんなもんか、ちっ' }
+  ]
+};
+const CUST_ORDER_DUR = 2.6, CUST_HAPPY_DUR = 1.5, CUST_BAD_DUR = 1.8;
+function custSpOf(c) {
+  if (!c) return 0;
+  if (c.vip) return 3;
+  const s = c.spriteIdx | 0;
+  return (s >= 0 && s <= 6) ? s : 0;
+}
+// Delinquent crow (sp 5) only: 3 random order lines (picked once per crow via crowBark). Kansai-ben in JA.
+const CROW_ORDER_LINES = {
+  ko: ['오이! 빨리 내놔!', '코노야로! 빨리 내놔!', '늦으면 다 부숴버린다!'],
+  en: ['Hey! Hurry up!', 'Hand it over, punk!', "I'll wreck this place!"],
+  ja: ['おい！はよ出せや！', 'この野郎！はよ出せや！', '遅かったらぶっ壊したるわ！']
+};
+function custLine(sp, kind, c) {
+  const L = CUST_LINES[LANG] || CUST_LINES.ko;
+  if (sp === CROW_SPRITE && kind === 'order') {
+    const arr = CROW_ORDER_LINES[LANG] || CROW_ORDER_LINES.ko;
+    const k = c ? (c.crowBark | 0) : 0;
+    return arr[((k % arr.length) + arr.length) % arr.length];
+  }
+  return (L[sp] || L[0])[kind];
+}
+function isCrowSp(c) { return !!c && custSpOf(c) === CROW_SPRITE; }
+// Order bubble starts once the customer has reached its counter slot (burger customers slide in / forward).
+function custArrived(c, tx) { return Math.abs(c.x - tx) < 10; }
+function tickCustOrder(c, dt, arrived) {
+  if (!c || c.state !== 'wait') return;
+  if (c.sayT == null) { if (arrived) c.sayT = CUST_ORDER_DUR; return; }
+  if (c.sayT > 0) c.sayT = Math.max(0, c.sayT - dt);
+}
+function spawnCustSay(c, kind, x) {
+  if (!c) return;
+  if (!S.custSay) S.custSay = [];
+  const px = (x == null) ? c.x : x;
+  // one reaction bubble per spot: a newer reaction replaces an older one at the same place
+  S.custSay = S.custSay.filter(b => Math.abs(b.x - px) > 40);
+  S.custSay.push({ x: px, sp: custSpOf(c), kind, t: 0, life: kind === 'happy' ? CUST_HAPPY_DUR : CUST_BAD_DUR, id: c.id || 0 });
+}
+function tickCustSay(dt) {
+  if (!S.custSay) { S.custSay = []; return; }
+  for (let i = S.custSay.length - 1; i >= 0; i--) {
+    S.custSay[i].t += dt;
+    if (S.custSay[i].t >= S.custSay[i].life) S.custSay.splice(i, 1);
+  }
+}
+// Split a long line into two balanced rows at a space or right after punctuation.
+function custSplitTwo(text) {
+  const cands = [];
+  for (let i = 1; i < text.length - 1; i++) {
+    if (text[i] === ' ') cands.push([i, i + 1]);
+    else if (/[!?！？,.。、~〜…]/.test(text[i - 1]) && text[i] !== ' ') cands.push([i, i]);
+  }
+  if (!cands.length) { const m = Math.ceil(text.length / 2); cands.push([m, m]); }
+  let best = null, bestScore = Infinity;
+  for (const [a, b] of cands) {
+    const r1 = text.slice(0, a).trim(), r2 = text.slice(b).trim();
+    if (!r1 || !r2) continue;
+    const score = Math.max(crowMeasure(r1, 16), crowMeasure(r2, 16));
+    if (score < bestScore) { bestScore = score; best = [r1, r2]; }
+  }
+  return best || [text];
+}
+// Comic speech bubble for any customer, on the lower body above the counter.
+// kind 'order': soft white comic oval; 'happy': warm golden comic oval; 'bad': jagged yellow-red burst.
+// opts: { alpha, maxW, counterTop, seed, pop (0..1 scale-in), fade (0..1), rise }
+function drawCustBubble(text, cx, kind, opts) {
+  if (!text) return;
+  const alpha = opts.alpha == null ? 1 : opts.alpha;
+  if (alpha <= 0.01) return;
+  const burst = kind === 'bad';
+  const slotW = Math.min(opts.maxW || 166, 168);
+  const padX = burst ? 10 : 11;
+  const innerK = burst ? 0.80 : 0.94;
   const fitW = slotW * innerK;
-  let sz = 17, rows = [line.one];
-  while (sz > 13 && crowMeasure(line.one, sz) + padX * 2 > fitW) sz--;
-  if (crowMeasure(line.one, sz) + padX * 2 > fitW) {
-    rows = line.two; sz = 16;
-    while (sz > 11 && Math.max(...rows.map(r => crowMeasure(r, sz))) + padX * 2 > fitW) sz--;
+  let sz = 17, rows = [text];
+  while (sz > 12 && crowMeasure(text, sz) + padX * 2 > fitW) sz--;
+  if (crowMeasure(text, sz) + padX * 2 > fitW) {
+    rows = custSplitTwo(text); sz = 16;
+    while (sz > 10 && Math.max(...rows.map(r => crowMeasure(r, sz))) + padX * 2 > fitW) sz--;
   }
   const tw = Math.max(...rows.map(r => crowMeasure(r, sz)));
   const lh = sz + 6;
-  const textW2 = tw + padX * 2;
-  let bw = Math.ceil(textW2 / innerK);
+  let bw = Math.ceil((tw + padX * 2) / innerK);
   bw = Math.min(slotW, Math.max(bw, 64));
   const textH = rows.length * lh;
-  let bh = angry ? Math.ceil((textH + 8) / 0.80) : textH + 10;
-  const tailLen = angry ? 22 : 16;
-  // vertical placement: bottom of the shape just above the counter
-  const bottom = counterTop - 4;
-  const by = bottom - bh;           // body top
-  const bcx0 = cx;
-  let bx = Math.round(bcx0 - bw / 2);
+  const bh = burst ? Math.ceil((textH + 8) / 0.80) : textH + 10;
+  const tailLen = burst ? 22 : 16;
+  const bottom = opts.counterTop - 4 - (opts.rise || 0);
+  const by = bottom - bh;
+  let bx = Math.round(cx - bw / 2);
   bx = Math.max(3, Math.min(W - 3 - bw, bx));
   const bcx = bx + bw / 2, bcy = by + bh / 2;
-  const jx = angry ? Math.sin(S.t * 42 + c.id) * 2.2 : 0;
-  const jy = angry ? Math.cos(S.t * 37 + c.id) * 1.2 : 0;
+  const jx = burst ? Math.sin(S.t * 42 + (opts.seed || 0)) * 2.2 : 0;
+  const jy = burst ? Math.cos(S.t * 37 + (opts.seed || 0)) * 1.2 : 0;
   const tx = Math.max(bx + 14, Math.min(bx + bw - 14, cx));
+  const pop = opts.pop == null ? 1 : opts.pop;
+  const sc = 0.7 + 0.3 * pop + (pop < 1 ? 0.08 * Math.sin(pop * Math.PI) : 0);
   ctx.save();
-  ctx.globalAlpha = alpha;
+  ctx.globalAlpha = alpha * (opts.fade == null ? 1 : opts.fade);
   ctx.translate(jx, jy);
+  if (sc !== 1) { ctx.translate(tx, by - tailLen); ctx.scale(sc, sc); ctx.translate(-tx, -(by - tailLen)); }
   ctx.lineJoin = 'round';
-
   const bodyPath = () => {
-    if (angry) comicBurstPath(bcx, bcy, bw / 2, bh / 2, rows.length > 1 ? 18 : 14, c.id || 0);
+    if (burst) comicBurstPath(bcx, bcy, bw / 2, bh / 2, rows.length > 1 ? 18 : 14, opts.seed || 0);
     else { ctx.beginPath(); ctx.ellipse(bcx, bcy, bw / 2, bh / 2, 0, 0, Math.PI * 2); ctx.closePath(); }
   };
-  const fill = angry ? '#ffe033' : '#fffdf4';
-
-  // subtle drop shadow
+  const fill = burst ? '#ffe033' : (kind === 'happy' ? '#ffdf7a' : '#fffdf4');
   ctx.save();
   ctx.translate(2.5, 3);
   bodyPath();
   ctx.fillStyle = 'rgba(0,0,0,0.32)';
   ctx.fill();
   ctx.restore();
-
   bodyPath();
   ctx.fillStyle = fill;
   ctx.fill();
   ctx.lineWidth = 3;
-  ctx.strokeStyle = '#111';
+  ctx.strokeStyle = burst ? '#b3121a' : (kind === 'happy' ? '#7a4a00' : '#111');
   ctx.stroke();
-
-  // tail on top, pointing up toward the beak; for the burst start at the spike valley line
-  const edgeY = angry ? bcy - (bh / 2) * 0.80 : by;
+  const edgeY = burst ? bcy - (bh / 2) * 0.80 : by;
   comicTailUp(tx, edgeY, fill, tailLen, 8);
-
   rows.forEach((r, i) => {
     const ry = bcy - textH / 2 + lh * i + lh / 2 + 0.5;
     ctx.font = '900 ' + sz + 'px ' + FONT;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (angry) {
+    if (burst) {
       ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#2a0606';
       ctx.strokeText(r, bcx, ry);
       ctx.fillStyle = '#d6121a';
     } else {
-      ctx.fillStyle = '#14100c';
+      ctx.fillStyle = kind === 'happy' ? '#5a2d00' : '#14100c';
     }
     ctx.fillText(r, bcx, ry);
   });
   ctx.restore();
+}
+function custPopFade(t, life) {
+  const pop = Math.min(1, t / 0.16);
+  const fade = Math.min(1, Math.max(0, (life - t) / 0.3));
+  return { pop, fade };
+}
+// Attached bubble for a waiting customer: order line for ~2.6s after arriving,
+// and the crow's angry burst (its bad line) while patience is below 35%.
+function drawCustAttached(c, cx, alpha, maxW, counterTop) {
+  if (!c || c.state !== 'wait') return;
+  const sp = custSpOf(c);
+  if (isCrowSp(c) && c.max > 0 && (c.left / c.max) < 0.35) {
+    drawCustBubble(custLine(sp, 'bad'), cx, 'bad', { alpha, maxW, counterTop, seed: c.id || 0 });
+    return;
+  }
+  if (c.sayT == null || c.sayT <= 0) return;
+  const t = CUST_ORDER_DUR - c.sayT;
+  const pf = custPopFade(t, CUST_ORDER_DUR);
+  drawCustBubble(custLine(sp, 'order', c), cx, 'order', { alpha, maxW, counterTop, seed: c.id || 0, pop: pf.pop, fade: pf.fade });
+}
+// Floating reaction bubbles (happy / bad) that stay at the slot while the customer leaves.
+function drawCustSayFx(maxW, counterTop) {
+  if (!S.custSay) return;
+  for (const b of S.custSay) {
+    const pf = custPopFade(b.t, b.life);
+    const rise = b.kind === 'happy' ? Math.min(14, b.t * 12) : 0;
+    drawCustBubble(custLine(b.sp, b.kind), b.x, b.kind, { alpha: 1, maxW, counterTop, seed: b.id, pop: pf.pop, fade: pf.fade, rise });
+  }
 }
 
 function spawnCustomer() {
@@ -1198,7 +1314,7 @@ function initStageState() {
   S.racks = { red: [], cus: [] };
   S.customers = new Array(MAX_CUST).fill(null);
   S.spawnTimer = S.stage === 1 ? 0.55 : 1.35;
-  S.fx = [];
+  S.fx = []; S.custSay = [];
   S.parts = [];
   S.flies = [];
   S.wawaPose = 0;
@@ -1357,6 +1473,7 @@ function serveCustomer(slot) {
   const hasBad = taken.some(item => item.state === 'raw' || item.state === 'burnt');
   if (hasBad) {
     c.state = 'displeased';
+    spawnCustSay(c, 'bad');
     c.mood = 'bad';
     c.stateT = 0;
     S.streak = 0;
@@ -1400,7 +1517,7 @@ function serveCustomer(slot) {
 
   c.state = 'happy';
   c.mood = goldInOrder > 0 ? 'golden' : 'happy';
-  if (isCrowCustomer(c)) floatText(crowLines().served, c.x, 372, '#ffe08a', 24);
+  spawnCustSay(c, 'happy');
   c.stateT = 0;
   S.wawaPose = 2;
   S.wawaPoseT = 0.75;
@@ -1520,6 +1637,7 @@ function drawHurryFx(cx, barX, barW) {
 function update(dt) {
   syncHurry();
   S.t += dt;
+  if (S.screen === 'play' && !S.paused && !S.tut.open) tickCustSay(dt);
   for (const f of S.snow) {
     f.y += f.vy * dt;
     f.x += (f.vx + Math.sin(S.t * 1.4 + f.ph) * 14) * dt;
@@ -1622,11 +1740,13 @@ function update(dt) {
   for (let i = 0; i < MAX_CUST; i++) {
     const c = S.customers[i];
     if (!c) continue;
+    tickCustOrder(c, dt, true);
     if (c.xFlash > 0) c.xFlash = Math.max(0, c.xFlash - dt);
     if (c.state === 'wait') {
       c.left -= dt * (isCrowCustomer(c) ? 1.5 : 1); // crow customers lose patience 1.5x faster
       if (c.left <= 0) {
         c.state = 'leave';
+        spawnCustSay(c, 'bad');
         c.mood = 'bad';
         c.stateT = 0;
         S.streak = 0;
@@ -2066,7 +2186,7 @@ function drawCustomer(c) {
 
   }
   // Crow delinquent shout: on the lower body, well below the order bubble (bubble ends ~y268) and patience bar
-  drawCrowShout(c, cx, alpha, 166, 452);
+  drawCustAttached(c, cx, alpha, 166, 452);
 
   if (c.state === 'wait') {
     // Red X flash on short stock
@@ -2994,6 +3114,7 @@ function drawResult() {
 function drawPlay() {
   drawBackdrop();
   for (let i = 0; i < MAX_CUST; i++) if (S.customers[i]) drawCustomer(S.customers[i]);
+  drawCustSayFx(166, 452);
   drawRacksAndWawa();
   drawMoldsAndControls();
   drawHUD();

@@ -188,6 +188,8 @@ const I18N = {
     maxLv: '최고 레벨',
     vipTag: 'VIP',
     wrongOrder: '주문이 달라요! -3초',
+    wrongOrderShield: '주문이 달라요! 하트 방어 (-3초 면제)',
+    custLeftShield: '손님이 떠났어요! 하트 방어 (-3초 면제)',
     timePenalty: '-3초',
     custLeft: '손님이 떠났어요! -3초',
     noCust: '기다리는 손님이 없어요!',
@@ -281,7 +283,7 @@ const I18N = {
       { title: '1. 말풍선 버거 모양 확인!', body: '맨 앞(NEXT) 손님의 말풍선을 보세요!\n완성된 버거 모양 그대로 속재료와\n음료·사이드디쉬 세트를 한눈에 확인할 수 있어요.' },
       { title: '2. 아래빵부터 차례대로 쌓기', body: '아래 재료 버튼을 눌러 접시 위에 버거를 쌓아요.\n맨 아래는 아래빵, 맨 위는 윗빵!\n실수했으면 [하나 빼기]나 [버리기]를 누르세요.' },
       { title: '3. 음료·사이드디쉬 세트 챙기기', body: '말풍선에 음료가 보이면 와와 아래 음료 머신에서,\n감자튀김·치킨너겟이 보이면 아래 재료판에서 눌러 담으세요!\n세트 주문은 +15%, 버거+사이드+음료 풀 콤보는 보너스가 더 커요!' },
-      { title: '4. 말풍선을 눌러 건네주기!', body: '완성한 버거를 들고 손님의 말풍선을 눌러 건네주세요!\n연속 성공하면 콤보와 피버 타임 발동!\n틀리거나 손님이 떠나면 남은 시간이 3초 줄어드니 주의!' }
+      { title: '4. 말풍선을 눌러 건네주기!', body: '완성한 버거를 들고 손님의 말풍선을 눌러 건네주세요!\n연속 성공하면 콤보와 피버 타임 발동!\n하트 3개가 -3초 페널티를 막아 줘요!\n하트를 다 쓰면 실수할 때마다 3초가 줄어요!' }
     ]
   },
   en: {
@@ -342,6 +344,8 @@ const I18N = {
     maxLv: 'MAX',
     vipTag: 'VIP',
     wrongOrder: 'Wrong order! -3s',
+    wrongOrderShield: 'Wrong order! Heart blocked -3s',
+    custLeftShield: 'Customer left! Heart blocked -3s',
     timePenalty: '-3s',
     custLeft: 'Customer left! -3s',
     noCust: 'No waiting customer!',
@@ -435,7 +439,7 @@ const I18N = {
       { title: '1. Check the Speech Bubble!', body: "Look at the front (NEXT) customer's bubble!\nIt shows the exact completed burger\nand any drink or side dish they want." },
       { title: '2. Stack Bottom Bun to Top Bun', body: 'Tap ingredient buttons below to build the burger.\nStart with Bottom Bun and finish with Top Bun!\nUse [Undo] or [Trash] if you make a slip.' },
       { title: '3. Add Drinks & Side Dishes for Sets', body: 'If a drink appears in the speech bubble, tap it on the drink machine under Wawa!\nIf Fries or Chicken Nuggets appear, tap them on the ingredient tray!\nSet orders pay +15%, and a full combo (burger + side + drink) pays even more!' },
-      { title: '4. Tap a Speech Bubble to Serve!', body: 'Tap a customer\'s speech bubble to hand them your burger!\nChain perfect orders for Combos & Fever Time!\nWatch the clock — mistakes and customers leaving cost 3 seconds.' }
+      { title: '4. Tap a Speech Bubble to Serve!', body: 'Tap a customer\'s speech bubble to hand them your burger!\nChain perfect orders for Combos & Fever Time!\nYou have 3 hearts that block the -3s penalty!\nOnce all 3 hearts are spent, mistakes cost 3 seconds!' }
     ]
   },
   ja: {
@@ -496,6 +500,8 @@ const I18N = {
     maxLv: '最大',
     vipTag: 'VIP',
     wrongOrder: '注文が違うよ！ -3秒',
+    wrongOrderShield: '注文が違うよ！ハートで-3秒防御',
+    custLeftShield: 'お客さんが帰ったよ！ハートで-3秒防御',
     timePenalty: '-3秒',
     custLeft: 'お客さんが帰ったよ！ -3秒',
     noCust: '待っているお客さんがいません！',
@@ -589,7 +595,7 @@ const I18N = {
       { title: '1. 吹き出しの完成バーガーを確認！', body: '先頭(NEXT)のお客さんの吹き出しを見よう！\n完成したハンバーガーの形と\nドリンク・サイドメニューのセットが一目でわかります。' },
       { title: '2. 下バンズから順に積もう', body: '下の具材ボタンをタップしてお皿に積みます。\n一番下は下バンズ、一番上は上バンズ！\n間違えたら[1つ戻す]か[すてる]を使ってね。' },
       { title: '3. ドリンク・サイドメニューもセットで', body: '吹き出しにドリンクがあればワワの下のドリンクマシンで、\nポテト・チキンナゲットがあれば下の具材トレイでタップして添えよう！\nセット注文は +15%、バーガー＋サイド＋ドリンクのフルコンボはさらに大きなボーナス！' },
-      { title: '4. 吹き出しをタップして渡そう！', body: 'できたバーガーを持って、お客さんの吹き出しをタップして渡そう！\n連続成功でコンボ＆フィーバー発動！\nミスやお客さんが帰ると、のこり時間が3秒減るので気をつけて！' }
+      { title: '4. 吹き出しをタップして渡そう！', body: 'できたバーガーを持って、お客さんの吹き出しをタップして渡そう！\n連続成功でコンボ＆フィーバー発動！\nハート3つが-3秒ペナルティを防いでくれるよ！\nハートを全部使うと、ミスで3秒減るよ！' }
     ]
   }
 };
@@ -895,6 +901,8 @@ const S = {
   maxTime: stageTime(1),
   money: 0,
   timeFlashT: 0,
+  hearts: 3,
+  maxHearts: 3,
   goalShown: false,
   streak: 0,
   maxStreak: 0,
@@ -938,10 +946,40 @@ function comboMult() {
 function feverMult() { return 1.5 + 0.1 * boosterLv(); }
 function feverDuration() { return 10 + 1.0 * boosterLv(); }
 // Mistake penalty: wrong order or a customer leaving costs 3 seconds of stage time.
+// Mistake penalty: wrong order or a customer leaving costs 3 seconds of stage time.
+// Penalty shield: the 3 base hearts each block one -3s penalty. Hearts never cause Game Over;
+// once all hearts are spent, mistakes deduct 3 seconds as usual. Returns true if a heart blocked it.
 function applyTimePenalty() {
+  if (S.hearts > 0) {
+    S.hearts--;
+    S.heartShieldT = 0.6;
+    return true;
+  }
   S.time = Math.max(0, S.time - 3);
   S.timeFlashT = 0.8;
   floatText(T().timePenalty, 384, 112, '#ff4d4f', 30);
+  return false;
+}
+// Crisp vector heart icon (filled red, or empty dark) for the HUD penalty shield.
+function drawHeartIcon(cx, cy, s, filled) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  ctx.beginPath();
+  ctx.moveTo(0, 7);
+  ctx.bezierCurveTo(-11, -1, -7, -10, 0, -4.5);
+  ctx.bezierCurveTo(7, -10, 11, -1, 0, 7);
+  ctx.closePath();
+  ctx.fillStyle = filled ? '#ff3b5c' : '#2a1a16';
+  ctx.fill();
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = filled ? '#6e0b1c' : '#8a6a5a';
+  ctx.stroke();
+  if (filled) {
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.beginPath(); ctx.ellipse(-3.2, -3.2, 1.8, 1.2, -0.6, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
 }
 // Diminishing returns past Lv.3 so maxed upgrades help without trivializing late stages
 const UP_PRICE_BONUS = [0, 0.10, 0.20, 0.30, 0.33, 0.35];
@@ -1232,86 +1270,202 @@ function comicBurstPath(cx, cy, rx, ry, spikes, seed) {
   }
   ctx.closePath();
 }
-function drawCrowShout(c, cx, alpha, maxW, counterTop) {
-  if (!isCrowCustomer(c) || c.state === 'happy') return;
-  const L = crowLines();
-  const angry = crowAngryNow(c);
-  const idx = ((c.crowBark | 0) % L.wait.length + L.wait.length) % L.wait.length;
-  const line = angry ? L.angry : L.wait[idx];
-  // Keep bubbles inside their customer slot so neighbours stay readable.
-  const slotW = Math.min(maxW, 168);
-  const padX = angry ? 10 : 11;
-  // burst: outer spikes reach rx, inner valleys sit at 0.76 rx -> text must fit inside the valleys
-  const innerK = angry ? 0.80 : 0.94;
+
+/* ==================== Customer character dialogue comic bubbles (KO/EN/JA) ==================== */
+// Sprite index mapping (verified on both customer sheets):
+// 0 Dangdang, 1 Cheese Cat, 2 White Rabbit, 3 VIP Crown Shiba, 4 Dalgomi, 5 Delinquent Crow, 6 Bulldog
+const CUST_LINES = {
+  ko: [
+    { order: '와와야! 맛있는 거 줘~', happy: '우와~ 최고야! 멍!', bad: '으앙, 이건 아니야...' },
+    { order: '흥, 제대로 만들어 와라냥.', happy: '흠... 뭐, 먹을 만하네.', bad: '장난하냐옹? 안 먹어!' },
+    { order: '저기... 이거 하나 주세요!', happy: '와아, 정말 맛있어요!', bad: '흑... 너무해요..' },
+    { order: '짐이 왔다! 신속히 대령하라!', happy: '훌륭하군! 팁은 넉넉히 주마!', bad: '감히!! 짐의 시간이 아깝도다!!' },
+    { order: '배고파! 맛있게 만들어주세요!', happy: '맛있다! 또올게요~', bad: '배고팠는데.. 이게뭐야..' },
+    { order: '오이! 빨리 내놔!', happy: '흥, 제법 맛 좀 치는데?', bad: '코노야로!! 다 부숴버린다!!' },
+    { order: '어이 꼬마, 하나 줘봐라.', happy: '크으~ 존맛탱이구만 !?', bad: '어린놈이 하는게 그렇지뭐, 쯧' }
+  ],
+  en: [
+    { order: 'Wawa! Something yummy~', happy: 'Yay~ The best! Woof!', bad: 'Aww, not like this...' },
+    { order: 'Hmph, make it right, meow.', happy: 'Hmm... not bad at all.', bad: 'Kidding me, meow? Nope!' },
+    { order: 'Um... one of these, please!', happy: 'Whoa, so delicious!', bad: "Sniff... that's so mean.." },
+    { order: 'I have arrived! Serve me swiftly!', happy: 'Splendid! Take a generous tip!', bad: 'How dare you waste my royal time!!' },
+    { order: "I'm hungry! Make it tasty, please!", happy: "Yummy! I'll be back~", bad: 'I was so hungry.. what is this..' },
+    { order: 'Oi! Hand it over fast!', happy: 'Heh, actually tastes pretty good?', bad: "You punk!! I'll wreck this place!!" },
+    { order: 'Hey kid, pass me one.', happy: 'Ooh~ This hits the spot!?', bad: 'Kids these days... tsk.' }
+  ],
+  ja: [
+    { order: 'ワワ！おいしいのちょうだい〜', happy: 'わぁ〜最高！ワン！', bad: 'うぅ、こんなのやだぁ…' },
+    { order: 'ふん、ちゃんと作れニャ。', happy: 'ふーん…まあ、悪くないニャ。', bad: 'ふざけてんのかニャ？いらない！' },
+    { order: 'あの…これ一つください！', happy: 'わぁ、すっごくおいしい！', bad: 'うっ…ひどいですぅ…' },
+    { order: '余が参った！速やかに献上せよ！', happy: '見事だ！チップは弾んでやろう！', bad: '無礼な！！余の時間が惜しいわ！！' },
+    { order: 'おなかペコペコ！おいしく作ってね！', happy: 'おいしい！また来るね〜', bad: 'おなかすいてたのに…なんだよこれ…' },
+    { order: 'おい！はよ出せや！', happy: 'へっ、なかなかうまいやんけ', bad: 'この野郎！！ぶっ壊したるわ！！' },
+    { order: 'おい坊主、ひとつくれや。', happy: 'くぅ〜バカうめぇじゃねぇか！？', bad: 'ガキの仕事なんてこんなもんか、ちっ' }
+  ]
+};
+const CUST_ORDER_DUR = 2.6, CUST_HAPPY_DUR = 1.5, CUST_BAD_DUR = 1.8;
+function custSpOf(c) {
+  if (!c) return 0;
+  if (c.vip) return 3;
+  const s = c.spriteIdx | 0;
+  return (s >= 0 && s <= 6) ? s : 0;
+}
+// Delinquent crow (sp 5) only: 3 random order lines (picked once per crow via crowBark). Kansai-ben in JA.
+const CROW_ORDER_LINES = {
+  ko: ['오이! 빨리 내놔!', '코노야로! 빨리 내놔!', '늦으면 다 부숴버린다!'],
+  en: ['Hey! Hurry up!', 'Hand it over, punk!', "I'll wreck this place!"],
+  ja: ['おい！はよ出せや！', 'この野郎！はよ出せや！', '遅かったらぶっ壊したるわ！']
+};
+function custLine(sp, kind, c) {
+  const L = CUST_LINES[LANG] || CUST_LINES.ko;
+  if (sp === CROW_SPRITE && kind === 'order') {
+    const arr = CROW_ORDER_LINES[LANG] || CROW_ORDER_LINES.ko;
+    const k = c ? (c.crowBark | 0) : 0;
+    return arr[((k % arr.length) + arr.length) % arr.length];
+  }
+  return (L[sp] || L[0])[kind];
+}
+function isCrowSp(c) { return !!c && custSpOf(c) === CROW_SPRITE; }
+// Order bubble starts once the customer has reached its counter slot (burger customers slide in / forward).
+function custArrived(c, tx) { return Math.abs(c.x - tx) < 10; }
+function tickCustOrder(c, dt, arrived) {
+  if (!c || c.state !== 'wait') return;
+  if (c.sayT == null) { if (arrived) c.sayT = CUST_ORDER_DUR; return; }
+  if (c.sayT > 0) c.sayT = Math.max(0, c.sayT - dt);
+}
+function spawnCustSay(c, kind, x) {
+  if (!c) return;
+  if (!S.custSay) S.custSay = [];
+  const px = (x == null) ? c.x : x;
+  // one reaction bubble per spot: a newer reaction replaces an older one at the same place
+  S.custSay = S.custSay.filter(b => Math.abs(b.x - px) > 40);
+  S.custSay.push({ x: px, sp: custSpOf(c), kind, t: 0, life: kind === 'happy' ? CUST_HAPPY_DUR : CUST_BAD_DUR, id: c.id || 0 });
+}
+function tickCustSay(dt) {
+  if (!S.custSay) { S.custSay = []; return; }
+  for (let i = S.custSay.length - 1; i >= 0; i--) {
+    S.custSay[i].t += dt;
+    if (S.custSay[i].t >= S.custSay[i].life) S.custSay.splice(i, 1);
+  }
+}
+// Split a long line into two balanced rows at a space or right after punctuation.
+function custSplitTwo(text) {
+  const cands = [];
+  for (let i = 1; i < text.length - 1; i++) {
+    if (text[i] === ' ') cands.push([i, i + 1]);
+    else if (/[!?！？,.。、~〜…]/.test(text[i - 1]) && text[i] !== ' ') cands.push([i, i]);
+  }
+  if (!cands.length) { const m = Math.ceil(text.length / 2); cands.push([m, m]); }
+  let best = null, bestScore = Infinity;
+  for (const [a, b] of cands) {
+    const r1 = text.slice(0, a).trim(), r2 = text.slice(b).trim();
+    if (!r1 || !r2) continue;
+    const score = Math.max(crowMeasure(r1, 16), crowMeasure(r2, 16));
+    if (score < bestScore) { bestScore = score; best = [r1, r2]; }
+  }
+  return best || [text];
+}
+// Comic speech bubble for any customer, on the lower body above the counter.
+// kind 'order': soft white comic oval; 'happy': warm golden comic oval; 'bad': jagged yellow-red burst.
+// opts: { alpha, maxW, counterTop, seed, pop (0..1 scale-in), fade (0..1), rise }
+function drawCustBubble(text, cx, kind, opts) {
+  if (!text) return;
+  const alpha = opts.alpha == null ? 1 : opts.alpha;
+  if (alpha <= 0.01) return;
+  const burst = kind === 'bad';
+  const slotW = Math.min(opts.maxW || 166, 168);
+  const padX = burst ? 10 : 11;
+  const innerK = burst ? 0.80 : 0.94;
   const fitW = slotW * innerK;
-  let sz = 17, rows = [line.one];
-  while (sz > 13 && crowMeasure(line.one, sz) + padX * 2 > fitW) sz--;
-  if (crowMeasure(line.one, sz) + padX * 2 > fitW) {
-    rows = line.two; sz = 16;
-    while (sz > 11 && Math.max(...rows.map(r => crowMeasure(r, sz))) + padX * 2 > fitW) sz--;
+  let sz = 17, rows = [text];
+  while (sz > 12 && crowMeasure(text, sz) + padX * 2 > fitW) sz--;
+  if (crowMeasure(text, sz) + padX * 2 > fitW) {
+    rows = custSplitTwo(text); sz = 16;
+    while (sz > 10 && Math.max(...rows.map(r => crowMeasure(r, sz))) + padX * 2 > fitW) sz--;
   }
   const tw = Math.max(...rows.map(r => crowMeasure(r, sz)));
   const lh = sz + 6;
-  const textW2 = tw + padX * 2;
-  let bw = Math.ceil(textW2 / innerK);
+  let bw = Math.ceil((tw + padX * 2) / innerK);
   bw = Math.min(slotW, Math.max(bw, 64));
   const textH = rows.length * lh;
-  let bh = angry ? Math.ceil((textH + 8) / 0.80) : textH + 10;
-  const tailLen = angry ? 22 : 16;
-  // vertical placement: bottom of the shape just above the counter
-  const bottom = counterTop - 4;
-  const by = bottom - bh;           // body top
-  const bcx0 = cx;
-  let bx = Math.round(bcx0 - bw / 2);
+  const bh = burst ? Math.ceil((textH + 8) / 0.80) : textH + 10;
+  const tailLen = burst ? 22 : 16;
+  const bottom = opts.counterTop - 4 - (opts.rise || 0);
+  const by = bottom - bh;
+  let bx = Math.round(cx - bw / 2);
   bx = Math.max(3, Math.min(W - 3 - bw, bx));
   const bcx = bx + bw / 2, bcy = by + bh / 2;
-  const jx = angry ? Math.sin(S.t * 42 + c.id) * 2.2 : 0;
-  const jy = angry ? Math.cos(S.t * 37 + c.id) * 1.2 : 0;
+  const jx = burst ? Math.sin(S.t * 42 + (opts.seed || 0)) * 2.2 : 0;
+  const jy = burst ? Math.cos(S.t * 37 + (opts.seed || 0)) * 1.2 : 0;
   const tx = Math.max(bx + 14, Math.min(bx + bw - 14, cx));
+  const pop = opts.pop == null ? 1 : opts.pop;
+  const sc = 0.7 + 0.3 * pop + (pop < 1 ? 0.08 * Math.sin(pop * Math.PI) : 0);
   ctx.save();
-  ctx.globalAlpha = alpha;
+  ctx.globalAlpha = alpha * (opts.fade == null ? 1 : opts.fade);
   ctx.translate(jx, jy);
+  if (sc !== 1) { ctx.translate(tx, by - tailLen); ctx.scale(sc, sc); ctx.translate(-tx, -(by - tailLen)); }
   ctx.lineJoin = 'round';
-
   const bodyPath = () => {
-    if (angry) comicBurstPath(bcx, bcy, bw / 2, bh / 2, rows.length > 1 ? 18 : 14, c.id || 0);
+    if (burst) comicBurstPath(bcx, bcy, bw / 2, bh / 2, rows.length > 1 ? 18 : 14, opts.seed || 0);
     else { ctx.beginPath(); ctx.ellipse(bcx, bcy, bw / 2, bh / 2, 0, 0, Math.PI * 2); ctx.closePath(); }
   };
-  const fill = angry ? '#ffe033' : '#fffdf4';
-
-  // subtle drop shadow
+  const fill = burst ? '#ffe033' : (kind === 'happy' ? '#ffdf7a' : '#fffdf4');
   ctx.save();
   ctx.translate(2.5, 3);
   bodyPath();
   ctx.fillStyle = 'rgba(0,0,0,0.32)';
   ctx.fill();
   ctx.restore();
-
   bodyPath();
   ctx.fillStyle = fill;
   ctx.fill();
   ctx.lineWidth = 3;
-  ctx.strokeStyle = '#111';
+  ctx.strokeStyle = burst ? '#b3121a' : (kind === 'happy' ? '#7a4a00' : '#111');
   ctx.stroke();
-
-  // tail on top, pointing up toward the beak; for the burst start at the spike valley line
-  const edgeY = angry ? bcy - (bh / 2) * 0.80 : by;
+  const edgeY = burst ? bcy - (bh / 2) * 0.80 : by;
   comicTailUp(tx, edgeY, fill, tailLen, 8);
-
   rows.forEach((r, i) => {
     const ry = bcy - textH / 2 + lh * i + lh / 2 + 0.5;
     ctx.font = '900 ' + sz + 'px ' + FONT;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (angry) {
+    if (burst) {
       ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#2a0606';
       ctx.strokeText(r, bcx, ry);
       ctx.fillStyle = '#d6121a';
     } else {
-      ctx.fillStyle = '#14100c';
+      ctx.fillStyle = kind === 'happy' ? '#5a2d00' : '#14100c';
     }
     ctx.fillText(r, bcx, ry);
   });
   ctx.restore();
+}
+function custPopFade(t, life) {
+  const pop = Math.min(1, t / 0.16);
+  const fade = Math.min(1, Math.max(0, (life - t) / 0.3));
+  return { pop, fade };
+}
+// Attached bubble for a waiting customer: order line for ~2.6s after arriving,
+// and the crow's angry burst (its bad line) while patience is below 35%.
+function drawCustAttached(c, cx, alpha, maxW, counterTop) {
+  if (!c || c.state !== 'wait') return;
+  const sp = custSpOf(c);
+  if (isCrowSp(c) && c.max > 0 && (c.left / c.max) < 0.35) {
+    drawCustBubble(custLine(sp, 'bad'), cx, 'bad', { alpha, maxW, counterTop, seed: c.id || 0 });
+    return;
+  }
+  if (c.sayT == null || c.sayT <= 0) return;
+  const t = CUST_ORDER_DUR - c.sayT;
+  const pf = custPopFade(t, CUST_ORDER_DUR);
+  drawCustBubble(custLine(sp, 'order', c), cx, 'order', { alpha, maxW, counterTop, seed: c.id || 0, pop: pf.pop, fade: pf.fade });
+}
+// Floating reaction bubbles (happy / bad) that stay at the slot while the customer leaves.
+function drawCustSayFx(maxW, counterTop) {
+  if (!S.custSay) return;
+  for (const b of S.custSay) {
+    const pf = custPopFade(b.t, b.life);
+    const rise = b.kind === 'happy' ? Math.min(14, b.t * 12) : 0;
+    drawCustBubble(custLine(b.sp, b.kind), b.x, b.kind, { alpha: 1, maxW, counterTop, seed: b.id, pop: pf.pop, fade: pf.fade, rise });
+  }
 }
 
 function spawnCustomer() {
@@ -1381,6 +1535,7 @@ function beginStage(st) {
   resetHurry(true);
   S.money = 0;
   S.timeFlashT = 0;
+  S.hearts = 3; S.maxHearts = 3; S.heartShieldT = 0;
   S.goalShown = false;
   S.streak = 0;
   S.maxStreak = 0;
@@ -1395,7 +1550,7 @@ function beginStage(st) {
   S.wawaPose = 0;
   S.wawaPoseT = 0;
   S.platePop = 0;
-  S.fx = [];
+  S.fx = []; S.custSay = [];
   S.parts = [];
   S.banner = S.challenge ? { text: '🏆 ' + T().challengeBanner, t: 2.3, col: '#ffe066' } : { text: T().stageWord + ' ' + S.stage + ' — ' + T().goalWord, coin: cfg.goal, t: 2.3, col: '#ffe066' };
   // Interactive tutorial (Bungeoppang-style): Stage 1 every start, brief unlock walkthroughs on 2/3/4
@@ -1546,10 +1701,11 @@ function serveCustomer(c) {
   if (!ok) {
     S.streak = 0;
     c.state = 'angry'; c.stateT = 0;
+    spawnCustSay(c, 'bad');
     sfx.wrong();
     burst(c.x, 380, '#ff595e', 14);
-    floatText(T().wrongOrder, W / 2, 490, '#ff6b6b', 29);
-    applyTimePenalty();
+    const shielded = applyTimePenalty();
+    floatText(shielded ? T().wrongOrderShield : T().wrongOrder, W / 2, 545, shielded ? '#ff8fb0' : '#ff6b6b', shielded ? 26 : 29, false);
     if (S.time <= 0 && S.screen === 'play') endStage('time');
     return;
   }
@@ -1572,7 +1728,7 @@ function serveCustomer(c) {
   S.money += pay;
 
   c.state = 'happy'; c.stateT = 0;
-  if (isCrowCustomer(c)) floatText(crowLines().served, c.x, 372, '#ffe08a', 24);
+  spawnCustSay(c, 'happy');
   S.wawaPose = 3; S.wawaPoseT = 0.8;
   playCashRegister((S.streak >= 3 || S.feverT > 0 || c.vip) ? 1.12 : 1);
   burst(c.x, 370, c.vip ? '#ffd43b' : '#51cf66', 18);
@@ -1696,6 +1852,7 @@ function drawHurryFx(cx, barX, barW) {
 function update(dt) {
   syncHurry();
   S.t += dt;
+  if (S.screen === 'play' && !S.paused && !S.tut.open) tickCustSay(dt);
   if (S.dev && S.dev.msgT > 0) S.dev.msgT = Math.max(0, S.dev.msgT - dt);
   if (S.dev && S.dev.open) return;
   if (S.screen !== 'play' || S.paused || S.tut.open) return;
@@ -1706,6 +1863,7 @@ function update(dt) {
   if (S.time <= 0) { endStage('time'); return; }
   if (S.feverT > 0) S.feverT = Math.max(0, S.feverT - dt);
   if (S.timeFlashT > 0) S.timeFlashT = Math.max(0, S.timeFlashT - dt);
+  if (S.heartShieldT > 0) S.heartShieldT = Math.max(0, S.heartShieldT - dt);
   if (S.banner.t > 0) S.banner.t = Math.max(0, S.banner.t - dt);
   if (S.wawaPoseT > 0) { S.wawaPoseT -= dt; if (S.wawaPoseT <= 0) S.wawaPose = 0; }
   if (S.platePop > 0) S.platePop = Math.max(0, S.platePop - dt);
@@ -1722,14 +1880,19 @@ function update(dt) {
     const c = S.queue[i];
     const tx = slotX(i);
     c.x += (tx - c.x) * Math.min(1, dt * 8);
+    tickCustOrder(c, dt, custArrived(c, tx));
     if (c.state === 'wait') {
       c.left -= dt * (isCrowCustomer(c) ? 1.5 : 1); // crow customers lose patience 1.5x faster
       if (c.left <= 0) {
         c.state = 'leave'; c.stateT = 0;
+        spawnCustSay(c, 'bad');
         S.streak = 0;
         sfx.wrong();
-        floatText(T().custLeft, c.x, 260, '#ff6b6b', 25);
-        applyTimePenalty();
+        const shielded = applyTimePenalty();
+        // Centered, and stacked if another customer left at the same moment, so the messages never overlap
+        const stacked = S.fx.filter(f => f.leaveMsg && f.t < 0.05).length;
+        floatText(shielded ? T().custLeftShield : T().custLeft, W / 2, 236 + stacked * 36, shielded ? '#ff8fb0' : '#ff6b6b', shielded ? 22 : 25);
+        S.fx[S.fx.length - 1].leaveMsg = true;
         if (S.time <= 0) { endStage('time'); return; }
       }
     } else {
@@ -2353,7 +2516,6 @@ function drawCustomer(c, isFront) {
   }
 
   // Crow delinquent shout on the lower body: below bubbles (end ~y320) and patience bar, above the counter (y=470)
-  drawCrowShout(c, cx, alpha, isFront ? 176 : 160, 470);
 
   ctx.restore();
 }
@@ -2636,9 +2798,14 @@ function drawPlay() {
   rr(286, 56, Math.max(0, 196 * fp), 14, 7);
   ctx.fillStyle = S.feverT > 0 ? '#ffd43b' : '#ff922b'; ctx.fill();
 
-  // Combo (right side of the top bar, vertically centered)
-  txt(T().comboWord, 568, 32, 18, '#ffd8a8');
-  txt('x' + comboMult().toFixed(2), 568, 62, 26, S.streak >= 3 ? '#ffe066' : '#fff', 'center', 'middle', '#120905', 4);
+  // Hearts: 3-heart -3s penalty shield, above the combo (top-right HUD)
+  {
+    const pulse = S.heartShieldT > 0 ? 1 + 0.25 * Math.sin((0.6 - S.heartShieldT) * 18) : 1;
+    for (let i = 0; i < S.maxHearts; i++) drawHeartIcon(568 + (i - 1) * 24, 17, 1.05 * (i === S.hearts ? pulse : 1), i < S.hearts);
+  }
+  // Combo (right side of the top bar, below the hearts)
+  txt(T().comboWord, 568, 41, 16, '#ffd8a8');
+  txt('x' + comboMult().toFixed(2), 568, 68, 25, S.streak >= 3 ? '#ffe066' : '#fff', 'center', 'middle', '#120905', 4);
 
   // Menu button
   rr(MENU_BTN.x, MENU_BTN.y, MENU_BTN.w, MENU_BTN.h, 12);
@@ -2668,6 +2835,18 @@ function drawPlay() {
       txt(S.banner.text, W / 2, 446, 22, S.banner.col);
     }
     ctx.restore();
+  }
+
+  // Customer dialogue comic bubbles, drawn after the stage banner (banner sits at y=424..468 over the lower body)
+  {
+    const frontD = S.queue.find(q => q.state === 'wait');
+    for (const c of S.queue) {
+      const isFront = c === frontD;
+      const shake = c.state === 'angry' ? Math.sin(S.t * 36) * 6 : 0;
+      const alpha = c.state === 'leave' ? Math.max(0, 1 - c.stateT * 1.4) : 1;
+      drawCustAttached(c, c.x + shake, alpha, isFront ? 176 : 160, 470);
+    }
+    drawCustSayFx(164, 470);
   }
 
   for (const p of S.parts) {
@@ -2876,7 +3055,7 @@ function finishInteractiveTutorial(skipped = false) {
   S.queue = [];
   S.spawnT = st === 1 ? 0.55 : 1.2;
   S.stack = []; S.hasFries = false; S.hasNugget = false; S.drink = null;
-  S.fx = []; S.parts = [];
+  S.fx = []; S.custSay = []; S.parts = [];
   S.banner = { text: T().stageWord + ' ' + st + ' — ' + T().goalWord, coin: cfg.goal, t: 2.3, col: '#ffe066' };
 }
 function itutAdvance() {
@@ -2901,6 +3080,7 @@ function updateInteractiveTutorial(dt) {
   for (let i = S.queue.length - 1; i >= 0; i--) {
     const c = S.queue[i];
     c.x += (slotX(i) - c.x) * Math.min(1, dt * 8);
+    tickCustOrder(c, dt, custArrived(c, slotX(i)));
     if (c.state !== 'wait') {
       c.stateT += dt;
       if (c.stateT > 0.65) S.queue.splice(i, 1);
