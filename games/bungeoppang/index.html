@@ -558,7 +558,7 @@ IMG.wawa.src  = 'assets/wawa_bungeo_sheet.png';
 IMG.wawaPour = new Image();
 IMG.wawaPour.src = 'assets/wawa_chef_pour.png';
 IMG.bg.src    = 'assets/bg_bungeo_night.jpg?v=6';
-IMG.cust.src  = 'assets/customers_winter.png?v=13';
+IMG.cust.src  = 'assets/customers_winter.png?v=14';
 IMG.fish.src  = 'assets/bungeo_pixel_sheet.png';
 const WAWA_FW = 320, WAWA_FH = 320;
 const WAWA_POUR_DUR = 0.55; // seconds the kettle-pouring Wawa sprite stays on screen
@@ -938,8 +938,8 @@ function pickCustomerSprite(vip, present) {
   let pool;
   if (vip && !used.has(3)) pool = [3];
   else pool = REGULAR_CUSTOMER_SPRITES.filter(id => !used.has(id));
-  if (!pool.length) pool = CUSTOMER_ROSTER.filter(id => !used.has(id));
-  if (!pool.length) pool = vip ? [3] : REGULAR_CUSTOMER_SPRITES;
+  if (!pool.length) pool = REGULAR_CUSTOMER_SPRITES.filter(id => !used.has(id));
+  if (!pool.length) pool = REGULAR_CUSTOMER_SPRITES.slice();
   return pool[Math.floor(Math.random() * pool.length)];
 }
 function crowMeasure(s, sz) { ctx.font = '800 ' + sz + 'px ' + FONT; return ctx.measureText(s).width; }
@@ -1018,7 +1018,7 @@ const CUST_LINES = {
 const CUST_ORDER_DUR = 2.6, CUST_HAPPY_DUR = 1.5, CUST_BAD_DUR = 1.8;
 function custSpOf(c) {
   if (!c) return 0;
-  if (c.vip) return 3;
+  // Dialogue always follows the sprite actually drawn (never override with VIP Shiba just because c.vip).
   const s = c.spriteIdx | 0;
   return (s >= 0 && s <= 6) ? s : 0;
 }
@@ -1077,18 +1077,52 @@ function custSplitTwo(text) {
   }
   return best || [text];
 }
-// Comic speech bubble for any customer, on the lower body above the counter.
-// kind 'order': soft white comic oval; 'happy': warm golden comic oval; 'bad': jagged yellow-red burst.
+// Rectangular speech bubble for any customer, on the lower body above the counter.
+// kind 'order': white rectangle; 'happy': warm golden rectangle; 'bad': warm yellow rectangle with red accent.
+// All three are clean slightly-rounded rectangles with a thin crisp border and a small triangular tail pointing up.
 // opts: { alpha, maxW, counterTop, seed, pop (0..1 scale-in), fade (0..1), rise }
+function custRectPath(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+function custTailUp(tx, edgeY, fill, stroke, lw, len, halfW) {
+  const tipX = tx - halfW * 0.4, tipY = edgeY - len;
+  ctx.beginPath();
+  ctx.moveTo(tx - halfW, edgeY + 3);
+  ctx.lineTo(tipX, tipY);
+  ctx.lineTo(tx + halfW, edgeY + 3);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  // thin outline on the two slanted sides only
+  ctx.beginPath();
+  ctx.moveTo(tx - halfW, edgeY + 0.2);
+  ctx.lineTo(tipX, tipY);
+  ctx.lineTo(tx + halfW, edgeY + 0.2);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = stroke;
+  ctx.stroke();
+}
 function drawCustBubble(text, cx, kind, opts) {
   if (!text) return;
   const alpha = opts.alpha == null ? 1 : opts.alpha;
   if (alpha <= 0.01) return;
-  const burst = kind === 'bad';
+  const bad = kind === 'bad';
   const slotW = Math.min(opts.maxW || 166, 168);
-  const padX = burst ? 10 : 11;
-  const innerK = burst ? 0.80 : 0.94;
-  const fitW = slotW * innerK;
+  const padX = 10;
+  const fitW = slotW - 4;
   let sz = 17, rows = [text];
   while (sz > 12 && crowMeasure(text, sz) + padX * 2 > fitW) sz--;
   if (crowMeasure(text, sz) + padX * 2 > fitW) {
@@ -1097,18 +1131,18 @@ function drawCustBubble(text, cx, kind, opts) {
   }
   const tw = Math.max(...rows.map(r => crowMeasure(r, sz)));
   const lh = sz + 6;
-  let bw = Math.ceil((tw + padX * 2) / innerK);
-  bw = Math.min(slotW, Math.max(bw, 64));
+  let bw = Math.ceil(tw + padX * 2);
+  bw = Math.min(slotW, Math.max(bw, 60));
   const textH = rows.length * lh;
-  const bh = burst ? Math.ceil((textH + 8) / 0.80) : textH + 10;
-  const tailLen = burst ? 22 : 16;
+  const bh = textH + 10;
+  const tailLen = 13;
   const bottom = opts.counterTop - 4 - (opts.rise || 0);
   const by = bottom - bh;
   let bx = Math.round(cx - bw / 2);
   bx = Math.max(3, Math.min(W - 3 - bw, bx));
   const bcx = bx + bw / 2, bcy = by + bh / 2;
-  const jx = burst ? Math.sin(S.t * 42 + (opts.seed || 0)) * 2.2 : 0;
-  const jy = burst ? Math.cos(S.t * 37 + (opts.seed || 0)) * 1.2 : 0;
+  const jx = bad ? Math.sin(S.t * 42 + (opts.seed || 0)) * 1.6 : 0;
+  const jy = bad ? Math.cos(S.t * 37 + (opts.seed || 0)) * 0.9 : 0;
   const tx = Math.max(bx + 14, Math.min(bx + bw - 14, cx));
   const pop = opts.pop == null ? 1 : opts.pop;
   const sc = 0.7 + 0.3 * pop + (pop < 1 ? 0.08 * Math.sin(pop * Math.PI) : 0);
@@ -1117,36 +1151,29 @@ function drawCustBubble(text, cx, kind, opts) {
   ctx.translate(jx, jy);
   if (sc !== 1) { ctx.translate(tx, by - tailLen); ctx.scale(sc, sc); ctx.translate(-tx, -(by - tailLen)); }
   ctx.lineJoin = 'round';
-  const bodyPath = () => {
-    if (burst) comicBurstPath(bcx, bcy, bw / 2, bh / 2, rows.length > 1 ? 18 : 14, opts.seed || 0);
-    else { ctx.beginPath(); ctx.ellipse(bcx, bcy, bw / 2, bh / 2, 0, 0, Math.PI * 2); ctx.closePath(); }
-  };
-  const fill = burst ? '#ffe033' : (kind === 'happy' ? '#ffdf7a' : '#fffdf4');
+  const radius = 7;
+  const fill = bad ? '#fff1a6' : (kind === 'happy' ? '#ffdf7a' : '#fffdf4');
+  const stroke = bad ? '#c81e24' : (kind === 'happy' ? '#8a5600' : '#1a1410');
+  const lw = 1.4;
+  // soft thin drop shadow
   ctx.save();
-  ctx.translate(2.5, 3);
-  bodyPath();
-  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.translate(1.5, 2);
+  custRectPath(bx, by, bw, bh, radius);
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
   ctx.fill();
   ctx.restore();
-  bodyPath();
+  custRectPath(bx, by, bw, bh, radius);
   ctx.fillStyle = fill;
   ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = burst ? '#b3121a' : (kind === 'happy' ? '#7a4a00' : '#111');
+  ctx.lineWidth = lw;
+  ctx.strokeStyle = stroke;
   ctx.stroke();
-  const edgeY = burst ? bcy - (bh / 2) * 0.80 : by;
-  comicTailUp(tx, edgeY, fill, tailLen, 8);
+  custTailUp(tx, by, fill, stroke, lw, tailLen, 6);
   rows.forEach((r, i) => {
     const ry = bcy - textH / 2 + lh * i + lh / 2 + 0.5;
     ctx.font = '900 ' + sz + 'px ' + FONT;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (burst) {
-      ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#2a0606';
-      ctx.strokeText(r, bcx, ry);
-      ctx.fillStyle = '#d6121a';
-    } else {
-      ctx.fillStyle = kind === 'happy' ? '#5a2d00' : '#14100c';
-    }
+    ctx.fillStyle = bad ? '#c4121a' : (kind === 'happy' ? '#5a2d00' : '#14100c');
     ctx.fillText(r, bcx, ry);
   });
   ctx.restore();
@@ -1186,7 +1213,10 @@ function spawnCustomer() {
   if (!free.length) return;
   const slot = free[Math.floor(Math.random() * free.length)];
   const cfg = STAGES[S.stage - 1];
-  const vip = Math.random() < cfg.vipRate;
+  // VIP = crown Shiba (sprite 3) only. If a VIP Shiba is already on screen, this customer is a regular one,
+  // so no other character ever becomes a VIP and speaks the Shiba's lines.
+  const vipShibaPresent = (S.customers || []).some(c => c && c.spriteIdx === 3);
+  let vip = Math.random() < cfg.vipRate && !vipShibaPresent;
   let total = rollOrderQty(cfg);
   // Keep the total bungeoppang demanded by all waiting customers (4 slots) manageable for the 9-mold grill.
   const waitingDemand = S.customers.reduce((a, c) => a + (c && c.state === 'wait' ? c.red + c.cus : 0), 0);
@@ -1212,6 +1242,7 @@ function spawnCustomer() {
   // Sprite index: 3 is VIP Shiba, 0..2 are regular winter animals
   // Regular customers: 0,1,2,4,5,6 (dangdang, cat, rabbit, dalgomi, crow, bulldog), equal chance; 3 = VIP shiba
   const spriteIdx = pickCustomerSprite(vip, S.customers);
+  vip = vip && spriteIdx === 3;
   S.customers[slot] = {
     crowBark: Math.floor(Math.random() * 3),
     id: S.nextCid++,
