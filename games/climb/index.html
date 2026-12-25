@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>와와의 올라올라 · WAWAGAMES</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #141824;
+    font-family: "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "Gothic A1", "Hiragino Sans", sans-serif;
+    touch-action: manipulation;
+  }
+  #wrap {
+    position: relative; width: 100vw; height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 35%, #26314c 0%, #111520 80%);
+  }
+  canvas {
+    display: block;
+    max-width: 100vw; max-height: 100dvh;
+    aspect-ratio: 9 / 16;
+    width: auto; height: 100dvh;
+    box-shadow: 0 18px 56px rgba(0,0,0,.6);
+    background: #87ceeb;
+    touch-action: none;
+  }
+  @media (max-aspect-ratio: 9/16) {
+    canvas { width: 100vw; height: auto; }
+  }
+
+  /* ===== 기록보기 모달 (한/영/일) ===== */
+  #recOverlay {
+    position: fixed; inset: 0; z-index: 40;
+    display: none; align-items: center; justify-content: center;
+    padding: 14px;
+    background: rgba(12, 10, 18, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  #recOverlay.open { display: flex; }
+  #recCard {
+    width: min(420px, 100%);
+    max-height: min(88dvh, 760px);
+    display: flex; flex-direction: column;
+    background: linear-gradient(180deg, #fff9ec 0%, #f6e7c8 100%);
+    border: 4px solid #7a4510;
+    border-radius: 22px;
+    box-shadow: 0 18px 44px rgba(0,0,0,.55);
+    color: #4a2d14;
+    overflow: hidden;
+  }
+  .rec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 16px 11px;
+    background: linear-gradient(180deg, #f3a63b 0%, #d97b1e 100%);
+    border-bottom: 3px solid #7a4510;
+    color: #fffaf0;
+  }
+  .rec-head h2 {
+    font-size: 19px; font-weight: 900; letter-spacing: -0.3px;
+    text-shadow: 0 2px 0 rgba(88, 36, 6, 0.6);
+  }
+  .rec-x {
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 2px solid #7a4510; background: #fff4dc; color: #7a4510;
+    font-size: 18px; font-weight: 900; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .rec-body {
+    padding: 12px 14px 14px;
+    overflow-y: auto;
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .rec-top1 {
+    background: linear-gradient(135deg, #fff2b2 0%, #ffd266 100%);
+    border: 3px solid #b56a12;
+    border-radius: 16px;
+    padding: 11px 13px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.7);
+  }
+  .rec-top1-badge {
+    font-size: 12px; font-weight: 900; color: #9c4b08;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .rec-top1-main {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  }
+  .rec-top1-name {
+    font-size: 18px; font-weight: 900; color: #4a2308;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .rec-top1-floors {
+    font-size: 22px; font-weight: 900; color: #b8420c; flex-shrink: 0;
+  }
+  .rec-top1-sub {
+    margin-top: 3px; font-size: 12px; font-weight: 700; color: #7c4918;
+    display: flex; justify-content: space-between; gap: 8px;
+  }
+  .rec-sec-title {
+    font-size: 13px; font-weight: 900; color: #7a4510;
+    margin-bottom: 5px;
+  }
+  .rec-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+  }
+  .rec-stat {
+    background: #fffdf6; border: 2px solid #d4b27d; border-radius: 12px;
+    padding: 8px 10px;
+  }
+  .rec-stat-k { font-size: 11px; font-weight: 700; color: #8c6338; }
+  .rec-stat-v { font-size: 16px; font-weight: 900; color: #4a2a10; margin-top: 2px; }
+  .rec-nick-row {
+    display: flex; gap: 7px; align-items: center;
+  }
+  #recNickInput {
+    flex: 1; min-width: 0;
+    height: 38px; padding: 0 11px;
+    border-radius: 11px; border: 2px solid #b58952;
+    background: #fff; color: #3a200b;
+    font-size: 14px; font-weight: 800;
+    user-select: text; -webkit-user-select: text;
+    outline: none;
+  }
+  #recNickInput:focus { border-color: #d97b1e; }
+  #recNickSave {
+    height: 38px; padding: 0 14px; flex-shrink: 0;
+    border-radius: 11px; border: 2px solid #7a4510;
+    background: #f2a33a; color: #fffaf0;
+    font-size: 13px; font-weight: 900; cursor: pointer;
+  }
+  #recNickMsg { font-size: 11px; font-weight: 800; color: #2b7a3d; min-height: 14px; margin-top: 3px; }
+  .rec-list {
+    background: #fffdf6; border: 2px solid #d4b27d; border-radius: 12px;
+    overflow: hidden;
+  }
+  .rec-row {
+    display: grid; grid-template-columns: 32px 1fr auto auto;
+    align-items: center; gap: 6px;
+    padding: 7px 10px; font-size: 12.5px; font-weight: 800;
+    border-bottom: 1px solid #efe0c2;
+  }
+  .rec-row:last-child { border-bottom: none; }
+  .rec-row.me { background: #fff5db; }
+  .rec-rk { text-align: center; font-weight: 900; color: #9c5b1a; }
+  .rec-nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #4a2a10; }
+  .rec-fl { color: #b8420c; font-weight: 900; text-align: right; }
+  .rec-tm { color: #7c5c3a; font-size: 11.5px; text-align: right; min-width: 54px; }
+  .rec-empty { padding: 14px; text-align: center; font-size: 13px; font-weight: 700; color: #8c6338; }
+  .rec-foot {
+    padding: 9px 14px 12px;
+    background: #efe0c2; border-top: 2px solid #d4b27d;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  #recStatus {
+    font-size: 11px; font-weight: 800; color: #7c572b;
+    line-height: 1.3;
+  }
+  #recCloseBtn {
+    padding: 8px 18px; border-radius: 12px;
+    border: 2px solid #7a4510; background: #fff7e6; color: #5a3210;
+    font-size: 13.5px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" width="720" height="1280"></canvas>
+</div>
+
+<!-- 기록보기 모달 -->
+<div id="recOverlay" role="dialog" aria-modal="true" aria-labelledby="recTitle">
+  <div id="recCard">
+    <div class="rec-head">
+      <h2 id="recTitle">기록보기</h2>
+      <button type="button" class="rec-x" id="recXBtn" aria-label="Close">✕</button>
+    </div>
+    <div class="rec-body">
+      <div class="rec-top1">
+        <div class="rec-top1-badge">
+          <span id="recTop1Label">👑 현재 1위</span>
+          <span id="recTop1Date">-</span>
+        </div>
+        <div class="rec-top1-main">
+          <div class="rec-top1-name" id="recTop1Name">-</div>
+          <div class="rec-top1-floors" id="recTop1Floors">0층</div>
+        </div>
+        <div class="rec-top1-sub">
+          <span id="recTop1TimeLabel">생존 시간</span>
+          <span id="recTop1Time">00:00.0</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="rec-sec-title" id="recMyTitle">내 누적 기록</div>
+        <div class="rec-stats">
+          <div class="rec-stat"><div class="rec-stat-k" id="recStatBestK">최고 높이</div><div class="rec-stat-v" id="recStatBestV">0층</div></div>
+          <div class="rec-stat"><div class="rec-stat-k" id="recStatTimeK">최장 시간</div><div class="rec-stat-v" id="recStatTimeV">00:00.0</div></div>
+          <div class="rec-stat"><div class="rec-stat-k" id="recStatPlaysK">누적 플레이</div><div class="rec-stat-v" id="recStatPlaysV">0회</div></div>
+          <div class="rec-stat"><div class="rec-stat-k" id="recStatStairsK">누적 오른 계단</div><div class="rec-stat-v" id="recStatStairsV">0칸</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="rec-sec-title" id="recNickTitle">내 닉네임</div>
+        <div class="rec-nick-row">
+          <input id="recNickInput" type="text" maxlength="14" autocomplete="off" />
+          <button type="button" id="recNickSave">저장</button>
+        </div>
+        <div id="recNickMsg"></div>
+      </div>
+
+      <div>
+        <div class="rec-sec-title" id="recBoardTitle">🏆 TOP 10 랭킹</div>
+        <div class="rec-list" id="recBoardList"></div>
+      </div>
+    </div>
+    <div class="rec-foot">
+      <div id="recStatus">서버 연결 준비 중 · 로컬 기록 표시</div>
+      <button type="button" id="recCloseBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== 랭킹 서버 API 설정 ==================== */
+  // 추후 랭킹 서버 주소를 넣으면 GET /scores?game=climb&limit=10 및 POST /scores 로 자동 연동됩니다.
+  const RANKING_API_URL = '';
+  const AIKO_MODE = true;
+
+  /* ==================== i18n (wawa_lang: ko / en / ja) ==================== */
+  const LANG_KEY = 'wawa_lang';
+  const SUPPORTED_LANGS = ['ko', 'en', 'ja'];
+  function detectLang() {
+    try {
+      const p = new URLSearchParams(location.search).get('lang');
+      if (p && SUPPORTED_LANGS.includes(p)) {
+        try { localStorage.setItem(LANG_KEY, p); } catch {}
+        return p;
+      }
+    } catch {}
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+    } catch {}
+    const nav = (navigator.language || 'ko').toLowerCase();
+    if (nav.startsWith('ja')) return 'ja';
+    if (nav.startsWith('en')) return 'en';
+    return 'ko';
+  }
+  let LANG = detectLang();
+
+  const STR = {
+    ko: {
+      docTitle: '와와의 올라올라 · WAWAGAMES',
+      title: '와와의 올라올라',
+      subtitle: '좌우 방향전환 무한 계단 점프!',
+      startBtn: '게임 시작',
+      recordsBtn: '기록보기',
+      hubBtn: '게임 목록',
+      howLine1: '왼쪽 [방향전환]: 방향을 바꾸며 한 칸 점프',
+      howLine2: '오른쪽 [오르기]: 지금 방향 그대로 한 칸 점프',
+      howKeys: '키보드: ← / A / Shift (전환) · → / D / Space (오르기)',
+      turnBtn: '방향전환',
+      climbBtn: '오르기',
+      firstHint: '버튼을 눌러 첫 계단을 올라 보세요!',
+      floorUnit: n => n + '층',
+      stairUnit: n => n + '칸',
+      playUnit: n => n + '회',
+      bestLabel: '최고',
+      combo: n => n + ' 콤보!',
+      fever: '피버 타임!',
+      boneBonus: '+간식!',
+      newRecord: '신기록 달성!',
+      zones: ['햇살 공원', '현대 도심', '노을 하늘', '별빛 밤하늘', '은하수 우주'],
+      paused: '일시정지',
+      resume: '계속하기',
+      soundOff: '사운드 끄기',
+      soundOn: '사운드 켜기',
+      restart: '다시하기',
+      goTitle: '타이틀로',
+      goList: '게임 목록',
+      gameOver: '아이코! 미끄러졌어요',
+      timeOut: '체력이 다 떨어졌어요!',
+      curFloor: '이번 기록',
+      bestFloor: '최고 기록',
+      survTime: '생존 시간',
+      retryBtn: '다시하기',
+      recTitle: '기록보기',
+      recTop1: '👑 현재 1위',
+      recNoData: '아직 기록이 없어요',
+      recTime: '생존 시간',
+      recMyTitle: '내 누적 기록',
+      recBestH: '최고 높이',
+      recBestT: '최장 시간',
+      recPlays: '누적 플레이',
+      recStairs: '누적 오른 계단',
+      recNickTitle: '내 닉네임',
+      recNickPh: '닉네임 입력 (최대 14자)',
+      recNickSave: '저장',
+      recNickSaved: '닉네임이 저장되었어요!',
+      recBoardTitle: '🏆 TOP 10 랭킹',
+      recStatusLocal: '서버 연결 준비 중 · 로컬 기록 표시',
+      recStatusOnline: '온라인 랭킹 연결됨',
+      recStatusLoading: '랭킹 불러오는 중...',
+      recClose: '닫기',
+      defaultName: '와와',
+      version: 'v1.0'
+    },
+    en: {
+      docTitle: "Wawa's Climb Up · WAWAGAMES",
+      title: "Wawa's Climb Up",
+      subtitle: 'Turn & Jump Infinite Stairs!',
+      startBtn: 'Start Game',
+      recordsBtn: 'Records',
+      hubBtn: 'Game List',
+      howLine1: 'Left [Turn]: Flip direction & jump up 1 step',
+      howLine2: 'Right [Climb]: Keep direction & jump up 1 step',
+      howKeys: 'Keys: ← / A / Shift (Turn) · → / D / Space (Climb)',
+      turnBtn: 'Turn',
+      climbBtn: 'Climb',
+      firstHint: 'Tap a button to climb the first stair!',
+      floorUnit: n => n + 'F',
+      stairUnit: n => n + ' steps',
+      playUnit: n => n + ' runs',
+      bestLabel: 'BEST',
+      combo: n => n + ' COMBO!',
+      fever: 'FEVER!',
+      boneBonus: '+TREAT!',
+      newRecord: 'NEW RECORD!',
+      zones: ['Sunny Park', 'Modern City', 'Sunset Sky', 'Starry Night', 'Cosmic Space'],
+      paused: 'PAUSED',
+      resume: 'Resume',
+      soundOff: 'Sound Off',
+      soundOn: 'Sound On',
+      restart: 'Restart',
+      goTitle: 'Title',
+      goList: 'Game List',
+      gameOver: 'Oops! Slipped!',
+      timeOut: 'Out of Energy!',
+      curFloor: 'Height',
+      bestFloor: 'Best',
+      survTime: 'Time',
+      retryBtn: 'Play Again',
+      recTitle: 'Records',
+      recTop1: '👑 Current #1',
+      recNoData: 'No records yet',
+      recTime: 'Survival Time',
+      recMyTitle: 'My Stats',
+      recBestH: 'Best Height',
+      recBestT: 'Longest Time',
+      recPlays: 'Total Plays',
+      recStairs: 'Total Stairs',
+      recNickTitle: 'My Nickname',
+      recNickPh: 'Enter nickname (max 14)',
+      recNickSave: 'Save',
+      recNickSaved: 'Nickname saved!',
+      recBoardTitle: '🏆 TOP 10 Ranking',
+      recStatusLocal: 'Server sync ready · Showing local records',
+      recStatusOnline: 'Online ranking connected',
+      recStatusLoading: 'Loading ranking...',
+      recClose: 'Close',
+      defaultName: 'Wawa',
+      version: 'v1.0'
+    },
+    ja: {
+      docTitle: 'ワワののぼれのぼれ · WAWAGAMES',
+      title: 'ワワののぼれのぼれ',
+      subtitle: '左右の方向転換で無限階段ジャンプ！',
+      startBtn: 'スタート',
+      recordsBtn: '記録を見る',
+      hubBtn: 'ゲーム一覧',
+      howLine1: '左 [方向転換]：向きを変えて1段ジャンプ',
+      howLine2: '右 [のぼる]：今の向きのまま1段ジャンプ',
+      howKeys: 'キー：← / A / Shift (転換) ・ → / D / Space (のぼる)',
+      turnBtn: '方向転換',
+      climbBtn: 'のぼる',
+      firstHint: 'ボタンを押して最初の階段をのぼろう！',
+      floorUnit: n => n + '階',
+      stairUnit: n => n + '段',
+      playUnit: n => n + '回',
+      bestLabel: 'ベスト',
+      combo: n => n + ' コンボ！',
+      fever: 'フィーバー！',
+      boneBonus: '+おやつ！',
+      newRecord: '新記録達成！',
+      zones: ['ひなた公園', 'モダンシティ', '夕焼け空', '星空の夜', '銀河の宇宙'],
+      paused: 'ポーズ',
+      resume: 'つづける',
+      soundOff: 'サウンド OFF',
+      soundOn: 'サウンド ON',
+      restart: 'やりなおす',
+      goTitle: 'タイトルへ',
+      goList: 'ゲーム一覧',
+      gameOver: 'あわわ！踏み外した！',
+      timeOut: 'エネルギー切れ！',
+      curFloor: '今回の記録',
+      bestFloor: '最高記録',
+      survTime: '生存時間',
+      retryBtn: 'もう一回',
+      recTitle: '記録を見る',
+      recTop1: '👑 現在の1位',
+      recNoData: 'まだ記録がありません',
+      recTime: '生存時間',
+      recMyTitle: '自分の累計記録',
+      recBestH: '最高到達',
+      recBestT: '最長生存時間',
+      recPlays: '累計プレイ',
+      recStairs: '累計のぼった段数',
+      recNickTitle: 'ニックネーム',
+      recNickPh: 'ニックネーム入力 (14文字まで)',
+      recNickSave: '保存',
+      recNickSaved: 'ニックネームを保存しました！',
+      recBoardTitle: '🏆 TOP 10 ランキング',
+      recStatusLocal: 'サーバー接続準備中・ローカル記録を表示',
+      recStatusOnline: 'オンラインランキング接続中',
+      recStatusLoading: 'ランキング読み込み中...',
+      recClose: '閉じる',
+      defaultName: 'ワワ',
+      version: 'v1.0'
+    }
+  };
+  const T = () => STR[LANG] || STR.ko;
+  document.documentElement.lang = LANG;
+  document.title = T().docTitle;
+
+  /* ==================== 로컬 기록 & 랭킹 API 레이어 ==================== */
+  const REC_KEY = 'wawa_climb_records_v1';
+  function formatTime(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    const mins = Math.floor(s / 60);
+    const rem = s - mins * 60;
+    const whole = Math.floor(rem);
+    const tenth = Math.floor((rem - whole) * 10);
+    return String(mins).padStart(2, '0') + ':' + String(whole).padStart(2, '0') + '.' + tenth;
+  }
+  function formatDate(iso) {
+    if (!iso) return '-';
+    try {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    } catch { return '-'; }
+  }
+  function loadLocalRecords() {
+    const def = {
+      playerName: T().defaultName,
+      bestFloors: 0,
+      bestTimeSec: 0,
+      bestFloorsTimeSec: 0,
+      bestUpdatedAt: '',
+      totalPlays: 0,
+      totalStairs: 0,
+      localBoard: []
+    };
+    try {
+      const raw = localStorage.getItem(REC_KEY);
+      if (!raw) return def;
+      const obj = JSON.parse(raw);
+      return {
+        playerName: (typeof obj.playerName === 'string' && obj.playerName.trim()) ? obj.playerName.trim().slice(0, 14) : def.playerName,
+        bestFloors: Math.max(0, Number(obj.bestFloors) || 0),
+        bestTimeSec: Math.max(0, Number(obj.bestTimeSec) || 0),
+        bestFloorsTimeSec: Math.max(0, Number(obj.bestFloorsTimeSec) || 0),
+        bestUpdatedAt: typeof obj.bestUpdatedAt === 'string' ? obj.bestUpdatedAt : '',
+        totalPlays: Math.max(0, Number(obj.totalPlays) || 0),
+        totalStairs: Math.max(0, Number(obj.totalStairs) || 0),
+        localBoard: Array.isArray(obj.localBoard) ? obj.localBoard.slice(0, 10) : []
+      };
+    } catch { return def; }
+  }
+  let REC = loadLocalRecords();
+  function saveLocalRecords() {
+    try { localStorage.setItem(REC_KEY, JSON.stringify(REC)); } catch {}
+  }
+
+  let remoteBoardCache = null; // { top1, list, source: 'online' | 'local' }
+
+  function recordRunResult(floors, timeSec) {
+    const f = Math.max(0, Math.floor(floors));
+    const t = Math.max(0, Math.round(timeSec * 10) / 10);
+    const nowIso = new Date().toISOString();
+    const isNewBest = f > REC.bestFloors;
+
+    REC.totalPlays += 1;
+    REC.totalStairs += f;
+    if (t > REC.bestTimeSec) REC.bestTimeSec = t;
+    if (isNewBest || (f === REC.bestFloors && f > 0 && t > REC.bestFloorsTimeSec)) {
+      REC.bestFloors = f;
+      REC.bestFloorsTimeSec = t;
+      REC.bestUpdatedAt = nowIso;
+    }
+    if (f > 0) {
+      REC.localBoard.push({
+        name: REC.playerName || T().defaultName,
+        floors: f,
+        timeSec: t,
+        updatedAt: nowIso
+      });
+      REC.localBoard.sort((a, b) => (b.floors - a.floors) || (b.timeSec - a.timeSec));
+      REC.localBoard = REC.localBoard.slice(0, 10);
+    }
+    saveLocalRecords();
+
+    if (f > 0 && isNewBest) {
+      submitRankingScore({
+        game: 'climb',
+        name: REC.playerName || T().defaultName,
+        floors: f,
+        timeSec: t
+      });
+    }
+    return isNewBest;
+  }
+
+  async function submitRankingScore(payload) {
+    if (!RANKING_API_URL) return { ok: false, reason: 'no_url' };
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const res = await fetch(RANKING_API_URL.replace(/\/+$/, '') + '/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      return { ok: res.ok };
+    } catch {
+      return { ok: false, reason: 'network' };
+    }
+  }
+
+  async function fetchRankingBoard() {
+    const localTop1 = REC.localBoard[0] || null;
+    if (!RANKING_API_URL) {
+      return { top1: localTop1, list: REC.localBoard, source: 'local' };
+    }
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const url = RANKING_API_URL.replace(/\/+$/, '') + '/scores?game=climb&limit=10';
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const list = Array.isArray(data.list) ? data.list.slice(0, 10) : [];
+      const top1 = data.top1 || list[0] || null;
+      return { top1, list, source: 'online' };
+    } catch {
+      return { top1: localTop1, list: REC.localBoard, source: 'local' };
+    }
+  }
+
+  /* ==================== 기록보기 모달 UI ==================== */
+  const recOverlay = document.getElementById('recOverlay');
+  const recTitle = document.getElementById('recTitle');
+  const recTop1Label = document.getElementById('recTop1Label');
+  const recTop1Date = document.getElementById('recTop1Date');
+  const recTop1Name = document.getElementById('recTop1Name');
+  const recTop1Floors = document.getElementById('recTop1Floors');
+  const recTop1TimeLabel = document.getElementById('recTop1TimeLabel');
+  const recTop1Time = document.getElementById('recTop1Time');
+  const recMyTitle = document.getElementById('recMyTitle');
+  const recStatBestK = document.getElementById('recStatBestK');
+  const recStatBestV = document.getElementById('recStatBestV');
+  const recStatTimeK = document.getElementById('recStatTimeK');
+  const recStatTimeV = document.getElementById('recStatTimeV');
+  const recStatPlaysK = document.getElementById('recStatPlaysK');
+  const recStatPlaysV = document.getElementById('recStatPlaysV');
+  const recStatStairsK = document.getElementById('recStatStairsK');
+  const recStatStairsV = document.getElementById('recStatStairsV');
+  const recNickTitle = document.getElementById('recNickTitle');
+  const recNickInput = document.getElementById('recNickInput');
+  const recNickSave = document.getElementById('recNickSave');
+  const recNickMsg = document.getElementById('recNickMsg');
+  const recBoardTitle = document.getElementById('recBoardTitle');
+  const recBoardList = document.getElementById('recBoardList');
+  const recStatus = document.getElementById('recStatus');
+  const recCloseBtn = document.getElementById('recCloseBtn');
+  const recXBtn = document.getElementById('recXBtn');
+
+  function renderRecordsModal(boardData) {
+    const t = T();
+    recTitle.textContent = t.recTitle;
+    recTop1Label.textContent = t.recTop1;
+    recTop1TimeLabel.textContent = t.recTime;
+    recMyTitle.textContent = t.recMyTitle;
+    recStatBestK.textContent = t.recBestH;
+    recStatTimeK.textContent = t.recBestT;
+    recStatPlaysK.textContent = t.recPlays;
+    recStatStairsK.textContent = t.recStairs;
+    recNickTitle.textContent = t.recNickTitle;
+    recNickInput.placeholder = t.recNickPh;
+    recNickSave.textContent = t.recNickSave;
+    recBoardTitle.textContent = t.recBoardTitle;
+    recCloseBtn.textContent = t.recClose;
+
+    recStatBestV.textContent = t.floorUnit(REC.bestFloors);
+    recStatTimeV.textContent = formatTime(REC.bestTimeSec);
+    recStatPlaysV.textContent = t.playUnit(REC.totalPlays);
+    recStatStairsV.textContent = t.stairUnit(REC.totalStairs);
+    recNickInput.value = REC.playerName || t.defaultName;
+
+    const top1 = boardData && boardData.top1;
+    if (top1) {
+      recTop1Name.textContent = top1.name || t.defaultName;
+      recTop1Floors.textContent = t.floorUnit(top1.floors || 0);
+      recTop1Time.textContent = formatTime(top1.timeSec || 0);
+      recTop1Date.textContent = formatDate(top1.updatedAt);
+    } else {
+      recTop1Name.textContent = t.recNoData;
+      recTop1Floors.textContent = t.floorUnit(0);
+      recTop1Time.textContent = '00:00.0';
+      recTop1Date.textContent = '-';
+    }
+
+    const list = (boardData && boardData.list) || [];
+    recBoardList.innerHTML = '';
+    if (!list.length) {
+      const emp = document.createElement('div');
+      emp.className = 'rec-empty';
+      emp.textContent = t.recNoData;
+      recBoardList.appendChild(emp);
+    } else {
+      list.slice(0, 10).forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'rec-row' + (item.name === REC.playerName ? ' me' : '');
+        const rk = document.createElement('div');
+        rk.className = 'rec-rk';
+        rk.textContent = idx === 0 ? '👑' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : String(idx + 1)));
+        const nm = document.createElement('div');
+        nm.className = 'rec-nm';
+        nm.textContent = item.name || t.defaultName;
+        const fl = document.createElement('div');
+        fl.className = 'rec-fl';
+        fl.textContent = t.floorUnit(item.floors || 0);
+        const tm = document.createElement('div');
+        tm.className = 'rec-tm';
+        tm.textContent = formatTime(item.timeSec || 0);
+        row.append(rk, nm, fl, tm);
+        recBoardList.appendChild(row);
+      });
+    }
+
+    if (!boardData) {
+      recStatus.textContent = t.recStatusLoading;
+    } else if (boardData.source === 'online') {
+      recStatus.textContent = t.recStatusOnline;
+    } else {
+      recStatus.textContent = t.recStatusLocal;
+    }
+  }
+
+  async function openRecordsModal() {
+    S.recordsOpen = true;
+    recNickMsg.textContent = '';
+    renderRecordsModal({ top1: REC.localBoard[0] || null, list: REC.localBoard, source: 'local' });
+    recOverlay.classList.add('open');
+    if (RANKING_API_URL) {
+      recStatus.textContent = T().recStatusLoading;
+    }
+    const board = await fetchRankingBoard();
+    remoteBoardCache = board;
+    if (S.recordsOpen) renderRecordsModal(board);
+  }
+  function closeRecordsModal() {
+    S.recordsOpen = false;
+    recOverlay.classList.remove('open');
+  }
+  recCloseBtn.addEventListener('click', () => { sfxButton(); closeRecordsModal(); });
+  recXBtn.addEventListener('click', () => { sfxButton(); closeRecordsModal(); });
+  recOverlay.addEventListener('click', (e) => {
+    if (e.target === recOverlay) { sfxButton(); closeRecordsModal(); }
+  });
+  recNickSave.addEventListener('click', () => {
+    sfxButton();
+    const oldName = REC.playerName;
+    const val = (recNickInput.value || '').trim().slice(0, 14) || T().defaultName;
+    REC.playerName = val;
+    REC.localBoard.forEach(item => { if (item.name === oldName) item.name = val; });
+    saveLocalRecords();
+    recNickMsg.textContent = T().recNickSaved;
+    renderRecordsModal(remoteBoardCache && remoteBoardCache.source === 'online'
+      ? remoteBoardCache
+      : { top1: REC.localBoard[0] || null, list: REC.localBoard, source: 'local' });
+  });
+
+  /* ==================== WebAudio 효과음 ==================== */
+  const SND = { ctx: null, muted: false };
+  try { SND.muted = localStorage.getItem('wawa_climb_mute') === '1'; } catch {}
+  function ensureAudio() {
+    if (SND.muted) return null;
+    if (!SND.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) SND.ctx = new AC();
+    }
+    if (SND.ctx && SND.ctx.state === 'suspended') {
+      SND.ctx.resume().catch(() => {});
+    }
+    return SND.ctx;
+  }
+  function tone(freq, endFreq, dur, type, vol, delay = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq && endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + dur + 0.02);
+  }
+  function sfxButton() { tone(520, 680, 0.07, 'triangle', 0.12); }
+  function sfxJump(combo) {
+    const pitch = Math.min(260, combo * 7);
+    tone(360 + pitch, 620 + pitch, 0.095, 'triangle', 0.15);
+    tone(190, 120, 0.055, 'sine', 0.08, 0.02);
+  }
+  function sfxTurn(combo) {
+    const pitch = Math.min(260, combo * 7);
+    tone(430 + pitch, 740 + pitch, 0.105, 'sine', 0.15);
+    tone(290 + pitch * 0.5, 520 + pitch * 0.5, 0.07, 'triangle', 0.1, 0.018);
+  }
+  function sfxBone() {
+    tone(660, 880, 0.09, 'sine', 0.16, 0);
+    tone(880, 1175, 0.12, 'triangle', 0.16, 0.06);
+    tone(1320, 1568, 0.16, 'sine', 0.13, 0.12);
+  }
+  function sfxFever() {
+    [523, 659, 784, 1046].forEach((f, i) => tone(f, f * 1.03, 0.14, 'triangle', 0.14, i * 0.055));
+  }
+  function sfxNewRecord() {
+    [587, 740, 880, 1175].forEach((f, i) => tone(f, f * 1.02, 0.18, 'triangle', 0.16, i * 0.075));
+  }
+  function sfxFall() {
+    tone(420, 110, 0.36, 'sawtooth', 0.13, 0);
+    tone(300, 75, 0.42, 'triangle', 0.14, 0.05);
+  }
+  function toggleMute() {
+    SND.muted = !SND.muted;
+    try { localStorage.setItem('wawa_climb_mute', SND.muted ? '1' : '0'); } catch {}
+    if (!SND.muted) sfxButton();
+  }
+
+  /* ==================== 캔버스 & 상수 ==================== */
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const W = 720, H = 1280;
+  const FONT = '"Noto Sans CJK KR","Gothic A1","Apple SD Gothic Neo","Hiragino Sans",sans-serif';
+
+  const STEP_DX = 96;
+  const STEP_DY = 56;
+  const WAWA_X = W / 2;   // 정중앙 고정 (360)
+  const WAWA_Y = 768;     // 세로 약 60% 지점
+
+  /* ==================== 와와 6프레임 스프라이트 (직접 제작, 깔끔한 윤곽선) ==================== */
+  function createOffscreen(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  // 단모 블랙탄 치와와 와와: 크림/탄 눈썹점, 큰 쫑긋 귀, 동그란 눈, 빨간 반다나, 말린 꼬리
+  // 모든 프레임은 오른쪽(+1)을 바라보는 기본 방향으로 렌더링 후 좌우 반전 사용
+  function drawWawaFrame(c, mode, frameIdx) {
+    const g = c.getContext('2d');
+    const cw = c.width, ch = c.height;
+    g.clearRect(0, 0, cw, ch);
+    g.save();
+    g.translate(cw / 2, ch * 0.78);
+
+    // 6-frame poses
+    let sx = 1, sy = 1, rot = 0, bodyY = 0;
+    let earTilt = 0, tailWag = 0, fLeg = 0, bLeg = 0;
+    let mouthOpen = false, eyesShock = false, eyesBlink = false, cheekGlow = false;
+
+    if (mode === 'jump') {
+      // 0: 웅크림, 1: 도약, 2: 상승, 3: 정점, 4: 하강준비, 5: 착지 스쿼시
+      const poses = [
+        { sx: 1.15, sy: 0.85, rot: 0.06,  bodyY: 6,   ear: -0.22, tail: -0.25, fL: -0.35, bL: 0.45,  mo: false, cg: false },
+        { sx: 0.86, sy: 1.17, rot: -0.10, bodyY: -10, ear: 0.16,  tail: 0.35,  fL: -0.85, bL: 0.95,  mo: true,  cg: true  },
+        { sx: 0.93, sy: 1.09, rot: -0.06, bodyY: -16, ear: 0.28,  tail: 0.45,  fL: -1.05, bL: 0.70,  mo: true,  cg: true  },
+        { sx: 1.02, sy: 1.00, rot: 0.01,  bodyY: -18, ear: 0.34,  tail: 0.20,  fL: -0.75, bL: 0.35,  mo: true,  cg: true  },
+        { sx: 0.95, sy: 1.06, rot: 0.09,  bodyY: -8,  ear: 0.42,  tail: -0.15, fL: 0.30,  bL: -0.25, mo: false, cg: false },
+        { sx: 1.14, sy: 0.86, rot: 0.02,  bodyY: 7,   ear: -0.18, tail: 0.35,  fL: 0.05,  bL: -0.05, mo: true,  cg: true  }
+      ];
+      const p = poses[frameIdx % 6];
+      sx = p.sx; sy = p.sy; rot = p.rot; bodyY = p.bodyY;
+      earTilt = p.ear; tailWag = p.tail; fLeg = p.fL; bLeg = p.bL;
+      mouthOpen = p.mo; cheekGlow = p.cg;
+    } else if (mode === 'idle') {
+      const t = (frameIdx % 6) / 6 * Math.PI * 2;
+      sx = 1 + Math.sin(t) * 0.03;
+      sy = 1 - Math.sin(t) * 0.03;
+      bodyY = Math.sin(t) * 2;
+      earTilt = Math.sin(t * 2) * 0.06;
+      tailWag = Math.sin(t * 2) * 0.32;
+      eyesBlink = (frameIdx === 4);
+      mouthOpen = (frameIdx === 1 || frameIdx === 2);
+    } else if (mode === 'fall') {
+      const poses = [
+        { sx: 1.05, sy: 0.96, rot: -0.22, bodyY: -4, ear: 0.52, tail: 0.6, fL: -1.2, bL: 1.1 },
+        { sx: 0.94, sy: 1.08, rot: 0.18,  bodyY: -2, ear: 0.65, tail: -0.5, fL: 1.1, bL: -1.1 },
+        { sx: 1.06, sy: 0.94, rot: -0.35, bodyY: 0,  ear: 0.48, tail: 0.7, fL: -0.9, bL: 0.9 }
+      ];
+      const p = poses[frameIdx % 3];
+      sx = p.sx; sy = p.sy; rot = p.rot; bodyY = p.bodyY;
+      earTilt = p.ear; tailWag = p.tail; fLeg = p.fL; bLeg = p.bL;
+      eyesShock = true; mouthOpen = true;
+    }
+
+    g.translate(0, bodyY);
+    g.rotate(rot);
+    g.scale(sx, sy);
+
+    const outline = '#1b1418';
+    const blackFur = '#2c2933';
+    const furHi = '#433f4e';
+    const tanFur = '#e8b97c';
+    const creamFur = '#f7dfb5';
+    const earPink = '#f2a4b0';
+
+    // 말린 꼬리 (뒤쪽)
+    g.save();
+    g.translate(-34, -30);
+    g.rotate(tailWag);
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.quadraticCurveTo(-24, -12, -18, -32);
+    g.quadraticCurveTo(-13, -44, -2, -38);
+    g.lineWidth = 14; g.strokeStyle = outline; g.stroke();
+    g.lineWidth = 9; g.strokeStyle = blackFur; g.stroke();
+    g.beginPath();
+    g.arc(-10, -37, 4, 0, Math.PI * 2);
+    g.fillStyle = tanFur; g.fill();
+    g.restore();
+
+    // 뒷다리 (안쪽)
+    g.save();
+    g.translate(-14, -14);
+    g.rotate(bLeg * 0.7 - 0.12);
+    g.fillStyle = '#201d26'; g.strokeStyle = outline; g.lineWidth = 4;
+    g.beginPath(); g.roundRect(-8, 0, 15, 22, 7); g.fill(); g.stroke();
+    g.fillStyle = tanFur;
+    g.beginPath(); g.ellipse(2, 20, 9, 6, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.restore();
+
+    // 앞다리 (안쪽)
+    g.save();
+    g.translate(16, -15);
+    g.rotate(fLeg * 0.7 + 0.1);
+    g.fillStyle = '#201d26'; g.strokeStyle = outline; g.lineWidth = 4;
+    g.beginPath(); g.roundRect(-7, 0, 14, 22, 7); g.fill(); g.stroke();
+    g.fillStyle = tanFur;
+    g.beginPath(); g.ellipse(3, 20, 9, 6, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.restore();
+
+    // 몸통
+    g.fillStyle = blackFur; g.strokeStyle = outline; g.lineWidth = 4.5;
+    g.beginPath();
+    g.ellipse(-2, -30, 34, 24, -0.06, 0, Math.PI * 2);
+    g.fill(); g.stroke();
+
+    // 등 하이라이트
+    g.fillStyle = furHi;
+    g.beginPath();
+    g.ellipse(-10, -42, 18, 7, -0.15, 0, Math.PI * 2);
+    g.fill();
+
+    // 가슴 크림/탄 털
+    g.fillStyle = creamFur;
+    g.beginPath();
+    g.ellipse(18, -26, 15, 16, 0.15, 0, Math.PI * 2);
+    g.fill();
+
+    // 빨간 스카프 / 반다나
+    g.fillStyle = '#e84545'; g.strokeStyle = outline; g.lineWidth = 3.5;
+    g.beginPath();
+    g.moveTo(4, -46);
+    g.quadraticCurveTo(24, -43, 30, -34);
+    g.lineTo(19, -20);
+    g.quadraticCurveTo(8, -28, 2, -40);
+    g.closePath();
+    g.fill(); g.stroke();
+    // 금색 방울
+    g.fillStyle = '#ffd54f';
+    g.beginPath(); g.arc(24, -30, 5.5, 0, Math.PI * 2); g.fill(); g.stroke();
+
+    // 뒷다리 (바깥쪽)
+    g.save();
+    g.translate(-22, -16);
+    g.rotate(bLeg);
+    g.fillStyle = blackFur; g.strokeStyle = outline; g.lineWidth = 4;
+    g.beginPath(); g.roundRect(-9, 0, 17, 25, 8); g.fill(); g.stroke();
+    g.fillStyle = tanFur;
+    g.beginPath(); g.ellipse(2, 23, 10, 6.5, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.restore();
+
+    // 앞다리 (바깥쪽)
+    g.save();
+    g.translate(10, -16);
+    g.rotate(fLeg);
+    g.fillStyle = blackFur; g.strokeStyle = outline; g.lineWidth = 4;
+    g.beginPath(); g.roundRect(-7, 0, 15, 25, 7); g.fill(); g.stroke();
+    g.fillStyle = tanFur;
+    g.beginPath(); g.ellipse(3, 23, 10, 6.5, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.restore();
+
+    // === 머리 ===
+    g.save();
+    g.translate(14, -68);
+
+    // 뒤쪽 큰 쫑긋 귀
+    g.save();
+    g.translate(6, -20);
+    g.rotate(0.28 + earTilt * 0.8);
+    g.fillStyle = blackFur; g.strokeStyle = outline; g.lineWidth = 4.2;
+    g.beginPath();
+    g.moveTo(-12, 4);
+    g.quadraticCurveTo(-4, -36, 14, -44);
+    g.quadraticCurveTo(22, -14, 12, 10);
+    g.closePath();
+    g.fill(); g.stroke();
+    g.fillStyle = earPink;
+    g.beginPath();
+    g.moveTo(-5, 0);
+    g.quadraticCurveTo(0, -24, 10, -32);
+    g.quadraticCurveTo(14, -12, 8, 4);
+    g.closePath();
+    g.fill();
+    g.restore();
+
+    // 앞쪽 큰 쫑긋 귀
+    g.save();
+    g.translate(-18, -16);
+    g.rotate(-0.42 - earTilt);
+    g.fillStyle = blackFur; g.strokeStyle = outline; g.lineWidth = 4.2;
+    g.beginPath();
+    g.moveTo(-14, 8);
+    g.quadraticCurveTo(-24, -26, -10, -48);
+    g.quadraticCurveTo(12, -26, 12, 4);
+    g.closePath();
+    g.fill(); g.stroke();
+    g.fillStyle = earPink;
+    g.beginPath();
+    g.moveTo(-7, 4);
+    g.quadraticCurveTo(-14, -18, -7, -34);
+    g.quadraticCurveTo(5, -18, 5, 2);
+    g.closePath();
+    g.fill();
+    g.restore();
+
+    // 동그란 치와와 머리
+    g.fillStyle = blackFur; g.strokeStyle = outline; g.lineWidth = 4.5;
+    g.beginPath();
+    g.ellipse(0, 0, 32, 29, 0, 0, Math.PI * 2);
+    g.fill(); g.stroke();
+
+    // 머리 위 하이라이트
+    g.fillStyle = furHi;
+    g.beginPath();
+    g.ellipse(-6, -18, 15, 7, -0.15, 0, Math.PI * 2);
+    g.fill();
+
+    // 탄(갈색) 볼 & 주둥이 무늬
+    g.fillStyle = tanFur;
+    g.beginPath();
+    g.ellipse(16, 11, 20, 14, 0.08, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = creamFur;
+    g.beginPath();
+    g.ellipse(22, 11, 13, 9.5, 0.05, 0, Math.PI * 2);
+    g.fill();
+
+    // 크림색 눈썹 점 2개 (와와 시그니처!)
+    g.fillStyle = creamFur;
+    g.beginPath(); g.ellipse(4, -13, 5.5, 3.8, -0.22, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(22, -12, 4.8, 3.5, 0.25, 0, Math.PI * 2); g.fill();
+
+    // 동그란 큰 눈
+    if (eyesShock) {
+      g.fillStyle = '#fff'; g.strokeStyle = outline; g.lineWidth = 3;
+      g.beginPath(); g.arc(6, -1, 8.5, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.beginPath(); g.arc(24, -1, 7.5, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#141016';
+      g.beginPath(); g.arc(7, -1, 3.2, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(24.5, -1, 2.8, 0, Math.PI * 2); g.fill();
+    } else if (eyesBlink) {
+      g.strokeStyle = '#141016'; g.lineWidth = 3.5; g.lineCap = 'round';
+      g.beginPath(); g.arc(6, 0, 6.5, 0.15, Math.PI - 0.15); g.stroke();
+      g.beginPath(); g.arc(24, 0, 5.8, 0.15, Math.PI - 0.15); g.stroke();
+    } else {
+      // 왼쪽(가까운) 눈
+      g.fillStyle = '#141016';
+      g.beginPath(); g.arc(6, -1, 7.8, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.arc(8.5, -3.5, 2.9, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(3.8, 1.8, 1.4, 0, Math.PI * 2); g.fill();
+      // 오른쪽(먼) 눈
+      g.fillStyle = '#141016';
+      g.beginPath(); g.arc(24, -1, 6.8, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.arc(26, -3.2, 2.4, 0, Math.PI * 2); g.fill();
+    }
+
+    // 발그레 볼터치
+    if (cheekGlow) {
+      g.fillStyle = 'rgba(255, 118, 140, 0.45)';
+      g.beginPath(); g.ellipse(-1, 10, 6, 3.8, 0, 0, Math.PI * 2); g.fill();
+    }
+
+    // 까만 코
+    g.fillStyle = '#181218';
+    g.beginPath();
+    g.ellipse(25, 7, 5.5, 4, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    g.beginPath(); g.ellipse(23.5, 5.8, 1.8, 1.1, -0.2, 0, Math.PI * 2); g.fill();
+
+    // 입 & 혀
+    g.strokeStyle = outline; g.lineWidth = 2.8; g.lineCap = 'round';
+    if (mouthOpen) {
+      g.fillStyle = '#d94b63';
+      g.beginPath();
+      g.arc(20, 14, 6.2, 0, Math.PI);
+      g.closePath();
+      g.fill(); g.stroke();
+      g.fillStyle = '#ff94a6';
+      g.beginPath(); g.ellipse(20, 17, 3.8, 2.8, 0, 0, Math.PI * 2); g.fill();
+    } else {
+      g.beginPath();
+      g.moveTo(15, 13);
+      g.quadraticCurveTo(20, 17, 25, 13);
+      g.stroke();
+    }
+
+    g.restore(); // head
+    g.restore(); // root
+  }
+
+  const WAWA_SPR = { jump: [], idle: [], fall: [] };
+  for (let i = 0; i < 6; i++) {
+    const jc = createOffscreen(160, 160);
+    drawWawaFrame(jc, 'jump', i);
+    WAWA_SPR.jump.push(jc);
+    const ic = createOffscreen(160, 160);
+    drawWawaFrame(ic, 'idle', i);
+    WAWA_SPR.idle.push(ic);
+  }
+  for (let i = 0; i < 3; i++) {
+    const fc = createOffscreen(160, 160);
+    drawWawaFrame(fc, 'fall', i);
+    WAWA_SPR.fall.push(fc);
+  }
+
+  /* ==================== 게임 상태 ==================== */
+  const S = {
+    mode: 'title', // 'title' | 'play' | 'falling' | 'gameover'
+    paused: false,
+    recordsOpen: false,
+    stairs: [],    // { idx, gx, gy, bone: bool, collected: bool, pop: number }
+    playerIdx: 0,
+    playerGx: 0,
+    playerGy: 0,
+    facing: 1,     // 1 = right, -1 = left
+    camX: 0,
+    camY: 0,
+    // 점프 애니메이션 (6프레임)
+    jumpT: 1,      // 0..1 (1이면 착지 완료)
+    jumpDur: 0.145,
+    jumpFromGx: 0,
+    jumpFromGy: 0,
+    turnFlash: 0,
+    idleTime: 0,
+    // 게임플레이 수치
+    floors: 0,
+    started: false, // 첫 계단 오르기 전엔 에너지 감소 안 함
+    energy: 100,
+    elapsed: 0,
+    combo: 0,
+    lastClimbTime: -99,
+    fever: false,
+    bones: 0,
+    isNewRecord: false,
+    failReason: 'slip', // 'slip' | 'timeout'
+    // 추락 연출
+    fallT: 0,
+    fallVx: 0,
+    fallVy: 0,
+    fallOffX: 0,
+    fallOffY: 0,
+    shakeT: 0,
+    // 버튼 피드백
+    btnPressL: 0,
+    btnPressR: 0,
+    // 파티클 & 플로팅 텍스트
+    parts: [],
+    floats: [],
+    zoneBanner: { text: '', t: 0 },
+    lastZone: 0,
+    // 배경 구름/별
+    clouds: [],
+    stars: []
+  };
+
+  for (let i = 0; i < 9; i++) {
+    S.clouds.push({ x: Math.random() * W, y: 80 + Math.random() * 680, s: 0.65 + Math.random() * 0.8, spd: 12 + Math.random() * 18 });
+  }
+  for (let i = 0; i < 70; i++) {
+    S.stars.push({ x: Math.random() * W, y: Math.random() * 980, r: 1.2 + Math.random() * 2.4, ph: Math.random() * Math.PI * 2 });
+  }
+
+  /* ==================== 계단 생성기 ==================== */
+  let genDir = 1;
+  let genRunLeft = 3;
+  let nextBoneIdx = 8;
+
+  function resetStairs() {
+    S.stairs = [];
+    S.stairs.push({ idx: 0, gx: 0, gy: 0, bone: false, collected: false, pop: 0 });
+    genDir = 1;
+    genRunLeft = 3;
+    nextBoneIdx = 7 + Math.floor(Math.random() * 4);
+    extendStairs(45);
+  }
+
+  function extendStairs(targetIdx) {
+    while (S.stairs.length <= targetIdx) {
+      const prev = S.stairs[S.stairs.length - 1];
+      const idx = prev.idx + 1;
+      if (genRunLeft <= 0) {
+        genDir = -genDir;
+        // 층이 높아질수록 짧은 지그재그 빈도 상승, 단 리듬감 있게
+        const hard = Math.min(1, idx / 160);
+        const r = Math.random();
+        if (idx < 10) {
+          genRunLeft = 2 + Math.floor(Math.random() * 3); // 2~4
+        } else if (r < 0.22 + hard * 0.24) {
+          genRunLeft = 1;
+        } else if (r < 0.62 + hard * 0.12) {
+          genRunLeft = 2 + Math.floor(Math.random() * 2); // 2~3
+        } else {
+          genRunLeft = 4 + Math.floor(Math.random() * 2); // 4~5
+        }
+      }
+      genRunLeft--;
+      const hasBone = (idx === nextBoneIdx);
+      if (hasBone) nextBoneIdx = idx + 7 + Math.floor(Math.random() * 5);
+      S.stairs.push({
+        idx,
+        gx: prev.gx + genDir,
+        gy: prev.gy + 1,
+        bone: hasBone,
+        collected: false,
+        pop: 0
+      });
+    }
+  }
+
+  function startNewGame() {
+    S.mode = 'play';
+    S.paused = false;
+    S.recordsOpen = false;
+    recOverlay.classList.remove('open');
+    resetStairs();
+    S.playerIdx = 0;
+    S.playerGx = 0;
+    S.playerGy = 0;
+    S.facing = 1; // 첫 계단이 +1 방향이므로 오른쪽을 보고 시작
+    S.camX = 0;
+    S.camY = 0;
+    S.jumpT = 1;
+    S.jumpFromGx = 0;
+    S.jumpFromGy = 0;
+    S.turnFlash = 0;
+    S.floors = 0;
+    S.started = false;
+    S.energy = 100;
+    S.elapsed = 0;
+    S.combo = 0;
+    S.lastClimbTime = -99;
+    S.fever = false;
+    S.bones = 0;
+    S.isNewRecord = false;
+    S.failReason = 'slip';
+    S.fallT = 0;
+    S.fallOffX = 0;
+    S.fallOffY = 0;
+    S.shakeT = 0;
+    S.parts = [];
+    S.floats = [];
+    S.lastZone = 0;
+    S.zoneBanner = { text: '', t: 0 };
+  }
+
+  function getZoneIndex(fl) {
+    if (fl < 30) return 0;
+    if (fl < 70) return 1;
+    if (fl < 120) return 2;
+    if (fl < 180) return 3;
+    return 4;
+  }
+
+  /* ==================== 파티클 & 플로팅 텍스트 ==================== */
+  function spawnBurst(x, y, color, count, speed = 220) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = speed * (0.35 + Math.random() * 0.85);
+      S.parts.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 60,
+        r: 3 + Math.random() * 5,
+        color,
+        life: 0.35 + Math.random() * 0.35,
+        maxLife: 0.7,
+        grav: 420
+      });
+    }
+  }
+  function addFloat(x, y, text, color, size = 30) {
+    S.floats.push({ x, y, text, color, size, life: 0.85, maxLife: 0.85 });
+  }
+
+  /* ==================== 조작: 방향전환 / 오르기 ==================== */
+  function attemptStep(isTurn) {
+    if (S.mode !== 'play' || S.paused || S.recordsOpen) return;
+    if (isTurn) {
+      S.facing = -S.facing;
+      S.turnFlash = 1;
+      S.btnPressL = 1;
+    } else {
+      S.btnPressR = 1;
+    }
+
+    const nextIdx = S.playerIdx + 1;
+    extendStairs(nextIdx + 35);
+    const target = S.stairs[nextIdx];
+    const destGx = S.playerGx + S.facing;
+
+    if (!S.started) S.started = true;
+
+    if (target && target.gx === destGx) {
+      // 성공!
+      S.jumpFromGx = S.playerGx;
+      S.jumpFromGy = S.playerGy;
+      S.playerIdx = nextIdx;
+      S.playerGx = target.gx;
+      S.playerGy = target.gy;
+      S.jumpT = 0;
+      S.floors = nextIdx;
+      target.pop = 1;
+
+      // 콤보 체크
+      const now = S.elapsed;
+      if (now - S.lastClimbTime <= 0.58) {
+        S.combo++;
+      } else {
+        S.combo = 1;
+      }
+      S.lastClimbTime = now;
+
+      const wasFever = S.fever;
+      S.fever = S.combo >= 15;
+      if (S.fever && !wasFever) {
+        sfxFever();
+        addFloat(WAWA_X, WAWA_Y - 155, T().fever, '#ffe047', 40);
+        spawnBurst(WAWA_X, WAWA_Y - 50, '#ffd84d', 18, 280);
+      } else if (isTurn) {
+        sfxTurn(S.combo);
+      } else {
+        sfxJump(S.combo);
+      }
+
+      // 에너지 회복
+      const gain = Math.max(3.8, 6.8 - S.floors * 0.014) + (S.fever ? 1.1 : 0);
+      S.energy = Math.min(100, S.energy + gain);
+
+      // 착지 먼지 & 별 파티클
+      spawnBurst(WAWA_X, WAWA_Y + 8, S.fever ? '#ffe46b' : '#fff4d8', S.fever ? 10 : 6, 150);
+
+      // 간식(뼈다귀) 획득
+      if (target.bone && !target.collected) {
+        target.collected = true;
+        S.bones++;
+        S.energy = Math.min(100, S.energy + 12);
+        sfxBone();
+        spawnBurst(WAWA_X, WAWA_Y - 36, '#ffd24c', 16, 260);
+        addFloat(WAWA_X, WAWA_Y - 120, T().boneBonus, '#ffe666', 34);
+      }
+
+      // 10콤보마다 배지
+      if (S.combo >= 10 && S.combo % 10 === 0) {
+        addFloat(WAWA_X, WAWA_Y - 165, T().combo(S.combo), '#ff944d', 36);
+      }
+
+      // 구역 변경 알림
+      const z = getZoneIndex(S.floors);
+      if (z !== S.lastZone) {
+        S.lastZone = z;
+        S.zoneBanner = { text: T().zones[z], t: 2.2 };
+      }
+    } else {
+      // 헛디딤! 추락 연출
+      triggerFall('slip', destGx);
+    }
+  }
+
+  function triggerFall(reason, missGx) {
+    S.mode = 'falling';
+    S.failReason = reason;
+    S.fallT = 0;
+    S.fallOffX = 0;
+    S.fallOffY = 0;
+    S.fallVx = reason === 'slip' ? S.facing * 230 : 0;
+    S.fallVy = -320;
+    S.shakeT = 0.35;
+    S.fever = false;
+    S.combo = 0;
+    sfxFall();
+    spawnBurst(WAWA_X, WAWA_Y - 10, '#ff8f70', 14, 240);
+  }
+
+  function finishGameOver() {
+    S.mode = 'gameover';
+    S.isNewRecord = recordRunResult(S.floors, S.elapsed);
+    if (S.isNewRecord && S.floors > 0) {
+      sfxNewRecord();
+    }
+  }
+
+  /* ==================== UI 히트박스 & 버튼 ==================== */
+  const MENU_BTN = { x: W - 62, y: 18, w: 46, h: 46 };
+  const BTN_L = { x: 24, y: 1036, w: 326, h: 204 };
+  const BTN_R = { x: 370, y: 1036, w: 326, h: 204 };
+  const TITLE_START_BTN = { x: 130, y: 806, w: 460, h: 86 };
+  const TITLE_REC_BTN   = { x: 130, y: 910, w: 222, h: 72 };
+  const TITLE_HUB_BTN   = { x: 368, y: 910, w: 222, h: 72 };
+  const GO_RETRY_BTN    = { x: 130, y: 804, w: 460, h: 82 };
+  const GO_REC_BTN      = { x: 130, y: 904, w: 222, h: 70 };
+  const GO_HUB_BTN      = { x: 368, y: 904, w: 222, h: 70 };
+
+  const PAUSE_ITEMS = ['resume', 'sound', 'restart', 'title', 'list'];
+  function pauseBtnRect(i) {
+    const w = 390, h = 68;
+    return { x: (W - w) / 2, y: H / 2 - 165 + i * 82, w, h };
+  }
+  function inRect(x, y, r) { return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }
+
+  function canvasPt(clientX, clientY) {
+    const r = cv.getBoundingClientRect();
+    return {
+      x: (clientX - r.left) * (W / r.width),
+      y: (clientY - r.top) * (H / r.height)
+    };
+  }
+
+  function handlePointerDown(x, y) {
+    if (S.recordsOpen) return;
+    ensureAudio();
+
+    if (S.paused) {
+      for (let i = 0; i < PAUSE_ITEMS.length; i++) {
+        if (!inRect(x, y, pauseBtnRect(i))) continue;
+        const id = PAUSE_ITEMS[i];
+        sfxButton();
+        if (id === 'resume') S.paused = false;
+        else if (id === 'sound') toggleMute();
+        else if (id === 'restart') startNewGame();
+        else if (id === 'title') { S.paused = false; S.mode = 'title'; resetStairs(); }
+        else if (id === 'list') location.href = '../../index.html';
+        return;
+      }
+      return;
+    }
+
+    if (S.mode === 'play' && inRect(x, y, MENU_BTN)) {
+      sfxButton();
+      S.paused = true;
+      return;
+    }
+
+    if (S.mode === 'title') {
+      if (inRect(x, y, TITLE_START_BTN)) { sfxButton(); startNewGame(); return; }
+      if (inRect(x, y, TITLE_REC_BTN)) { sfxButton(); openRecordsModal(); return; }
+      if (inRect(x, y, TITLE_HUB_BTN)) { sfxButton(); location.href = '../../index.html'; return; }
+      return;
+    }
+
+    if (S.mode === 'gameover') {
+      if (inRect(x, y, GO_RETRY_BTN)) { sfxButton(); startNewGame(); return; }
+      if (inRect(x, y, GO_REC_BTN)) { sfxButton(); openRecordsModal(); return; }
+      if (inRect(x, y, GO_HUB_BTN)) { sfxButton(); location.href = '../../index.html'; return; }
+      return;
+    }
+
+    if (S.mode === 'play') {
+      if (inRect(x, y, BTN_L)) { attemptStep(true); return; }
+      if (inRect(x, y, BTN_R)) { attemptStep(false); return; }
+      // 하단 버튼 영역 외 좌/우 절반 탭도 편하게 지원 (상단 HUD 제외)
+      if (y > 140) {
+        attemptStep(x < W / 2);
+      }
+    }
+  }
+
+  cv.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const p = canvasPt(e.clientX, e.clientY);
+    handlePointerDown(p.x, p.y);
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    if (S.recordsOpen) {
+      if (e.key === 'Escape') { e.preventDefault(); closeRecordsModal(); }
+      return;
+    }
+    if (e.repeat) return;
+    if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+      if (S.mode === 'play') { e.preventDefault(); sfxButton(); S.paused = !S.paused; }
+      return;
+    }
+    if (S.paused) return;
+    if (S.mode === 'title') {
+      if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); sfxButton(); startNewGame(); }
+      return;
+    }
+    if (S.mode === 'gameover') {
+      if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); sfxButton(); startNewGame(); }
+      return;
+    }
+    if (S.mode === 'play') {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        e.preventDefault();
+        attemptStep(true);
+      } else if (e.code === 'ArrowRight' || e.code === 'KeyD' || e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        attemptStep(false);
+      }
+    }
+  });
+
+  /* ==================== 업데이트 루프 ==================== */
+  function update(dt) {
+    S.idleTime += dt;
+    if (S.btnPressL > 0) S.btnPressL = Math.max(0, S.btnPressL - dt * 6);
+    if (S.btnPressR > 0) S.btnPressR = Math.max(0, S.btnPressR - dt * 6);
+    if (S.turnFlash > 0) S.turnFlash = Math.max(0, S.turnFlash - dt * 5);
+    if (S.shakeT > 0) S.shakeT = Math.max(0, S.shakeT - dt);
+    if (S.zoneBanner.t > 0) S.zoneBanner.t = Math.max(0, S.zoneBanner.t - dt);
+
+    // 구름 이동
+    for (const c of S.clouds) {
+      c.x += c.spd * dt;
+      if (c.x > W + 140) c.x = -140;
+    }
+
+    if (S.paused || S.recordsOpen) return;
+
+    // 파티클 & 플로팅 텍스트
+    for (let i = S.parts.length - 1; i >= 0; i--) {
+      const p = S.parts[i];
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += p.grav * dt;
+      if (p.life <= 0) S.parts.splice(i, 1);
+    }
+    for (let i = S.floats.length - 1; i >= 0; i--) {
+      const f = S.floats[i];
+      f.life -= dt;
+      f.y -= 54 * dt;
+      if (f.life <= 0) S.floats.splice(i, 1);
+    }
+
+    // 계단 탄성 복원
+    const minVis = Math.max(0, S.playerIdx - 10);
+    const maxVis = Math.min(S.stairs.length - 1, S.playerIdx + 22);
+    for (let i = minVis; i <= maxVis; i++) {
+      if (S.stairs[i].pop > 0) S.stairs[i].pop = Math.max(0, S.stairs[i].pop - dt * 6.5);
+    }
+
+    if (S.mode === 'play') {
+      if (S.jumpT < 1) {
+        S.jumpT = Math.min(1, S.jumpT + dt / S.jumpDur);
+      }
+      // 카메라 스무스 추적 (계단과 배경이 반대 방향으로 경쾌하게 이동)
+      const targetCamX = S.playerGx * STEP_DX;
+      const targetCamY = S.playerGy * STEP_DY;
+      const k = 1 - Math.exp(-22 * dt);
+      S.camX += (targetCamX - S.camX) * k;
+      S.camY += (targetCamY - S.camY) * k;
+
+      if (S.started) {
+        S.elapsed += dt;
+        // 높이별 에너지 감소 속도 증가
+        const drain = Math.min(28, 8.2 + S.floors * 0.115);
+        S.energy = Math.max(0, S.energy - drain * dt);
+        if (S.elapsed - S.lastClimbTime > 0.65 && S.combo > 0) {
+          S.combo = 0;
+          S.fever = false;
+        }
+        if (S.energy <= 0) {
+          triggerFall('timeout', S.playerGx);
+        }
+      }
+    } else if (S.mode === 'falling') {
+      S.fallT += dt;
+      S.fallOffX += S.fallVx * dt;
+      S.fallOffY += S.fallVy * dt;
+      S.fallVy += 1750 * dt;
+      if (S.fallT >= 0.68) {
+        finishGameOver();
+      }
+    }
+  }
+
+  /* ==================== 렌더링 도우미 ==================== */
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function lerpColor(a, b, t) {
+    const k = Math.max(0, Math.min(1, t));
+    const ra = parseInt(a.slice(1, 3), 16), ga = parseInt(a.slice(3, 5), 16), ba = parseInt(a.slice(5, 7), 16);
+    const rb = parseInt(b.slice(1, 3), 16), gb = parseInt(b.slice(3, 5), 16), bb = parseInt(b.slice(5, 7), 16);
+    const r = Math.round(ra + (rb - ra) * k);
+    const g = Math.round(ga + (gb - ga) * k);
+    const bl = Math.round(ba + (bb - ba) * k);
+    return 'rgb(' + r + ',' + g + ',' + bl + ')';
+  }
+
+  function drawBackground() {
+    const fl = S.mode === 'title' ? 0 : S.floors;
+    // 5단계 하늘 팔레트
+    const palettes = [
+      { top: '#4fb6f6', bot: '#d4f3ff', stairTop: '#f5b856', stairSide: '#b87022', stairHi: '#ffe49e' }, // 공원
+      { top: '#589ae8', bot: '#d9ebff', stairTop: '#7cc5f0', stairSide: '#3a72a8', stairHi: '#c8ecff' }, // 도심
+      { top: '#493678', bot: '#ff9666', stairTop: '#ff9f59', stairSide: '#b34b24', stairHi: '#ffd6a6' }, // 노을
+      { top: '#0d1538', bot: '#283d78', stairTop: '#7b8cff', stairSide: '#39469e', stairHi: '#c7d0ff' }, // 밤하늘
+      { top: '#060714', bot: '#251548', stairTop: '#c978ff', stairSide: '#642c99', stairHi: '#f0ccff' }  // 우주
+    ];
+    const thresholds = [0, 30, 70, 120, 180];
+    let z = 0;
+    let blend = 0;
+    for (let i = 0; i < thresholds.length - 1; i++) {
+      if (fl >= thresholds[i + 1]) {
+        z = i + 1;
+        blend = 0;
+      } else if (fl > thresholds[i + 1] - 10) {
+        z = i;
+        blend = (fl - (thresholds[i + 1] - 10)) / 10;
+        break;
+      }
+    }
+    const pA = palettes[z];
+    const pB = palettes[Math.min(palettes.length - 1, z + 1)];
+    const topC = lerpColor(pA.top, pB.top, blend);
+    const botC = lerpColor(pA.bot, pB.bot, blend);
+
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, topC);
+    grad.addColorStop(1, botC);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 별 (밤하늘/우주)
+    const starAlpha = fl < 105 ? 0 : Math.min(1, (fl - 105) / 25);
+    if (starAlpha > 0) {
+      ctx.save();
+      for (const st of S.stars) {
+        const tw = 0.45 + 0.55 * Math.sin(S.idleTime * 2.5 + st.ph);
+        ctx.globalAlpha = starAlpha * tw;
+        ctx.fillStyle = '#fff9d6';
+        ctx.beginPath();
+        ctx.arc(st.x, (st.y + S.camY * 0.08) % 980, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 달 / 태양 / 행성
+    if (fl < 35) {
+      ctx.fillStyle = 'rgba(255, 244, 178, 0.9)';
+      ctx.beginPath(); ctx.arc(590, 170, 52, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 244, 178, 0.25)';
+      ctx.beginPath(); ctx.arc(590, 170, 74, 0, Math.PI * 2); ctx.fill();
+    } else if (fl >= 60 && fl < 125) {
+      ctx.fillStyle = 'rgba(255, 198, 112, 0.92)';
+      ctx.beginPath(); ctx.arc(570, 260, 62, 0, Math.PI * 2); ctx.fill();
+    } else if (fl >= 115 && fl < 185) {
+      ctx.fillStyle = '#fff4c2';
+      ctx.beginPath(); ctx.arc(575, 190, 44, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = topC;
+      ctx.beginPath(); ctx.arc(593, 178, 38, 0, Math.PI * 2); ctx.fill();
+    } else if (fl >= 175) {
+      // 토성 느낌 행성
+      ctx.save();
+      ctx.translate(560, 220);
+      ctx.fillStyle = '#c58cff';
+      ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 224, 160, 0.72)'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.ellipse(0, 4, 82, 18, -0.25, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 구름 (우주 전까지)
+    const cloudAlpha = fl > 165 ? Math.max(0, 1 - (fl - 165) / 20) : 0.78;
+    if (cloudAlpha > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = cloudAlpha;
+      ctx.fillStyle = fl >= 70 && fl < 120 ? '#ffd7c2' : (fl >= 120 ? 'rgba(130,150,210,0.28)' : 'rgba(255,255,255,0.88)');
+      for (const c of S.clouds) {
+        const cy = (c.y + S.camY * 0.14) % 920;
+        const cx = ((c.x - S.camX * 0.08) % (W + 260) + (W + 260)) % (W + 260) - 130;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 28 * c.s, 0, Math.PI * 2);
+        ctx.arc(cx + 26 * c.s, cy - 10 * c.s, 34 * c.s, 0, Math.PI * 2);
+        ctx.arc(cx + 58 * c.s, cy, 26 * c.s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 원경 실루엣 (공원 언덕 / 현대 도심 빌딩)
+    const groundShift = S.camY * 0.25;
+    if (groundShift < 620) {
+      ctx.save();
+      ctx.translate(0, groundShift);
+      // 공원 언덕
+      ctx.fillStyle = '#79c97b';
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.quadraticCurveTo(180, 910, 380, 975);
+      ctx.quadraticCurveTo(560, 1025, W, 935);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#5bb364';
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.quadraticCurveTo(240, 980, 480, 1015);
+      ctx.quadraticCurveTo(620, 1038, W, 990);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    } else if (fl >= 25 && fl < 95) {
+      // 도심 스카이라인
+      const cityAlpha = Math.min(1, (fl - 25) / 12) * Math.max(0, 1 - Math.max(0, fl - 75) / 20);
+      ctx.save();
+      ctx.globalAlpha = cityAlpha * 0.35;
+      ctx.fillStyle = '#2a4570';
+      const bld = [
+        [20, 220, 70], [100, 310, 82], [194, 180, 64], [270, 260, 76],
+        [360, 340, 90], [464, 210, 72], [550, 290, 84], [646, 240, 68]
+      ];
+      for (const [bx, bh, bw] of bld) {
+        const sx = ((bx - S.camX * 0.08) % (W + 100) + (W + 100)) % (W + 100) - 50;
+        ctx.fillRect(sx, H - 180 - bh, bw, bh + 180);
+      }
+      ctx.restore();
+    }
+
+    // 피버 배경 광채
+    if (S.fever && S.mode === 'play') {
+      ctx.save();
+      const pulse = 0.14 + 0.08 * Math.sin(S.idleTime * 12);
+      const fg = ctx.createRadialGradient(WAWA_X, WAWA_Y - 40, 30, WAWA_X, WAWA_Y - 40, 420);
+      fg.addColorStop(0, 'rgba(255, 228, 92, ' + pulse + ')');
+      fg.addColorStop(1, 'rgba(255, 160, 60, 0)');
+      ctx.fillStyle = fg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    return {
+      stairTop: lerpColor(pA.stairTop, pB.stairTop, blend),
+      stairSide: lerpColor(pA.stairSide, pB.stairSide, blend),
+      stairHi: lerpColor(pA.stairHi, pB.stairHi, blend)
+    };
+  }
+
+  function drawBone(x, y, bob) {
+    ctx.save();
+    ctx.translate(x, y + bob);
+    // 빛나는 후광
+    ctx.fillStyle = 'rgba(255, 238, 130, 0.35)';
+    ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.rotate(-0.25);
+    ctx.fillStyle = '#fff9e6';
+    ctx.strokeStyle = '#7a4510';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-14, -5, 28, 10, 4);
+    ctx.fill(); ctx.stroke();
+    [[-14, -5], [-14, 5], [14, -5], [14, 5]].forEach(([kx, ky]) => {
+      ctx.beginPath(); ctx.arc(kx, ky, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawStairs(theme) {
+    const minIdx = Math.max(0, S.playerIdx - 10);
+    const maxIdx = Math.min(S.stairs.length - 1, S.playerIdx + 18);
+
+    for (let i = maxIdx; i >= minIdx; i--) {
+      const st = S.stairs[i];
+      const sx = WAWA_X + (st.gx * STEP_DX - S.camX);
+      const sy = WAWA_Y - (st.gy * STEP_DY - S.camY) + st.pop * 8;
+      if (sy < -80 || sy > H + 120) continue;
+
+      const sw = i === 0 ? 184 : 112;
+      const sh = 30;
+      const isNext = (i === S.playerIdx + 1 && S.mode === 'play');
+      const isCurrent = (i === S.playerIdx);
+
+      // 그림자
+      ctx.fillStyle = 'rgba(18, 14, 28, 0.22)';
+      rr(sx - sw / 2 + 4, sy + 12, sw, sh, 11);
+      ctx.fill();
+
+      // 계단 기둥/측면
+      ctx.fillStyle = isCurrent ? '#d97b1e' : theme.stairSide;
+      ctx.strokeStyle = '#3b2110';
+      ctx.lineWidth = 3.5;
+      rr(sx - sw / 2, sy + 5, sw, sh, 11);
+      ctx.fill(); ctx.stroke();
+
+      // 계단 상판
+      ctx.fillStyle = isNext ? '#ffe17a' : (isCurrent ? '#ffb94d' : theme.stairTop);
+      rr(sx - sw / 2, sy - 4, sw, sh - 4, 10);
+      ctx.fill(); ctx.stroke();
+
+      // 상판 광택
+      ctx.fillStyle = theme.stairHi;
+      rr(sx - sw / 2 + 10, sy - 1, sw - 20, 7, 4);
+      ctx.fill();
+
+      // 10층 단위 이정표 숫자
+      if (i > 0 && i % 10 === 0) {
+        ctx.fillStyle = '#5a2d0c';
+        ctx.font = '900 16px ' + FONT;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(i + 'F', sx, sy + 12);
+      }
+
+      // 간식 뼈다귀
+      if (st.bone && !st.collected) {
+        const bob = Math.sin(S.idleTime * 5 + i) * 5;
+        drawBone(sx, sy - 32, bob);
+      }
+    }
+  }
+
+  function drawWawa() {
+    let px = WAWA_X;
+    let py = WAWA_Y;
+    let sprite = WAWA_SPR.idle[Math.floor(S.idleTime * 7) % 6];
+    let scaleX = S.facing;
+    let scaleY = 1;
+    let rot = 0;
+
+    if (S.mode === 'title') {
+      // 타이틀 화면에서 신나게 제자리 점프 데모!
+      const cyc = (S.idleTime * 1.4) % 1;
+      const fIdx = Math.min(5, Math.floor(cyc * 6));
+      sprite = WAWA_SPR.jump[fIdx];
+      const arc = Math.sin(cyc * Math.PI) * 54;
+      py = WAWA_Y - 12 - arc;
+      scaleX = (Math.floor(S.idleTime * 0.7) % 2 === 0) ? 1 : -1;
+    } else if (S.mode === 'play') {
+      if (S.jumpT < 1) {
+        const fIdx = Math.min(5, Math.floor(S.jumpT * 6));
+        sprite = WAWA_SPR.jump[fIdx];
+        const arc = Math.sin(S.jumpT * Math.PI) * 68;
+        py = WAWA_Y - arc;
+        if (S.turnFlash > 0.5) {
+          scaleX = S.facing * (1 - (S.turnFlash - 0.5) * 0.45);
+        }
+      } else {
+        const idleIdx = Math.floor(S.idleTime * 7) % 6;
+        sprite = WAWA_SPR.idle[idleIdx];
+      }
+    } else if (S.mode === 'falling' || S.mode === 'gameover') {
+      const fIdx = Math.floor(S.fallT * 14) % 3;
+      sprite = WAWA_SPR.fall[fIdx];
+      px = WAWA_X + S.fallOffX;
+      py = WAWA_Y + S.fallOffY;
+      rot = S.fallT * (S.fallVx >= 0 ? 5.5 : -5.5);
+    }
+
+    // 발밑 그림자 (점프 높이에 따라 작아짐)
+    if (S.mode !== 'falling' && S.mode !== 'gameover') {
+      const hOff = Math.max(0, WAWA_Y - py);
+      const shScale = Math.max(0.45, 1 - hOff / 140);
+      ctx.fillStyle = 'rgba(20, 14, 18, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(WAWA_X, WAWA_Y + 2, 34 * shScale, 10 * shScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 피버 황금 오라
+    if (S.fever && S.mode === 'play') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 224, 72, 0.34)';
+      ctx.beginPath();
+      ctx.arc(px, py - 46, 62 + Math.sin(S.idleTime * 18) * 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(px, py - 44);
+    ctx.rotate(rot);
+    ctx.scale(scaleX, scaleY);
+    ctx.drawImage(sprite, -80, -80, 160, 160);
+    ctx.restore();
+  }
+
+  /* ==================== HUD & 하단 조작 버튼 ==================== */
+  function drawHUD() {
+    if (S.mode !== 'play' && S.mode !== 'falling') return;
+    const t = T();
+
+    // 상단 반투명 바
+    ctx.save();
+    ctx.fillStyle = 'rgba(20, 16, 28, 0.36)';
+    rr(16, 14, W - 32, 118, 22);
+    ctx.fill();
+
+    // 왼쪽: 최고기록 & 생존시간
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffe6a6';
+    ctx.font = '800 20px ' + FONT;
+    ctx.fillText(t.bestLabel + ' ' + t.floorUnit(Math.max(REC.bestFloors, S.floors)), 34, 42);
+    ctx.fillStyle = '#d6e9ff';
+    ctx.font = '800 19px ' + FONT;
+    ctx.fillText('⏱ ' + formatTime(S.elapsed), 34, 70);
+
+    // 중앙: 현재 층수 (크고 선명하게)
+    ctx.textAlign = 'center';
+    ctx.font = '900 50px ' + FONT;
+    ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(34, 18, 8, 0.85)';
+    const flStr = t.floorUnit(S.floors);
+    ctx.strokeText(flStr, W / 2, 54);
+    ctx.fillStyle = S.fever ? '#ffe45c' : '#ffffff';
+    ctx.fillText(flStr, W / 2, 54);
+
+    // 에너지 바
+    const barX = 34, barY = 96, barW = W - 68, barH = 22;
+    ctx.fillStyle = 'rgba(15, 10, 20, 0.55)';
+    rr(barX, barY, barW, barH, 11); ctx.fill();
+
+    const pct = Math.max(0, Math.min(1, S.energy / 100));
+    const low = S.energy < 26;
+    const barGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+    if (S.fever) {
+      barGrad.addColorStop(0, '#ff8e3c');
+      barGrad.addColorStop(0.5, '#ffe652');
+      barGrad.addColorStop(1, '#7cf27c');
+    } else if (low) {
+      barGrad.addColorStop(0, '#ff3b3b');
+      barGrad.addColorStop(1, '#ff8a5c');
+    } else {
+      barGrad.addColorStop(0, '#55d976');
+      barGrad.addColorStop(1, '#ffe052');
+    }
+    if (pct > 0) {
+      ctx.fillStyle = barGrad;
+      rr(barX + 2, barY + 2, Math.max(12, (barW - 4) * pct), barH - 4, 9);
+      ctx.fill();
+    }
+    ctx.strokeStyle = low && Math.floor(S.idleTime * 10) % 2 === 0 ? '#ff6464' : 'rgba(255,244,214,0.65)';
+    ctx.lineWidth = 2.5;
+    rr(barX, barY, barW, barH, 11); ctx.stroke();
+
+    // 우측 상단 일시정지 버튼
+    const b = MENU_BTN;
+    ctx.fillStyle = 'rgba(255, 238, 204, 0.2)'; rr(b.x, b.y, b.w, b.h, 12); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd68a'; rr(b.x, b.y, b.w, b.h, 12); ctx.stroke();
+    ctx.fillStyle = '#fff5dc';
+    ctx.fillRect(b.x + 14, b.y + 12, 6, 22);
+    ctx.fillRect(b.x + 26, b.y + 12, 6, 22);
+
+    // 콤보 표시
+    if (S.combo >= 3) {
+      ctx.textAlign = 'center';
+      ctx.font = '900 32px ' + FONT;
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(38, 16, 6, 0.85)';
+      const ctxt = S.fever ? ('🔥 ' + t.combo(S.combo)) : t.combo(S.combo);
+      ctx.strokeText(ctxt, W / 2, 166);
+      ctx.fillStyle = S.fever ? '#ffe452' : '#ffbf5e';
+      ctx.fillText(ctxt, W / 2, 166);
+    }
+
+    // 구역 변경 배너
+    if (S.zoneBanner.t > 0) {
+      const a = Math.min(1, S.zoneBanner.t * 1.4);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = 'rgba(24, 16, 36, 0.65)';
+      rr(W / 2 - 140, 198, 280, 44, 22); ctx.fill();
+      ctx.fillStyle = '#fff4cf';
+      ctx.font = '800 22px ' + FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('✨ ' + S.zoneBanner.text, W / 2, 220);
+      ctx.globalAlpha = 1;
+    }
+
+    // 시작 전 안내
+    if (!S.started && S.mode === 'play') {
+      const blink = 0.72 + 0.28 * Math.sin(S.idleTime * 6);
+      ctx.globalAlpha = blink;
+      ctx.fillStyle = 'rgba(24, 16, 12, 0.68)';
+      rr(90, 948, W - 180, 56, 20); ctx.fill();
+      ctx.fillStyle = '#fff6dc';
+      ctx.font = '800 23px ' + FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(t.firstHint, W / 2, 976);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+
+    // 하단 2대 조작 버튼 (방향전환 / 오르기)
+    drawControlButton(BTN_L, t.turnBtn, '⇄', '#4e8df5', '#2a5bbd', S.btnPressL);
+    drawControlButton(BTN_R, t.climbBtn, '▲', '#f39233', '#b85a12', S.btnPressR);
+  }
+
+  function drawControlButton(r, label, icon, topCol, botCol, press) {
+    ctx.save();
+    const dy = press * 7;
+    // 그림자
+    ctx.fillStyle = 'rgba(18, 12, 16, 0.35)';
+    rr(r.x, r.y + 10, r.w, r.h, 28); ctx.fill();
+    // 본체 하단
+    ctx.fillStyle = botCol;
+    ctx.strokeStyle = '#3b2110';
+    ctx.lineWidth = 4.5;
+    rr(r.x, r.y + dy, r.w, r.h, 28); ctx.fill(); ctx.stroke();
+    // 본체 상단
+    ctx.fillStyle = topCol;
+    rr(r.x + 4, r.y + 4 + dy, r.w - 8, r.h - 18, 24); ctx.fill();
+    // 광택
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    rr(r.x + 18, r.y + 12 + dy, r.w - 36, 28, 14); ctx.fill();
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 54px ' + FONT;
+    ctx.fillText(icon, r.x + r.w / 2, r.y + 72 + dy);
+    ctx.font = '900 34px ' + FONT;
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(30, 14, 8, 0.45)';
+    ctx.strokeText(label, r.x + r.w / 2, r.y + 144 + dy);
+    ctx.fillText(label, r.x + r.w / 2, r.y + 144 + dy);
+    ctx.restore();
+  }
+
+  /* ==================== 아이코 헌정 문구 ==================== */
+  function drawAikoTribute(cx, cy, size) {
+    const tributeText = {
+      ko: '이 게임을 사랑하는 아이코에게 바칩니다.',
+      en: 'Dedicated to Aiko, who loves this game.',
+      ja: 'このゲームを愛するアイコに捧げます。'
+    };
+    const label = tributeText[LANG] || tributeText.ko;
+    ctx.save();
+    ctx.font = 'bold ' + size + 'px ' + FONT;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(label).width;
+    const hs = size * 1.05, gap = size * 0.42;
+    const x0 = cx - (hs + gap + tw) / 2;
+    const hw = hs, hh = hs * 0.92, hx = x0, hy = cy - hh / 2;
+    ctx.beginPath();
+    ctx.moveTo(hx + hw / 2, hy + hh);
+    ctx.bezierCurveTo(hx + hw * 0.1, hy + hh * 0.72, hx, hy + hh * 0.5, hx, hy + hh * 0.3);
+    ctx.bezierCurveTo(hx, hy + hh * 0.08, hx + hw * 0.2, hy - hh * 0.02, hx + hw * 0.36, hy + hh * 0.04);
+    ctx.bezierCurveTo(hx + hw * 0.43, hy + hh * 0.07, hx + hw * 0.47, hy + hh * 0.13, hx + hw / 2, hy + hh * 0.2);
+    ctx.bezierCurveTo(hx + hw * 0.53, hy + hh * 0.13, hx + hw * 0.57, hy + hh * 0.07, hx + hw * 0.64, hy + hh * 0.04);
+    ctx.bezierCurveTo(hx + hw * 0.8, hy - hh * 0.02, hx + hw, hy + hh * 0.08, hx + hw, hy + hh * 0.3);
+    ctx.bezierCurveTo(hx + hw, hy + hh * 0.5, hx + hw * 0.9, hy + hh * 0.72, hx + hw / 2, hy + hh);
+    ctx.closePath();
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = '#ff5c7a'; ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.lineWidth = Math.max(3, size * 0.16); ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(30,14,8,.78)';
+    ctx.strokeText(label, x0 + hs + gap, cy + 1);
+    ctx.fillStyle = '#ffe3d2';
+    ctx.fillText(label, x0 + hs + gap, cy + 1);
+    ctx.restore();
+  }
+
+  function drawNiceBtn(r, label, fill, border, textCol, fontSize = 30) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(20, 12, 8, 0.28)';
+    rr(r.x, r.y + 6, r.w, r.h, 20); ctx.fill();
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 4.5;
+    rr(r.x, r.y, r.w, r.h, 20); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = textCol;
+    ctx.font = '900 ' + fontSize + 'px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, r.x + r.w / 2, r.y + r.h / 2 + 2);
+    ctx.restore();
+  }
+
+  /* ==================== 타이틀 / 게임오버 / 일시정지 ==================== */
+  function drawTitle() {
+    const t = T();
+    ctx.save();
+
+    // 상단 타이틀 카드
+    ctx.fillStyle = 'rgba(255, 249, 234, 0.94)';
+    ctx.strokeStyle = '#7a4510';
+    ctx.lineWidth = 6;
+    rr(54, 96, W - 108, 396, 30); ctx.fill(); ctx.stroke();
+
+    // 타이틀 제목
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 54px ' + FONT;
+    ctx.lineWidth = 8; ctx.strokeStyle = '#6e340a';
+    ctx.strokeText(t.title, W / 2, 168);
+    ctx.fillStyle = '#ffb838';
+    ctx.fillText(t.title, W / 2, 168);
+
+    // 부제
+    ctx.fillStyle = '#6e4520';
+    ctx.font = '800 24px ' + FONT;
+    ctx.fillText(t.subtitle, W / 2, 226);
+
+    // 조작법 안내 박스
+    ctx.fillStyle = '#f6e7c8';
+    ctx.strokeStyle = '#cfa972';
+    ctx.lineWidth = 3;
+    rr(84, 266, W - 168, 134, 18); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#4a2d14';
+    ctx.font = '800 21px ' + FONT;
+    ctx.fillText(t.howLine1, W / 2, 304);
+    ctx.fillText(t.howLine2, W / 2, 338);
+    ctx.fillStyle = '#875c32';
+    ctx.font = '700 17px ' + FONT;
+    ctx.fillText(t.howKeys, W / 2, 374);
+
+    // 최고기록 배지
+    const bestBadge = '👑 ' + t.bestLabel + ': ' + t.floorUnit(REC.bestFloors) + '  ·  ⏱ ' + formatTime(REC.bestTimeSec);
+    ctx.fillStyle = '#b84f14';
+    ctx.font = '900 23px ' + FONT;
+    ctx.fillText(bestBadge, W / 2, 446);
+
+    // 버튼 3종 (시작, 기록보기, 게임 목록)
+    drawNiceBtn(TITLE_START_BTN, '▶ ' + t.startBtn, '#f29829', '#7a4510', '#fffaf0', 36);
+    drawNiceBtn(TITLE_REC_BTN, '🏆 ' + t.recordsBtn, '#fff5dc', '#7a4510', '#5a3210', 26);
+    drawNiceBtn(TITLE_HUB_BTN, '☰ ' + t.hubBtn, '#f2dfc0', '#7a4510', '#5a3210', 26);
+
+    // 버전 표시
+    ctx.fillStyle = 'rgba(255, 250, 238, 0.9)';
+    ctx.strokeStyle = 'rgba(30, 16, 8, 0.65)';
+    ctx.lineWidth = 4;
+    ctx.font = '800 18px ' + FONT;
+    ctx.strokeText(t.version, W / 2, 1022);
+    ctx.fillText(t.version, W / 2, 1022);
+
+    if (AIKO_MODE) {
+      drawAikoTribute(W / 2, 1188, 25);
+    }
+    ctx.restore();
+  }
+
+  function drawGameOver() {
+    const t = T();
+    ctx.save();
+    ctx.fillStyle = 'rgba(12, 10, 20, 0.58)';
+    ctx.fillRect(0, 0, W, H);
+
+    // 결과 패널
+    ctx.fillStyle = '#fff9ec';
+    ctx.strokeStyle = '#7a4510';
+    ctx.lineWidth = 6;
+    rr(68, 250, W - 136, 492, 30); ctx.fill(); ctx.stroke();
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 42px ' + FONT;
+    ctx.fillStyle = '#c2411b';
+    ctx.fillText(S.failReason === 'timeout' ? t.timeOut : t.gameOver, W / 2, 320);
+
+    if (S.isNewRecord && S.floors > 0) {
+      ctx.fillStyle = '#ffb82e';
+      rr(W / 2 - 140, 360, 280, 44, 22); ctx.fill();
+      ctx.fillStyle = '#5a2606';
+      ctx.font = '900 23px ' + FONT;
+      ctx.fillText('🎉 ' + t.newRecord, W / 2, 382);
+    }
+
+    // 이번 기록 크게
+    ctx.fillStyle = '#7a4f26';
+    ctx.font = '800 22px ' + FONT;
+    ctx.fillText(t.curFloor, W / 2, 448);
+
+    ctx.fillStyle = '#d96214';
+    ctx.font = '900 76px ' + FONT;
+    ctx.fillText(t.floorUnit(S.floors), W / 2, 514);
+
+    // 최고기록 & 생존시간 카드 2칸
+    ctx.fillStyle = '#f6e7c8';
+    ctx.strokeStyle = '#d4b27d';
+    ctx.lineWidth = 3;
+    rr(102, 584, 246, 118, 18); ctx.fill(); ctx.stroke();
+    rr(372, 584, 246, 118, 18); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#855a2c'; ctx.font = '800 21px ' + FONT;
+    ctx.fillText(t.bestFloor, 225, 618);
+    ctx.fillText(t.survTime, 495, 618);
+
+    ctx.fillStyle = '#4a2a10'; ctx.font = '900 34px ' + FONT;
+    ctx.fillText(t.floorUnit(REC.bestFloors), 225, 666);
+    ctx.fillText(formatTime(S.elapsed), 495, 666);
+
+    // 버튼 3종 (다시하기, 기록보기, 게임 목록)
+    drawNiceBtn(GO_RETRY_BTN, '↻ ' + t.retryBtn, '#f29829', '#7a4510', '#fffaf0', 34);
+    drawNiceBtn(GO_REC_BTN, '🏆 ' + t.recordsBtn, '#fff5dc', '#7a4510', '#5a3210', 26);
+    drawNiceBtn(GO_HUB_BTN, '☰ ' + t.hubBtn, '#f2dfc0', '#7a4510', '#5a3210', 26);
+
+    ctx.restore();
+  }
+
+  function drawPauseMenu() {
+    if (!S.paused) return;
+    const t = T();
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 8, 16, 0.65)';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 58px ' + FONT;
+    ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(30, 16, 8, 0.85)';
+    ctx.strokeText(t.paused, W / 2, H / 2 - 228);
+    ctx.fillStyle = '#ffe08a';
+    ctx.fillText(t.paused, W / 2, H / 2 - 228);
+
+    const labels = {
+      resume: t.resume,
+      sound: SND.muted ? t.soundOn : t.soundOff,
+      restart: t.restart,
+      title: t.goTitle,
+      list: t.goList
+    };
+    PAUSE_ITEMS.forEach((id, i) => {
+      const r = pauseBtnRect(i);
+      drawNiceBtn(r, labels[id], i === 0 ? '#f29829' : '#f6e7c8', '#7a4510', i === 0 ? '#fffaf0' : '#5a3210', 31);
+    });
+    ctx.restore();
+  }
+
+  function drawEffects() {
+    for (const p of S.parts) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    for (const f of S.floats) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 ' + f.size + 'px ' + FONT;
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(30, 14, 8, 0.8)';
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+  }
+
+  function render() {
+    ctx.save();
+    if (S.shakeT > 0) {
+      const mag = S.shakeT * 26;
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    const theme = drawBackground();
+    drawStairs(theme);
+    drawWawa();
+    drawEffects();
+    drawHUD();
+
+    if (S.mode === 'title') drawTitle();
+    else if (S.mode === 'gameover') drawGameOver();
+    if (S.paused) drawPauseMenu();
+
+    ctx.restore();
+  }
+
+  /* ==================== 메인 루프 ==================== */
+  resetStairs();
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+    lastTs = ts;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* ==================== 테스트/디버그 훅 ==================== */
+  window.__CLIMB_DEBUG = {
+    get state() { return S; },
+    get records() { return REC; },
+    get lang() { return LANG; },
+    get aikoMode() { return AIKO_MODE; },
+    get apiUrl() { return RANKING_API_URL; },
+    startNewGame,
+    stepCorrect() {
+      const next = S.stairs[S.playerIdx + 1];
+      if (!next) return false;
+      const needDir = next.gx - S.playerGx;
+      attemptStep(needDir !== S.facing);
+      return true;
+    },
+    stepWrong() {
+      const next = S.stairs[S.playerIdx + 1];
+      if (!next) return false;
+      const needDir = next.gx - S.playerGx;
+      attemptStep(needDir === S.facing);
+      return true;
+    },
+    openRecordsModal,
+    closeRecordsModal,
+    setPaused(v) { S.paused = !!v; }
+  };
+})();
+</script>
+</body>
+</html>
