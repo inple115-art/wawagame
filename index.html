@@ -483,7 +483,9 @@ if (window.self !== window.top) {
     .game-stage.open.orient-portrait .stage-back{display:inline-flex}
   }
   /* 아이코 헌정 문구 */
-  .aiko-tribute{margin:18px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;color:#ffd9c2;font-size:15px;font-weight:700;letter-spacing:.02em;text-shadow:0 2px 3px rgba(0,0,0,.55)}
+  .aiko-tribute{margin:18px auto 0;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;max-width:100%;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;color:#ffd9c2;font-size:15px;font-weight:700;letter-spacing:.02em;text-shadow:0 2px 3px rgba(0,0,0,.55)}
+  .aiko-tribute span{min-width:0;max-width:100%}
+  html[lang="ja"] .aiko-tribute{word-break:normal;line-break:strict}
   .aiko-tribute .aiko-heart{width:18px;height:17px;flex:none;fill:#ff5c7a;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
   @media (max-width:600px){.aiko-tribute{font-size:14px;margin-top:14px}}
 </style>
@@ -512,7 +514,7 @@ if (window.self !== window.top) {
 
   <footer>게임 아이콘을 누르면 미리보기가 나와요</footer>
   <!-- 아이코 헌정 문구 (언어 전환에 맞춰 ko/en/ja) -->
-  <p class="aiko-tribute" id="aikoTribute" lang="ko"><svg class="aiko-heart" viewBox="0 0 32 29" aria-hidden="true" focusable="false"><path d="M16 27.2C9.4 22.6 2 17.6 2 10.6 2 5.9 5.6 2.6 9.7 2.6c2.7 0 5 1.4 6.3 3.6 1.3-2.2 3.6-3.6 6.3-3.6 4.1 0 7.7 3.3 7.7 8 0 7-7.4 12-14 16.6z"/></svg><span>이 게임을 사랑하는 아이코에게 바칩니다.</span></p>
+  <p class="aiko-tribute" id="aikoTribute" lang="ko"><svg class="aiko-heart" viewBox="0 0 32 29" aria-hidden="true" focusable="false"><path d="M16 27.2C9.4 22.6 2 17.6 2 10.6 2 5.9 5.6 2.6 9.7 2.6c2.7 0 5 1.4 6.3 3.6 1.3-2.2 3.6-3.6 6.3-3.6 4.1 0 7.7 3.3 7.7 8 0 7-7.4 12-14 16.6z"/></svg><span>사랑하는 아이코의 심심하고 지루한 시간에 도움이 되길 바라며 제작했습니다.</span></p>
 </main>
 
 <div class="overlay" id="overlay" aria-hidden="true">
@@ -771,7 +773,7 @@ if (window.self !== window.top) {
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     const trib = document.querySelector("#aikoTribute span");
-    if (trib) { const tt = { ko: '이 게임을 사랑하는 아이코에게 바칩니다.', en: 'Dedicated to Aiko, who loves this game.', ja: 'このゲームを愛するアイコに捧げます。' }; trib.textContent = tt[hubLang] || tt.ko; trib.parentElement.lang = hubLang; }
+    if (trib) { const tt = { ko: '사랑하는 아이코의 심심하고 지루한 시간에 도움이 되길 바라며 제작했습니다.', en: "Made with love, hoping this helps brighten Aiko's bored and dull moments.", ja: '愛するアイコの退屈で暇な時間の助けになればと思って制作しました。' }; trib.textContent = tt[hubLang] || tt.ko; trib.parentElement.lang = hubLang; }
     if (current && overlay.classList.contains("open")) fillPreview(current);
   }
   function setHubLang(l){

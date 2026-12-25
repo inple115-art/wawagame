@@ -1636,37 +1636,6 @@ function drawControls() {
   ctx.fillText(T().start, W / 2, sy + sh / 2 + 2);
 }
 
-// ---- 아이코 헌정 문구 (타이틀 화면 전용, 언어 전환에 맞춰 ko/en/ja) ----
-function drawAikoTribute(cx, cy, size){
-  const tributeText = { ko: '이 게임을 사랑하는 아이코에게 바칩니다.', en: 'Dedicated to Aiko, who loves this game.', ja: 'このゲームを愛するアイコに捧げます。' };
-  const label = tributeText[LANG] || tributeText.ko;
-  ctx.save();
-  ctx.font = 'bold ' + size + 'px "Noto Sans CJK KR","Gothic A1","Apple SD Gothic Neo",sans-serif';
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  const tw = ctx.measureText(label).width;
-  const hs = size * 1.05, gap = size * 0.45;
-  const x0 = cx - (hs + gap + tw) / 2;
-  const hw = hs, hh = hs * 0.92, hx = x0, hy = cy - hh / 2;
-  ctx.beginPath();
-  ctx.moveTo(hx + hw / 2, hy + hh);
-  ctx.bezierCurveTo(hx + hw * 0.1, hy + hh * 0.72, hx, hy + hh * 0.5, hx, hy + hh * 0.3);
-  ctx.bezierCurveTo(hx, hy + hh * 0.08, hx + hw * 0.2, hy - hh * 0.02, hx + hw * 0.36, hy + hh * 0.04);
-  ctx.bezierCurveTo(hx + hw * 0.43, hy + hh * 0.07, hx + hw * 0.47, hy + hh * 0.13, hx + hw / 2, hy + hh * 0.2);
-  ctx.bezierCurveTo(hx + hw * 0.53, hy + hh * 0.13, hx + hw * 0.57, hy + hh * 0.07, hx + hw * 0.64, hy + hh * 0.04);
-  ctx.bezierCurveTo(hx + hw * 0.8, hy - hh * 0.02, hx + hw, hy + hh * 0.08, hx + hw, hy + hh * 0.3);
-  ctx.bezierCurveTo(hx + hw, hy + hh * 0.5, hx + hw * 0.9, hy + hh * 0.72, hx + hw / 2, hy + hh);
-  ctx.closePath();
-  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
-  ctx.fillStyle = '#ff5c7a'; ctx.fill();
-  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  ctx.lineWidth = Math.max(3, size * 0.16); ctx.lineJoin = 'round';
-  ctx.strokeStyle = 'rgba(30,14,8,.75)';
-  ctx.strokeText(label, x0 + hs + gap, cy + 1);
-  ctx.fillStyle = '#ffe3d2';
-  ctx.fillText(label, x0 + hs + gap, cy + 1);
-  ctx.restore();
-}
-
 
 function fitText(text, maxW, size, min) {
   let s = size;
@@ -1799,7 +1768,6 @@ function drawOverlay() {
     });
     drawTitleButtons(blink);
     drawVersion();
-    drawAikoTribute(W / 2, 1000, 30);
   } else if (S.mode === 'controls') {
     drawControls();
   } else if (S.mode === 'stages') {
