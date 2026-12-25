@@ -29,6 +29,96 @@
 <body>
 <canvas id="game" width="720" height="1280"></canvas>
 <script>
+
+/* ===== Language picker: "Language" + KR / US / JP mini flags (vector, Windows-safe) ===== */
+function wawaFlagRR(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function wawaDrawFlag(c, l, x, y, w, h) {
+  c.save();
+  wawaFlagRR(c, x, y, w, h, Math.max(2, h * 0.14)); c.clip();
+  if (l === 'ja') {
+    c.fillStyle = '#fff'; c.fillRect(x, y, w, h);
+    c.fillStyle = '#bc002d'; c.beginPath(); c.arc(x + w / 2, y + h / 2, h * 0.3, 0, Math.PI * 2); c.fill();
+  } else if (l === 'en') {
+    const sh = h / 13;
+    for (let i = 0; i < 13; i++) { c.fillStyle = (i % 2 === 0) ? '#b22234' : '#ffffff'; c.fillRect(x, y + i * sh, w, sh + 0.3); }
+    const cw = w * 0.4, ch = sh * 7;
+    c.fillStyle = '#3c3b6e'; c.fillRect(x, y, cw, ch);
+    c.fillStyle = '#fff';
+    const sr = Math.max(0.45, h * 0.028);
+    for (let r = 0; r < 5; r++) {
+      const n = (r % 2 === 0) ? 6 : 5;
+      for (let k = 0; k < n; k++) {
+        const sx = x + cw * ((r % 2 === 0) ? (k + 0.5) / 6 : (k + 1) / 6);
+        const sy = y + ch * (r + 0.5) / 5;
+        c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2); c.fill();
+      }
+    }
+  } else {
+    c.fillStyle = '#fff'; c.fillRect(x, y, w, h);
+    const cx = x + w / 2, cy = y + h / 2, R = h * 0.25;
+    c.save(); c.translate(cx, cy); c.rotate(-Math.atan2(2, 3));
+    c.fillStyle = '#cd2e3a'; c.beginPath(); c.arc(0, 0, R, Math.PI, 0, false); c.fill();
+    c.fillStyle = '#0047a0'; c.beginPath(); c.arc(0, 0, R, 0, Math.PI, false); c.fill();
+    c.fillStyle = '#cd2e3a'; c.beginPath(); c.arc(-R / 2, 0, R / 2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#0047a0'; c.beginPath(); c.arc(R / 2, 0, R / 2, 0, Math.PI * 2); c.fill();
+    c.restore();
+    const tri = { tl: [1, 1, 1], tr: [0, 1, 0], bl: [1, 0, 1], br: [0, 0, 0] };
+    const pos = { tl: [-1, -1], tr: [1, -1], bl: [-1, 1], br: [1, 1] };
+    const len = h * 0.34, th = Math.max(0.8, h * 0.05), gap = th * 0.75;
+    c.fillStyle = '#111';
+    for (const key of Object.keys(tri)) {
+      const sx = pos[key][0], sy = pos[key][1];
+      c.save(); c.translate(cx + sx * w * 0.30, cy + sy * h * 0.30); c.rotate(Math.atan2(sy * 2, sx * 3) + Math.PI / 2);
+      tri[key].forEach((solid, i) => {
+        const oy = (i - 1) * (th + gap) - th / 2;
+        if (solid) c.fillRect(-len / 2, oy, len, th);
+        else { const seg = len * 0.42; c.fillRect(-len / 2, oy, seg, th); c.fillRect(len / 2 - seg, oy, seg, th); }
+      });
+      c.restore();
+    }
+  }
+  c.restore();
+  c.save(); wawaFlagRR(c, x + 0.5, y + 0.5, w - 1, h - 1, Math.max(2, h * 0.14));
+  c.strokeStyle = 'rgba(30,16,8,0.75)'; c.lineWidth = 1; c.stroke(); c.restore();
+}
+// Draws "Language" + 3 flag buttons. opt: labelW,bw,bh,gap,labelSize,labelColor,fw,fh,center(x is centre)
+// Returns [{ l, x, y, w, h }] hit rects.
+function wawaDrawLangPicker(c, x, y, cur, opt) {
+  opt = opt || {};
+  const labelW = opt.labelW || 100, bw = opt.bw || 48, bh = opt.bh || 38, gap = opt.gap || 8;
+  const total = labelW + bw * 3 + gap * 2;
+  if (opt.center) x = x - total / 2;
+  c.save();
+  c.font = 'bold ' + (opt.labelSize || 18) + 'px "Gothic A1","Noto Sans CJK KR","Noto Sans JP",sans-serif';
+  c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  if (opt.stroke !== false) { c.lineWidth = 4; c.strokeStyle = 'rgba(20,10,5,0.8)'; c.strokeText('Language', x, y + bh / 2); }
+  c.fillStyle = opt.labelColor || '#ffe8b0'; c.fillText('Language', x, y + bh / 2);
+  const rects = [];
+  ['ko', 'en', 'ja'].forEach((l, i) => {
+    const bx = x + labelW + i * (bw + gap), by = y, on = cur === l;
+    wawaFlagRR(c, bx, by, bw, bh, 9);
+    c.fillStyle = on ? 'rgba(255,196,70,0.30)' : 'rgba(30,15,8,0.78)'; c.fill();
+    if (on) {
+      c.save(); c.shadowColor = '#ffd24a'; c.shadowBlur = 10; c.strokeStyle = '#ffd24a'; c.lineWidth = 3;
+      wawaFlagRR(c, bx, by, bw, bh, 9); c.stroke(); c.restore();
+    } else { c.strokeStyle = '#c8a070'; c.lineWidth = 2; wawaFlagRR(c, bx, by, bw, bh, 9); c.stroke(); }
+    const fw = opt.fw || 28, fh = opt.fh || 19;
+    wawaDrawFlag(c, l, bx + (bw - fw) / 2, by + (bh - fh) / 2, fw, fh);
+    rects.push({ l, x: bx, y: by, w: bw, h: bh });
+  });
+  c.restore();
+  return rects;
+}
+function wawaLangHit(rects, x, y) {
+  for (const r of rects) if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return r.l;
+  return null;
+}
+/* ===== end Language picker ===== */
+
 (() => {
 'use strict';
 
@@ -2811,16 +2901,13 @@ function springScale(t) {
 /* ==================== Screens ==================== */
 function renderTitle() {
   drawWoodBackground();
-  const lws = 72, lgap = 10;
-  const lx0 = W - 26 - (lws * 3 + lgap * 2);
-  LANGS.forEach((l, i) => {
-    const active = LANG === l;
-    drawButton(lx0 + i * (lws + lgap), 26, lws, 46, l.toUpperCase(), {
-      bgTop: active ? '#f59e0b' : '#573620', bgBot: active ? '#b45309' : '#3a2214',
-      border: active ? '#fef08a' : '#8a5a32', shadow: '#1e1008', fontSize: 22, radius: 12,
-      hitId: 'lang_' + l, onClick: () => { SFX.btn(); setLang(l); }
-    });
-  });
+  // Language + KR/US/JP flag buttons (top-right)
+  {
+    const opt = { labelW: 100, bw: 52, bh: 46, gap: 8 };
+    const total = opt.labelW + opt.bw * 3 + opt.gap * 2;
+    const rects = wawaDrawLangPicker(ctx, W - 26 - total, 26, LANG, opt);
+    rects.forEach(r => registerHit('lang_' + r.l, r.x, r.y, r.w, r.h, () => { SFX.btn(); setLang(r.l); }));
+  }
   drawButton(26, 26, 160, 46, saveData.sound ? '🔊 ' + T('soundOn') : '🔇 ' + T('soundOff'), {
     bgTop: '#573620', bgBot: '#3a2214', border: '#a36e3e', shadow: '#1e1008', fontSize: 19, radius: 12, hitId: 'sound_toggle',
     onClick: () => { saveData.sound = !saveData.sound; persistSave(); applyMute(); if (saveData.sound) SFX.btn(); }
@@ -3377,7 +3464,7 @@ function renderModal() {
   hitAreas = [];
   ctx.fillStyle = 'rgba(12, 6, 3, 0.72)';
   ctx.fillRect(0, 0, W, H);
-  const mw = 560, mh = modal === 'pause' ? 628 : 620;
+  const mw = 560, mh = modal === 'pause' ? 724 : 620;
   const mx = (W - mw) / 2, my = (H - mh) / 2;
   roundRectPath(mx, my + 10, mw, mh, 32); ctx.fillStyle = '#1d0f08'; ctx.fill();
   roundRectPath(mx, my, mw, mh, 32); ctx.fillStyle = '#fff8eb'; ctx.fill();
@@ -3393,6 +3480,11 @@ function renderModal() {
     drawButton(bx, my + 345, bw, 78, T('stageSelectBtn'), { bgTop: '#38bdf8', bgBot: '#0284c7', border: '#bae6fd', shadow: '#0c4a6e', fontSize: 28, radius: 20, hitId: 'm_stages', onClick: () => { SFX.btn(); modal = null; openStageSelect(); } });
     drawButton(bx, my + 440, bw, 68, '📖 ' + T('tutPauseBtn'), { bgTop: '#a855f7', bgBot: '#7e22ce', border: '#e9d5ff', shadow: '#4c1d95', fontSize: 26, radius: 18, hitId: 'm_tutorial', onClick: () => { SFX.btn(); openTutorial(true); } });
     drawButton(bx, my + 528, bw, 68, T('toTitle'), { bgTop: '#785136', bgBot: '#523420', border: '#c8925a', shadow: '#26150b', fontSize: 26, radius: 18, hitId: 'm_title', onClick: () => { SFX.btn(); modal = null; screen = 'title'; } });
+    // Language row (mid-game switch, keeps the current board)
+    {
+      const rects = wawaDrawLangPicker(ctx, W / 2, my + 624, LANG, { center: true, labelW: 110, bw: 64, bh: 50, fw: 34, fh: 23, labelSize: 22, labelColor: '#5a3418', stroke: false });
+      rects.forEach(r => registerHit('m_lang_' + r.l, r.x, r.y, r.w, r.h, () => { SFX.btn(); setLang(r.l); }));
+    }
   } else if (modal === 'clear') {
     const isLast = curStageIdx >= STAGES.length - 1;
     ctx.font = '700 44px "Jua","Noto Sans JP",sans-serif'; ctx.fillStyle = '#b45309';

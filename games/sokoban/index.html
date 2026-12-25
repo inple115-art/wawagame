@@ -21,6 +21,96 @@
 <body>
 <div id="wrap"><canvas id="game" width="720" height="1280" aria-label="소코반 - 상자옮기기"></canvas></div>
 <script>
+
+/* ===== Language picker: "Language" + KR / US / JP mini flags (vector, Windows-safe) ===== */
+function wawaFlagRR(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function wawaDrawFlag(c, l, x, y, w, h) {
+  c.save();
+  wawaFlagRR(c, x, y, w, h, Math.max(2, h * 0.14)); c.clip();
+  if (l === 'ja') {
+    c.fillStyle = '#fff'; c.fillRect(x, y, w, h);
+    c.fillStyle = '#bc002d'; c.beginPath(); c.arc(x + w / 2, y + h / 2, h * 0.3, 0, Math.PI * 2); c.fill();
+  } else if (l === 'en') {
+    const sh = h / 13;
+    for (let i = 0; i < 13; i++) { c.fillStyle = (i % 2 === 0) ? '#b22234' : '#ffffff'; c.fillRect(x, y + i * sh, w, sh + 0.3); }
+    const cw = w * 0.4, ch = sh * 7;
+    c.fillStyle = '#3c3b6e'; c.fillRect(x, y, cw, ch);
+    c.fillStyle = '#fff';
+    const sr = Math.max(0.45, h * 0.028);
+    for (let r = 0; r < 5; r++) {
+      const n = (r % 2 === 0) ? 6 : 5;
+      for (let k = 0; k < n; k++) {
+        const sx = x + cw * ((r % 2 === 0) ? (k + 0.5) / 6 : (k + 1) / 6);
+        const sy = y + ch * (r + 0.5) / 5;
+        c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2); c.fill();
+      }
+    }
+  } else {
+    c.fillStyle = '#fff'; c.fillRect(x, y, w, h);
+    const cx = x + w / 2, cy = y + h / 2, R = h * 0.25;
+    c.save(); c.translate(cx, cy); c.rotate(-Math.atan2(2, 3));
+    c.fillStyle = '#cd2e3a'; c.beginPath(); c.arc(0, 0, R, Math.PI, 0, false); c.fill();
+    c.fillStyle = '#0047a0'; c.beginPath(); c.arc(0, 0, R, 0, Math.PI, false); c.fill();
+    c.fillStyle = '#cd2e3a'; c.beginPath(); c.arc(-R / 2, 0, R / 2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#0047a0'; c.beginPath(); c.arc(R / 2, 0, R / 2, 0, Math.PI * 2); c.fill();
+    c.restore();
+    const tri = { tl: [1, 1, 1], tr: [0, 1, 0], bl: [1, 0, 1], br: [0, 0, 0] };
+    const pos = { tl: [-1, -1], tr: [1, -1], bl: [-1, 1], br: [1, 1] };
+    const len = h * 0.34, th = Math.max(0.8, h * 0.05), gap = th * 0.75;
+    c.fillStyle = '#111';
+    for (const key of Object.keys(tri)) {
+      const sx = pos[key][0], sy = pos[key][1];
+      c.save(); c.translate(cx + sx * w * 0.30, cy + sy * h * 0.30); c.rotate(Math.atan2(sy * 2, sx * 3) + Math.PI / 2);
+      tri[key].forEach((solid, i) => {
+        const oy = (i - 1) * (th + gap) - th / 2;
+        if (solid) c.fillRect(-len / 2, oy, len, th);
+        else { const seg = len * 0.42; c.fillRect(-len / 2, oy, seg, th); c.fillRect(len / 2 - seg, oy, seg, th); }
+      });
+      c.restore();
+    }
+  }
+  c.restore();
+  c.save(); wawaFlagRR(c, x + 0.5, y + 0.5, w - 1, h - 1, Math.max(2, h * 0.14));
+  c.strokeStyle = 'rgba(30,16,8,0.75)'; c.lineWidth = 1; c.stroke(); c.restore();
+}
+// Draws "Language" + 3 flag buttons. opt: labelW,bw,bh,gap,labelSize,labelColor,fw,fh,center(x is centre)
+// Returns [{ l, x, y, w, h }] hit rects.
+function wawaDrawLangPicker(c, x, y, cur, opt) {
+  opt = opt || {};
+  const labelW = opt.labelW || 100, bw = opt.bw || 48, bh = opt.bh || 38, gap = opt.gap || 8;
+  const total = labelW + bw * 3 + gap * 2;
+  if (opt.center) x = x - total / 2;
+  c.save();
+  c.font = 'bold ' + (opt.labelSize || 18) + 'px "Gothic A1","Noto Sans CJK KR","Noto Sans JP",sans-serif';
+  c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  if (opt.stroke !== false) { c.lineWidth = 4; c.strokeStyle = 'rgba(20,10,5,0.8)'; c.strokeText('Language', x, y + bh / 2); }
+  c.fillStyle = opt.labelColor || '#ffe8b0'; c.fillText('Language', x, y + bh / 2);
+  const rects = [];
+  ['ko', 'en', 'ja'].forEach((l, i) => {
+    const bx = x + labelW + i * (bw + gap), by = y, on = cur === l;
+    wawaFlagRR(c, bx, by, bw, bh, 9);
+    c.fillStyle = on ? 'rgba(255,196,70,0.30)' : 'rgba(30,15,8,0.78)'; c.fill();
+    if (on) {
+      c.save(); c.shadowColor = '#ffd24a'; c.shadowBlur = 10; c.strokeStyle = '#ffd24a'; c.lineWidth = 3;
+      wawaFlagRR(c, bx, by, bw, bh, 9); c.stroke(); c.restore();
+    } else { c.strokeStyle = '#c8a070'; c.lineWidth = 2; wawaFlagRR(c, bx, by, bw, bh, 9); c.stroke(); }
+    const fw = opt.fw || 28, fh = opt.fh || 19;
+    wawaDrawFlag(c, l, bx + (bw - fw) / 2, by + (bh - fh) / 2, fw, fh);
+    rects.push({ l, x: bx, y: by, w: bw, h: bh });
+  });
+  c.restore();
+  return rects;
+}
+function wawaLangHit(rects, x, y) {
+  for (const r of rects) if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return r.l;
+  return null;
+}
+/* ===== end Language picker ===== */
+
 (() => {
 'use strict';
 const cv = document.getElementById('game');
@@ -274,6 +364,7 @@ function applyLang(l, persist){
   document.title = T('title') + ' · WAWAGAMES';
   cv.setAttribute('aria-label', T('title'));
   if (persist) { try { localStorage.setItem(LANG_KEY, l); } catch(e) {} }
+  if (persist) { try { const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); } catch(e) {} }
 }
 try {
   const qp = new URLSearchParams(location.search).get('lang');
@@ -1755,6 +1846,10 @@ function drawPauseMenu(){
     text(label, W / 2, r.y + r.h / 2 + 1, 32, isPrimary ? '#fff8e6' : '#5a3a1e', 'center', 'bold', isPrimary ? 'rgba(60,25,5,0.5)' : null);
     S.buttons.push({ id: 'pause_' + it.id, x: r.x, y: r.y, w: r.w, h: r.h });
   });
+  {
+    const rects = wawaDrawLangPicker(ctx, W / 2, pauseBtnRect(PAUSE_ITEMS.length - 1).y + 74 + 28, lang, { center: true, labelW: 110, bw: 64, bh: 50, fw: 34, fh: 23, labelSize: 22 });
+    rects.forEach(r => S.buttons.push({ id: 'lang_' + r.l, x: r.x, y: r.y, w: r.w, h: r.h }));
+  }
   ctx.restore();
 }
 
@@ -1763,6 +1858,10 @@ function drawTopBarButtons(showBack){
     button('back', 20, 20, 148, 54, '← ' + T('back'), { fill: '#6b4738', size: 24 });
   } else {
     button('hub', 20, 20, 200, 54, T('hubList'), { fill: '#6b4738', size: 23 });
+  }
+  {
+    const rects = wawaDrawLangPicker(ctx, (232 + 528) / 2, 26, lang, { center: true, labelW: 92, bw: 48, bh: 42, gap: 7, labelSize: 17 });
+    rects.forEach(r => S.buttons.push({ id: 'lang_' + r.l, x: r.x, y: r.y, w: r.w, h: r.h }));
   }
   const sLabel = SFX.muted ? T('soundShortOff') : T('soundShortOn');
   button('sound', W - 180, 20, 160, 54, '', {
@@ -2068,6 +2167,7 @@ function hitButton(x, y){
 function press(id){
   if (!id) return;
   BGM.onUserGesture();
+  if (id && id.startsWith('lang_')) { SFX.btn(); applyLang(id.slice(5), true); return; }
   if (S.paused) {
     if (id === 'pause' || id === 'pause_resume') { SFX.btn(); setPaused(false); return; }
     if (id === 'pause_sound') { toggleMute(); return; }

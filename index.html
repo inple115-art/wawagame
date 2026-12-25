@@ -430,6 +430,29 @@ if (window.self !== window.top) {
     .lang-switch button{font-size:13px;padding:5px 8px}
   }
 
+  .lang-switch .lang-label{
+    font-family:"Do Hyeon","Gothic A1",sans-serif;
+    color:#fbe7bf;font-size:16px;line-height:1;
+    padding:0 6px 0 4px;letter-spacing:.02em;white-space:nowrap;
+  }
+  .lang-switch button.flag-btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:5px 7px;border-radius:9px;border:2px solid rgba(200,146,90,.55);
+  }
+  .lang-switch button.flag-btn:hover{background:rgba(255,210,74,.15)}
+  .lang-switch button.flag-btn.on{
+    background:rgba(255,196,70,.28);border-color:#ffd24a;
+    box-shadow:0 0 0 2px rgba(255,210,74,.85),0 0 10px rgba(255,210,74,.75);
+  }
+  .lang-switch .wawa-flag{
+    display:block;width:22px;height:15px;border-radius:2.5px;
+    box-shadow:0 0 0 1px rgba(30,16,8,.65);
+  }
+  @media (max-width:600px){
+    .lang-switch .lang-label{font-size:14px;padding:0 4px 0 3px}
+    .lang-switch button.flag-btn{padding:4px 6px}
+  }
+
   /* 전체화면 게임 실행 스테이지 */
   .game-stage{
     position:fixed;inset:0;z-index:200;
@@ -501,10 +524,10 @@ if (window.self !== window.top) {
       <p class="brand-ko">와와 게임즈</p>
     </div>
     <div class="lang-switch" id="langSwitch" role="group" aria-label="언어 변경 · Language · 言語">
-    <span class="globe" aria-hidden="true">🌐</span>
-    <button type="button" data-lang="ko" lang="ko">한국어</button>
-    <button type="button" data-lang="en" lang="en">English</button>
-    <button type="button" data-lang="ja" lang="ja">日本語</button>
+    <span class="lang-label" lang="en">Language</span>
+    <button type="button" class="flag-btn" data-lang="ko" aria-label="한국어" title="한국어"><svg class="wawa-flag" viewBox="0 0 36 24" width="22" height="15" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#fff"/><g transform="translate(18 12) rotate(-33.69)"><path d="M-6 0A6 6 0 0 1 6 0Z" fill="#cd2e3a"/><path d="M-6 0A6 6 0 0 0 6 0Z" fill="#0047a0"/><circle cx="-3" cy="0" r="3" fill="#cd2e3a"/><circle cx="3" cy="0" r="3" fill="#0047a0"/></g><g fill="#111" transform="rotate(-33.69 7.2 4.8)"><rect x="3.1" y="3.2" width="8.2" height="0.9"/><rect x="3.1" y="4.8" width="8.2" height="0.9"/><rect x="3.1" y="6.4" width="8.2" height="0.9"/></g><g fill="#111" transform="rotate(33.69 28.8 4.8)"><rect x="24.7" y="3.2" width="3.4" height="0.9"/><rect x="28.8" y="3.2" width="3.4" height="0.9"/><rect x="24.7" y="4.8" width="8.2" height="0.9"/><rect x="24.7" y="6.4" width="3.4" height="0.9"/><rect x="28.8" y="6.4" width="3.4" height="0.9"/></g><g fill="#111" transform="rotate(33.69 7.2 19.2)"><rect x="3.1" y="17.6" width="8.2" height="0.9"/><rect x="3.1" y="19.2" width="3.4" height="0.9"/><rect x="7.9" y="19.2" width="3.4" height="0.9"/><rect x="3.1" y="20.8" width="8.2" height="0.9"/></g><g fill="#111" transform="rotate(-33.69 28.8 19.2)"><rect x="24.7" y="17.6" width="3.4" height="0.9"/><rect x="28.8" y="17.6" width="3.4" height="0.9"/><rect x="24.7" y="19.2" width="3.4" height="0.9"/><rect x="28.8" y="19.2" width="3.4" height="0.9"/><rect x="24.7" y="20.8" width="3.4" height="0.9"/><rect x="28.8" y="20.8" width="3.4" height="0.9"/></g></svg></button>
+    <button type="button" class="flag-btn" data-lang="en" aria-label="English" title="English"><svg class="wawa-flag" viewBox="0 0 36 24" width="22" height="15" aria-hidden="true" focusable="false"><rect y="0.000" width="36" height="1.896" fill="#b22234"/><rect y="1.846" width="36" height="1.896" fill="#fff"/><rect y="3.692" width="36" height="1.896" fill="#b22234"/><rect y="5.538" width="36" height="1.896" fill="#fff"/><rect y="7.385" width="36" height="1.896" fill="#b22234"/><rect y="9.231" width="36" height="1.896" fill="#fff"/><rect y="11.077" width="36" height="1.896" fill="#b22234"/><rect y="12.923" width="36" height="1.896" fill="#fff"/><rect y="14.769" width="36" height="1.896" fill="#b22234"/><rect y="16.615" width="36" height="1.896" fill="#fff"/><rect y="18.462" width="36" height="1.896" fill="#b22234"/><rect y="20.308" width="36" height="1.896" fill="#fff"/><rect y="22.154" width="36" height="1.896" fill="#b22234"/><rect width="14.4" height="12.923" fill="#3c3b6e"/><circle cx="1.20" cy="1.29" r="0.62" fill="#fff"/><circle cx="3.60" cy="1.29" r="0.62" fill="#fff"/><circle cx="6.00" cy="1.29" r="0.62" fill="#fff"/><circle cx="8.40" cy="1.29" r="0.62" fill="#fff"/><circle cx="10.80" cy="1.29" r="0.62" fill="#fff"/><circle cx="13.20" cy="1.29" r="0.62" fill="#fff"/><circle cx="2.40" cy="3.88" r="0.62" fill="#fff"/><circle cx="4.80" cy="3.88" r="0.62" fill="#fff"/><circle cx="7.20" cy="3.88" r="0.62" fill="#fff"/><circle cx="9.60" cy="3.88" r="0.62" fill="#fff"/><circle cx="12.00" cy="3.88" r="0.62" fill="#fff"/><circle cx="1.20" cy="6.46" r="0.62" fill="#fff"/><circle cx="3.60" cy="6.46" r="0.62" fill="#fff"/><circle cx="6.00" cy="6.46" r="0.62" fill="#fff"/><circle cx="8.40" cy="6.46" r="0.62" fill="#fff"/><circle cx="10.80" cy="6.46" r="0.62" fill="#fff"/><circle cx="13.20" cy="6.46" r="0.62" fill="#fff"/><circle cx="2.40" cy="9.05" r="0.62" fill="#fff"/><circle cx="4.80" cy="9.05" r="0.62" fill="#fff"/><circle cx="7.20" cy="9.05" r="0.62" fill="#fff"/><circle cx="9.60" cy="9.05" r="0.62" fill="#fff"/><circle cx="12.00" cy="9.05" r="0.62" fill="#fff"/><circle cx="1.20" cy="11.63" r="0.62" fill="#fff"/><circle cx="3.60" cy="11.63" r="0.62" fill="#fff"/><circle cx="6.00" cy="11.63" r="0.62" fill="#fff"/><circle cx="8.40" cy="11.63" r="0.62" fill="#fff"/><circle cx="10.80" cy="11.63" r="0.62" fill="#fff"/><circle cx="13.20" cy="11.63" r="0.62" fill="#fff"/></svg></button>
+    <button type="button" class="flag-btn" data-lang="ja" aria-label="日本語" title="日本語"><svg class="wawa-flag" viewBox="0 0 36 24" width="22" height="15" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#fff"/><circle cx="18" cy="12" r="7.2" fill="#bc002d"/></svg></button>
   </div>
   </header>
 
@@ -659,13 +682,13 @@ if (window.self !== window.top) {
     },
     {
       id: "bungeoppang",
-      name: "와와의 붕어빵 타이쿤",
+      name: "와와의 붕어빵가게",
       version: "v1.0",
       genre: "타이쿤",
       desc: "9개 붕어빵 틀에 팥·슈크림을 굽고 황금 붕어빵과 콤보로 목표 금액을 채우는 겨울 포장마차 타이쿤!",
       i18n: {
-        en: { name: "Wawa's Bungeoppang Tycoon", genre: "Tycoon", desc: "Bake red bean & custard fish pastries on 9 molds, hit 0.5s Golden timing and combos to beat the goal!" },
-        ja: { name: "ワワのたい焼きタイクーン", genre: "タイクーン", desc: "9つの型であんこ・カスタードを焼き、0.5秒の黄金タイミングとコンボで目標額を目指す冬の屋台タイクーン！" }
+        en: { name: "Wawa's Bungeoppang Shop", genre: "Tycoon", desc: "Bake red bean & custard fish pastries on 9 molds, hit 0.5s Golden timing and combos to beat the goal!" },
+        ja: { name: "ワワのたい焼き", genre: "タイクーン", desc: "9つの型であんこ・カスタードを焼き、0.5秒の黄金タイミングとコンボで目標額を目指す冬の屋台タイクーン！" }
       },
       icon: "assets/icon_bungeoppang.png",
       intro: "assets/bungeoppang_intro.jpg",
@@ -686,7 +709,7 @@ if (window.self !== window.top) {
       desc: "푸드트럭에서 15가지 재료와 감자튀김·콜라 세트로 빠르게 수제버거를 만드는 스피드 타이쿤!",
       i18n: {
         en: { name: "Wawa's Burger Shop", genre: "Cooking Tycoon", desc: "Stack 15 burger ingredients plus fries & cola sets fast for combos and Fever Time!" },
-        ja: { name: "ワワのハンバーガー屋さん", genre: "料理タイクーン", desc: "15種類の具材とポテト・コーラセットを素早く作ってコンボ＆フィーバーを狙うバーガータイクーン！" }
+        ja: { name: "ワワのバーガー", genre: "料理タイクーン", desc: "15種類の具材とポテト・コーラセットを素早く作ってコンボ＆フィーバーを狙うバーガータイクーン！" }
       },
       icon: "assets/icon_burger.png",
       intro: "assets/burger_intro.jpg",
