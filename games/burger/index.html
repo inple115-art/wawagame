@@ -44,6 +44,7 @@ const I18N = {
     cancelBtn: '취소',
     stageSelect: '스테이지 고르기',
     shopBtn: '트럭 업그레이드',
+    shopShort: '상점',
     howToBtn: '게임 방법',
     stageWord: '스테이지',
     timeWord: '남은 시간',
@@ -93,7 +94,7 @@ const I18N = {
     ing: {
       bot:'아래빵', top:'윗빵', let:'양상추', oni:'양파', pic:'피클',
       tom:'토마토', che:'치즈', beef:'소고기', chic:'치킨', shr:'새우',
-ket:'케첩', mayo:'마요', mus:'머스타드', bbq:'바비큐'
+ket:'케첩', mayo:'마요네즈', bbq:'바비큐'
     },
     tutTitle: '햄버거가게 게임 방법',
     tutSkip: '건너뛰기',
@@ -119,6 +120,7 @@ ket:'케첩', mayo:'마요', mus:'머스타드', bbq:'바비큐'
     cancelBtn: 'Cancel',
     stageSelect: 'Stage Select',
     shopBtn: 'Truck Upgrades',
+    shopShort: 'Shop',
     howToBtn: 'How to Play',
     stageWord: 'Stage',
     timeWord: 'Time Left',
@@ -168,7 +170,7 @@ ket:'케첩', mayo:'마요', mus:'머스타드', bbq:'바비큐'
     ing: {
       bot:'Bot Bun', top:'Top Bun', let:'Lettuce', oni:'Onion', pic:'Pickle',
       tom:'Tomato', che:'Cheese', beef:'Beef', chic:'Chicken', shr:'Shrimp',
-ket:'Ketchup', mayo:'Mayo', mus:'Mustard', bbq:'BBQ'
+ket:'Ketchup', mayo:'Mayo', bbq:'BBQ'
     },
     tutTitle: 'How to Play Burger Shop',
     tutSkip: 'Skip',
@@ -194,6 +196,7 @@ ket:'Ketchup', mayo:'Mayo', mus:'Mustard', bbq:'BBQ'
     cancelBtn: 'キャンセル',
     stageSelect: 'ステージ選択',
     shopBtn: 'トラック強化',
+    shopShort: 'ショップ',
     howToBtn: 'あそびかた',
     stageWord: 'ステージ',
     timeWord: 'のこり時間',
@@ -243,7 +246,7 @@ ket:'Ketchup', mayo:'Mayo', mus:'Mustard', bbq:'BBQ'
     ing: {
       bot:'下バンズ', top:'上バンズ', let:'レタス', oni:'オニオン', pic:'ピクルス',
       tom:'トマト', che:'チーズ', beef:'ビーフ', chic:'チキン', shr:'エビ',
-ket:'ケチャップ', mayo:'マヨ', mus:'マスタード', bbq:'BBQ'
+ket:'ケチャップ', mayo:'マヨネーズ', bbq:'BBQ'
     },
     tutTitle: 'ハンバーガー屋の遊び方',
     tutSkip: 'スキップ',
@@ -286,16 +289,15 @@ const ING = {
   shr:  { price: 170, col: '#f28735', h: 20, key: '0', rank: 22 },
   ket:  { price: 25,  col: '#e03131', h: 10, key: 'w', rank: 60 },
   mayo: { price: 25,  col: '#fff8db', h: 10, key: 'e', rank: 61 },
-  mus:  { price: 25,  col: '#fab005', h: 10, key: 'r', rank: 62 },
-  bbq:  { price: 30,  col: '#5c2810', h: 10, key: 't', rank: 15 }
+  bbq:  { price: 30,  col: '#5c2810', h: 10, key: 'r', rank: 63 }
 };
 ING.che.key = '7';
 
 // Bottom tray: 4 columns x 3 rows (fries & cola live in the tray now)
 const TRAY_ORDER = ['bot','top','fries','cola', 'beef','chic','shr','che', 'let','tom','oni','pic'];
-const KEY_ORDER = ['bot','top','let','oni','pic','tom','che','beef','chic','shr','ket','mayo','mus','bbq'];
+const KEY_ORDER = ['bot','top','let','oni','pic','tom','che','beef','chic','shr','ket','mayo','bbq'];
 const PATTIES = ['beef','chic','shr'];
-const SAUCES  = ['ket','mayo','mus','bbq'];
+const SAUCES  = ['ket','mayo','bbq'];
 const VEGS    = ['let','oni','pic','tom'];
 
 const UNLOCK_MAP = {
@@ -305,7 +307,7 @@ const UNLOCK_MAP = {
   4: ['oni'],
   5: ['mayo'],
   7: ['chic'],
-  9: ['pic','mus'],
+  9: ['pic'],
   11: ['shr'],
   13: ['bbq']
 };
@@ -329,7 +331,7 @@ const STAGES = Array.from({ length: STAGE_COUNT }, (_, idx) => {
     vipRate: Math.min(0.35, 0.08 + idx * 0.015)
   };
 });
-const UP_COSTS = [150, 350, 650, 1100, 1800];
+const UP_COSTS = [500, 1300, 2600, 4500, 7000];
 
 /* ==================== Save ==================== */
 let save = loadSave();
@@ -446,8 +448,8 @@ const S = {
   fever: 0,
   feverT: 0,
   queue: [],
-  spawnT: 3.0,
-  sauceAnim: { ket: 0, mayo: 0, mus: 0, bbq: 0 },
+  spawnT: 1.2,
+  sauceAnim: { ket: 0, mayo: 0, bbq: 0 },
   sauceDrops: [],
   nextId: 1,
   stack: [],
@@ -484,31 +486,65 @@ function buildCanonicalLayers(order) {
   return ['bot', ...mids, 'top'];
 }
 
+/* ==================== Realistic Burger Recipe Pool ==================== */
+// Layer order (canonical ranks): bottom bun -> patty -> cheese -> veggies -> sauces -> top bun
+// Each recipe: one patty kind only (double = same patty twice), 0-2 sauces that suit the patty.
+const RECIPES = [
+  // ---- Beef ----
+  { n: 'classic',        pat: 'beef', items: { let: 1 } },
+  { n: 'beef-tomato',    pat: 'beef', items: { let: 1, tom: 1 } },
+  { n: 'cheese',         pat: 'beef', items: { che: 1 } },
+  { n: 'cheese-lettuce', pat: 'beef', items: { che: 1, let: 1 } },
+  { n: 'cheeseburger',   pat: 'beef', items: { che: 1, pic: 1, ket: 1 } },
+  { n: 'cheeseburger-o', pat: 'beef', items: { che: 1, oni: 1, ket: 1 } },
+  { n: 'cheese-classic', pat: 'beef', items: { che: 1, let: 1, tom: 1, ket: 1 } },
+  { n: 'double-cheese',  pat: 'beef', dbl: 1, minSt: 6, items: { che: 2, pic: 1, ket: 1 } },
+  { n: 'double-cheese2', pat: 'beef', dbl: 1, minSt: 6, items: { che: 2, oni: 1, pic: 1, ket: 1 } },
+  { n: 'deluxe',         pat: 'beef', items: { che: 1, let: 1, tom: 1, oni: 1, pic: 1, mayo: 1, ket: 1 } },
+  { n: 'deluxe-lite',    pat: 'beef', items: { let: 1, tom: 1, oni: 1, mayo: 1 } },
+  { n: 'bbq-beef',       pat: 'beef', items: { che: 1, oni: 1, let: 1, bbq: 1 } },
+  { n: 'bbq-bacon-ish',  pat: 'beef', items: { oni: 1, bbq: 1 } },
+  // ---- Chicken ----
+  { n: 'chicken',        pat: 'chic', items: { let: 1, mayo: 1 } },
+  { n: 'chicken-plain',  pat: 'chic', items: { let: 1 } },
+  { n: 'chicken-cheese', pat: 'chic', items: { che: 1, let: 1, tom: 1, mayo: 1 } },
+  { n: 'chicken-pickle', pat: 'chic', items: { let: 1, pic: 1, mayo: 1 } },
+  { n: 'double-chicken', pat: 'chic', dbl: 1, minSt: 7, items: { che: 1, let: 1, mayo: 1 } },
+  { n: 'bbq-chicken',    pat: 'chic', items: { let: 1, oni: 1, bbq: 1 } },
+  // ---- Shrimp ----
+  { n: 'shrimp',         pat: 'shr', items: { let: 1, oni: 1, mayo: 1 } },
+  { n: 'shrimp-plain',   pat: 'shr', items: { let: 1, mayo: 1 } },
+  { n: 'tomato-shrimp',  pat: 'shr', items: { let: 1, tom: 1, mayo: 1 } },
+  { n: 'double-shrimp',  pat: 'shr', dbl: 1, minSt: 11, items: { che: 1, let: 1, mayo: 1 } }
+];
+function recipeAvailable(rc, st, unl) {
+  if (rc.minSt && st < rc.minSt) return false;
+  if (!unl.has(rc.pat)) return false;
+  for (const k in rc.items) if (!unl.has(k)) return false;
+  return true;
+}
+function recipeSize(rc) {
+  let n = rc.dbl ? 2 : 1;
+  for (const k in rc.items) n += rc.items[k];
+  return n;
+}
+
 function makeOrder(st) {
   const unl = unlockedAt(st);
   const cfg = STAGES[st - 1];
   const order = { bot: 1, top: 1 };
-  const add = (k, n = 1) => { order[k] = (order[k] || 0) + n; };
 
-  const pats = PATTIES.filter(k => unl.has(k));
-  const pat = pats[Math.floor(Math.random() * pats.length)] || 'beef';
-  add(pat, 1);
+  let pool = RECIPES.filter(rc => recipeAvailable(rc, st, unl));
+  if (!pool.length) pool = [{ n: 'plain', pat: 'beef', items: {} }];
+  // Stage progression: early stages favour small recipes, later stages favour richer ones
+  const target = Math.max(2, Math.min(8, (cfg.minFill + cfg.maxFill) / 2 + (st >= 11 ? 0.5 : 0)));
+  const weights = pool.map(rc => Math.exp(-Math.abs(recipeSize(rc) - target) / (st < 5 ? 0.9 : 1.8)));
+  let total = weights.reduce((a, b) => a + b, 0);
+  let pick = Math.random() * total, rc = pool[pool.length - 1];
+  for (let i = 0; i < pool.length; i++) { pick -= weights[i]; if (pick <= 0) { rc = pool[i]; break; } }
 
-  const wantFill = cfg.minFill + Math.floor(Math.random() * (cfg.maxFill - cfg.minFill + 1));
-  let fill = 1;
-  const pool = [];
-  if (unl.has('che')) pool.push('che');
-  VEGS.forEach(k => { if (unl.has(k)) pool.push(k); });
-  SAUCES.forEach(k => { if (unl.has(k)) pool.push(k); });
-  if (st >= 6 && Math.random() < 0.35 && fill < wantFill) {
-    add(pat, 1); // double patty: same kind as the main patty only
-    fill++;
-  }
-  let guard = 0;
-  while (fill < wantFill && pool.length && guard++ < 20) {
-    const k = pool[Math.floor(Math.random() * pool.length)];
-    if ((order[k] || 0) < 2) { add(k, 1); fill++; }
-  }
+  order[rc.pat] = rc.dbl ? 2 : 1;
+  for (const k in rc.items) order[k] = rc.items[k];
 
   const wantFries = friesUnlocked(st) && Math.random() < 0.45;
   const wantCola  = colaUnlocked(st)  && Math.random() < 0.42;
@@ -519,7 +555,7 @@ function makeOrder(st) {
   const isSet = wantFries || wantCola;
   if (isSet) price = Math.round(price * (1.15 * setVipMult()));
   const layers = buildCanonicalLayers(order);
-  return { burger: order, layers, fries: wantFries, cola: wantCola, isSet, price };
+  return { burger: order, layers, fries: wantFries, cola: wantCola, isSet, price, recipe: rc.n };
 }
 
 function stackCounts(arr) {
@@ -593,7 +629,7 @@ function startStage(st, skipTutCheck = false) {
   S.fever = 0;
   S.feverT = 0;
   S.queue = [];
-  S.spawnT = 3.0;
+  S.spawnT = 1.2; // start empty: first customer walks in after ~1.2s
   S.sauceDrops = [];
   for (const sk of SAUCES) S.sauceAnim[sk] = 0;
   S.stack = [];
@@ -605,7 +641,6 @@ function startStage(st, skipTutCheck = false) {
   S.fx = [];
   S.parts = [];
   S.banner = { text: T().stageWord + ' ' + S.stage + ' — ' + T().goalWord, coin: cfg.goal, t: 2.3, col: '#ffe066' };
-  spawnCustomer();
   if (!skipTutCheck && !hasSeenTutorial()) {
     openTutorial('play');
   }
@@ -1009,10 +1044,10 @@ function drawIngPiece(k, cx, cy, w, h) {
     }
 
     } else if (SAUCES.includes(k)) {
-    // Glossy thick wavy sauce ribbon (Ketchup / Mayo / Mustard / BBQ)
-    const fillMap = { ket: '#e03131', mayo: '#fff9e6', mus: '#f59f00', bbq: '#59230e' };
-    const rimMap  = { ket: '#7a1010', mayo: '#b5a37e', mus: '#8c5300', bbq: '#240b03' };
-    const hiMap   = { ket: '#ff8787', mayo: '#ffffff', mus: '#ffe066', bbq: '#a65732' };
+    // Glossy thick wavy sauce ribbon (Ketchup / Mayo / BBQ)
+    const fillMap = { ket: '#e03131', mayo: '#fff9e6', bbq: '#59230e' };
+    const rimMap  = { ket: '#7a1010', mayo: '#b5a37e', bbq: '#240b03' };
+    const hiMap   = { ket: '#ff8787', mayo: '#ffffff', bbq: '#a65732' };
     ctx.strokeStyle = rimMap[k];
     ctx.lineWidth = Math.max(6, h * 0.92);
     ctx.beginPath();
@@ -1171,14 +1206,13 @@ function trayRect(i) {
 }
 // Sauce squeeze bottles standing on a shelf on the right counter (under Wawa)
 function sauceBottleRect(i) {
-  return { x: 460 + i * 63, y: 668, w: 60, h: 112 };
+  return { x: 462 + i * 82, y: 664, w: 76, h: 116 };
 }
 
 /* ==================== Sauce Squeeze Bottles ==================== */
 const SAUCE_STYLE = {
   ket:  { body: '#e03131', dark: '#8f1414', light: '#ff8787', cap: '#f1f3f5', capDark: '#adb5bd' },
   mayo: { body: '#fff4d6', dark: '#c9b27c', light: '#ffffff', cap: '#f8f9fa', capDark: '#adb5bd' },
-  mus:  { body: '#fcc419', dark: '#b07d00', light: '#fff3bf', cap: '#f1f3f5', capDark: '#adb5bd' },
   bbq:  { body: '#5c2a12', dark: '#2b1006', light: '#a0603a', cap: '#f1f3f5', capDark: '#adb5bd' }
 };
 function drawSauceBottle(k, rect, locked, stageUnlock) {
@@ -1195,6 +1229,7 @@ function drawSauceBottle(k, rect, locked, stageUnlock) {
 
   ctx.translate(cx, baseY - p * 9);
   ctx.rotate(-0.62 * p); // tilt toward the burger (left) while squeezing
+  ctx.scale(1.22, 1.12);
   ctx.lineJoin = 'round';
   const ol = '#2a1208';
   // body
@@ -1268,6 +1303,54 @@ function drawSauceDrops() {
 }
 
 /* ==================== Draw Customers & Speech Bubble Burgers ==================== */
+
+// Mini squeeze-bottle icon for speech bubbles: clear colour + dark outline
+function drawMiniSauceBottle(k, cx, cy, s = 1) {
+  const st = SAUCE_STYLE[k];
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  ctx.lineJoin = 'round';
+  const ol = '#1e0c04';
+  // body
+  ctx.fillStyle = st.body; ctx.strokeStyle = ol; ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(-9, 12);
+  ctx.lineTo(-9, -6);
+  ctx.quadraticCurveTo(-9, -12, -4, -13);
+  ctx.lineTo(4, -13);
+  ctx.quadraticCurveTo(9, -12, 9, -6);
+  ctx.lineTo(9, 12);
+  ctx.quadraticCurveTo(9, 14, 7, 14);
+  ctx.lineTo(-7, 14);
+  ctx.quadraticCurveTo(-9, 14, -9, 12);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // highlight
+  ctx.fillStyle = st.light; ctx.globalAlpha = 0.7;
+  rr(-6.5, -8, 2.4, 16, 1.2); ctx.fill();
+  ctx.globalAlpha = 1;
+  // label band
+  ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = ol; ctx.lineWidth = 1.2;
+  rr(-7, -2, 14, 8, 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = st.dark;
+  ctx.fillRect(-4.5, 1, 9, 2);
+  // nozzle cap
+  ctx.fillStyle = '#f8f9fa'; ctx.strokeStyle = ol; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(-4, -13);
+  ctx.lineTo(-1.2, -23);
+  ctx.quadraticCurveTo(0, -25, 1.2, -23);
+  ctx.lineTo(4, -13);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function orderSauces(ord) {
+  const out = [];
+  for (const k of SAUCES) for (let i = 0; i < (ord.burger[k] || 0); i++) out.push(k);
+  return out.slice(0, 2);
+}
 function drawCustomer(c, isFront) {
   const urgent = c.state === 'wait' && (c.left / c.max) < 0.3;
   const bob = c.state === 'wait'
@@ -1347,14 +1430,24 @@ function drawCustomer(c, isFront) {
 
       // Completed Burger inside speech bubble!
       const layers = c.ord.layers;
-      const burgerX = hasSide ? (bx + 80) : (bx + bw / 2);
-      const burgerW = hasSide ? 114 : 132;
+      const sauces = orderSauces(c.ord);
+      const hasSauce = sauces.length > 0;
+      const burgerX = hasSide ? (bx + 92) : (hasSauce ? bx + 122 : bx + bw / 2);
+      const burgerW = hasSide ? 100 : (hasSauce ? 118 : 132);
       // Scale vertical height cleanly if many layers so it always fits inside the bubble
       const estH = layers.reduce((acc, k) => acc + ING[k].h * (burgerW / 170) * 0.78, 0);
       const maxH = 118;
       const sy = estH > maxH ? (maxH / estH) : Math.min(1.22, maxH / Math.max(40, estH));
       const baseBurgerY = by + bh - 18;
       drawBurgerStack(layers, burgerX, baseBurgerY, burgerW, sy);
+
+      // Mini sauce bottles on the LEFT inside bubble (sides stay on the right)
+      if (hasSauce) {
+        sauces.forEach((k, i) => {
+          const sy = sauces.length === 1 ? by + 104 : by + 80 + i * 50;
+          drawMiniSauceBottle(k, bx + 24, sy, 1.15);
+        });
+      }
 
       // Side items (Fries / Cola) + SET badge on right inside bubble
       if (hasSide) {
@@ -1395,15 +1488,23 @@ function drawCustomer(c, isFront) {
       }
 
       const layers = c.ord.layers;
-      const burgerX = hasSide ? (bx + 52) : (bx + bw / 2);
-      const burgerW = hasSide ? 82 : 96;
+      const sauces = orderSauces(c.ord);
+      const hasSauce = sauces.length > 0;
+      const burgerX = hasSide ? (bx + 60) : (hasSauce ? bx + 82 : bx + bw / 2);
+      const burgerW = hasSide ? 70 : (hasSauce ? 80 : 96);
       const estH = layers.reduce((acc, k) => acc + ING[k].h * (burgerW / 170) * 0.78, 0);
       const maxH = 96;
       const sy = estH > maxH ? (maxH / estH) : Math.min(1.25, maxH / Math.max(36, estH));
       drawBurgerStack(layers, burgerX, by + bh - 18, burgerW, sy);
 
+      if (hasSauce) {
+        sauces.forEach((k, i) => {
+          const sy = sauces.length === 1 ? by + 84 : by + 64 + i * 40;
+          drawMiniSauceBottle(k, bx + 17, sy, 0.85);
+        });
+      }
       if (hasSide) {
-        const sx = bx + 114;
+        const sx = bx + 116;
         if (c.ord.fries && c.ord.cola) {
           drawFriesIcon(sx, by + 48, 0.65);
           drawColaIcon(sx, by + 98, 0.65);
@@ -1781,9 +1882,9 @@ function drawPauseMenu() {
 }
 
 const T_BTN_PLAY   = { x: 110, y: 790, w: 500, h: 84 };
-const T_BTN_STAGES = { x: 110, y: 890, w: 500, h: 74 };
-const T_BTN_SHOP   = { x: 110, y: 980, w: 500, h: 74 };
-const T_BTN_HOWTO  = { x: 110, y: 1070, w: 500, h: 70 };
+// title: no separate stage-select button; Continue opens the stage select screen
+const T_BTN_SHOP   = { x: 110, y: 894, w: 500, h: 74 };
+const T_BTN_HOWTO  = { x: 110, y: 988, w: 500, h: 70 };
 
 const T_BTN_CONT  = { x: 110, y: 790, w: 242, h: 84 };
 const T_BTN_RESET = { x: 368, y: 790, w: 242, h: 84 };
@@ -1891,7 +1992,6 @@ function drawTitle() {
     const playLabel = save.unlocked > 1 ? (T().continueBtn + ' (ST.' + save.unlocked + ')') : T().startNew;
   drawB(T_BTN_PLAY, playLabel, '#e03131', '#ffd43b');
   }
-  drawB(T_BTN_STAGES, T().stageSelect, '#9c3618', '#ffb74d');
   drawB(T_BTN_SHOP, '', '#5e321a', '#f59f00');
   {
     const lbl = T().shopBtn, sz = 29;
@@ -1931,6 +2031,14 @@ function drawStages() {
   ctx.fillStyle = '#5c331e'; ctx.fill();
   ctx.strokeStyle = '#ffd8a8'; ctx.lineWidth = 3; ctx.stroke();
   txt(T().back, W / 2, 1180, 28, '#fff');
+}
+
+function shopAffordable() {
+  for (let i = 0; i < 4; i++) {
+    const lv = save.up[i], maxLv = i === 2 ? 2 : UP_COSTS.length;
+    if (lv < maxLv && save.coins >= UP_COSTS[lv]) return true;
+  }
+  return false;
 }
 
 function drawShop() {
@@ -1999,7 +2107,15 @@ function drawResult() {
     txt(label, W / 2, y + 41, 30, '#fff');
   };
   drawB(900, (R.cleared && S.stage < STAGE_COUNT) ? T().nextStage : T().retry, '#e03131');
-  drawB(1002, T().shopBtn, '#6e3b1e');
+  drawB(1002, T().shopShort, '#6e3b1e');
+  if (shopAffordable()) {
+    // badge: at least one upgrade can be bought with the saved coins
+    const bx = 110 + 500 - 22, by = 1002 + 4;
+    ctx.beginPath(); ctx.arc(bx, by, 17, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff3b30'; ctx.fill();
+    ctx.strokeStyle = '#fff3bf'; ctx.lineWidth = 3; ctx.stroke();
+    txt('!', bx, by + 1, 24, '#fff');
+  }
   drawB(1104, T().toTitle, '#452617');
 }
 
@@ -2056,11 +2172,10 @@ function onTap(x, y) {
     }
     if (hit({ x: W - 150, y: 22, w: 130, h: 40 }, x, y)) { sfx.click(); goHub(); return; }
     if (hasProgress()) {
-      if (hit(T_BTN_CONT, x, y)) { sfx.click(); startStage(save.unlocked); return; }
+      if (hit(T_BTN_CONT, x, y)) { sfx.click(); S.screen = 'stages'; return; }
       if (hit(T_BTN_RESET, x, y)) { sfx.click(); S.resetAsk = true; return; }
     } else if (hit(T_BTN_PLAY, x, y)) { sfx.click(); startStage(save.unlocked); return; }
-    if (hit(T_BTN_STAGES, x, y)) { sfx.click(); S.screen = 'stages'; return; }
-    if (hit(T_BTN_SHOP, x, y)) { sfx.click(); S.screen = 'shop'; return; }
+    if (hit(T_BTN_SHOP, x, y)) { sfx.click(); S.shopFrom = 'title'; S.screen = 'shop'; return; }
     if (hit(T_BTN_HOWTO, x, y)) { sfx.click(); openTutorial('title'); return; }
     return;
   }
@@ -2076,7 +2191,7 @@ function onTap(x, y) {
     return;
   }
   if (S.screen === 'shop') {
-    if (hit({ x: 160, y: 1120, w: 400, h: 76 }, x, y)) { sfx.click(); S.screen = 'title'; return; }
+    if (hit({ x: 160, y: 1120, w: 400, h: 76 }, x, y)) { sfx.click(); S.screen = S.shopFrom === 'result' ? 'result' : 'title'; S.shopFrom = null; return; }
     for (let i = 0; i < 4; i++) {
       const y0 = 196 + i * 210, maxLv = i === 2 ? 2 : UP_COSTS.length;
       if (hit({ x: W - 228, y: y0 + 52, w: 162, h: 80 }, x, y)) {
@@ -2095,7 +2210,7 @@ function onTap(x, y) {
       else startStage(S.stage, true);
       return;
     }
-    if (hit({ x: 110, y: 1002, w: 500, h: 82 }, x, y)) { sfx.click(); S.screen = 'shop'; return; }
+    if (hit({ x: 110, y: 1002, w: 500, h: 82 }, x, y)) { sfx.click(); S.shopFrom = 'result'; S.screen = 'shop'; return; }
     if (hit({ x: 110, y: 1104, w: 500, h: 82 }, x, y)) { sfx.click(); S.screen = 'title'; return; }
     return;
   }
