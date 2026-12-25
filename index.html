@@ -1019,6 +1019,7 @@ if (window.self !== window.top) {
     // 사용자 클릭 동작 안에서 바로 전체화면 + 방향 잠금 요청
     requestStageFullscreen(orient);
     gameFrame.src = withLang(g.href);
+    focusGameFrame();
     try {
       history.pushState({ wawaGame: g.id }, "", "#play-" + g.id);
       pushedHistory = true;
@@ -1060,6 +1061,33 @@ if (window.self !== window.top) {
   document.getElementById("lbPrev").addEventListener("click", e => { e.stopPropagation(); lbIndex--; showLb(); });
   document.getElementById("lbNext").addEventListener("click", e => { e.stopPropagation(); lbIndex++; showLb(); });
   lightbox.addEventListener("click", e => { if (e.target === lightbox || e.target === lbImg) closeLightbox(); });
+  // 허브 안 iframe으로 실행한 게임에 키보드 입력이 가도록 포커스를 넘기고, 키를 게임으로 전달
+  function focusGameFrame(){
+    try { gameFrame.focus({ preventScroll: true }); } catch {}
+    try { gameFrame.contentWindow.focus(); } catch {}
+  }
+  gameFrame.addEventListener("load", () => {
+    if (gameStage.classList.contains("open") && gameFrame.src !== "about:blank") focusGameFrame();
+  });
+  function forwardKeyToGame(e){
+    if (!gameStage.classList.contains("open")) return false;
+    if (lightbox.classList.contains("open")) return false;
+    let w;
+    try { w = gameFrame.contentWindow; if (!w || !w.document) return false; } catch { return false; }
+    try { if (w.document.hasFocus()) return false; } catch {}
+    try {
+      const init = { key: e.key, code: e.code, location: e.location, repeat: e.repeat,
+        ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey,
+        bubbles: true, cancelable: true };
+      const ev = new w.KeyboardEvent(e.type, init);
+      const ok = w.dispatchEvent(ev);
+      if (!ok || ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","Backspace"].includes(e.key)) e.preventDefault();
+    } catch {}
+    return true;
+  }
+  document.addEventListener("keydown", e => { forwardKeyToGame(e); }, true);
+  document.addEventListener("keyup", e => { forwardKeyToGame(e); }, true);
+
   document.addEventListener("keydown", e => {
     if (lightbox.classList.contains("open")){
       if (e.key === "Escape") closeLightbox();
