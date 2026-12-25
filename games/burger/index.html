@@ -48,6 +48,7 @@ const I18N = {
     howToBtn: '게임 방법',
     stageWord: '스테이지',
     timeWord: '남은 시간',
+    hurryBadge: '마감 임박!',
     goalWord: '목표',
     comboWord: '콤보',
     feverWord: '피버 타임!',
@@ -160,6 +161,7 @@ ket:'케첩', mayo:'마요네즈', bbq:'바비큐'
     howToBtn: 'How to Play',
     stageWord: 'Stage',
     timeWord: 'Time Left',
+    hurryBadge: 'HURRY!',
     goalWord: 'Goal',
     comboWord: 'Combo',
     feverWord: 'FEVER TIME!',
@@ -272,6 +274,7 @@ ket:'Ketchup', mayo:'Mayo', bbq:'BBQ'
     howToBtn: 'あそびかた',
     stageWord: 'ステージ',
     timeWord: 'のこり時間',
+    hurryBadge: 'まもなく終了!',
     goalWord: '目標',
     comboWord: 'コンボ',
     feverWord: 'フィーバータイム！',
@@ -589,7 +592,9 @@ const sfx = {
   blocked: () => playTone(185, 0.08, 'square', 0.08),
   fever:   () => { [523, 659, 784, 1046, 1318].forEach((f, i) => playTone(f, 0.14, 'triangle', 0.13, i * 0.05)); },
   clear:   () => { [523, 659, 784, 1046, 987, 1046].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.14, i * 0.09)); },
-  fail:    () => { [392, 349, 330, 261].forEach((f, i) => playTone(f, 0.22, 'sawtooth', 0.09, i * 0.13)); }
+  fail:    () => { [392, 349, 330, 261].forEach((f, i) => playTone(f, 0.22, 'sawtooth', 0.09, i * 0.13)); },
+  hurry:   () => { playTone(784, 0.09, 'square', 0.06); playTone(988, 0.09, 'square', 0.065, 0.085); playTone(1319, 0.18, 'triangle', 0.085, 0.17); },
+  tick:    () => { playTone(1568, 0.045, 'square', 0.05); playNoiseHit(0.025, 0.035, 0, 4200, 1.0, 'highpass'); }
 };
 const BGM_MEL = [
   659, 784, 880, 784, 659, 587, 523, 587,
@@ -603,16 +608,30 @@ const BGM_BASS = [
   261, 0, 196, 0, 220, 0, 174, 0,
   196, 0, 196, 0, 261, 0, 196, 0
 ];
+const BGM_STEP_MS = 230;
+const HURRY_TEMPO = 1.32;          // hurry-up: BGM ~1.32x faster
+const HURRY_PITCH = 1.0595;        // +1 semitone lift while hurrying
+SND.bgmStepMs = BGM_STEP_MS;
+function hurryBgmOn() {
+  return !!(S.hurryMode && S.screen === 'play' && !S.paused);
+}
+function bgmStepMs() {
+  return hurryBgmOn() ? Math.round(BGM_STEP_MS / HURRY_TEMPO) : BGM_STEP_MS;
+}
 function startBGM() {
   if (SND.bgmTimer) return;
-  SND.bgmTimer = setInterval(() => {
+  const tick = () => {
+    SND.bgmStepMs = bgmStepMs();
+    SND.bgmTimer = setTimeout(tick, SND.bgmStepMs);
     if (SND.muted || !SND.ac || S.paused) return;
     if (S.screen !== 'play' && S.screen !== 'title') return;
     const i = SND.step++ % BGM_MEL.length;
-    const mult = (S.screen === 'play' && S.feverT > 0) ? 1.1 : 1.0;
-    if (BGM_MEL[i]) playTone(BGM_MEL[i] * mult, 0.17, 'triangle', 0.034);
-    if (BGM_BASS[i]) playTone(BGM_BASS[i], 0.21, 'sine', 0.028);
-  }, 230);
+    const hmul = hurryBgmOn() ? HURRY_PITCH : 1.0;
+    const mult = hmul * ((S.screen === 'play' && S.feverT > 0) ? 1.1 : 1.0);
+    if (BGM_MEL[i]) playTone(BGM_MEL[i] * mult, hurryBgmOn() ? 0.13 : 0.17, 'triangle', 0.034);
+    if (BGM_BASS[i]) playTone(BGM_BASS[i] * hmul, 0.21, 'sine', 0.028);
+  };
+  SND.bgmTimer = setTimeout(tick, BGM_STEP_MS);
 }
 function toggleMute() {
   SND.muted = !SND.muted;
@@ -655,6 +674,9 @@ const S = {
   result: null,
   tut: { open: false, step: 0, returnTo: 'title' },
   itut: { active: false, mode: null, idx: 0, wait: 0 },
+  hurryMode: false,
+  hurryChimed: false,
+  hurryTickSec: -1,
   resetAsk: false
 };
 
@@ -831,6 +853,7 @@ function startStage(st, skipTutCheck = false) {
   const cfg = STAGES[S.stage - 1];
   S.maxTime = stageTime(S.stage);
   S.time = S.maxTime;
+  resetHurry(true);
   S.money = 0;
   S.maxHearts = Math.min(5, 3 + save.up[2]);
   S.hearts = S.maxHearts;
@@ -859,6 +882,7 @@ function startStage(st, skipTutCheck = false) {
 }
 
 function endStage(reason) {
+  resetHurry(false);
   const goal = STAGES[S.stage - 1].goal;
   let stars = 0;
   if (reason !== 'hearts') {
@@ -1016,7 +1040,104 @@ function serveCustomer(c) {
 
 /* ==================== Update ==================== */
 let lastT = performance.now();
+
+/* ==================== Hurry-up (remaining time <= 20%) ==================== */
+function hurryTutorialActive() {
+  if (S.itut && S.itut.active) return true;
+  if (S.s1Tut && S.s1Tut.active) return true;
+  return false;
+}
+function hurryGameplayActive() {
+  return S.screen === 'play' && !S.paused && !S.tut.open && !hurryTutorialActive();
+}
+function resetHurry(full) {
+  S.hurryMode = false;
+  if (full) { S.hurryChimed = false; S.hurryTickSec = -1; }
+}
+function syncHurry() {
+  const live = hurryGameplayActive() && S.time > 0 && S.maxTime > 0 && S.time <= S.maxTime * 0.20;
+  if (live) {
+    if (!S.hurryMode) {
+      S.hurryMode = true;
+      if (!S.hurryChimed) { S.hurryChimed = true; sfx.hurry(); }
+    }
+    const sec = Math.floor(S.time + 1e-6);
+    if (sec >= 1 && sec <= 5) {
+      if (S.hurryTickSec !== sec) { S.hurryTickSec = sec; sfx.tick(); }
+    } else if (sec > 5) {
+      S.hurryTickSec = -1;
+    }
+  } else if (S.hurryMode) {
+    S.hurryMode = false;
+  }
+}
+function hurryLive() { return !!(S.hurryMode && S.screen === 'play' && !S.paused); }
+function drawHurryTimerText(label, cx) {
+  if (!hurryLive()) {
+    txt(label, cx, 30, 27, S.time <= 20 ? '#ff6b6b' : '#fff', 'center', 'middle', '#120905', 4);
+    return;
+  }
+  const final5 = S.time <= 5;
+  const beat = 0.5 + 0.5 * Math.sin(S.t * (final5 ? 13 : 8));
+  const sc = 1 + (final5 ? 0.12 : 0.065) * beat;
+  const shake = final5 ? Math.sin(S.t * 30) * 2.4 : Math.sin(S.t * 15) * 0.7;
+  ctx.save();
+  ctx.translate(cx + shake, 30);
+  ctx.scale(sc, sc);
+  ctx.shadowColor = final5 ? 'rgba(255,50,30,0.9)' : 'rgba(255,140,40,0.8)';
+  ctx.shadowBlur = 6 + 10 * beat;
+  txt(label, 0, 0, 27, final5 ? '#ff4d3d' : '#ffb347', 'center', 'middle', '#2a0602', 4);
+  ctx.restore();
+}
+function drawHurryFx(cx, barX, barW) {
+  if (!hurryLive()) return;
+  const final5 = S.time <= 5;
+  const beat = 0.5 + 0.5 * Math.sin(S.t * (final5 ? 12 : 7.5));
+  ctx.save();
+  // warm edge vignette around the top timer strip only
+  const a = (final5 ? 0.30 : 0.20) + (final5 ? 0.22 : 0.16) * beat;
+  let g = ctx.createLinearGradient(0, 0, 110, 0);
+  g.addColorStop(0, 'rgba(255,60,25,' + a + ')'); g.addColorStop(1, 'rgba(255,60,25,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 110, 96);
+  g = ctx.createLinearGradient(W, 0, W - 110, 0);
+  g.addColorStop(0, 'rgba(255,60,25,' + a + ')'); g.addColorStop(1, 'rgba(255,60,25,0)');
+  ctx.fillStyle = g; ctx.fillRect(W - 110, 0, 110, 96);
+  g = ctx.createLinearGradient(0, 0, 0, 26);
+  g.addColorStop(0, 'rgba(255,70,30,' + (a * 0.8) + ')'); g.addColorStop(1, 'rgba(255,70,30,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 26);
+  ctx.strokeStyle = 'rgba(255,96,40,' + (0.40 + 0.45 * beat) + ')';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, W - 4, 92);
+  // remaining-time bar on the bottom lip of the HUD (drains across the hurry window)
+  const win = Math.max(0.001, S.maxTime * 0.20);
+  const frac = Math.max(0, Math.min(1, S.time / win));
+  rr(barX, 86, barW, 6, 3); ctx.fillStyle = 'rgba(18,9,5,0.9)'; ctx.fill();
+  if (frac > 0) {
+    ctx.shadowColor = 'rgba(255,80,30,' + (0.6 + 0.4 * beat) + ')';
+    ctx.shadowBlur = 6 + 8 * beat;
+    rr(barX, 86, Math.max(5, barW * frac), 6, 3);
+    ctx.fillStyle = final5 ? '#ff3b30' : (beat > 0.5 ? '#ff7a1a' : '#ff5a2a');
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+  // small pulsing badge hanging just under the HUD strip
+  const label = T().hurryBadge || '';
+  ctx.save();
+  ctx.font = 'bold 16px ' + FONT;
+  const tw = ctx.measureText(label).width;
+  const bw = tw + 24, bh = 24, by = 103;
+  const bs = 1 + (final5 ? 0.09 : 0.055) * beat;
+  ctx.translate(cx, by + bh / 2); ctx.scale(bs, bs); ctx.translate(-cx, -(by + bh / 2));
+  rr(cx - bw / 2, by, bw, bh, 12);
+  ctx.fillStyle = final5 ? 'rgba(170,24,12,0.94)' : 'rgba(140,40,8,0.92)'; ctx.fill();
+  ctx.strokeStyle = '#ffd8a8'; ctx.lineWidth = 2; ctx.stroke();
+  txt(label, cx, by + bh / 2 + 1, 16, '#fff6dc', 'center', 'middle', '#3a0a04', 3);
+  ctx.restore();
+}
+
 function update(dt) {
+  syncHurry();
   S.t += dt;
   if (S.screen !== 'play' || S.paused || S.tut.open) return;
 
@@ -2071,7 +2192,7 @@ function drawPlay() {
   ctx.fillStyle = S.money >= goal ? '#51cf66' : '#f59f00'; ctx.fill();
 
   const mm = Math.floor(S.time / 60), ss = Math.floor(S.time % 60);
-  txt(T().timeWord + ' ' + mm + ':' + String(ss).padStart(2, '0'), 384, 30, 27, S.time <= 20 ? '#ff6b6b' : '#fff', 'center', 'middle', '#120905', 4);
+  drawHurryTimerText(T().timeWord + ' ' + mm + ':' + String(ss).padStart(2, '0'), 384);
   rr(286, 56, 196, 14, 7); ctx.fillStyle = '#120905'; ctx.fill();
   const fp = S.feverT > 0 ? (S.feverT / 10) : (S.fever / 100);
   rr(286, 56, Math.max(0, 196 * fp), 14, 7);
@@ -2087,6 +2208,8 @@ function drawPlay() {
   ctx.strokeStyle = '#6e3d1e'; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = '#3d1e0d';
   for (let i = 0; i < 3; i++) ctx.fillRect(MENU_BTN.x + 12, MENU_BTN.y + 15 + i * 9, 28, 4);
+
+  drawHurryFx(384, 286, 196);
 
   if (S.banner.t > 0) {
     ctx.save();
