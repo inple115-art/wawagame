@@ -10,7 +10,7 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #140c08; display: flex; align-items: center; justify-content: center; font-family: 'Jua', 'Do Hyeon', 'Noto Sans KR', 'Noto Sans JP', sans-serif; }
-  canvas { display: block; touch-action: none; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,0.7); }
+  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,0.7); }
 </style>
 </head>
 <body>
@@ -73,6 +73,7 @@ const I18N = {
     goalReached: '목표 달성! 끝까지 벌어봐요!',
     paused: '일시정지',
     resume: '계속하기',
+    restart: '다시하기',
     soundOff: '소리 끄기',
     soundOn: '소리 켜기',
     tutorialMenu: '게임 방법 (튜토리얼)',
@@ -160,6 +161,7 @@ const I18N = {
     goalReached: 'Goal reached! Keep earning!',
     paused: 'Paused',
     resume: 'Resume',
+    restart: 'Restart',
     soundOff: 'Mute Sound',
     soundOn: 'Sound On',
     tutorialMenu: 'How to Play (Tutorial)',
@@ -247,6 +249,7 @@ const I18N = {
     goalReached: '目標達成！時間まで稼ごう！',
     paused: '一時停止',
     resume: 'つづける',
+    restart: 'やり直す',
     soundOff: 'サウンド OFF',
     soundOn: 'サウンド ON',
     tutorialMenu: 'あそびかた (チュートリアル)',
@@ -363,11 +366,12 @@ function markTutorialSeen() {
 }
 
 /* ==================== Assets ==================== */
-const IMG = { title: new Image(), wawa: new Image(), bg: new Image(), cust: new Image() };
+const IMG = { title: new Image(), wawa: new Image(), bg: new Image(), cust: new Image(), fish: new Image() };
 IMG.title.src = 'assets/title_bungeoppang.jpg';
 IMG.wawa.src  = 'assets/wawa_bungeo_sheet.png';
 IMG.bg.src    = 'assets/bg_bungeo_night.jpg';
 IMG.cust.src  = 'assets/customers_winter.png';
+IMG.fish.src  = 'assets/bungeo_pixel_sheet.png';
 const WAWA_FW = 320, WAWA_FH = 320;
 const CUST_FW = 240, CUST_FH = 260;
 
@@ -1036,169 +1040,85 @@ function drawStar(cx, cy, r, col) {
   ctx.closePath(); ctx.fill();
 }
 
-// Rich detailed cartoon pixel-art fish-shaped bungeoppang
+// Crisp pixel-art bungeoppang sprites (52x32), nearest-neighbor scaled.
+const FISH_FW = 52, FISH_FH = 32;
+function fishFrame(type, state) {
+  if (state === 'empty') return 0;
+  if (state === 'batter') return 1;
+  const cus = type === 'cus' ? 1 : 0;
+  if (state === 'raw') return 2 + cus;
+  if (state === 'golden') return 6 + cus;
+  if (state === 'burnt') return 8 + cus;
+  return 4 + cus; // good
+}
+function pxRect(x, y, w, h, col) {
+  ctx.fillStyle = col;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+}
+function drawPixelSpark(cx, cy, s, col) {
+  const u = Math.max(2, Math.round(s / 3));
+  const arm = Math.max(3, Math.round(s));
+  pxRect(cx - u / 2, cy - arm, u, arm * 2, col);
+  pxRect(cx - arm, cy - u / 2, arm * 2, u, col);
+}
 function drawFish(cx, cy, w, h, type, state, sparkle = false) {
   ctx.save();
-  ctx.translate(cx, cy);
-
-  let topCol = '#e6943c', botCol = '#b8621c', rimCol = '#5c2c0c', finCol = '#cf7a27', hiCol = '#ffcf80';
-  if (state === 'empty') {
-    topCol = '#3b3230'; botCol = '#211b19'; rimCol = '#594b47'; finCol = '#2e2624'; hiCol = '#4d413d';
-  } else if (state === 'batter') {
-    topCol = '#fff8de'; botCol = '#e8d39f'; rimCol = '#bfa46b'; finCol = '#f5e4b8'; hiCol = '#ffffff';
-  } else if (state === 'raw') {
-    topCol = '#f5de9e'; botCol = '#d6b267'; rimCol = '#9c7838'; finCol = '#e8cb80'; hiCol = '#fff4cf';
-  } else if (state === 'good') {
-    topCol = type === 'cus' ? '#f0b13e' : '#de842f';
-    botCol = type === 'cus' ? '#bf7c19' : '#a85116';
-    rimCol = '#59290a';
-    finCol = type === 'cus' ? '#d99526' : '#c46c1f';
-    hiCol  = type === 'cus' ? '#ffe896' : '#ffc97a';
-  } else if (state === 'golden') {
-    topCol = '#ffe55c'; botCol = '#e09900'; rimCol = '#8a5200'; finCol = '#ffc107'; hiCol = '#fffbe0';
-  } else if (state === 'burnt') {
-    topCol = '#3d312f'; botCol = '#1c1514'; rimCol = '#0d0909'; finCol = '#2b2220'; hiCol = '#574845';
+  ctx.imageSmoothingEnabled = false;
+  // Keep square pixels: fit the 52x32 sprite inside the requested box.
+  const scale = Math.min(w / FISH_FW, h / FISH_FH);
+  const dw = Math.max(1, Math.round(FISH_FW * scale));
+  const dh = Math.max(1, Math.round(FISH_FH * scale));
+  const dx = Math.round(cx - dw / 2);
+  const dy = Math.round(cy - dh / 2);
+  if (IMG.fish.complete && IMG.fish.naturalWidth) {
+    ctx.drawImage(IMG.fish, fishFrame(type, state) * FISH_FW, 0, FISH_FW, FISH_FH, dx, dy, dw, dh);
   }
 
-  const rx = w * 0.35, ry = h * 0.37;
-  const lw = Math.max(2, w * 0.032);
-
-  // Soft shadow underneath (not for empty mold)
-  if (state !== 'empty') {
-    ctx.fillStyle = 'rgba(0,0,0,0.28)';
-    ctx.beginPath();
-    ctx.ellipse(-w * 0.04, ry * 0.85, rx * 0.95, ry * 0.35, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Tail fin
-  ctx.fillStyle = finCol;
-  ctx.strokeStyle = rimCol;
-  ctx.lineWidth = lw;
-  ctx.beginPath();
-  ctx.moveTo(rx * 0.68, 0);
-  ctx.quadraticCurveTo(rx * 1.15, -ry * 0.55, rx * 1.32, -ry * 0.88);
-  ctx.quadraticCurveTo(rx * 1.18, 0, rx * 1.32, ry * 0.88);
-  ctx.quadraticCurveTo(rx * 1.15, ry * 0.55, rx * 0.68, 0);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  // Dorsal & ventral fins
-  ctx.beginPath();
-  ctx.ellipse(-rx * 0.04, -ry * 0.86, rx * 0.44, ry * 0.25, -0.1, 0, Math.PI * 2);
-  ctx.fill(); ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse(rx * 0.05, ry * 0.86, rx * 0.32, ry * 0.22, 0.1, 0, Math.PI * 2);
-  ctx.fill(); ctx.stroke();
-
-  // Main fish body gradient
-  const bg = ctx.createLinearGradient(0, -ry, 0, ry);
-  bg.addColorStop(0, topCol);
-  bg.addColorStop(1, botCol);
-  ctx.fillStyle = bg;
-  ctx.beginPath();
-  ctx.ellipse(-w * 0.06, 0, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fill(); ctx.stroke();
-
-  // Crisp waffle highlight on top curve
-  ctx.strokeStyle = hiCol;
-  ctx.globalAlpha = state === 'empty' ? 0.28 : 0.65;
-  ctx.lineWidth = Math.max(1.5, w * 0.025);
-  ctx.beginPath();
-  ctx.arc(-w * 0.06, 0, rx * 0.82, Math.PI * 1.12, Math.PI * 1.82);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-
-  // Waffle scale pattern (crisp arcs)
-  if (w >= 54) {
-    ctx.strokeStyle = state === 'empty' ? 'rgba(255,220,180,0.14)' : 'rgba(92,44,12,0.28)';
-    ctx.lineWidth = Math.max(1.3, w * 0.018);
-    for (let c = 0; c < 3; c++) {
-      for (let r = -1; r <= 1; r++) {
-        const sx = -w * 0.06 + (c - 0.35) * rx * 0.34;
-        const sy = r * ry * 0.34;
-        ctx.beginPath();
-        ctx.arc(sx, sy, rx * 0.16, -0.9, 0.9);
-        ctx.stroke();
-      }
-    }
-  }
-
-  // Empty mold subtle '+' icon
-  if (state === 'empty') {
-    ctx.strokeStyle = 'rgba(255,204,138,0.45)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.06 - 9, 0); ctx.lineTo(-w * 0.06 + 9, 0);
-    ctx.moveTo(-w * 0.06, -9); ctx.lineTo(-w * 0.06, 9);
-    ctx.stroke();
-    ctx.restore();
-    return;
-  }
-
-  // Filling peek window in belly (clear visual cue for Red Bean vs Custard)
-  const fillCol = type === 'cus' ? '#ffe047' : '#8b1e24';
-  const fillHi  = type === 'cus' ? '#fff7b2' : '#c93840';
-  if (state !== 'batter') {
-    ctx.fillStyle = fillCol;
-    ctx.beginPath();
-    ctx.ellipse(w * 0.02, ry * 0.08, rx * 0.25, ry * 0.27, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = fillHi;
-    ctx.beginPath();
-    ctx.ellipse(w * 0.0, ry * 0.02, rx * 0.10, ry * 0.10, 0, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    // Batter bubbles
-    ctx.fillStyle = 'rgba(255,255,255,0.8)';
-    ctx.beginPath(); ctx.arc(-w * 0.02, -ry * 0.15, Math.max(2, w * 0.03), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(w * 0.08, ry * 0.18, Math.max(1.5, w * 0.022), 0, Math.PI * 2); ctx.fill();
-  }
-
-  // Cute fish eye & smile
-  ctx.fillStyle = state === 'burnt' ? '#888' : '#24140b';
-  ctx.beginPath();
-  ctx.arc(-w * 0.23, -ry * 0.16, Math.max(2.2, w * 0.042), 0, Math.PI * 2);
-  ctx.fill();
-  if (state !== 'burnt') {
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.arc(-w * 0.24, -ry * 0.2, Math.max(1, w * 0.016), 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Steam wisps for raw/good/golden, dark smoke for burnt
+  const px = Math.max(2, Math.round(dw / 26));
   if (w >= 70 && (state === 'good' || state === 'golden' || state === 'raw')) {
-    ctx.strokeStyle = state === 'golden' ? 'rgba(255,245,170,0.8)' : 'rgba(255,255,255,0.45)';
-    ctx.lineWidth = 2.5;
+    const steam = state === 'golden' ? 'rgba(255,244,170,0.95)' : 'rgba(255,255,255,0.78)';
+    const step = Math.floor(S.t * 7);
     for (let s = -1; s <= 1; s += 2) {
-      const sy = -ry * 0.9 - ((S.t * 28 + (s > 0 ? 12 : 0)) % 18);
-      ctx.beginPath();
-      ctx.moveTo(s * 14, sy + 10);
-      ctx.quadraticCurveTo(s * 14 + 5, sy + 5, s * 14 - 2, sy);
-      ctx.stroke();
+      const bx = dx + dw * (s < 0 ? 0.28 : 0.52);
+      const rise = (step + (s > 0 ? 2 : 0)) % 5;
+      for (let k = 0; k < 3; k++) {
+        const yy = dy - px * 2 - (rise + k * 2) * px;
+        const xx = bx + ((k + rise) % 2 === 0 ? 0 : px);
+        pxRect(xx, yy, px, px, steam);
+      }
     }
   } else if (w >= 70 && state === 'burnt') {
     for (let s = 0; s < 3; s++) {
       const ph = (S.t * 1.3 + s * 0.35) % 1;
-      ctx.fillStyle = 'rgba(70,65,65,' + (0.65 * (1 - ph)) + ')';
-      ctx.beginPath();
-      ctx.arc(-15 + s * 16 + Math.sin(S.t * 4 + s) * 4, -ry * 0.7 - ph * 28, 5 + ph * 7, 0, Math.PI * 2);
-      ctx.fill();
+      const sz = px + Math.round(ph * px * 1.6);
+      const xx = dx + dw * 0.28 + s * px * 3 + Math.round(Math.sin(S.t * 4 + s) * px);
+      const yy = dy - px * 2 - ph * px * 8;
+      pxRect(xx, yy, sz, sz, 'rgba(70,64,64,' + (0.75 * (1 - ph)).toFixed(2) + ')');
     }
   }
 
-  // Golden sparkles
   if (sparkle || state === 'golden') {
-    const pulse = 0.7 + 0.3 * Math.sin(S.t * 18);
+    const pulse = 0.65 + 0.35 * Math.sin(S.t * 18);
     ctx.globalAlpha = pulse;
-    drawStar(-rx * 0.85, -ry * 0.75, Math.max(5, w * 0.11), '#fffbe6');
-    drawStar(rx * 0.85, -ry * 0.6, Math.max(4, w * 0.085), '#ffe066');
-    drawStar(rx * 0.45, ry * 0.78, Math.max(4, w * 0.075), '#fff3bf');
+    drawPixelSpark(dx + dw * 0.12, dy + dh * 0.18, Math.max(4, dw * 0.08), '#fffbe6');
+    drawPixelSpark(dx + dw * 0.86, dy + dh * 0.28, Math.max(3, dw * 0.065), '#ffe066');
+    drawPixelSpark(dx + dw * 0.62, dy + dh * 0.86, Math.max(3, dw * 0.055), '#fff3bf');
     ctx.globalAlpha = 1;
   }
-
   ctx.restore();
+}
+
+// Chunky pixel panel: stepped corners, no rounded anti-aliased edges.
+function pixelPanel(x, y, w, h, fill, border, unit = 3) {
+  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+  const u = unit;
+  ctx.fillStyle = border;
+  ctx.fillRect(x + u * 2, y, w - u * 4, h);
+  ctx.fillRect(x, y + u * 2, w, h - u * 4);
+  ctx.fillRect(x + u, y + u, w - u * 2, h - u * 2);
+  ctx.fillStyle = fill;
+  ctx.fillRect(x + u * 2, y + u, w - u * 4, h - u * 2);
+  ctx.fillRect(x + u, y + u * 2, w - u * 2, h - u * 4);
 }
 
 /* ==================== Layout Rects ==================== */
@@ -1498,13 +1418,16 @@ function drawMoldsAndControls() {
   ctx.fillStyle = fg;
   ctx.fillRect(168, 760, 540, H - 770);
 
-  // Cast-iron pan outer frame around the 9 molds
-  rr(168, 760, 536, 492, 18);
-  ctx.fillStyle = '#332927';
-  ctx.fill();
-  ctx.strokeStyle = S.highHeat ? '#ff7b29' : '#574742';
-  ctx.lineWidth = 4;
-  ctx.stroke();
+  // Cast-iron pan outer frame around the 9 molds (pixel stepped corners)
+  pixelPanel(168, 760, 536, 492, '#332927', S.highHeat ? '#ff7b29' : '#574742', 4);
+  // pixel rivets on the griddle frame
+  ctx.fillStyle = '#1c1412';
+  for (const [rx, ry] of [[180, 772], [688, 772], [180, 1236], [688, 1236]]) {
+    ctx.fillRect(rx, ry, 6, 6);
+    ctx.fillStyle = '#6a5850';
+    ctx.fillRect(rx + 1, ry + 1, 2, 2);
+    ctx.fillStyle = '#1c1412';
+  }
 
   // Left control buttons: Red Bean, Custard, Heat
   const drawFillBtn = (rect, type, label, keyHint, unlocked) => {
@@ -1543,30 +1466,29 @@ function drawMoldsAndControls() {
     const m = S.molds[i];
     const r = moldRect(i);
 
-    // Mold metallic pocket
-    rr(r.x, r.y, r.w, r.h, 15);
-    const mg = ctx.createLinearGradient(r.x, r.y, r.x, r.y + r.h);
-    if (m.active && m.sparkle) {
-      mg.addColorStop(0, '#5e4512'); mg.addColorStop(1, '#3b2809');
-    } else if (m.active && m.t >= T_BURNT) {
-      mg.addColorStop(0, '#3a1a1a'); mg.addColorStop(1, '#241010');
-    } else {
-      mg.addColorStop(0, '#443734'); mg.addColorStop(1, '#29211f');
-    }
-    ctx.fillStyle = mg;
-    ctx.fill();
+    // Mold metallic pocket, pixel cast-iron tile
+    let moldFill = '#3a302d';
+    let moldBorder = S.highHeat ? '#8c4b2d' : '#63524c';
+    if (m.active && m.sparkle) { moldFill = '#4e3a10'; moldBorder = '#ffd43b'; }
+    else if (m.active && m.t >= T_BURNT) { moldFill = '#301616'; moldBorder = '#ff595e'; }
+    pixelPanel(r.x, r.y, r.w, r.h, moldFill, moldBorder, (m.active && m.sparkle) ? 4 : 3);
+    // inner iron lip
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(r.x + 8, r.y + r.h - 10, r.w - 16, 4);
+    ctx.fillStyle = 'rgba(255,220,180,0.08)';
+    ctx.fillRect(r.x + 8, r.y + 6, r.w - 16, 3);
+    // corner rivets
+    ctx.fillStyle = '#1a1210';
+    ctx.fillRect(r.x + 8, r.y + 8, 4, 4);
+    ctx.fillRect(r.x + r.w - 12, r.y + 8, 4, 4);
+    ctx.fillRect(r.x + 8, r.y + r.h - 12, 4, 4);
+    ctx.fillRect(r.x + r.w - 12, r.y + r.h - 12, 4, 4);
 
-    ctx.lineWidth = (m.active && m.sparkle) ? 5 : 2.5;
-    ctx.strokeStyle = (m.active && m.sparkle) ? '#ffd43b'
-      : (m.active && m.t >= T_BURNT) ? '#ff595e'
-      : (S.highHeat ? '#8c4b2d' : '#63524c');
-    ctx.stroke();
-
-    // Pulsing golden outer glow during 0.5-second Golden Window
+    // Pulsing golden pixel glow during 0.5-second Golden Window
     if (m.active && m.sparkle) {
-      const pulse = 0.25 + 0.25 * Math.sin(S.t * 24);
+      const pulse = 0.22 + 0.22 * Math.sin(S.t * 24);
       ctx.fillStyle = 'rgba(255,212,59,' + pulse + ')';
-      rr(r.x + 2, r.y + 2, r.w - 4, r.h - 4, 13); ctx.fill();
+      ctx.fillRect(r.x + 8, r.y + 8, r.w - 16, r.h - 16);
     }
 
     // Slot number badge
@@ -1599,16 +1521,15 @@ function drawMoldsAndControls() {
 
       // Clear 4-segment progress bar (or golden countdown bar!)
       const bx = r.x + 12, by = r.y + 135, bw = r.w - 24, bh = 9;
-      rr(bx, by, bw, bh, 4);
-      ctx.fillStyle = '#17100e'; ctx.fill();
+      ctx.fillStyle = '#17100e';
+      ctx.fillRect(Math.round(bx), Math.round(by), Math.round(bw), Math.round(bh));
       if (m.sparkle && m.goldenLeft > 0) {
-        rr(bx, by, Math.max(4, bw * (m.goldenLeft / GOLDEN_WINDOW)), bh, 4);
-        ctx.fillStyle = '#ffd43b'; ctx.fill();
+        ctx.fillStyle = '#ffd43b';
+        ctx.fillRect(Math.round(bx), Math.round(by), Math.max(4, Math.round(bw * (m.goldenLeft / GOLDEN_WINDOW))), Math.round(bh));
       } else {
         const pct = Math.min(1, m.t / T_BURNT);
-        rr(bx, by, Math.max(4, bw * pct), bh, 4);
         ctx.fillStyle = state === 'burnt' ? '#ff4d4f' : state === 'good' ? '#51cf66' : state === 'raw' ? '#fcc419' : '#ffe8a3';
-        ctx.fill();
+        ctx.fillRect(Math.round(bx), Math.round(by), Math.max(4, Math.round(bw * pct)), Math.round(bh));
       }
     }
   }
@@ -1810,22 +1731,24 @@ function drawTutorialModal() {
 
 /* ==================== Pause Menu ==================== */
 const PAUSE_BTNS = [
-  { id: 'resume', y: 410 },
-  { id: 'sound',  y: 504 },
-  { id: 'tut',    y: 598 },
-  { id: 'title',  y: 692 },
-  { id: 'hub',    y: 786 }
+  { id: 'resume',  y: 368 },
+  { id: 'restart', y: 448 },
+  { id: 'sound',   y: 528 },
+  { id: 'tut',     y: 608 },
+  { id: 'title',   y: 688 },
+  { id: 'hub',     y: 768 }
 ];
 function drawPauseMenu() {
   ctx.fillStyle = 'rgba(0,0,0,0.72)';
   ctx.fillRect(0, 0, W, H);
-  rr(110, 300, 500, 610, 26);
+  rr(110, 276, 500, 640, 26);
   ctx.fillStyle = '#2d180e'; ctx.fill();
   ctx.strokeStyle = '#f59f00'; ctx.lineWidth = 4; ctx.stroke();
-  txt(T().paused, W / 2, 360, 40, '#ffe066', 'center', 'middle', '#120804', 5);
+  txt(T().paused, W / 2, 326, 40, '#ffe066', 'center', 'middle', '#120804', 5);
 
   const labels = {
     resume: T().resume,
+    restart: T().restart,
     sound: SND.muted ? T().soundOn : T().soundOff,
     tut: T().tutorialMenu,
     title: T().toTitle,
@@ -2220,6 +2143,7 @@ function onTap(x, y) {
         if (hit({ x: 155, y: b.y, w: 410, h: 72 }, x, y)) {
           sfx.click();
           if (b.id === 'resume') S.paused = false;
+          else if (b.id === 'restart') { S.paused = false; startStage(S.stage, true); }
           else if (b.id === 'sound') toggleMute();
           else if (b.id === 'tut') { S.paused = false; openTutorial('play', false); }
           else if (b.id === 'title') { S.paused = false; S.screen = 'title'; }
