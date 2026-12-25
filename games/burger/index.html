@@ -668,7 +668,7 @@ function spawnCustomer() {
   const layers = ord.layers.length;
   const maxP = (cfg.patience + layers * 2.2) * patienceMult() * (vip ? 0.85 : 1.0);
   const idx = S.queue.length;
-  // Regular customers: 0,1,2,4,5,6 (dangdang, cat, rabbit, black jindo, crow, bulldog), equal chance; 3 = VIP shiba
+  // Regular customers: 0,1,2,4,5,6 (dangdang, cat, rabbit, dalgomi, crow, bulldog), equal chance; 3 = VIP shiba
   const REGULAR_SPRITES = [0, 1, 2, 4, 5, 6];
   const spriteIdx = vip ? 3 : REGULAR_SPRITES[Math.floor(Math.random() * REGULAR_SPRITES.length)];
   S.queue.push({

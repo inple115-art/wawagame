@@ -614,7 +614,7 @@ function spawnCustomer() {
   }
   const maxP = cfg.patience * patienceMult() * (vip ? 0.86 : 1.0);
   // Sprite index: 3 is VIP Shiba, 0..2 are regular winter animals
-  // Regular customers: 0,1,2,4,5,6 (dangdang, cat, rabbit, black jindo, crow, bulldog), equal chance; 3 = VIP shiba
+  // Regular customers: 0,1,2,4,5,6 (dangdang, cat, rabbit, dalgomi, crow, bulldog), equal chance; 3 = VIP shiba
   const REGULAR_SPRITES = [0, 1, 2, 4, 5, 6];
   const spriteIdx = vip ? 3 : REGULAR_SPRITES[Math.floor(Math.random() * REGULAR_SPRITES.length)];
   S.customers[slot] = {
