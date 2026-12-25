@@ -450,7 +450,7 @@ function markTutorialSeen() {
 
 /* ==================== Assets ==================== */
 const IMG = { title: new Image(), wawa: new Image(), bg: new Image(), cust: new Image(), fish: new Image() };
-IMG.title.src = 'assets/title_bungeoppang.jpg?v=5';
+IMG.title.src = 'assets/title_bungeoppang.jpg?v=6';
 IMG.wawa.src  = 'assets/wawa_bungeo_sheet.png';
 IMG.bg.src    = 'assets/bg_bungeo_night.jpg?v=5';
 IMG.cust.src  = 'assets/customers_winter.png?v=12';
@@ -2320,13 +2320,13 @@ function drawPauseMenu() {
 }
 
 /* ==================== Title, Stage Select, Shop, Result ==================== */
-const T_BTN_PLAY   = { x: 110, y: 830, w: 500, h: 84 };
+const T_BTN_PLAY   = { x: 110, y: 904, w: 500, h: 76 };
 const T_BTN_STAGES = { x: 110, y: 890, w: 500, h: 74 };
-const T_BTN_SHOP   = { x: 110, y: 940, w: 500, h: 78 };
-const T_BTN_HOWTO  = { x: 110, y: 1044, w: 500, h: 74 };
+const T_BTN_SHOP   = { x: 110, y: 996, w: 500, h: 76 };
+const T_BTN_HOWTO  = { x: 110, y: 1088, w: 500, h: 76 };
 
-const T_BTN_CONT  = { x: 110, y: 830, w: 242, h: 84 };
-const T_BTN_RESET = { x: 368, y: 830, w: 242, h: 84 };
+const T_BTN_CONT  = { x: 110, y: 904, w: 242, h: 76 };
+const T_BTN_RESET = { x: 368, y: 904, w: 242, h: 76 };
 const RESET_YES_BTN = { x: 110, y: 690, w: 240, h: 80 };
 const RESET_NO_BTN  = { x: 370, y: 690, w: 240, h: 80 };
 function hasProgress() {
@@ -2363,10 +2363,11 @@ function drawTitle() {
     ctx.drawImage(IMG.title, 0, 0, W, H);
     ctx.imageSmoothingEnabled = true;
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, 'rgba(20,10,5,0.68)');
-    g.addColorStop(0.35, 'rgba(20,10,5,0.12)');
-    g.addColorStop(0.60, 'rgba(20,10,5,0.48)');
-    g.addColorStop(1, 'rgba(18,8,4,0.92)');
+    g.addColorStop(0, 'rgba(20,10,5,0.62)');
+    g.addColorStop(0.25, 'rgba(20,10,5,0.08)');
+    g.addColorStop(0.64, 'rgba(20,10,5,0.04)');
+    g.addColorStop(0.72, 'rgba(18,8,4,0.50)');
+    g.addColorStop(1, 'rgba(14,6,3,0.84)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   } else {
@@ -2419,7 +2420,7 @@ function drawTitle() {
   }
   drawBtn(T_BTN_HOWTO, '📖 ' + T().howToBtn, '#3c2518', '#d9a066');
 
-  txt(T().tip, W / 2, 1188, 20, '#ffe082', 'center', 'middle', '#1a0c05', 4);
+  txt(T().tip, W / 2, 1210, 20, '#ffe082', 'center', 'middle', '#1a0c05', 4);
 }
 
 const STAGE_COLS = 5;
