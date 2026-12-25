@@ -216,7 +216,7 @@ window.addEventListener('resize', fit); fit();
 
 // ---------- assets ----------
 const SRC = {
-  bg: 'assets/bg_stage1.jpg?v=2',
+  bg: 'assets/bg_stage1.jpg?v=3',
   bg2: 'assets/bg_stage2.jpg',
   bg3: 'assets/bg_stage3.jpg?v=2',
   bg4: 'assets/bg_stage4.jpg',
@@ -2079,8 +2079,8 @@ function render() {
   ctx.save();
   if (S.shake > 0) ctx.translate((Math.random() - .5) * 10 * S.shake / 0.35, (Math.random() - .5) * 8 * S.shake / 0.35);
   drawBackground();
-  // 1~5스테이지 밝은 낮 거실: 어두운 막을 옅게 해서 방이 환하게 보이게 (다른 배경은 기존 0.18 유지)
-  ctx.fillStyle = bgThemeIndex(S.stage) === 0 ? 'rgba(10,8,20,.06)' : 'rgba(10,8,20,.18)'; ctx.fillRect(0, 0, W, H);
+  // 1~5스테이지 아늑한 오후 거실: 다른 배경과 톤이 이어지도록 막 0.14 (다른 배경은 기존 0.18 유지)
+  ctx.fillStyle = bgThemeIndex(S.stage) === 0 ? 'rgba(10,8,20,.14)' : 'rgba(10,8,20,.18)'; ctx.fillRect(0, 0, W, H);
   drawWalls();
   drawBlocks();
   drawItems();
