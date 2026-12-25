@@ -38,6 +38,7 @@ const I18N = {
     titleLine2: '타이쿤',
     sub: '겨울 포장마차 황금 붕어빵 대작전!',
     startNew: '처음부터 시작',
+    startGame: '게임 시작',
     continueBtn: '이어하기',
     resetBtn: '처음부터',
     resetAsk: '저장된 진행과 업그레이드를\n초기화하고 처음부터 시작할까요?',
@@ -125,6 +126,7 @@ const I18N = {
     titleLine2: 'BUNGEOPPANG',
     sub: 'Winter Night Golden Fish-Pastry Stall!',
     startNew: 'New Game',
+    startGame: 'Start Game',
     continueBtn: 'Continue',
     resetBtn: 'New Game',
     resetAsk: 'Reset saved progress and upgrades\nand start from the beginning?',
@@ -212,6 +214,7 @@ const I18N = {
     titleLine2: 'タイクーン',
     sub: '冬の屋台で黄金たい焼き大作戦！',
     startNew: 'はじめから',
+    startGame: 'ゲームスタート',
     continueBtn: 'つづきから',
     resetBtn: 'はじめから',
     resetAsk: '保存された進行とアップグレードを\nリセットして、はじめから始めますか？',
@@ -1695,10 +1698,10 @@ function drawPauseMenu() {
 }
 
 /* ==================== Title, Stage Select, Shop, Result ==================== */
-const T_BTN_PLAY   = { x: 110, y: 790, w: 500, h: 84 };
+const T_BTN_PLAY   = { x: 110, y: 830, w: 500, h: 84 };
 const T_BTN_STAGES = { x: 110, y: 890, w: 500, h: 74 };
-const T_BTN_SHOP   = { x: 110, y: 980, w: 500, h: 74 };
-const T_BTN_HOWTO  = { x: 110, y: 1070, w: 500, h: 70 };
+const T_BTN_SHOP   = { x: 110, y: 940, w: 500, h: 78 };
+const T_BTN_HOWTO  = { x: 110, y: 1044, w: 500, h: 74 };
 
 // ---- 아이코 헌정 문구 (타이틀 화면 전용, 언어 전환에 맞춰 ko/en/ja) ----
 function drawAikoTribute(cx, cy, size){
@@ -1731,8 +1734,8 @@ function drawAikoTribute(cx, cy, size){
   ctx.restore();
 }
 
-const T_BTN_CONT  = { x: 110, y: 790, w: 242, h: 84 };
-const T_BTN_RESET = { x: 368, y: 790, w: 242, h: 84 };
+const T_BTN_CONT  = { x: 110, y: 830, w: 242, h: 84 };
+const T_BTN_RESET = { x: 368, y: 830, w: 242, h: 84 };
 const RESET_YES_BTN = { x: 110, y: 690, w: 240, h: 80 };
 const RESET_NO_BTN  = { x: 370, y: 690, w: 240, h: 80 };
 function hasProgress() {
@@ -1802,15 +1805,15 @@ function drawTitle() {
     ctx.strokeStyle = rim; ctx.lineWidth = 4; ctx.stroke();
     txt(label, rect.x + rect.w / 2, rect.y + rect.h / 2, 29, '#fff', 'center', 'middle', '#2e1205', 5);
   };
+  // Title layout (2026-12-25): no separate Stage Select button.
+  // No save: Start Game (stage 1) / Shop / How to Play.
+  // Save exists: Continue -> Stage Select / New Game (confirm reset) / Shop / How to Play.
   if (hasProgress()) {
-    const contLabel = T().continueBtn + (save.unlocked > 1 ? ' (ST.' + save.unlocked + ')' : '');
-    drawBtn(T_BTN_CONT, contLabel, '#e8590c', '#ffd43b');
+    drawBtn(T_BTN_CONT, T().continueBtn, '#e8590c', '#ffd43b');
     drawBtn(T_BTN_RESET, T().resetBtn, '#5e321a', '#ffb74d');
   } else {
-    const playLabel = save.unlocked > 1 ? (T().continueBtn + ' (ST.' + save.unlocked + ')') : T().startNew;
-  drawBtn(T_BTN_PLAY, playLabel, '#e8590c', '#ffd43b');
+    drawBtn(T_BTN_PLAY, T().startGame, '#e8590c', '#ffd43b');
   }
-  drawBtn(T_BTN_STAGES, T().stageSelect, '#8c3b1e', '#ffb74d');
   drawBtn(T_BTN_SHOP, T().shopBtn + ' (' + save.coins.toLocaleString() + ')', '#5e321a', '#f59f00');
   drawBtn(T_BTN_HOWTO, '📖 ' + T().howToBtn, '#3c2518', '#d9a066');
 
@@ -1842,6 +1845,14 @@ function drawStageSelect() {
   ctx.fillStyle = '#5c331e'; ctx.fill();
   ctx.strokeStyle = '#ffd8a8'; ctx.lineWidth = 3; ctx.stroke();
   txt(T().back, W / 2, 1178, 28, '#fff');
+}
+
+function canAffordUpgrade() {
+  for (let i = 0; i < 4; i++) {
+    const lv = save.up[i] || 0;
+    if (lv < UP_COSTS.length && save.coins >= UP_COSTS[lv]) return true;
+  }
+  return false;
 }
 
 function drawShop() {
@@ -1911,7 +1922,19 @@ function drawResult() {
   };
   if (R.cleared && S.stage < STAGE_COUNT) drawB(900, T().nextStage, '#e8590c');
   else drawB(900, T().retry, '#e8590c');
-  drawB(1002, T().shopBtn, '#6e3b1e');
+  // Result screen shop button: shows saved total coins + badge when an upgrade is affordable
+  rr(110, 1002, 500, 82, 20);
+  ctx.fillStyle = '#6e3b1e'; ctx.fill();
+  ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 3; ctx.stroke();
+  txt(T().shopBtn, W / 2, 1002 + 28, 28, '#fff');
+  txt(T().coins + ' ' + save.coins.toLocaleString(), W / 2, 1002 + 60, 21, '#ffe066');
+  if (canAffordUpgrade()) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(110 + 500 - 14, 1002 + 14, 15, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff3b30'; ctx.fill();
+    ctx.strokeStyle = '#fff3bf'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.restore();
+  }
   drawB(1104, T().toTitle, '#452617');
 }
 
@@ -2005,11 +2028,10 @@ function onTap(x, y) {
     }
     if (hit({ x: W - 150, y: 22, w: 130, h: 40 }, x, y)) { sfx.click(); goHub(); return; }
     if (hasProgress()) {
-      if (hit(T_BTN_CONT, x, y)) { sfx.click(); startStage(save.unlocked); return; }
+      if (hit(T_BTN_CONT, x, y)) { sfx.click(); S.screen = 'stages'; return; }
       if (hit(T_BTN_RESET, x, y)) { sfx.click(); S.resetAsk = true; return; }
-    } else if (hit(T_BTN_PLAY, x, y)) { sfx.click(); startStage(save.unlocked); return; }
-    if (hit(T_BTN_STAGES, x, y)) { sfx.click(); S.screen = 'stages'; return; }
-    if (hit(T_BTN_SHOP, x, y)) { sfx.click(); S.screen = 'shop'; return; }
+    } else if (hit(T_BTN_PLAY, x, y)) { sfx.click(); startStage(1); return; }
+    if (hit(T_BTN_SHOP, x, y)) { sfx.click(); S.shopReturn = 'title'; S.screen = 'shop'; return; }
     if (hit(T_BTN_HOWTO, x, y)) { sfx.click(); openTutorial('title', false); return; }
     return;
   }
@@ -2026,7 +2048,7 @@ function onTap(x, y) {
     return;
   }
   if (S.screen === 'shop') {
-    if (hit({ x: 160, y: 1120, w: 400, h: 76 }, x, y)) { sfx.click(); S.screen = 'title'; return; }
+    if (hit({ x: 160, y: 1120, w: 400, h: 76 }, x, y)) { sfx.click(); S.screen = S.shopReturn === 'result' && S.result ? 'result' : 'title'; S.shopReturn = 'title'; return; }
     for (let i = 0; i < 4; i++) {
       const y0 = 196 + i * 210;
       if (hit({ x: W - 228, y: y0 + 52, w: 162, h: 80 }, x, y)) {
@@ -2051,7 +2073,7 @@ function onTap(x, y) {
       else startStage(S.stage, true);
       return;
     }
-    if (hit({ x: 110, y: 1002, w: 500, h: 82 }, x, y)) { sfx.click(); S.screen = 'shop'; return; }
+    if (hit({ x: 110, y: 1002, w: 500, h: 82 }, x, y)) { sfx.click(); S.shopReturn = 'result'; S.screen = 'shop'; return; }
     if (hit({ x: 110, y: 1104, w: 500, h: 82 }, x, y)) { sfx.click(); S.screen = 'title'; return; }
     return;
   }
