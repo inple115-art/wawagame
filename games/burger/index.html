@@ -10,7 +10,7 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #140c08; display: flex; align-items: center; justify-content: center; font-family: 'Jua', 'Do Hyeon', 'Noto Sans KR', 'Noto Sans JP', sans-serif; }
-  canvas { display: block; touch-action: none; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,0.7); }
+  canvas { display: block; touch-action: none; image-rendering: pixelated; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,0.7); }
 </style>
 </head>
 <body>
@@ -60,6 +60,7 @@ const I18N = {
     serve: '건네주기',
     paused: '일시정지',
     resume: '계속하기',
+    restart: '다시하기',
     soundOff: '소리 끄기',
     soundOn: '소리 켜기',
     tutorialMenu: '게임 방법 (튜토리얼)',
@@ -105,7 +106,7 @@ ket:'케첩', mayo:'마요네즈', bbq:'바비큐'
       { title: '1. 말풍선 버거 모양 확인!', body: '맨 앞(NEXT) 손님의 말풍선을 보세요!\n완성된 버거 모양 그대로 속재료와\n감자튀김·콜라 세트를 한눈에 확인할 수 있어요.' },
       { title: '2. 아래빵부터 차례대로 쌓기', body: '아래 재료 버튼을 눌러 접시 위에 버거를 쌓아요.\n맨 아래는 아래빵, 맨 위는 윗빵!\n실수했으면 [하나 빼기]나 [버리기]를 누르세요.' },
       { title: '3. 감자튀김·콜라 세트 챙기기', body: '말풍선에 감자튀김이나 콜라가 함께 보이면\n아래 재료판의 감자튀김·콜라 버튼도 눌러 추가하세요!\n소스는 조리대 옆 소스 병을 눌러 뿌려요!\n세트 주문은 +15% 추가 보너스를 받아요.' },
-      { title: '4. 건네주기로 콤보 & 피버!', body: '[건네주기]를 누르면 맨 앞 손님에게 전달!\n연속 성공하면 콤보와 피버 타임 발동!\n틀리거나 손님이 떠나면 하트가 줄어드니 주의!' }
+      { title: '4. 말풍선을 눌러 건네주기!', body: '완성한 버거를 들고 손님의 말풍선을 눌러 건네주세요!\n연속 성공하면 콤보와 피버 타임 발동!\n틀리거나 손님이 떠나면 하트가 줄어드니 주의!' }
     ]
   },
   en: {
@@ -136,6 +137,7 @@ ket:'케첩', mayo:'마요네즈', bbq:'바비큐'
     serve: 'Serve',
     paused: 'Paused',
     resume: 'Resume',
+    restart: 'Restart',
     soundOff: 'Mute Sound',
     soundOn: 'Sound On',
     tutorialMenu: 'How to Play (Tutorial)',
@@ -181,7 +183,7 @@ ket:'Ketchup', mayo:'Mayo', bbq:'BBQ'
       { title: '1. Check the Speech Bubble!', body: "Look at the front (NEXT) customer's bubble!\nIt shows the exact completed burger\nand any Fries or Cola they want." },
       { title: '2. Stack Bottom Bun to Top Bun', body: 'Tap ingredient buttons below to build the burger.\nStart with Bottom Bun and finish with Top Bun!\nUse [Undo] or [Trash] if you make a slip.' },
       { title: '3. Add Fries & Cola for Sets', body: 'If Fries or Cola appear in the speech bubble,\ntap the Fries or Cola buttons on the ingredient tray!\nSauces go on by tapping the squeeze bottles beside the counter!\nSet orders pay a +15% bonus!' },
-      { title: '4. Serve for Combos & Fever!', body: 'Tap [Serve] to hand the meal to the NEXT customer!\nChain perfect orders for Combos & Fever Time!\nWatch your hearts — mistakes cost 1 heart.' }
+      { title: '4. Tap a Speech Bubble to Serve!', body: 'Tap a customer\'s speech bubble to hand them your burger!\nChain perfect orders for Combos & Fever Time!\nWatch your hearts — mistakes cost 1 heart.' }
     ]
   },
   ja: {
@@ -212,6 +214,7 @@ ket:'Ketchup', mayo:'Mayo', bbq:'BBQ'
     serve: 'わたす',
     paused: '一時停止',
     resume: 'つづける',
+    restart: 'やり直す',
     soundOff: 'サウンド OFF',
     soundOn: 'サウンド ON',
     tutorialMenu: 'あそびかた (チュートリアル)',
@@ -257,7 +260,7 @@ ket:'ケチャップ', mayo:'マヨネーズ', bbq:'BBQ'
       { title: '1. 吹き出しの完成バーガーを確認！', body: '先頭(NEXT)のお客さんの吹き出しを見よう！\n完成したハンバーガーの形と\nポテト・コーラのセットが一目でわかります。' },
       { title: '2. 下バンズから順に積もう', body: '下の具材ボタンをタップしてお皿に積みます。\n一番下は下バンズ、一番上は上バンズ！\n間違えたら[1つ戻す]か[すてる]を使ってね。' },
       { title: '3. ポテト・コーラのセットも忘れずに', body: '吹き出しにポテトやコーラがあれば\n下の具材トレイのポテト・コーラボタンも押して添えよう！\nソースはカウンター横のソースボトルをタップ！\nセット注文は +15% ボーナスがつきます！' },
-      { title: '4. わたすでコンボ＆フィーバー！', body: '[わたす]ボタンで先頭のお客さんへ提供！\n連続成功でコンボ＆フィーバー発動！\nミスや帰還でハートが減るので気をつけて！' }
+      { title: '4. 吹き出しをタップして渡そう！', body: 'できたバーガーを持って、お客さんの吹き出しをタップして渡そう！\n連続成功でコンボ＆フィーバー発動！\nミスや帰還でハートが減るので気をつけて！' }
     ]
   }
 };
@@ -267,6 +270,7 @@ document.title = T().docTitle;
 /* ==================== Constants & Ingredients ==================== */
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
 const W = 720, H = 1280;
 const STAGE_COUNT = 20;
 // Stage time: stages 1-4 = 60s, stage 5+ = 90s
@@ -301,8 +305,8 @@ const SAUCES  = ['ket','mayo','bbq'];
 const VEGS    = ['let','oni','pic','tom'];
 
 const UNLOCK_MAP = {
-  1: ['bot','top','beef','let'],
-  2: ['che'],
+  1: ['bot','top','beef'],
+  2: ['che','let'],
   3: ['tom','ket'],
   4: ['oni'],
   5: ['mayo'],
@@ -567,65 +571,84 @@ function buildCanonicalLayers(order) {
   return ['bot', ...mids, 'top'];
 }
 
-/* ==================== Realistic Burger Recipe Pool ==================== */
-// Layer order (canonical ranks): bottom bun -> patty -> cheese -> veggies -> sauces -> top bun
-// Each recipe: one patty kind only (double = same patty twice), 0-2 sauces that suit the patty.
-const RECIPES = [
-  // ---- Beef ----
-  { n: 'classic',        pat: 'beef', items: { let: 1 } },
-  { n: 'beef-tomato',    pat: 'beef', items: { let: 1, tom: 1 } },
-  { n: 'cheese',         pat: 'beef', items: { che: 1 } },
-  { n: 'cheese-lettuce', pat: 'beef', items: { che: 1, let: 1 } },
-  { n: 'cheeseburger',   pat: 'beef', items: { che: 1, pic: 1, ket: 1 } },
-  { n: 'cheeseburger-o', pat: 'beef', items: { che: 1, oni: 1, ket: 1 } },
-  { n: 'cheese-classic', pat: 'beef', items: { che: 1, let: 1, tom: 1, ket: 1 } },
-  { n: 'double-cheese',  pat: 'beef', dbl: 1, minSt: 6, items: { che: 2, pic: 1, ket: 1 } },
-  { n: 'double-cheese2', pat: 'beef', dbl: 1, minSt: 6, items: { che: 2, oni: 1, pic: 1, ket: 1 } },
-  { n: 'deluxe',         pat: 'beef', items: { che: 1, let: 1, tom: 1, oni: 1, pic: 1, mayo: 1, ket: 1 } },
-  { n: 'deluxe-lite',    pat: 'beef', items: { let: 1, tom: 1, oni: 1, mayo: 1 } },
-  { n: 'bbq-beef',       pat: 'beef', items: { che: 1, oni: 1, let: 1, bbq: 1 } },
-  { n: 'bbq-bacon-ish',  pat: 'beef', items: { oni: 1, bbq: 1 } },
-  // ---- Chicken ----
-  { n: 'chicken',        pat: 'chic', items: { let: 1, mayo: 1 } },
-  { n: 'chicken-plain',  pat: 'chic', items: { let: 1 } },
-  { n: 'chicken-cheese', pat: 'chic', items: { che: 1, let: 1, tom: 1, mayo: 1 } },
-  { n: 'chicken-pickle', pat: 'chic', items: { let: 1, pic: 1, mayo: 1 } },
-  { n: 'double-chicken', pat: 'chic', dbl: 1, minSt: 7, items: { che: 1, let: 1, mayo: 1 } },
-  { n: 'bbq-chicken',    pat: 'chic', items: { let: 1, oni: 1, bbq: 1 } },
-  // ---- Shrimp ----
-  { n: 'shrimp',         pat: 'shr', items: { let: 1, oni: 1, mayo: 1 } },
-  { n: 'shrimp-plain',   pat: 'shr', items: { let: 1, mayo: 1 } },
-  { n: 'tomato-shrimp',  pat: 'shr', items: { let: 1, tom: 1, mayo: 1 } },
-  { n: 'double-shrimp',  pat: 'shr', dbl: 1, minSt: 11, items: { che: 1, let: 1, mayo: 1 } }
-];
-function recipeAvailable(rc, st, unl) {
-  if (rc.minSt && st < rc.minSt) return false;
-  if (!unl.has(rc.pat)) return false;
-  for (const k in rc.items) if (!unl.has(k)) return false;
-  return true;
+/* ==================== Diverse Burger Order Generation ==================== */
+// Orders are built from category bags so customers genuinely mix:
+// plain (bun+patty+bun), sauced plain, cheese (no lettuce), lettuce, cheese+lettuce, full-veggie, and same-patty doubles.
+// One patty kind only per burger (double = same patty twice). Lettuce only from Stage 2 (unlock map).
+function orderCategories(st) {
+  const unl = unlockedAt(st);
+  const cats = ['plain', 'plain'];
+  if (SAUCES.some(k => unl.has(k))) cats.push('sauced');
+  if (unl.has('che')) cats.push('cheese', 'cheese');
+  if (unl.has('let')) cats.push('lettuce');
+  if (unl.has('che') && unl.has('let')) cats.push('cheeseLettuce');
+  if (VEGS.filter(v => unl.has(v)).length >= 2) cats.push('fullveg', 'fullveg');
+  if (st >= 6) cats.push('double');
+  return cats;
 }
-function recipeSize(rc) {
-  let n = rc.dbl ? 2 : 1;
-  for (const k in rc.items) n += rc.items[k];
-  return n;
+let catBag = [], catBagStage = -1, lastCat = '';
+function shuffleArr(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
+function nextCategory(st) {
+  if (catBagStage !== st || !catBag.length) {
+    catBagStage = st;
+    catBag = shuffleArr(orderCategories(st));
+    // avoid the same category twice in a row across bag refills
+    if (catBag.length > 1 && catBag[catBag.length - 1] === lastCat) {
+      const t = catBag[0]; catBag[0] = catBag[catBag.length - 1]; catBag[catBag.length - 1] = t;
+    }
+  }
+  lastCat = catBag.pop();
+  return lastCat;
+}
+function pickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 function makeOrder(st) {
   const unl = unlockedAt(st);
-  const cfg = STAGES[st - 1];
   const order = { bot: 1, top: 1 };
+  const pats = PATTIES.filter(p => unl.has(p));
+  const pat = pats.length ? pickOne(pats) : 'beef';
+  const sauces = SAUCES.filter(k => unl.has(k));
+  const vegs = VEGS.filter(v => unl.has(v));
+  const cat = nextCategory(st);
+  const addSauce = (chance) => { if (sauces.length && Math.random() < chance) { const s = pickOne(sauces); order[s] = 1; } };
 
-  let pool = RECIPES.filter(rc => recipeAvailable(rc, st, unl));
-  if (!pool.length) pool = [{ n: 'plain', pat: 'beef', items: {} }];
-  // Stage progression: early stages favour small recipes, later stages favour richer ones
-  const target = Math.max(2, Math.min(8, (cfg.minFill + cfg.maxFill) / 2 + (st >= 11 ? 0.5 : 0)));
-  const weights = pool.map(rc => Math.exp(-Math.abs(recipeSize(rc) - target) / (st < 5 ? 0.9 : 1.8)));
-  let total = weights.reduce((a, b) => a + b, 0);
-  let pick = Math.random() * total, rc = pool[pool.length - 1];
-  for (let i = 0; i < pool.length; i++) { pick -= weights[i]; if (pick <= 0) { rc = pool[i]; break; } }
-
-  order[rc.pat] = rc.dbl ? 2 : 1;
-  for (const k in rc.items) order[k] = rc.items[k];
+  order[pat] = 1;
+  if (cat === 'plain') {
+    // bun + patty + bun
+  } else if (cat === 'sauced') {
+    if (sauces.length) order[pickOne(sauces)] = 1;
+  } else if (cat === 'cheese') {
+    order.che = 1;
+    addSauce(0.45);
+    // sometimes one non-lettuce veggie
+    const others = vegs.filter(v => v !== 'let');
+    if (others.length && Math.random() < 0.35) order[pickOne(others)] = 1;
+  } else if (cat === 'lettuce') {
+    order.let = 1;
+    addSauce(0.4);
+  } else if (cat === 'cheeseLettuce') {
+    order.che = 1; order.let = 1;
+    addSauce(0.4);
+  } else if (cat === 'fullveg') {
+    // all unlocked veggies (lettuce included only once it is unlocked, Stage 2+)
+    for (const v of vegs) order[v] = 1;
+    if (unl.has('che') && Math.random() < 0.5) order.che = 1;
+    addSauce(0.5);
+  } else if (cat === 'double') {
+    order[pat] = 2;
+    if (unl.has('che')) order.che = Math.random() < 0.5 ? 2 : 1;
+    const dv = vegs.length ? pickOne(vegs) : null;
+    if (dv && Math.random() < 0.6) order[dv] = 1;
+    addSauce(0.6);
+  }
+  // Safety: never lettuce before it is unlocked
+  if (!unl.has('let')) delete order.let;
 
   const wantFries = friesUnlocked(st) && Math.random() < 0.45;
   const wantCola  = colaUnlocked(st)  && Math.random() < 0.42;
@@ -636,7 +659,7 @@ function makeOrder(st) {
   const isSet = wantFries || wantCola;
   if (isSet) price = Math.round(price * (1.15 * setVipMult()));
   const layers = buildCanonicalLayers(order);
-  return { burger: order, layers, fries: wantFries, cola: wantCola, isSet, price, recipe: rc.n };
+  return { burger: order, layers, fries: wantFries, cola: wantCola, isSet, price, recipe: cat };
 }
 
 function stackCounts(arr) {
@@ -810,8 +833,29 @@ function trashStack() {
   sfx.undo();
 }
 
-function serveFront() {
-  const c = S.queue.find(q => q.state === 'wait');
+function burgerReadyToServe() { return S.stack.length > 0 || S.hasFries || S.hasCola; }
+function frontWaiting() { return S.queue.find(q => q.state === 'wait'); }
+// Speech bubble hit areas (same geometry as drawCustomer)
+function bubbleRectFor(c, isFront) {
+  if (isFront) return { x: 6, y: 126, w: 228, h: 196 };
+  const bw = 142, bh = 136;
+  return { x: c.x - bw / 2 - 3, y: 160, w: bw + 6, h: bh + 18 };
+}
+function customerBubbleAt(x, y) {
+  const front = frontWaiting();
+  if (front && hit(bubbleRectFor(front, true), x, y)) return front;
+  for (let i = S.queue.length - 1; i >= 0; i--) {
+    const c = S.queue[i];
+    if (c === front || c.state !== 'wait') continue;
+    if (hit(bubbleRectFor(c, false), x, y)) return c;
+  }
+  return null;
+}
+function serveFront() { serveCustomer(frontWaiting()); }
+function serveCustomer(c) {
+  if (!c) { sfx.blocked(); floatText(T().noCust, W / 2, 540, '#ffd43b', 26); return; }
+  // Nothing assembled yet: ignore the tap instead of punishing a mis-tap on the bubble
+  if (!burgerReadyToServe()) { sfx.blocked(); return; }
   if (!c) { sfx.blocked(); floatText(T().noCust, W / 2, 540, '#ffd43b', 26); return; }
   const ok = checkOrder(S.stack, S.hasFries, S.hasCola, c.ord);
   S.stack = []; S.hasFries = false; S.hasCola = false;
@@ -926,303 +970,253 @@ function txt(s, x, y, sz, col, align = 'center', base = 'middle', stroke = null,
   ctx.fillStyle = col; ctx.fillText(s, x, y);
 }
 
-/* ==================== High-Detail Appetizing Ingredient Art ==================== */
-function drawIngPiece(k, cx, cy, w, h) {
+/* ==================== Pixel-Art Ingredient Sprites (Wawa cozy pixel style) ==================== */
+const PIX_PAL = {
+  o: '#2c1509',
+  h: '#e8963e', H: '#ffd682', m: '#c47028', d: '#8c4a1a', e: '#fff6d6',
+  l: '#56be46', L: '#78d254', g: '#96e060',
+  r: '#d63028', R: '#f46050', y: '#ffe278',
+  p: '#b082e6', w: '#f6ecfc',
+  c: '#fac428', C: '#ffec8c',
+  b: '#6e3a1e', B: '#8c4a27', D: '#46220e', S: '#281208',
+  k: '#e29634', K: '#ffd678', q: '#aa601c',
+  s: '#f0802c', P: '#ffaaa0',
+  n: '#d6f096'
+};
+const PIX_SPR = {
+top: [
+"................................",
+"..........oooooooooooo..........",
+".......ooohhhhhhhhhhhhooo.......",
+".....oohhhhhhhhhhhhhhhhhhoo.....",
+"....ohhhHHhhhhhhhhhhhhhhhhho....",
+"...ohhhHHhhhhheehhhhhhhhhhhho...",
+"...ohhhhhhhhhhhhhhheehhhhhhho...",
+"..ohhhhheehhhhhhhhhhhhhheehhho..",
+"..ohhhhhhhhhhhheehhhhhhhhhhhho..",
+"..ommmmmmmmmmmmmmmmmmmmmmmmmmo..",
+"..oddddddddddddddddddddddddddo..",
+"...oooooooooooooooooooooooooo..."],
+bot: [
+"..oooooooooooooooooooooooooooo..",
+".ohhhhhhhhhhhhhhhhhhhhhhhhhhhho.",
+".ommmmmmmmmmmmmmmmmmmmmmmmmmmmo.",
+".oddddddddddddddddddddddddddddo.",
+"..oddddddddddddddddddddddddddo..",
+"...oooooooooooooooooooooooooo..."],
+let: [
+"..oo.......ooo........oo.....oo.",
+".olLoo...oolLLoo....oolLo..oolLo",
+"olLLLlooollLLLLloooolLLLloolLLLo",
+"olLLLLLLLLLLLLLLLLLLLLLLLLLLLLlo",
+".olLLgLLLLgLLLLgLLLLgLLLLgLLLLo.",
+"..ollllllllllllllllllllllllllo..",
+"...oolllllllllllllllllllllloo...",
+".....oooooooooooooooooooooo....."],
+tom: [
+"...oooooooooooooooooooooooooo...",
+"..orrrrrrrrrrrrrrrrrrrrrrrrrro..",
+".orrrRRRRRRRRRRRRRRRRRRRRRRrrro.",
+".orrRRyyRRRRRRyyRRRRRRyyRRRRrro.",
+".orrRRRRRRRRRRRRRRRRRRRRRRRRrro.",
+".orrrRRRyyRRRRRRyyRRRRRRyyRrrro.",
+"..orrrrrrrrrrrrrrrrrrrrrrrrrro..",
+"...oooooooooooooooooooooooooo..."],
+oni: [
+"...oooooooooooooooooooooooooo...",
+"..oppppppppppppppppppppppppppo..",
+".opppwwwwwwwwwwwwwwwwwwwwwwpppo.",
+".oppwwppppppppppppppppppppwwppo.",
+".opppwwwwwwwwwwwwwwwwwwwwwwpppo.",
+"..oppppppppppppppppppppppppppo..",
+"...oooooooooooooooooooooooooo..."],
+pic: [
+"......oooooooo....oooooooo......",
+"....ooppppppppooopppppppppoo....",
+"...opppgggggggppppgggggggpppo...",
+"..opppggnngggggppggggnngggpppo..",
+"..opppggggnngggppggnngggggpppo..",
+"...opppgggggggppppgggggggpppo...",
+"....ooppppppppooopppppppppoo....",
+"......oooooooo....oooooooo......"],
+che: [
+".oooooooooooooooooooooooooooooo.",
+".oCCCCCCCCCCCCCCCCCCCCCCCCCCCCo.",
+".occcccccccccccccccccccccccccco.",
+".occcccccccccccccccccccccccccco.",
+"..occcccccccooccccccccccccccco..",
+"..occcccccco..occccccccccccco...",
+"...occcccco....occccccccccco....",
+"....occco.......occccccccco.....",
+".....oo..........occcccco.......",
+"..................occco.........",
+"...................oo..........."],
+beef: [
+"..oooooooooooooooooooooooooooo..",
+".oBBBBBBBBBBBBBBBBBBBBBBBBBBBBo.",
+".obbbbbSbbbbbbbSbbbbbbbSbbbbbbo.",
+".obbbbbbbSbbbbbbbSbbbbbbbSbbbbo.",
+".obbbbbbbbbbbbbbbbbbbbbbbbbbbbo.",
+".oddddddddddddddddddddddddddddo.",
+"..oooooooooooooooooooooooooooo.."],
+chic: [
+"..oooooooooooooooooooooooooooo..",
+".okkkkkkkkkkkkkkkkkkkkkkkkkkkko.",
+".okkKKkkkkKkkkkkkKKkkkkkKkkkkko.",
+".okkkkkkkKKkkkkkkkkkkKKkkkkkkko.",
+".okKkkkkkkkkkkKKkkkkkkkkkkKkkko.",
+".oqqqqqqqqqqqqqqqqqqqqqqqqqqqqo.",
+"..oooooooooooooooooooooooooooo.."],
+shr: [
+"..oooooooooooooooooooooooooooo..",
+".osssssssssssssssssssssssssssso.",
+".ossssPPPssssssssssssPPPsssssso.",
+".osssPPPPPsssssPPPssssPPPPPssso.",
+".ossssPPPsssssPPPPPssssPPPsssso.",
+".oqqqqqqqqqqqqqqqqqqqqqqqqqqqqo.",
+"..oooooooooooooooooooooooooooo.."],
+sauce: [
+"..oo....oo.....oo....oo.....oo..",
+".oaao..oaao...oaao..oaao...oaao.",
+"oaAAaaoaAAaaoaAAaaooaAAaaoaAAaao",
+".oooooooooooooooooooooooooooooo."],
+fries: [
+"....oo.oo..oo..oo.oo....",
+"....of.of..of..fo.fo....",
+"...ofo.of..of..fo.ofo...",
+"...ofo.ofo.of.oFo.ofo...",
+"...oFo.ofo.of.oFo.oFo...",
+"..oooooooooooooooooooo..",
+"..oRRRRRRRRRRRRRRRRRRo..",
+"..oRRRRRRxxxxRRRRRRRRo..",
+"...oRRRRRRxxRRRRRRRRo...",
+"...oRRRRRRRRRRRRRRRRo...",
+"....oRRRRRRRRRRRRRRo....",
+"....oooooooooooooooo...."],
+cola: [
+"..........ooo...........",
+".........oxRo...........",
+".........oxRo...........",
+"........oxRo............",
+"........oxRo............",
+"..oooooooooooooooooo....",
+"..oxxxxxxxxxxxxxxxxo....",
+"...oRRRRRRRRRRRRRRo.....",
+"...oRRRRRRRRRRRRRRo.....",
+"...oRRxxxxxxxxxxRRo.....",
+"...oRRxxxxxxxxxxRRo.....",
+"....oRRRRRRRRRRRRo......",
+"....oRRRRRRRRRRRRo......",
+".....oooooooooooo......."],
+bottle: [
+"........oooo........",
+".......oNNNNo.......",
+".......oNNNNo.......",
+"......oNNNNNNo......",
+"......oNNNNNNo......",
+".....ooNNNNNNoo.....",
+".....oxxxxxxxxo.....",
+"....ooxxxxxxxxoo....",
+"...obbbbbbbbbbbbo...",
+"..obbLbbbbbbbbbbbo..",
+"..obbLbbbbbbbbbbbo..",
+"..obbLboooooooobbo..",
+"..obbLbxxxxxxxxbbo..",
+"..obbLbxxddddxxbbo..",
+"..obbLbxxxxxxxxbbo..",
+"..obbLboooooooobbo..",
+"..obbLbbbbbbbbbbbo..",
+"..obbbbbbbbbbbbbbo..",
+"..oDDDDDDDDDDDDDDo..",
+"...oooooooooooooo..."],
+plate: [
+"..........oooooooooooooooooooooooooooooooo..........",
+"......ooooWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWoooo......",
+"....ooWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWoo....",
+"...oWWWWWWWooooooooooooooooooooooooooooooWWWWWWWo...",
+"..oWWWWWWooEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEooWWWWWWo..",
+"..oWWWWWWoEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEoWWWWWWo..",
+"...oWWWWWWooooooooooooooooooooooooooooooooWWWWWWo...",
+"....ooWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWoo....",
+"......ooooEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEoooo......",
+"..........oooooooooooooooooooooooooooooooo.........."]
+};
+const SAUCE_PIX = {
+  ket:  { a: '#f46050', A: '#d63028', b: '#e03131', L: '#ff8787', d: '#8f1414', D: '#8f1414' },
+  mayo: { a: '#ffffff', A: '#fff4d6', b: '#fff1cc', L: '#ffffff', d: '#c9b27c', D: '#b59a62' },
+  bbq:  { a: '#a0603a', A: '#5c2a12', b: '#5c2a12', L: '#a0603a', d: '#2b1006', D: '#2b1006' }
+};
+const SIDE_PIX = { f: '#ffd646', F: '#f0aa28', R: '#e03131', x: '#faf8f0', o: '#3a1208' };
+const BOTTLE_BASE = { N: '#eceef0', x: '#fffaf0', o: '#2a1208' };
+
+// Draw a pixel sprite centred at (cx, cy). ps = pixel size (integer), psy = vertical pixel size.
+function drawPix(rows, cx, cy, ps, pal, psy = ps, anchorBottom = false) {
+  const gh = rows.length, gw = rows[0].length;
+  const x0 = Math.round(cx - gw * ps / 2);
+  const y0 = anchorBottom ? Math.round(cy - gh * psy) : Math.round(cy - gh * psy / 2);
   ctx.save();
-  ctx.translate(cx, cy);
-  const ol = '#2c1509';
-  const lw = Math.max(1.8, Math.min(3.2, w * 0.022));
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-
-  if (k === 'top') {
-    // Glossy domed brioche bun with sesame seeds
-    const g = ctx.createLinearGradient(0, -h * 0.9, 0, h * 0.4);
-    g.addColorStop(0, '#f7b955');
-    g.addColorStop(0.55, '#df8b33');
-    g.addColorStop(1, '#b5631b');
-    ctx.fillStyle = g;
-    ctx.strokeStyle = ol; ctx.lineWidth = lw;
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.5, h * 0.36);
-    ctx.quadraticCurveTo(-w * 0.52, -h * 0.85, 0, -h * 0.9);
-    ctx.quadraticCurveTo(w * 0.52, -h * 0.85, w * 0.5, h * 0.36);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    // Gloss highlight arc
-    ctx.fillStyle = 'rgba(255,244,200,0.45)';
-    ctx.beginPath();
-    ctx.ellipse(-w * 0.16, -h * 0.42, w * 0.18, h * 0.18, -0.35, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Crisp sesame seeds
-    ctx.fillStyle = '#fff9db';
-    ctx.strokeStyle = '#9c5a18'; ctx.lineWidth = 0.8;
-    const seeds = [[-0.27,-0.16],[-0.11,-0.46],[0.07,-0.5],[0.24,-0.2],[0.0,-0.18],[-0.16,0.05],[0.17,0.05]];
-    seeds.forEach(([sx, sy]) => {
-      ctx.beginPath();
-      ctx.ellipse(sx * w, sy * h, Math.max(2, w * 0.036), Math.max(1.2, h * 0.075), sx * 1.4, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-    });
-
-  } else if (k === 'bot') {
-    // Toasted bottom bun with golden top & darker baked crust
-    const g = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.55);
-    g.addColorStop(0, '#f3c173');
-    g.addColorStop(0.35, '#d98e3d');
-    g.addColorStop(1, '#a85f1c');
-    ctx.fillStyle = g;
-    ctx.strokeStyle = ol; ctx.lineWidth = lw;
-    rr(-w * 0.49, -h * 0.42, w * 0.98, h * 0.92, Math.min(12, h * 0.45));
-    ctx.fill(); ctx.stroke();
-    // Toasted top rim line
-    ctx.fillStyle = '#ffe5b0';
-    ctx.fillRect(-w * 0.42, -h * 0.34, w * 0.84, Math.max(2, h * 0.16));
-
-  } else if (k === 'let') {
-    // Lush ruffled wavy lettuce leaf (two-tone green)
-    ctx.fillStyle = '#37b24d';
-    ctx.strokeStyle = '#1b4d23'; ctx.lineWidth = lw;
-    ctx.beginPath();
-    const waves = 6;
-    ctx.moveTo(-w * 0.52, 0);
-    for (let i = 0; i <= waves; i++) {
-      const px = -w * 0.52 + (w * 1.04 * i) / waves;
-      const py = (i % 2 === 0 ? -h * 0.48 : h * 0.15);
-      ctx.quadraticCurveTo(px - w * 0.08, py - h * 0.35, px, py);
+  ctx.imageSmoothingEnabled = false;
+  for (let j = 0; j < gh; j++) {
+    const row = rows[j];
+    const yy = Math.round(y0 + j * psy), yh = Math.round(y0 + (j + 1) * psy) - yy;
+    let i = 0;
+    while (i < gw) {
+      const ch = row[i];
+      if (ch === '.' || ch === ' ') { i++; continue; }
+      let e = i + 1;
+      while (e < gw && row[e] === ch) e++;
+      const xx = Math.round(x0 + i * ps), xw = Math.round(x0 + e * ps) - xx;
+      ctx.fillStyle = pal[ch] || '#ff00ff';
+      ctx.fillRect(xx, yy, xw, yh);
+      i = e;
     }
-    ctx.lineTo(w * 0.5, h * 0.45);
-    for (let i = waves; i >= 0; i--) {
-      const px = -w * 0.52 + (w * 1.04 * i) / waves;
-      const py = (i % 2 === 0 ? h * 0.52 : h * 0.12);
-      ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Bright lime highlights
-    ctx.fillStyle = '#8ce99a';
-    for (let i = 0; i < 4; i++) {
-      ctx.beginPath();
-      ctx.ellipse(-w * 0.32 + i * w * 0.21, -h * 0.1, w * 0.08, h * 0.18, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-  } else if (k === 'tom') {
-    // Juicy red tomato slice with darker skin & seed pockets
-    ctx.fillStyle = '#e03131';
-    ctx.strokeStyle = '#6e1414'; ctx.lineWidth = lw;
-    rr(-w * 0.44, -h * 0.48, w * 0.88, h * 0.96, h * 0.42);
-    ctx.fill(); ctx.stroke();
-    // Juicy inner highlight
-    ctx.fillStyle = '#ff6b6b';
-    rr(-w * 0.38, -h * 0.32, w * 0.76, h * 0.44, h * 0.2); ctx.fill();
-    // Pale tomato seeds
-    ctx.fillStyle = '#ffe066';
-    for (let i = -2; i <= 2; i++) {
-      ctx.beginPath();
-      ctx.ellipse(i * w * 0.14, 0, Math.max(1.5, w * 0.025), Math.max(1.2, h * 0.12), 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-  } else if (k === 'oni') {
-    // Crisp purple-and-white onion rings
-    ctx.fillStyle = '#b197fc';
-    ctx.strokeStyle = '#5f3dc4'; ctx.lineWidth = lw;
-    rr(-w * 0.43, -h * 0.45, w * 0.86, h * 0.9, h * 0.42);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#f8f0fc';
-    rr(-w * 0.36, -h * 0.24, w * 0.72, h * 0.48, h * 0.22); ctx.fill();
-    ctx.strokeStyle = '#ae3ec9'; ctx.lineWidth = Math.max(1.3, lw * 0.7);
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.28, 0); ctx.lineTo(w * 0.28, 0);
-    ctx.stroke();
-
-  } else if (k === 'pic') {
-    // Overlapping dark-green bumpy dill pickle slices
-    const drawSlice = (ox) => {
-      ctx.fillStyle = '#2b8a3e';
-      ctx.strokeStyle = '#14451f'; ctx.lineWidth = lw;
-      rr(ox - w * 0.25, -h * 0.48, w * 0.5, h * 0.96, h * 0.45);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#94d82d';
-      rr(ox - w * 0.19, -h * 0.24, w * 0.38, h * 0.48, h * 0.2); ctx.fill();
-      ctx.fillStyle = '#d8f5a2';
-      ctx.beginPath(); ctx.arc(ox - w * 0.06, 0, Math.max(1.5, h * 0.13), 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(ox + w * 0.06, 0, Math.max(1.5, h * 0.13), 0, Math.PI * 2); ctx.fill();
-    };
-    drawSlice(-w * 0.18);
-    drawSlice(w * 0.18);
-
-  } else if (k === 'che') {
-    // Iconic melting cheddar cheese slice with drooping triangular corners!
-    ctx.fillStyle = '#fcc419';
-    ctx.strokeStyle = '#9c5a00'; ctx.lineWidth = lw;
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.5, -h * 0.45);
-    ctx.lineTo(w * 0.5, -h * 0.45);
-    ctx.lineTo(w * 0.46, h * 0.2);
-    ctx.lineTo(w * 0.24, h * 1.15);   // right melted corner drip!
-    ctx.lineTo(w * 0.02, h * 0.25);
-    ctx.lineTo(-w * 0.22, h * 0.95);  // left melted corner drip!
-    ctx.lineTo(-w * 0.46, h * 0.2);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fff3bf';
-    ctx.fillRect(-w * 0.4, -h * 0.32, w * 0.8, Math.max(2, h * 0.2));
-
-  } else if (k === 'beef') {
-    // Thick charred juicy beef patty with grill sear marks
-    const g = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
-    g.addColorStop(0, '#8c4a27');
-    g.addColorStop(0.45, '#5c2c13');
-    g.addColorStop(1, '#3b1a09');
-    ctx.fillStyle = g;
-    ctx.strokeStyle = ol; ctx.lineWidth = lw;
-    rr(-w * 0.49, -h * 0.48, w * 0.98, h * 0.96, h * 0.45);
-    ctx.fill(); ctx.stroke();
-    // Grill sear marks
-    ctx.strokeStyle = '#240f05'; ctx.lineWidth = Math.max(2, w * 0.025);
-    for (let i = -1; i <= 1; i++) {
-      ctx.beginPath();
-      ctx.moveTo(i * w * 0.2 - w * 0.06, -h * 0.32);
-      ctx.lineTo(i * w * 0.2 + w * 0.06, h * 0.3);
-      ctx.stroke();
-    }
-    ctx.fillStyle = 'rgba(255,200,150,0.22)';
-    rr(-w * 0.38, -h * 0.36, w * 0.76, h * 0.22, 4); ctx.fill();
-
-  } else if (k === 'chic') {
-    // Crispy golden fried chicken patty with bumpy breaded edge
-    const g = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
-    g.addColorStop(0, '#f5b856');
-    g.addColorStop(1, '#c9781c');
-    ctx.fillStyle = g;
-    ctx.strokeStyle = '#5c3108'; ctx.lineWidth = lw;
-    rr(-w * 0.48, -h * 0.48, w * 0.96, h * 0.96, h * 0.42);
-    ctx.fill(); ctx.stroke();
-    // Crispy panko flecks
-    ctx.fillStyle = '#ffe8a3';
-    for (let i = -3; i <= 3; i++) {
-      ctx.beginPath();
-      ctx.arc(i * w * 0.12, (i % 2 === 0 ? -h * 0.14 : h * 0.14), Math.max(1.5, h * 0.11), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-  } else if (k === 'shr') {
-    // Crispy orange-gold shrimp katsu with pink shrimp bits
-    const g = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
-    g.addColorStop(0, '#ff9f43');
-    g.addColorStop(1, '#d95f18');
-    ctx.fillStyle = g;
-    ctx.strokeStyle = '#6e2806'; ctx.lineWidth = lw;
-    rr(-w * 0.47, -h * 0.48, w * 0.94, h * 0.96, h * 0.45);
-    ctx.fill(); ctx.stroke();
-    // Pink shrimp chunks peeking out
-    ctx.fillStyle = '#ffa8a8';
-    for (let i = -1; i <= 1; i++) {
-      ctx.beginPath();
-      ctx.ellipse(i * w * 0.22, 0, w * 0.08, h * 0.22, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    } else if (SAUCES.includes(k)) {
-    // Glossy thick wavy sauce ribbon (Ketchup / Mayo / BBQ)
-    const fillMap = { ket: '#e03131', mayo: '#fff9e6', bbq: '#59230e' };
-    const rimMap  = { ket: '#7a1010', mayo: '#b5a37e', bbq: '#240b03' };
-    const hiMap   = { ket: '#ff8787', mayo: '#ffffff', bbq: '#a65732' };
-    ctx.strokeStyle = rimMap[k];
-    ctx.lineWidth = Math.max(6, h * 0.92);
-    ctx.beginPath();
-    for (let i = 0; i <= 8; i++) {
-      const px = -w * 0.42 + (w * 0.84 * i) / 8;
-      const py = (i % 2 === 0 ? -h * 0.22 : h * 0.24);
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-
-    ctx.strokeStyle = fillMap[k];
-    ctx.lineWidth = Math.max(4, h * 0.62);
-    ctx.stroke();
-
-    ctx.strokeStyle = hiMap[k];
-    ctx.lineWidth = Math.max(1.5, h * 0.18);
-    ctx.beginPath();
-    for (let i = 0; i <= 8; i++) {
-      const px = -w * 0.42 + (w * 0.84 * i) / 8;
-      const py = (i % 2 === 0 ? -h * 0.3 : h * 0.14);
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
   }
   ctx.restore();
+}
+function pixScaleFor(w, gw, minS = 1) { return Math.max(minS, Math.round(w / gw)); }
+
+function drawIngPiece(k, cx, cy, w, h, scaleY = 1) {
+  let rows, pal;
+  if (k === 'ket' || k === 'mayo' || k === 'bbq') { rows = PIX_SPR.sauce; pal = Object.assign({}, PIX_PAL, SAUCE_PIX[k]); }
+  else { rows = PIX_SPR[k]; pal = PIX_PAL; }
+  if (!rows) return;
+  const ps = pixScaleFor(w, rows[0].length);
+  const psy = scaleY < 0.97 ? Math.max(1, ps * scaleY) : ps;
+  drawPix(rows, cx, cy, ps, pal, psy);
 }
 
 function drawFriesIcon(cx, cy, s = 1) {
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
-  // Crisp golden fries sticking out
-  const fries = [[-13,-24,5,24,-0.12],[-7,-28,5,27,-0.05],[-1,-30,5,29,0],[5,-28,5,27,0.06],[10,-23,5,23,0.14]];
-  fries.forEach(([fx, fy, fw, fh, rot]) => {
-    ctx.save(); ctx.rotate(rot);
-    ctx.fillStyle = '#ffd43b'; ctx.strokeStyle = '#8c5300'; ctx.lineWidth = 1.8;
-    rr(fx, fy, fw, fh, 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fff3bf';
-    ctx.fillRect(fx + 1, fy + 2, 1.5, fh * 0.6);
-    ctx.restore();
-  });
-  // Red carton
-  ctx.fillStyle = '#e03131'; ctx.strokeStyle = '#5c1010'; ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(-19, -8); ctx.quadraticCurveTo(0, -1, 19, -8);
-  ctx.lineTo(14, 21); ctx.lineTo(-14, 21); ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  // Cute W emblem
-  txt('W', 0, 8, 13, '#ffd43b');
-  ctx.restore();
+  const ps = Math.max(1, Math.round(s * 1.6));
+  drawPix(PIX_SPR.fries, cx, cy, ps, SIDE_PIX);
+}
+function drawColaIcon(cx, cy, s = 1) {
+  const ps = Math.max(1, Math.round(s * 1.6));
+  drawPix(PIX_SPR.cola, cx, cy, ps, SIDE_PIX);
 }
 
-function drawColaIcon(cx, cy, s = 1) {
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
-  // Bent red-and-white straw
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(2, -16); ctx.lineTo(5, -30); ctx.lineTo(14, -33); ctx.stroke();
-  ctx.strokeStyle = '#e03131'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.moveTo(2, -16); ctx.lineTo(5, -30); ctx.lineTo(14, -33); ctx.stroke();
-  // Cup body
-  ctx.fillStyle = '#c92a2a'; ctx.strokeStyle = '#4d0e0e'; ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(-15, -14); ctx.lineTo(15, -14); ctx.lineTo(11, 21); ctx.lineTo(-11, 21); ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  // White stripe band
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(-12, -2, 24, 9);
-  // Lid
-  ctx.fillStyle = '#f8f9fa'; ctx.strokeStyle = '#495057'; ctx.lineWidth = 2;
-  rr(-17, -19, 34, 7, 3); ctx.fill(); ctx.stroke();
+function drawPixelPlate(cx, baseY, bw) {
+  const rows = PIX_SPR.plate;
+  const ps = Math.max(2, Math.round(bw * 1.3 / rows[0].length));
+  // shadow
+  ctx.save();
+  ctx.globalAlpha = 0.25;
+  drawPix(rows, cx, baseY + 16 + rows.length * ps, ps, { o: '#000', W: '#000', E: '#000' }, ps, true);
   ctx.restore();
+  drawPix(rows, cx, baseY + 10 + rows.length * ps, ps, { o: '#8a7560', W: '#ffffff', E: '#e6dacc' }, ps, true);
 }
 
 function drawBurgerStack(arr, cx, baseY, bw, scaleY = 1) {
-  // Ceramic plate shadow if large
-  if (bw >= 150) {
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.beginPath(); ctx.ellipse(cx, baseY + 14, bw * 0.66, 17, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#c7b8a8'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(cx, baseY + 8, bw * 0.64, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#e9dfd5'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(cx, baseY + 8, bw * 0.46, 10, 0, 0, Math.PI * 2); ctx.stroke();
-  }
+  if (bw >= 150) drawPixelPlate(cx, baseY, bw);
   let y = baseY;
   const stepScale = bw / 170;
   for (let i = 0; i < arr.length; i++) {
     const k = arr[i];
     const h = ING[k].h * stepScale * scaleY;
     const drawY = k === 'top' ? (y - h * 0.34) : (y - h * 0.46);
-    drawIngPiece(k, cx, drawY, bw, h);
+    drawIngPiece(k, cx, drawY, bw, h, scaleY);
     y -= h * (k === 'top' ? 0.85 : 0.76);
   }
 }
-
 
 /* ==================== Gold Coin Currency (icon + number) ==================== */
 function fmtMoney(n) { return Math.round(n).toLocaleString('en-US'); }
@@ -1278,9 +1272,8 @@ function textW(str, sz) { ctx.font = 'bold ' + sz + 'px ' + FONT; return ctx.mea
 
 /* ==================== Layout Rects ==================== */
 const MENU_BTN  = { x: 652, y: 18, w: 52, h: 52 };
-const UNDO_BTN  = { x: 18,  y: 1184, w: 196, h: 78 };
-const TRASH_BTN = { x: 226, y: 1184, w: 196, h: 78 };
-const SERVE_BTN = { x: 434, y: 1184, w: 268, h: 78 };
+const UNDO_BTN  = { x: 18,  y: 1184, w: 336, h: 78 };
+const TRASH_BTN = { x: 366, y: 1184, w: 336, h: 78 };
 
 function trayRect(i) {
   const col = i % 4, row = Math.floor(i / 4);
@@ -1298,67 +1291,33 @@ const SAUCE_STYLE = {
   mayo: { body: '#fff4d6', dark: '#c9b27c', light: '#ffffff', cap: '#f8f9fa', capDark: '#adb5bd' },
   bbq:  { body: '#5c2a12', dark: '#2b1006', light: '#a0603a', cap: '#f1f3f5', capDark: '#adb5bd' }
 };
+function bottlePal(k) { return Object.assign({}, BOTTLE_BASE, SAUCE_PIX[k]); }
 function drawSauceBottle(k, rect, locked, stageUnlock) {
-  const st = SAUCE_STYLE[k];
   const anim = S.sauceAnim[k] || 0;
   const p = anim > 0 ? Math.sin((1 - anim / 0.4) * Math.PI) : 0;
   const cx = rect.x + rect.w / 2;
-  const baseY = rect.y + rect.h - 22; // bottle bottom sits above the name
+  const baseY = rect.y + rect.h - 22;
+  const rows = PIX_SPR.bottle;
+  const ps = 4;
   ctx.save();
   if (locked) ctx.globalAlpha = 0.42;
-  // contact shadow
+  // pixel contact shadow
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.beginPath(); ctx.ellipse(cx, baseY + 3, 22, 5, 0, 0, Math.PI * 2); ctx.fill();
-
-  ctx.translate(cx, baseY - p * 9);
-  ctx.rotate(-0.62 * p); // tilt toward the burger (left) while squeezing
-  ctx.scale(1.22, 1.12);
-  ctx.lineJoin = 'round';
-  const ol = '#2a1208';
-  // body
-  const g = ctx.createLinearGradient(-20, 0, 20, 0);
-  g.addColorStop(0, st.dark); g.addColorStop(0.35, st.body); g.addColorStop(0.7, st.body); g.addColorStop(1, st.dark);
-  ctx.fillStyle = g; ctx.strokeStyle = ol; ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(-19, 0);
-  ctx.lineTo(-19, -46);
-  ctx.quadraticCurveTo(-19, -58, -8, -62);
-  ctx.lineTo(8, -62);
-  ctx.quadraticCurveTo(19, -58, 19, -46);
-  ctx.lineTo(19, 0);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  // glossy highlight stripe
-  ctx.fillStyle = st.light; ctx.globalAlpha = locked ? 0.3 : 0.55;
-  rr(-13, -50, 4.5, 40, 2); ctx.fill();
-  ctx.globalAlpha = locked ? 0.42 : 1;
-  // neck + pointed nozzle cap
-  ctx.fillStyle = st.cap; ctx.strokeStyle = ol; ctx.lineWidth = 2.2;
-  rr(-7, -68, 14, 8, 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-6, -67);
-  ctx.lineTo(-1.6, -86);
-  ctx.quadraticCurveTo(0, -89, 1.6, -86);
-  ctx.lineTo(6, -67);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = st.capDark; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.moveTo(-5.5, -72); ctx.lineTo(5.5, -72); ctx.stroke();
-  // label
-  rr(-15, -40, 30, 26, 5);
-  ctx.fillStyle = '#fffaf0'; ctx.fill();
-  ctx.strokeStyle = st.dark; ctx.lineWidth = 1.8; ctx.stroke();
-  drawIngPiece(k, 0, -27, 26, 9);
+  ctx.fillRect(Math.round(cx - 26), Math.round(baseY + 1), 52, 4);
+  ctx.fillRect(Math.round(cx - 20), Math.round(baseY + 5), 40, 3);
+  ctx.save();
+  ctx.translate(Math.round(cx), Math.round(baseY - p * 8));
+  ctx.rotate(-0.62 * p);
+  drawPix(rows, 0, 0, ps, bottlePal(k), ps, true);
+  ctx.restore();
   if (locked) {
     ctx.globalAlpha = 1;
-    txt('🔒', 0, -14, 18, '#fff', 'center', 'middle', '#1a0c05', 3);
+    txt('🔒', cx, baseY - 16, 18, '#fff', 'center', 'middle', '#1a0c05', 3);
   }
   ctx.restore();
 
-  // short name under the bottle
   const name = T().ing[k];
   txt(name, cx, rect.y + rect.h - 10, name.length > 5 ? 12 : 14, locked ? '#9a8474' : '#ffe8cc', 'center', 'middle', '#2a1208', 3);
-  // hotkey hint
   txt(ING[k].key.toUpperCase(), rect.x + rect.w - 8, rect.y + 8, 10, locked ? '#8a766a' : '#ffd8a8', 'right');
 }
 
@@ -1368,67 +1327,34 @@ function drawSauceDrops() {
     const r = sauceBottleRect(i);
     const u = d.t / d.life;
     const sx = r.x + r.w / 2 - 14, sy = r.y + 4;
-    const ex = 206, ey = stackLayerY(d.k) - 4; // land on the sauce layer inside the burger
+    const ex = 206, ey = stackLayerY(d.k) - 4;
     const col = SAUCE_STYLE[d.k].body;
     for (let j = 0; j < 5; j++) {
       const q = Math.max(0, Math.min(1, u * 1.3 - j * 0.08));
       if (q <= 0) continue;
       const x = sx + (ex - sx) * q;
       const y = sy + (ey - sy) * q - Math.sin(q * Math.PI) * 70;
+      const sz = 8 - j;
       ctx.save();
       ctx.globalAlpha = Math.max(0, 1 - q * 0.6);
+      ctx.fillStyle = SAUCE_STYLE[d.k].dark;
+      ctx.fillRect(Math.round(x - sz / 2) - 2, Math.round(y - sz / 2) - 2, sz + 4, sz + 4);
       ctx.fillStyle = col;
-      ctx.strokeStyle = SAUCE_STYLE[d.k].dark; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(x, y, 5 - j * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillRect(Math.round(x - sz / 2), Math.round(y - sz / 2), sz, sz);
       ctx.restore();
     }
   }
 }
 
-/* ==================== Draw Customers & Speech Bubble Burgers ==================== */
-
-// Mini squeeze-bottle icon for speech bubbles: clear colour + dark outline
+// Mini squeeze-bottle icon for speech bubbles (pixel art)
 function drawMiniSauceBottle(k, cx, cy, s = 1) {
-  const st = SAUCE_STYLE[k];
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(s, s);
-  ctx.lineJoin = 'round';
-  const ol = '#1e0c04';
-  // body
-  ctx.fillStyle = st.body; ctx.strokeStyle = ol; ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.moveTo(-9, 12);
-  ctx.lineTo(-9, -6);
-  ctx.quadraticCurveTo(-9, -12, -4, -13);
-  ctx.lineTo(4, -13);
-  ctx.quadraticCurveTo(9, -12, 9, -6);
-  ctx.lineTo(9, 12);
-  ctx.quadraticCurveTo(9, 14, 7, 14);
-  ctx.lineTo(-7, 14);
-  ctx.quadraticCurveTo(-9, 14, -9, 12);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  // highlight
-  ctx.fillStyle = st.light; ctx.globalAlpha = 0.7;
-  rr(-6.5, -8, 2.4, 16, 1.2); ctx.fill();
-  ctx.globalAlpha = 1;
-  // label band
-  ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = ol; ctx.lineWidth = 1.2;
-  rr(-7, -2, 14, 8, 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = st.dark;
-  ctx.fillRect(-4.5, 1, 9, 2);
-  // nozzle cap
-  ctx.fillStyle = '#f8f9fa'; ctx.strokeStyle = ol; ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(-4, -13);
-  ctx.lineTo(-1.2, -23);
-  ctx.quadraticCurveTo(0, -25, 1.2, -23);
-  ctx.lineTo(4, -13);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  ctx.restore();
+  const ps = s >= 1 ? 2 : 2;
+  const rows = PIX_SPR.bottle;
+  // small bubbles: still 2px pixels so it stays crisp; scale argument kept for call compatibility
+  const use = s < 1 ? 1 : 2;
+  drawPix(rows, cx, cy + rows.length * use / 2, use, bottlePal(k), use, true);
 }
+
 function orderSauces(ord) {
   const out = [];
   for (const k of SAUCES) for (let i = 0; i < (ord.burger[k] || 0); i++) out.push(k);
@@ -1598,6 +1524,27 @@ function drawCustomer(c, isFront) {
         }
       }
     }
+    // Clickable speech bubble affordance: glow when a burger is assembled, stronger on hover
+    const hov = HOVER.bubbleId === c.id;
+    if (burgerReadyToServe() || hov) {
+      const R = bubbleRectFor(c, isFront);
+      const pulse = 0.55 + 0.35 * Math.sin(S.t * 6 + c.id);
+      ctx.save();
+      ctx.strokeStyle = hov ? '#2f9e44' : 'rgba(47,158,68,' + pulse.toFixed(2) + ')';
+      ctx.lineWidth = hov ? 6 : 4;
+      rr(R.x + 2, R.y + 2, R.w - 4, R.h - 18, 16);
+      ctx.stroke();
+      // small pixel tap badge at the bubble's lower-right corner
+      const tx = Math.round(R.x + R.w - 26), ty = Math.round(R.y + R.h - 34);
+      ctx.fillStyle = '#1d4d24'; ctx.fillRect(tx - 2, ty - 2, 22, 22);
+      ctx.fillStyle = hov ? '#69db7c' : '#40c057'; ctx.fillRect(tx, ty, 18, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(tx + 7, ty + 3, 4, 8);
+      ctx.fillRect(tx + 4, ty + 8, 10, 3);
+      ctx.fillRect(tx + 6, ty + 11, 6, 2);
+      ctx.fillRect(tx + 8, ty + 13, 2, 2);
+      ctx.restore();
+    }
   }
 
   ctx.restore();
@@ -1744,7 +1691,6 @@ function drawPlay() {
   };
   drawAct(UNDO_BTN, T().undo, '#8c6239', '#ffd8a8');
   drawAct(TRASH_BTN, T().trash, '#6e4c3d', '#e5c1a8');
-  drawAct(SERVE_BTN, '🍔 ' + T().serve, '#e03131', '#ffe066');
 
   // Fever frame
   if (S.feverT > 0) {
@@ -1904,10 +1850,17 @@ function drawTutorialModal() {
     if (IMG.wawa.complete && IMG.wawa.naturalWidth) {
       ctx.drawImage(IMG.wawa, 3 * COOK_FW, 0, COOK_FW, COOK_FH, 130, 320, 200, 220);
     }
-    rr(360, 390, 230, 82, 18);
-    ctx.fillStyle = '#e03131'; ctx.fill();
-    ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 4; ctx.stroke();
-    txt('🍔 ' + T().serve, 475, 431, 28, '#fff');
+    rr(356, 330, 236, 176, 18);
+    ctx.fillStyle = '#fffdf8'; ctx.fill();
+    ctx.strokeStyle = '#2f9e44'; ctx.lineWidth = 5; ctx.stroke();
+    rr(364, 338, 220, 28, 10);
+    ctx.fillStyle = '#d93829'; ctx.fill();
+    txt(T().nextTag, 380, 352, 15, '#fff', 'left');
+    drawBurgerStack(['bot','beef','che','let','top'], 470, 484, 120, 1.0);
+    ctx.fillStyle = '#1d4d24'; ctx.fillRect(560, 476, 24, 24);
+    ctx.fillStyle = '#40c057'; ctx.fillRect(562, 478, 20, 20);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(570, 481, 4, 9); ctx.fillRect(567, 487, 11, 3); ctx.fillRect(569, 490, 7, 2);
     txt('🔥 ' + T().comboWord + ' • ' + T().feverWord, 475, 520, 22, '#ffe066');
   }
 
@@ -1937,20 +1890,22 @@ function drawTutorialModal() {
 
 /* ==================== Pause, Title, Stages, Shop, Result ==================== */
 const PAUSE_BTNS = [
-  { id: 'resume', y: 410 },
-  { id: 'sound',  y: 504 },
-  { id: 'tut',    y: 598 },
-  { id: 'title',  y: 692 },
-  { id: 'hub',    y: 786 }
+  { id: 'resume',  y: 366 },
+  { id: 'restart', y: 450 },
+  { id: 'sound',   y: 534 },
+  { id: 'tut',     y: 618 },
+  { id: 'title',   y: 702 },
+  { id: 'hub',     y: 786 }
 ];
 function drawPauseMenu() {
   ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fillRect(0, 0, W, H);
-  rr(110, 300, 500, 610, 26);
+  rr(110, 262, 500, 648, 26);
   ctx.fillStyle = '#2d180e'; ctx.fill();
   ctx.strokeStyle = '#f59f00'; ctx.lineWidth = 4; ctx.stroke();
-  txt(T().paused, W / 2, 360, 40, '#ffe066', 'center', 'middle', '#120804', 5);
+  txt(T().paused, W / 2, 318, 40, '#ffe066', 'center', 'middle', '#120804', 5);
   const labels = {
     resume: T().resume,
+    restart: T().restart,
     sound: SND.muted ? T().soundOn : T().soundOff,
     tut: T().tutorialMenu,
     title: T().toTitle,
@@ -1958,8 +1913,8 @@ function drawPauseMenu() {
   };
   for (const b of PAUSE_BTNS) {
     rr(155, b.y, 410, 72, 16);
-    ctx.fillStyle = b.id === 'resume' ? '#e03131' : '#4a2a1a'; ctx.fill();
-    ctx.strokeStyle = b.id === 'resume' ? '#ffd43b' : '#9c6644'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = b.id === 'resume' ? '#e03131' : (b.id === 'restart' ? '#2f6f9f' : '#4a2a1a'); ctx.fill();
+    ctx.strokeStyle = b.id === 'resume' ? '#ffd43b' : (b.id === 'restart' ? '#a5d8ff' : '#9c6644'); ctx.lineWidth = 3; ctx.stroke();
     txt(labels[b.id], W / 2, b.y + 36, 25, '#fff');
   }
 }
@@ -2000,7 +1955,6 @@ function drawResetConfirm() {
   btn(RESET_YES_BTN, T().resetBtn, '#c92a2a', '#ffa8a8');
   btn(RESET_NO_BTN, T().cancelBtn, '#5c331e', '#ffd8a8');
 }
-
 
 function drawTitle() {
   if (IMG.title.complete && IMG.title.naturalWidth) {
@@ -2275,6 +2229,7 @@ function onTap(x, y) {
         if (hit({ x: 155, y: b.y, w: 410, h: 72 }, x, y)) {
           sfx.click();
           if (b.id === 'resume') S.paused = false;
+          else if (b.id === 'restart') { S.paused = false; startStage(S.stage, true); }
           else if (b.id === 'sound') toggleMute();
           else if (b.id === 'tut') { S.paused = false; openTutorial('play'); }
           else if (b.id === 'title') { S.paused = false; S.screen = 'title'; }
@@ -2287,7 +2242,8 @@ function onTap(x, y) {
     if (hit(MENU_BTN, x, y)) { sfx.click(); S.paused = true; return; }
     if (hit(UNDO_BTN, x, y))  { undoStack(); return; }
     if (hit(TRASH_BTN, x, y)) { trashStack(); return; }
-    if (hit(SERVE_BTN, x, y)) { serveFront(); return; }
+    const bc = customerBubbleAt(x, y);
+    if (bc) { serveCustomer(bc); return; }
     for (let i = 0; i < SAUCES.length; i++) {
       if (hit(sauceBottleRect(i), x, y)) { addIngredient(SAUCES[i]); return; }
     }
@@ -2302,6 +2258,20 @@ function onTap(x, y) {
     }
   }
 }
+
+const HOVER = { bubbleId: null };
+function canvasPos(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+}
+cv.addEventListener('pointermove', e => {
+  if (S.screen !== 'play' || S.paused || S.tut.open) { HOVER.bubbleId = null; cv.style.cursor = 'default'; return; }
+  const p = canvasPos(e);
+  const c = customerBubbleAt(p.x, p.y);
+  HOVER.bubbleId = c ? c.id : null;
+  cv.style.cursor = c ? 'pointer' : 'default';
+});
+cv.addEventListener('pointerleave', () => { HOVER.bubbleId = null; cv.style.cursor = 'default'; });
 
 cv.addEventListener('pointerdown', e => {
   const r = cv.getBoundingClientRect();
@@ -2343,7 +2313,10 @@ window.__BURGER_DEBUG = {
   state: S,
   startStage: (st, skip = true) => startStage(st, skip),
   openTutorial: () => openTutorial('play'),
-  setLang: l => { LANG = l; document.documentElement.lang = l; document.title = T().docTitle; }
+  setLang: l => { LANG = l; document.documentElement.lang = l; document.title = T().docTitle; },
+  makeOrder: st => makeOrder(st),
+  unlockedAt: st => [...unlockedAt(st)],
+  bubbleRectFor, frontWaiting
 };
 
 requestAnimationFrame(frame);
