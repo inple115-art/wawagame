@@ -98,7 +98,6 @@ const I18N = {
     custardUnlockBanner: '🎉 슈크림 붕어빵 해금!',
     tip: '반짝일 때 0.5초 안에 누르면 황금 붕어빵(1.5배)!',
     tapServe: '손님 클릭 → 판매',
-    won: n => Math.round(n).toLocaleString('ko-KR') + '원',
     sec: n => n + '초',
     upNames: ['고급 반죽', '황금 눈썰미', '온열 램프', '화력 버너'],
     upDesc: [
@@ -186,7 +185,6 @@ const I18N = {
     custardUnlockBanner: '🎉 Custard Flavor Unlocked!',
     tip: 'Tap within 0.5s while sparkling for Golden (x1.5)!',
     tapServe: 'Tap Customer → Serve',
-    won: n => '₩' + Math.round(n).toLocaleString('en-US'),
     sec: n => n + 's',
     upNames: ['Rich Batter', 'Golden Eye', 'Heat Lamp', 'Turbo Burner'],
     upDesc: [
@@ -274,7 +272,6 @@ const I18N = {
     custardUnlockBanner: '🎉 カスタード味 解放！',
     tip: 'キラキラ光る0.5秒以内にタップで黄金たい焼き(1.5倍)！',
     tapServe: 'お客さんタップ → 販売',
-    won: n => '¥' + Math.round(n).toLocaleString('ja-JP'),
     sec: n => n + '秒',
     upNames: ['高級生地', '黄金の目', '保温ランプ', '強火バーナー'],
     upDesc: [
@@ -400,6 +397,87 @@ function playTone(freq, dur, type = 'triangle', vol = 0.12, delay = 0, slide = 0
   g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
   osc.connect(g); g.connect(SND.ac.destination);
   osc.start(now); osc.stop(now + dur + 0.02);
+}
+
+/* ==================== Cash register & coin sounds (WebAudio synth) ==================== */
+let NOISE_BUF = null;
+function noiseBuf() {
+  if (!NOISE_BUF && SND.ac) {
+    const len = Math.floor(SND.ac.sampleRate * 0.5);
+    NOISE_BUF = SND.ac.createBuffer(1, len, SND.ac.sampleRate);
+    const d = NOISE_BUF.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return NOISE_BUF;
+}
+// Short filtered noise burst: mechanical click / drawer slide
+function playNoiseHit(dur, vol, delay, freq, q = 1.2, type = 'bandpass') {
+  if (SND.muted || !SND.ac) return;
+  const buf = noiseBuf(); if (!buf) return;
+  const now = SND.ac.currentTime + delay;
+  const src = SND.ac.createBufferSource(); src.buffer = buf;
+  const f = SND.ac.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, now); f.Q.value = q;
+  const g = SND.ac.createGain();
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.linearRampToValueAtTime(vol, now + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  src.connect(f); f.connect(g); g.connect(SND.ac.destination);
+  src.start(now); src.stop(now + dur + 0.02);
+}
+// Metallic bell "칭~": sine fundamental + inharmonic partials with long decay
+function playBellHit(freq, dur, vol, delay) {
+  if (SND.muted || !SND.ac) return;
+  const now = SND.ac.currentTime + delay;
+  [[1, 1], [2.76, 0.38], [5.4, 0.14]].forEach(([ratio, amp]) => {
+    const osc = SND.ac.createOscillator(), g = SND.ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq * ratio, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol * amp, now + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur / Math.sqrt(ratio));
+    osc.connect(g); g.connect(SND.ac.destination);
+    osc.start(now); osc.stop(now + dur + 0.03);
+  });
+}
+// Coin "핑": bright short high tone with a tiny pitch drop
+function playCoinPing(freq, dur, vol, delay) {
+  if (SND.muted || !SND.ac) return;
+  const now = SND.ac.currentTime + delay;
+  [[1, 1, 'sine'], [2.01, 0.3, 'sine'], [3.0, 0.08, 'triangle']].forEach(([ratio, amp, type]) => {
+    const osc = SND.ac.createOscillator(), g = SND.ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq * ratio, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * ratio * 0.985, now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol * amp, now + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(SND.ac.destination);
+    osc.start(now); osc.stop(now + dur + 0.02);
+  });
+}
+// Sale: drawer click + register bell "칭~" + coins "짜랑!". pitch > 1 for combo/fever.
+function playCashRegister(pitch = 1) {
+  if (SND.muted || !SND.ac) return;
+  const p = pitch;
+  playNoiseHit(0.035, 0.10, 0, 1800 * p, 0.9, 'highpass');          // key click
+  playTone(150 * p, 0.07, 'square', 0.035, 0.015, -40);              // drawer thunk
+  playNoiseHit(0.11, 0.05, 0.03, 700 * p, 0.7, 'bandpass');          // drawer slide
+  playNoiseHit(0.03, 0.07, 0.12, 2400 * p, 1.0, 'highpass');         // drawer open clack
+  playBellHit(2093 * p, 0.55, 0.075, 0.07);                          // bell "칭~"
+  // coins "짜랑!"
+  playCoinPing(2637 * p, 0.16, 0.05, 0.24);
+  playCoinPing(3136 * p, 0.16, 0.048, 0.31);
+  playCoinPing(3520 * p, 0.22, 0.045, 0.38);
+}
+// Shop upgrade purchase: coins jingling "짜랑~!"
+function playCoinSpend() {
+  if (SND.muted || !SND.ac) return;
+  playNoiseHit(0.03, 0.04, 0, 3000, 1.0, 'highpass');
+  playCoinPing(2349, 0.15, 0.055, 0.0);
+  playCoinPing(2794, 0.15, 0.052, 0.065);
+  playCoinPing(3136, 0.16, 0.05, 0.13);
+  playCoinPing(3729, 0.26, 0.048, 0.195);
+  playBellHit(1568, 0.35, 0.03, 0.2);
 }
 
 const sfx = {
@@ -532,7 +610,9 @@ function spawnCustomer() {
   }
   const maxP = cfg.patience * patienceMult() * (vip ? 0.86 : 1.0);
   // Sprite index: 3 is VIP Shiba, 0..2 are regular winter animals
-  const spriteIdx = vip ? 3 : Math.floor(Math.random() * 3);
+  // Regular customers: 0,1,2 and 4 (black Jindo friend), equal chance; 3 = VIP corgi
+  const REGULAR_SPRITES = [0, 1, 2, 4];
+  const spriteIdx = vip ? 3 : REGULAR_SPRITES[Math.floor(Math.random() * REGULAR_SPRITES.length)];
   S.customers[slot] = {
     id: S.nextCid++,
     slot, x: slotX(slot),
@@ -599,7 +679,7 @@ function initStageState() {
   S.wawaPoseT = 0;
   S.banner = S.stage === 4
     ? { text: T().custardUnlockBanner, t: 3.2, color: '#ffd43b' }
-    : { text: T().stageWord + ' ' + S.stage + ' — ' + T().goalWord + ' ' + T().won(STAGES[S.stage - 1].goal), t: 2.4, color: '#ffe082' };
+    : { text: T().stageWord + ' ' + S.stage + ' — ' + T().goalWord, coin: STAGES[S.stage - 1].goal, t: 2.4, color: '#ffe082' };
 }
 
 function finishStage() {
@@ -628,8 +708,8 @@ function finishStage() {
 }
 
 /* ==================== Effects & Actions ==================== */
-function floatText(s, x, y, color, size = 30) {
-  S.fx.push({ s, x, y, color, size, t: 0, life: 1.35 });
+function floatText(s, x, y, color, size = 30, coin = false) {
+  S.fx.push({ s, x, y, color, size, t: 0, life: 1.35, coin });
 }
 function burst(x, y, color, count = 10) {
   for (let i = 0; i < count; i++) {
@@ -780,9 +860,9 @@ function serveCustomer(slot) {
   c.stateT = 0;
   S.wawaPose = 2;
   S.wawaPoseT = 0.75;
-  sfx.serve();
+  playCashRegister((S.streak >= 2 || S.feverT > 0 || goldInOrder > 0) ? 1.12 : 1);
   burst(c.x, 330, goldInOrder ? '#ffd43b' : '#51cf66', goldInOrder ? 20 : 14);
-  floatText('+' + T().won(pay), c.x, 220, goldInOrder ? '#ffe066' : '#69db7c', 32);
+  floatText('+' + fmtMoney(pay), c.x, 220, goldInOrder ? '#ffe066' : '#69db7c', 32, true);
   if (S.streak >= 2) floatText(S.streak + ' ' + T().comboWord + ' x' + comboMult().toFixed(1), c.x, 260, '#ffd43b', 23);
 
   const goal = STAGES[S.stage - 1].goal;
@@ -876,6 +956,56 @@ function update(dt) {
 }
 
 /* ==================== Drawing Helpers ==================== */
+/* ==================== Gold Coin Currency (icon + number) ==================== */
+function fmtMoney(n) { return Math.round(n).toLocaleString('en-US'); }
+function coinR(sz) { return Math.max(7, sz * 0.5); }
+function drawCoin(cx, cy, r) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,212,59,0.28)';
+  ctx.beginPath(); ctx.arc(cx, cy, r * 1.28, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#b86e00';
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#6b3d00'; ctx.lineWidth = Math.max(1.2, r * 0.14); ctx.stroke();
+  const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+  g.addColorStop(0, '#fff3b0'); g.addColorStop(0.45, '#ffd43b'); g.addColorStop(1, '#f08c00');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.8, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(184,110,0,0.85)'; ctx.lineWidth = Math.max(1, r * 0.1);
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.56, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#c97a00';
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5;
+    const rr2 = (i % 2 === 0) ? r * 0.4 : r * 0.17;
+    const px = cx + Math.cos(a) * rr2, py = cy + Math.sin(a) * rr2;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.beginPath(); ctx.ellipse(cx - r * 0.36, cy - r * 0.42, r * 0.2, r * 0.11, -0.7, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+// Draws [coin][number]; x is left/center/right anchor per align. Returns total width.
+function drawMoney(n, x, y, sz, col, align = 'left', prefix = '', stroke = null, lw = 4) {
+  const str = prefix + fmtMoney(n);
+  ctx.font = 'bold ' + sz + 'px ' + FONT;
+  const tw = ctx.measureText(str).width;
+  const r = coinR(sz);
+  const gap = Math.max(4, sz * 0.2);
+  const total = r * 2 + gap + tw;
+  let left = x;
+  if (align === 'center') left = x - total / 2;
+  else if (align === 'right') left = x - total;
+  drawCoin(left + r, y, r);
+  txt(str, left + r * 2 + gap, y, sz, col, 'left', 'middle', stroke, lw);
+  return total;
+}
+function moneyW(n, sz, prefix = '') {
+  const r = coinR(sz);
+  return r * 2 + Math.max(4, sz * 0.2) + textW(prefix + fmtMoney(n), sz);
+}
+function textW(str, sz) { ctx.font = 'bold ' + sz + 'px ' + FONT; return ctx.measureText(str).width; }
+
 function rr(x, y, w, h, r) {
   r = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
@@ -1495,7 +1625,12 @@ function drawHUD() {
 
   const goal = STAGES[S.stage - 1].goal;
   txt(T().stageWord + ' ' + S.stage + '/' + STAGE_COUNT, 18, 26, 22, '#ffd8a8', 'left');
-  txt(T().won(S.money) + ' / ' + T().won(goal), 18, 56, 21, S.money >= goal ? '#69db7c' : '#fff', 'left');
+  {
+    const mc = S.money >= goal ? '#69db7c' : '#fff';
+    const w1 = drawMoney(S.money, 18, 56, 21, mc, 'left');
+    txt('/', 18 + w1 + 7, 56, 21, mc, 'left');
+    drawMoney(goal, 18 + w1 + 7 + textW('/', 21) + 7, 56, 21, mc, 'left');
+  }
 
   // Goal progress bar
   rr(18, 74, 240, 12, 6);
@@ -1533,7 +1668,16 @@ function drawHUD() {
     rr(70, 108, W - 140, 48, 24);
     ctx.fillStyle = 'rgba(26,12,6,0.9)'; ctx.fill();
     ctx.strokeStyle = S.banner.color; ctx.lineWidth = 3; ctx.stroke();
-    txt(S.banner.text, W / 2, 132, 22, S.banner.color);
+    if (S.banner.coin != null) {
+      const bsz = 22;
+      const tw = textW(S.banner.text, bsz);
+      const mw = moneyW(S.banner.coin, bsz);
+      const left = W / 2 - (tw + 10 + mw) / 2;
+      txt(S.banner.text, left, 132, bsz, S.banner.color, 'left');
+      drawMoney(S.banner.coin, left + tw + 10, 132, bsz, S.banner.color, 'left');
+    } else {
+      txt(S.banner.text, W / 2, 132, 22, S.banner.color);
+    }
     ctx.restore();
   }
 }
@@ -1814,7 +1958,16 @@ function drawTitle() {
   } else {
     drawBtn(T_BTN_PLAY, T().startGame, '#e8590c', '#ffd43b');
   }
-  drawBtn(T_BTN_SHOP, T().shopBtn + ' (' + save.coins.toLocaleString() + ')', '#5e321a', '#f59f00');
+  drawBtn(T_BTN_SHOP, '', '#5e321a', '#f59f00');
+  {
+    const lbl = T().shopBtn, sz = 29;
+    const lw = textW(lbl, sz);
+    const cw = moneyW(save.coins, sz);
+    const left = W / 2 - (lw + 16 + cw) / 2;
+    const cy = T_BTN_SHOP.y + T_BTN_SHOP.h / 2;
+    txt(lbl, left, cy, sz, '#fff', 'left', 'middle', '#2e1205', 5);
+    drawMoney(save.coins, left + lw + 16, cy, sz, '#ffe066', 'left', '', '#2e1205', 4);
+  }
   drawBtn(T_BTN_HOWTO, '📖 ' + T().howToBtn, '#3c2518', '#d9a066');
 
   txt(T().tip, W / 2, 1188, 20, '#ffe082', 'center', 'middle', '#1a0c05', 4);
@@ -1833,7 +1986,7 @@ function drawStageSelect() {
     ctx.strokeStyle = unlocked ? '#f59f00' : '#4a3a32'; ctx.lineWidth = 3; ctx.stroke();
     txt('ST.' + (i + 1), x + w / 2, y + 42, 32, unlocked ? '#fff' : '#6e5e56');
     if (unlocked) {
-      txt(T().won(STAGES[i].goal), x + w / 2, y + 86, 19, '#ffd8a8');
+      drawMoney(STAGES[i].goal, x + w / 2, y + 86, 19, '#ffd8a8', 'center');
       const st = save.stars[i] || 0;
       txt('★'.repeat(st) + '☆'.repeat(3 - st), x + w / 2, y + 128, 28, '#ffd43b');
       if (i + 1 === 4) txt(T().custard + '!', x + w / 2, y + 152, 13, '#ffe066');
@@ -1858,7 +2011,14 @@ function canAffordUpgrade() {
 function drawShop() {
   ctx.fillStyle = '#1f120b'; ctx.fillRect(0, 0, W, H);
   txt(T().shopBtn, W / 2, 74, 42, '#ffe066', 'center', 'middle', '#120703', 6);
-  txt(T().coins + ': ' + save.coins.toLocaleString(), W / 2, 134, 28, '#ffd43b');
+  {
+    const lbl = T().coins, sz = 28;
+    const lw = textW(lbl, sz);
+    const cw = moneyW(save.coins, sz);
+    const left = W / 2 - (lw + 18 + cw) / 2;
+    txt(lbl, left, 134, sz, '#ffd8a8', 'left');
+    drawMoney(save.coins, left + lw + 18, 134, sz, '#ffd43b', 'left');
+  }
 
   for (let i = 0; i < 4; i++) {
     const y = 196 + i * 210;
@@ -1881,7 +2041,7 @@ function drawShop() {
     ctx.fillStyle = maxed ? '#444' : (canBuy ? '#e8590c' : '#4a352a'); ctx.fill();
     ctx.strokeStyle = canBuy ? '#ffd43b' : '#6e574c'; ctx.lineWidth = 3; ctx.stroke();
     txt(maxed ? T().maxLv : T().buy, W - 147, y + 78, 22, '#fff');
-    if (!maxed) txt(cost.toLocaleString(), W - 147, y + 108, 19, '#ffe066');
+    if (!maxed) drawMoney(cost, W - 147, y + 108, 19, '#ffe066', 'center');
   }
 
   rr(160, 1120, 400, 76, 18);
@@ -1901,17 +2061,18 @@ function drawResult() {
   txt('★'.repeat(R.stars) + '☆'.repeat(3 - R.stars), W / 2, 290, 56, '#ffd43b');
 
   const rows = [
-    [T().earned, T().won(R.money)],
-    [T().target, T().won(R.goal)],
-    [T().servedCnt, String(R.served)],
-    [T().goldCnt, String(R.goldenCnt)],
-    [T().maxCombo, String(R.maxStreak)],
-    [T().coinsGot, '+' + R.coinsEarned.toLocaleString()]
+    [T().earned, R.money, true, ''],
+    [T().target, R.goal, true, ''],
+    [T().servedCnt, String(R.served), false, ''],
+    [T().goldCnt, String(R.goldenCnt), false, ''],
+    [T().maxCombo, String(R.maxStreak), false, ''],
+    [T().coinsGot, R.coinsEarned, true, '+']
   ];
   rows.forEach((r, i) => {
     const y = 380 + i * 68;
     txt(r[0], 100, y, 26, '#ffd8a8', 'left');
-    txt(r[1], W - 100, y, 28, '#fff', 'right');
+    if (r[2]) drawMoney(r[1], W - 100, y, 28, '#fff', 'right', r[3]);
+    else txt(r[1], W - 100, y, 28, '#fff', 'right');
   });
 
   const drawB = (y, label, bg) => {
@@ -1927,7 +2088,14 @@ function drawResult() {
   ctx.fillStyle = '#6e3b1e'; ctx.fill();
   ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 3; ctx.stroke();
   txt(T().shopBtn, W / 2, 1002 + 28, 28, '#fff');
-  txt(T().coins + ' ' + save.coins.toLocaleString(), W / 2, 1002 + 60, 21, '#ffe066');
+  {
+    const lbl = T().coins, sz = 21;
+    const lw = textW(lbl, sz);
+    const cw = moneyW(save.coins, sz);
+    const left = W / 2 - (lw + 12 + cw) / 2;
+    txt(lbl, left, 1002 + 60, sz, '#ffd8a8', 'left');
+    drawMoney(save.coins, left + lw + 12, 1002 + 60, sz, '#ffe066', 'left');
+  }
   if (canAffordUpgrade()) {
     ctx.save();
     ctx.beginPath(); ctx.arc(110 + 500 - 14, 1002 + 14, 15, 0, Math.PI * 2);
@@ -1964,7 +2132,8 @@ function drawPlay() {
   for (const f of S.fx) {
     ctx.save();
     ctx.globalAlpha = Math.max(0, 1 - f.t / f.life);
-    txt(f.s, f.x, f.y, f.size, f.color, 'center', 'middle', '#1a0c05', 5);
+    if (f.coin) drawMoney(Number(String(f.s).replace(/[^0-9.]/g, '')) || 0, f.x, f.y, f.size, f.color, 'center', String(f.s).startsWith('+') ? '+' : '', '#1a0c05', 5);
+    else txt(f.s, f.x, f.y, f.size, f.color, 'center', 'middle', '#1a0c05', 5);
     ctx.restore();
   }
 
@@ -2057,7 +2226,7 @@ function onTap(x, y) {
           save.coins -= UP_COSTS[lv];
           save.up[i]++;
           writeSave();
-          sfx.golden();
+          playCoinSpend();
         } else {
           sfx.blocked();
         }

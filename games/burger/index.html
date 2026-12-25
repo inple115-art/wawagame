@@ -388,6 +388,87 @@ function playTone(freq, dur, type = 'triangle', vol = 0.12, delay = 0, slide = 0
   osc.connect(g); g.connect(SND.ac.destination);
   osc.start(now); osc.stop(now + dur + 0.02);
 }
+/* ==================== Cash register & coin sounds (WebAudio synth) ==================== */
+let NOISE_BUF = null;
+function noiseBuf() {
+  if (!NOISE_BUF && SND.ac) {
+    const len = Math.floor(SND.ac.sampleRate * 0.5);
+    NOISE_BUF = SND.ac.createBuffer(1, len, SND.ac.sampleRate);
+    const d = NOISE_BUF.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return NOISE_BUF;
+}
+// Short filtered noise burst: mechanical click / drawer slide
+function playNoiseHit(dur, vol, delay, freq, q = 1.2, type = 'bandpass') {
+  if (SND.muted || !SND.ac) return;
+  const buf = noiseBuf(); if (!buf) return;
+  const now = SND.ac.currentTime + delay;
+  const src = SND.ac.createBufferSource(); src.buffer = buf;
+  const f = SND.ac.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, now); f.Q.value = q;
+  const g = SND.ac.createGain();
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.linearRampToValueAtTime(vol, now + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  src.connect(f); f.connect(g); g.connect(SND.ac.destination);
+  src.start(now); src.stop(now + dur + 0.02);
+}
+// Metallic bell "칭~": sine fundamental + inharmonic partials with long decay
+function playBellHit(freq, dur, vol, delay) {
+  if (SND.muted || !SND.ac) return;
+  const now = SND.ac.currentTime + delay;
+  [[1, 1], [2.76, 0.38], [5.4, 0.14]].forEach(([ratio, amp]) => {
+    const osc = SND.ac.createOscillator(), g = SND.ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq * ratio, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol * amp, now + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur / Math.sqrt(ratio));
+    osc.connect(g); g.connect(SND.ac.destination);
+    osc.start(now); osc.stop(now + dur + 0.03);
+  });
+}
+// Coin "핑": bright short high tone with a tiny pitch drop
+function playCoinPing(freq, dur, vol, delay) {
+  if (SND.muted || !SND.ac) return;
+  const now = SND.ac.currentTime + delay;
+  [[1, 1, 'sine'], [2.01, 0.3, 'sine'], [3.0, 0.08, 'triangle']].forEach(([ratio, amp, type]) => {
+    const osc = SND.ac.createOscillator(), g = SND.ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq * ratio, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * ratio * 0.985, now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol * amp, now + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(SND.ac.destination);
+    osc.start(now); osc.stop(now + dur + 0.02);
+  });
+}
+// Sale: drawer click + register bell "칭~" + coins "짜랑!". pitch > 1 for combo/fever.
+function playCashRegister(pitch = 1) {
+  if (SND.muted || !SND.ac) return;
+  const p = pitch;
+  playNoiseHit(0.035, 0.10, 0, 1800 * p, 0.9, 'highpass');          // key click
+  playTone(150 * p, 0.07, 'square', 0.035, 0.015, -40);              // drawer thunk
+  playNoiseHit(0.11, 0.05, 0.03, 700 * p, 0.7, 'bandpass');          // drawer slide
+  playNoiseHit(0.03, 0.07, 0.12, 2400 * p, 1.0, 'highpass');         // drawer open clack
+  playBellHit(2093 * p, 0.55, 0.075, 0.07);                          // bell "칭~"
+  // coins "짜랑!"
+  playCoinPing(2637 * p, 0.16, 0.05, 0.24);
+  playCoinPing(3136 * p, 0.16, 0.048, 0.31);
+  playCoinPing(3520 * p, 0.22, 0.045, 0.38);
+}
+// Shop upgrade purchase: coins jingling "짜랑~!"
+function playCoinSpend() {
+  if (SND.muted || !SND.ac) return;
+  playNoiseHit(0.03, 0.04, 0, 3000, 1.0, 'highpass');
+  playCoinPing(2349, 0.15, 0.055, 0.0);
+  playCoinPing(2794, 0.15, 0.052, 0.065);
+  playCoinPing(3136, 0.16, 0.05, 0.13);
+  playCoinPing(3729, 0.26, 0.048, 0.195);
+  playBellHit(1568, 0.35, 0.03, 0.2);
+}
+
 const sfx = {
   stack:   () => playTone(460 + Math.min(280, S.stack.length * 36), 0.07, 'triangle', 0.11, 0, 50),
   side:    () => { playTone(523, 0.07, 'sine', 0.1); playTone(659, 0.09, 'sine', 0.1, 0.05); },
@@ -587,7 +668,9 @@ function spawnCustomer() {
   const layers = ord.layers.length;
   const maxP = (cfg.patience + layers * 2.2) * patienceMult() * (vip ? 0.85 : 1.0);
   const idx = S.queue.length;
-  const spriteIdx = vip ? 3 : Math.floor(Math.random() * 3);
+  // Regular customers: 0,1,2 and 4 (black Jindo friend), equal chance; 3 = VIP corgi
+  const REGULAR_SPRITES = [0, 1, 2, 4];
+  const spriteIdx = vip ? 3 : REGULAR_SPRITES[Math.floor(Math.random() * REGULAR_SPRITES.length)];
   S.queue.push({
     id: S.nextId++,
     x: slotX(idx),
@@ -762,7 +845,7 @@ function serveFront() {
 
   c.state = 'happy'; c.stateT = 0;
   S.wawaPose = 3; S.wawaPoseT = 0.8;
-  if (c.vip) sfx.vip(); else sfx.serve();
+  playCashRegister((S.streak >= 3 || S.feverT > 0 || c.vip) ? 1.12 : 1);
   burst(c.x, 370, c.vip ? '#ffd43b' : '#51cf66', 18);
   floatText('+' + fmtMoney(pay), c.x + 60, 260, c.vip ? '#ffe066' : '#69db7c', 33, true);
   if (S.streak >= 3) floatText(S.streak + ' ' + T().comboWord + ' x' + comboMult().toFixed(2), c.x + 60, 300, '#ffd43b', 23);
@@ -1141,7 +1224,7 @@ function drawBurgerStack(arr, cx, baseY, bw, scaleY = 1) {
 }
 
 
-/* ==================== Gold Coin Currency (icon + number, no 원/₩/¥) ==================== */
+/* ==================== Gold Coin Currency (icon + number) ==================== */
 function fmtMoney(n) { return Math.round(n).toLocaleString('en-US'); }
 function coinR(sz) { return Math.max(7, sz * 0.5); }
 function drawCoin(cx, cy, r) {
@@ -2107,7 +2190,11 @@ function drawResult() {
     txt(label, W / 2, y + 41, 30, '#fff');
   };
   drawB(900, (R.cleared && S.stage < STAGE_COUNT) ? T().nextStage : T().retry, '#e03131');
-  drawB(1002, T().shopShort, '#6e3b1e');
+  rr(110, 1002, 500, 82, 20);
+  ctx.fillStyle = '#6e3b1e'; ctx.fill();
+  ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 3; ctx.stroke();
+  txt(T().shopShort, W / 2, 1002 + 28, 28, '#fff');
+  drawMoney(save.coins, W / 2, 1002 + 60, 21, '#ffe066', 'center');
   if (shopAffordable()) {
     // badge: at least one upgrade can be bought with the saved coins
     const bx = 110 + 500 - 22, by = 1002 + 4;
@@ -2196,7 +2283,7 @@ function onTap(x, y) {
       const y0 = 196 + i * 210, maxLv = i === 2 ? 2 : UP_COSTS.length;
       if (hit({ x: W - 228, y: y0 + 52, w: 162, h: 80 }, x, y)) {
         const lv = save.up[i];
-        if (lv < maxLv && save.coins >= UP_COSTS[lv]) { save.coins -= UP_COSTS[lv]; save.up[i]++; writeSave(); sfx.vip(); }
+        if (lv < maxLv && save.coins >= UP_COSTS[lv]) { save.coins -= UP_COSTS[lv]; save.up[i]++; writeSave(); playCoinSpend(); }
         else sfx.blocked();
         return;
       }
