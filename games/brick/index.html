@@ -218,7 +218,7 @@ window.addEventListener('resize', fit); fit();
 const SRC = {
   bg: 'assets/bg_stage1.jpg',
   bg2: 'assets/bg_stage2.jpg',
-  bg3: 'assets/bg_stage3.jpg',
+  bg3: 'assets/bg_stage3.jpg?v=2',
   bg4: 'assets/bg_stage4.jpg',
   bg5: 'assets/bg_stage5.jpg',
   bg6: 'assets/bg_stage6.jpg',
@@ -586,83 +586,266 @@ function sfxStageClear() {
   [1046, 1318, 1568].forEach((f, i) => sndTone(f, t + 0.34 + i * 0.07, 0.12, 'triangle', 0.12, 0));
 }
 
-// ---- BGM: 3곡. 한 스테이지에서는 고른 곡 하나만 반복한다. ----
-const BGM_TRACKS = [
-  // 1) 통통 튀는 C장조
-  { step: 0.22, leadType: 'square', leadVol: 0.11, bassVol: 0.16,
-    lead: [659,0,784,0,880,784,659,587,  523,0,659,0,587,0,0,0,  698,0,880,0,784,698,659,587,  659,587,523,587,523,0,0,0,  659,0,784,0,880,784,659,587,  523,659,784,880,1046,0,880,0,  784,880,784,698,659,698,659,587,  523,587,659,587,523,0,0,0,  784,0,784,880,784,659,587,659,  523,0,587,659,784,0,659,0,  880,0,784,659,587,659,784,880,  784,0,659,0,587,0,523,0,  659,784,880,1046,880,784,659,784,  880,0,784,0,659,587,659,0,  698,659,587,523,587,659,784,0,  659,587,523,0,523,0,0,0,  1046,0,880,0,784,0,659,0,  784,880,784,659,587,0,659,0,  880,784,880,1046,880,0,784,0,  659,0,587,0,523,587,659,0,  784,0,659,784,880,0,784,659,  587,659,784,880,784,0,587,0,  698,0,659,587,523,587,659,784,  523,0,0,0,523,0,0,0,  659,0,784,0,880,784,659,587,  523,0,659,0,587,0,0,0,  698,0,880,0,784,698,659,587,  659,587,523,587,523,0,0,0,  659,0,784,0,880,784,659,587,  523,659,784,880,1046,0,880,0,  784,880,784,698,659,698,659,587,  523,587,659,587,523,0,0,0],
-    bass: [131,0,196,0,131,0,196,0,  131,0,196,0,196,0,196,0,  175,0,262,0,175,0,262,0,  196,0,294,0,196,0,294,0,  131,0,196,0,131,0,196,0,  220,0,330,0,220,0,330,0,  175,0,262,0,196,0,294,0,  131,0,196,0,131,0,0,0,  131,0,196,0,165,0,196,0,  131,0,196,0,131,0,165,0,  220,0,330,0,147,0,220,0,  196,0,294,0,196,0,294,0,  131,0,196,0,220,0,330,0,  175,0,262,0,196,0,294,0,  175,0,262,0,196,0,294,0,  131,0,196,0,131,0,0,0,  220,0,330,0,131,0,196,0,  196,0,294,0,131,0,196,0,  175,0,262,0,220,0,330,0,  131,0,196,0,196,0,294,0,  131,0,196,0,220,0,330,0,  147,0,220,0,196,0,294,0,  175,0,262,0,196,0,294,0,  131,0,196,0,131,0,0,0,  131,0,196,0,131,0,196,0,  131,0,196,0,196,0,196,0,  175,0,262,0,175,0,262,0,  196,0,294,0,196,0,294,0,  131,0,196,0,131,0,196,0,  220,0,330,0,220,0,330,0,  175,0,262,0,196,0,294,0,  131,0,196,0,131,0,0,0] },
-  // 2) 통통 뛰어가는 D장조. 예전 산책 느낌 삼각파 곡을 바꿈
-  { step: 0.20, leadType: 'square', leadVol: 0.11, bassVol: 0.15,
-    lead: [587,740,880,0,740,880,1175,0,  880,0,740,659,587,659,740,0,  494,587,740,880,740,0,587,0,  659,740,880,740,587,0,0,0,  587,740,880,0,740,880,1175,0,  1175,0,880,740,880,0,740,0,  659,740,659,587,494,587,659,740,  587,0,0,0,587,0,0,0,  880,0,880,988,880,740,659,740,  587,740,880,0,740,0,587,0,  494,587,740,0,880,740,659,587,  659,0,740,0,880,0,0,0,  1175,880,740,880,1175,0,880,0,  988,880,740,659,740,0,587,0,  659,740,880,988,880,740,659,0,  587,659,740,0,587,0,0,0,  740,0,880,0,1175,0,880,0,  988,0,880,740,659,740,880,0,  880,740,659,587,659,0,740,0,  880,0,740,0,587,0,0,0,  587,659,740,880,988,880,740,659,  740,0,587,0,659,740,880,0,  494,587,659,740,880,0,740,659,  587,0,0,0,440,0,587,0,  587,740,880,0,740,880,1175,0,  880,0,740,659,587,659,740,0,  494,587,740,880,740,0,587,0,  659,740,880,740,587,0,0,0,  1175,0,880,740,880,988,880,740,  659,740,880,0,740,659,587,0,  659,587,494,587,659,740,880,0,  587,0,0,0,587,0,0,0],
-    bass: [147,0,220,0,147,0,220,0,  147,0,220,0,185,0,220,0,  247,0,370,0,247,0,370,0,  220,0,330,0,220,0,330,0,  147,0,220,0,147,0,220,0,  247,0,370,0,220,0,330,0,  196,0,294,0,220,0,330,0,  147,0,220,0,147,0,0,0,  147,0,220,0,185,0,220,0,  247,0,370,0,147,0,220,0,  196,0,294,0,220,0,330,0,  220,0,330,0,220,0,330,0,  147,0,220,0,247,0,370,0,  196,0,294,0,220,0,330,0,  220,0,330,0,220,0,330,0,  147,0,220,0,147,0,0,0,  247,0,370,0,147,0,220,0,  196,0,294,0,220,0,330,0,  147,0,220,0,165,0,247,0,  147,0,220,0,147,0,0,0,  147,0,220,0,196,0,294,0,  247,0,370,0,220,0,330,0,  196,0,294,0,220,0,330,0,  147,0,220,0,147,0,0,0,  147,0,220,0,147,0,220,0,  147,0,220,0,185,0,220,0,  247,0,370,0,247,0,370,0,  220,0,330,0,220,0,330,0,  147,0,220,0,247,0,370,0,  220,0,330,0,147,0,220,0,  196,0,294,0,220,0,330,0,  147,0,220,0,147,0,0,0] },
-  // 3) 장난스러운 F장조 스윙
-  { step: 0.107, leadType: 'square', leadVol: 0.10, bassVol: 0.15,
-    lead: [698,0,0,880,0,0,1046,0,  880,0,784,0,698,0,0,0,  587,0,0,698,0,0,880,0,  784,0,698,0,587,0,0,0,  698,0,0,880,0,0,1046,0,  1175,0,1046,0,880,0,0,0,  784,0,880,0,698,0,587,0,  523,0,587,0,698,0,0,0,  880,0,0,1046,0,0,880,0,  784,0,0,698,0,0,784,0,  698,0,784,0,880,0,698,0,  587,0,523,0,587,0,0,0,  698,0,880,0,1046,0,880,0,  784,0,698,0,587,0,698,0,  523,0,587,0,698,0,784,0,  698,0,587,0,698,0,0,0,  1046,0,0,880,0,0,698,0,  784,0,880,0,1046,0,880,0,  880,0,698,0,587,0,698,0,  784,0,0,698,0,0,0,0,  698,880,1046,0,880,0,698,0,  587,0,698,880,784,0,587,0,  523,0,587,0,698,0,880,0,  784,0,698,0,523,0,698,0,  880,0,1046,0,1175,0,1046,0,  880,0,784,0,698,0,880,0,  784,698,587,0,698,0,784,0,  698,0,0,0,698,0,0,0,  698,0,0,880,0,0,1046,0,  880,0,784,0,698,0,0,0,  587,0,0,698,0,0,880,0,  784,0,698,0,587,0,0,0,  698,0,0,880,0,0,1046,0,  1175,0,1046,0,880,0,0,0,  784,0,880,0,698,0,587,0,  523,0,587,0,698,0,0,0,  880,0,0,1046,0,0,880,0,  784,0,0,698,0,0,784,0,  698,0,784,0,880,0,698,0,  587,0,523,0,587,0,0,0,  698,0,880,0,1046,0,880,0,  784,0,698,0,587,0,698,0,  523,0,587,0,698,0,784,0,  698,0,587,0,698,0,0,0,  1046,0,880,0,784,0,698,0,  880,0,784,0,698,0,587,0,  698,0,587,0,523,0,587,0,  698,0,0,0,698,0,0,0,  880,0,0,1046,0,0,880,0,  784,0,698,0,587,0,698,0,  523,587,698,0,784,0,698,0,  698,0,0,0,0,0,0,0],
-    bass: [175,0,0,262,0,0,175,0,  175,0,0,262,0,0,175,0,  233,0,0,349,0,0,233,0,  262,0,0,196,0,0,262,0,  175,0,0,262,0,0,175,0,  233,0,0,349,0,0,233,0,  262,0,0,196,0,0,262,0,  175,0,0,262,0,0,175,0,  175,0,0,262,0,0,175,0,  262,0,0,196,0,0,262,0,  233,0,0,349,0,0,233,0,  262,0,0,196,0,0,262,0,  175,0,0,262,0,0,175,0,  233,0,0,349,0,0,233,0,  262,0,0,196,0,0,262,0,  175,0,0,262,0,0,0,0,  175,0,0,262,0,0,220,0,  233,0,0,349,0,0,175,0,  233,0,0,349,0,0,262,0,  262,0,0,196,0,0,262,0,  175,0,0,262,0,0,175,0,  147,0,0,220,0,0,147,0,  233,0,0,349,0,0,262,0,  262,0,0,196,0,0,175,0,  175,0,0,262,0,0,233,0,  175,0,0,262,0,0,175,0,  262,0,0,196,0,0,233,0,  175,0,0,262,0,0,0,0,  175,0,0,262,0,0,175,0,  175,0,0,262,0,0,175,0,  233,0,0,349,0,0,233,0,  262,0,0,196,0,0,262,0,  175,0,0,262,0,0,175,0,  233,0,0,349,0,0,233,0,  262,0,0,196,0,0,262,0,  175,0,0,262,0,0,175,0,  175,0,0,262,0,0,175,0,  262,0,0,196,0,0,262,0,  233,0,0,349,0,0,233,0,  262,0,0,196,0,0,262,0,  175,0,0,262,0,0,175,0,  233,0,0,349,0,0,233,0,  262,0,0,196,0,0,262,0,  175,0,0,262,0,0,0,0,  175,0,0,262,0,0,220,0,  233,0,0,349,0,0,262,0,  233,0,0,349,0,0,262,0,  175,0,0,262,0,0,175,0,  175,0,0,262,0,0,175,0,  262,0,0,196,0,0,233,0,  262,0,0,196,0,0,262,0,  175,0,0,262,0,0,0,0] },
-];
-function bgmPickNext() {
-  if (BGM_TRACKS.length < 2) return 0;
-  let n = SND.track;
-  while (n === SND.track) n = Math.floor(Math.random() * BGM_TRACKS.length);
-  return n;
+// ---- BGM: 배경 테마 6곡. 배경이 바뀌면 그 배경에 맞는 곡으로 부드럽게 넘어간다. ----
+// 음 이름은 'C4', 'F#4', 'Bb3' 처럼 쓰고, 쉼표는 '.' 이다. 한 칸 = 16분음표.
+const BGM_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function bgmFreq(tok) {
+  if (!tok || tok === '.' || tok === '-') return 0;
+  const m = /^([A-G])([#b]?)(-?\d)$/.exec(tok);
+  if (!m) return 0;
+  let pc = BGM_PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+  const midi = (parseInt(m[3], 10) + 1) * 12 + pc;
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+function bgmSeq(str) { return str.trim().split(/\s+/).map(bgmFreq); }
+// 코드 진행: 한 마디(16칸)마다 코드 하나. 'F' 'Dm' 'Bbmaj7' 'G7' 'Cmaj7' 'Am7' 등
+const BGM_CHORD = { '': [0, 4, 7], m: [0, 3, 7], '7': [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], '6': [0, 4, 7, 9], sus4: [0, 5, 7], dim: [0, 3, 6] };
+function bgmChordTones(name, octave) {
+  const m = /^([A-G])([#b]?)(.*)$/.exec(name);
+  if (!m) return [];
+  const pc = BGM_PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+  const root = (octave + 1) * 12 + pc;
+  return (BGM_CHORD[m[3]] || BGM_CHORD['']).map(iv => 440 * Math.pow(2, (root + iv - 69) / 12));
+}
+function bgmRoot(name, octave) {
+  const m = /^([A-G])([#b]?)/.exec(name);
+  const pc = BGM_PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+  return 440 * Math.pow(2, ((octave + 1) * 12 + pc - 69) / 12);
 }
 
-function bgmForStage() {
-  // 스테이지가 시작될 때 곡을 하나 고르고, 그 스테이지 동안은 그 곡만 반복한다.
-  SND.track = bgmPickNext();
-  SND.step = 0;
-  if (SND.ctx) SND.nextT = SND.ctx.currentTime + 0.06;
+const BGM_TRACKS = [
+  // 1) 거실: 따뜻하고 포근한 집. 부드러운 삼각파 멜로디 + 사인파 코드, 느긋한 바운스 (F장조)
+  { name: 'living', bpm: 92, leadType: 'triangle', leadVol: 0.13, leadDur: 1.7, bassVol: 0.15, bassType: 'triangle',
+    chords: ['F', 'Dm', 'Bb', 'C',  'F', 'Dm', 'Gm', 'C',  'Bb', 'F', 'Dm', 'C',  'Bb', 'C', 'F', 'F'],
+    pad: 'sine', padVol: 0.028, arp: null,
+    bassPat: 'R . . . . . 5 . R . . . . . 5 .',
+    lead: bgmSeq(
+      'A4 . . C5 . . F5 . E5 . . D5 . C5 . .   D5 . . F5 . . A5 . G5 . F5 . E5 . . .   F5 . . D5 . . Bb4 . D5 . . F5 . . . .   E5 . . G5 . . C5 . D5 . E5 . C5 . . . ' +
+      'A4 . . C5 . . F5 . A5 . . G5 . F5 . .   F5 . . E5 . . D5 . F5 . . A5 . . . .   Bb5 . . A5 . . G5 . D5 . . G5 . . . .   G5 . . E5 . . C5 . E5 . . G5 . . . . ' +
+      'F5 . . . D5 . . . Bb4 . . D5 . F5 . .   C5 . . . A4 . . . F4 . . A4 . C5 . .   D5 . . F5 . . A5 . F5 . . D5 . . . .   E5 . . D5 . . C5 . Bb4 . . G4 . . . . ' +
+      'D5 . . F5 . . Bb5 . A5 . . F5 . D5 . .   E5 . . G5 . . Bb5 . G5 . . E5 . . . .   F5 . . C5 . . A4 . C5 . . . . . . .   F4 . . . . . . . . . . . . . . .'),
+    drums: 'k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s...h. k.....h...s..s.h' },
+
+  // 2) 주택가 낮: 맑고 화창한 산책. 밝은 장조 멜로디 + 가벼운 워킹 베이스 (G장조)
+  { name: 'village', bpm: 116, leadType: 'square', leadVol: 0.085, leadDur: 0.85, bassVol: 0.16, bassType: 'triangle',
+    chords: ['G', 'C', 'G', 'D',  'Em', 'C', 'D', 'G',  'C', 'G', 'Am', 'D',  'C', 'D', 'G', 'G'],
+    pad: null, arp: 'triangle', arpVol: 0.035,
+    bassPat: 'R . . . 5 . . . R . . . 6 . 7 .',
+    lead: bgmSeq(
+      'G4 B4 D5 . G5 . D5 . B4 . D5 . G5 . . .   E5 . G5 . C6 . G5 . E5 . D5 . C5 . . .   B4 D5 G5 . B5 . G5 . D5 . B4 . A4 . . .   A4 . D5 . F#5 . A5 . F#5 . E5 . D5 . . . ' +
+      'E5 . G5 . B5 . G5 . E5 . D5 . B4 . . .   C5 E5 G5 . E5 . C5 . D5 . E5 . G5 . . .   F#5 . A5 . D5 . F#5 . E5 . D5 . C5 . A4 .   B4 . D5 . G5 . . . G5 . . . . . . . ' +
+      'G5 . . E5 . C5 . E5 . G5 . . E5 . . .   D5 . . B4 . G4 . B4 . D5 . . B4 . . .   A4 C5 E5 . A5 . E5 . C5 . E5 . A5 . . .   F#5 . E5 . D5 . C5 . A4 . C5 . D5 . . . ' +
+      'E5 . G5 . C6 . . . B5 . A5 . G5 . . .   A5 . F#5 . D5 . F#5 . A5 . . . G5 . . .   G5 . D5 . B4 . D5 . G5 . . . . . . .   G4 . . . . . . . D5 . . . . . . .'),
+    drums: 'k...h...s...h... k...h...s...h... k...h...s...h... k...h...s...h... k...h...s...h... k...h...s...h... k...h...s...h... k...h...s...h.s. k...h...s...h... k...h...s...h... k...h...s...h... k...h...s...h... k...h...s...h... k...h...s...h... k...h...s...h... k...h..ks..ss.s.' },
+
+  // 3) 놀이방: 장난감 상자처럼 통통 튀는 스타카토. 와와의 모험 3스테이지 실내 놀이터 느낌 (C장조)
+  { name: 'playroom', bpm: 132, leadType: 'square', leadVol: 0.08, leadDur: 0.45, bassVol: 0.16, bassType: 'triangle',
+    chords: ['C', 'G', 'Am', 'F',  'C', 'G', 'F', 'G',  'F', 'G', 'Em', 'Am',  'F', 'G', 'C', 'C'],
+    pad: null, arp: 'square', arpVol: 0.022,
+    bassPat: 'R . . R . . 5 . R . . R . . 5 .',
+    lead: bgmSeq(
+      'C5 . E5 . G5 . E5 . C5 . E5 . G5 . C6 .   B4 . D5 . G5 . D5 . B4 . D5 . G5 . B5 .   A4 . C5 . E5 . C5 . A4 . C5 . E5 . A5 .   F5 . E5 . D5 . C5 . A4 . . . G4 . . . ' +
+      'C5 . E5 . G5 . C6 . G5 . E5 . C5 . E5 .   D5 . G5 . B5 . D6 . B5 . G5 . D5 . . .   C6 . . A5 . . F5 . A5 . . G5 . . E5 .   D5 . E5 . F5 . G5 . A5 . B5 . D6 . . . ' +
+      'A5 . . F5 . . C5 . F5 . . A5 . . C6 .   B5 . . G5 . . D5 . G5 . . B5 . . D6 .   G5 . E5 . B4 . E5 . G5 . B5 . E5 . . .   A5 . E5 . C5 . E5 . A5 . C6 . E5 . . . ' +
+      'F5 . A5 . C6 . A5 . F5 . D5 . A4 . . .   G5 . B5 . D6 . B5 . G5 . F5 . D5 . . .   E5 . D5 . C5 . G4 . C5 . . . . . . .   C5 . G4 . E4 . G4 . C5 . . . . . . .'),
+    drums: 'k..hk..hs..hk..h k..hk..hs..hk..h k..hk..hs..hk..h k..hk..hs..hk.ss k..hk..hs..hk..h k..hk..hs..hk..h k..hk..hs..hk..h k..hk..hs.s.s.ss k..hk..hs..hk..h k..hk..hs..hk..h k..hk..hs..hk..h k..hk..hs..hk.ss k..hk..hs..hk..h k..hk..hs..hk..h k..hk..hs..hk..h k.k.s.s.s.sss.ss' },
+
+  // 4) 공사장: 힘차고 리드미컬한 작업 현장. 달리는 베이스 + 강한 드럼 (A단조 믹스)
+  { name: 'construction', bpm: 126, leadType: 'sawtooth', leadVol: 0.06, leadDur: 0.7, bassVol: 0.2, bassType: 'square',
+    chords: ['Am', 'Am', 'F', 'G',  'Am', 'Am', 'F', 'E',  'Dm', 'F', 'Am', 'G',  'F', 'E', 'Am', 'Am'],
+    pad: null, arp: null,
+    bassPat: 'R R . R R . R 8 R R . R 5 . b7 .',
+    lead: bgmSeq(
+      'A4 . . A4 C5 . A4 . E5 . D5 . C5 . B4 .   A4 . . A4 C5 . E5 . A5 . . . G5 . E5 .   F5 . . F5 A5 . F5 . C5 . . D5 . . E5 .   D5 . . B4 . . G4 . B4 . D5 . G5 . . . ' +
+      'A4 . . A4 C5 . A4 . E5 . D5 . C5 . B4 .   A5 . . G5 . . E5 . C5 . . E5 . . G5 .   F5 . A5 . C6 . A5 . F5 . E5 . D5 . C5 .   E5 . . D5 . . B4 . E5 . . . . . . . ' +
+      'D5 . F5 . A5 . F5 . D5 . E5 . F5 . . .   F5 . A5 . C6 . A5 . G5 . F5 . E5 . . .   E5 . . C5 . . A4 . C5 . E5 . A5 . . .   D5 . . B4 . . G4 . D5 . . . B4 . . . ' +
+      'C5 . . A4 . . F4 . A4 . C5 . F5 . . .   B4 . . E5 . . G#5 . E5 . . . D5 . B4 .   A4 . C5 . E5 . A5 . E5 . C5 . A4 . . .   A4 . . . . . . . E4 . . . . . . .'),
+    drums: 'k..k..k.s..k..k. k..k..k.s..k..k. k..k..k.s..k..k. k..k..k.s..ks.ss k..k..k.s..k..k. k..k..k.s..k..k. k..k..k.s..k..k. k..k..k.ss.ss.ss k..k..k.s..k..k. k..k..k.s..k..k. k..k..k.s..k..k. k..k..k.s..ks.ss k..k..k.s..k..k. k..k..k.s..k..k. k..k..k.s..k..k. k.k.s.s.ssssssss' },
+
+  // 5) 주택가 노을: 따뜻하고 그리운 골든아워. 7화음 + 매끈한 멜로디 (F장조)
+  { name: 'sunset', bpm: 80, leadType: 'triangle', leadVol: 0.14, leadDur: 1.9, bassVol: 0.14, bassType: 'triangle',
+    chords: ['Fmaj7', 'Dm7', 'Gm7', 'C7',  'Fmaj7', 'Dm7', 'Bbmaj7', 'C7',  'Bbmaj7', 'Am7', 'Dm7', 'Gm7',  'Bbmaj7', 'C7', 'Fmaj7', 'Fmaj7'],
+    pad: 'sine', padVol: 0.03, arp: 'sine', arpVol: 0.03,
+    bassPat: 'R . . . . . . . 5 . . . . . . .',
+    lead: bgmSeq(
+      'A4 . . . C5 . . . E5 . . . D5 . C5 .   D5 . . . F5 . . . A5 . . . . . . .   G5 . . . F5 . . . D5 . . . Bb4 . . .   C5 . . . E5 . . . G5 . . . E5 . . . ' +
+      'F5 . . . A5 . . . C6 . . . A5 . . .   A5 . . . G5 . . . F5 . . . D5 . . .   D5 . . . F5 . . . Bb5 . . . A5 . F5 .   G5 . . . E5 . . . C5 . . . . . . . ' +
+      'D5 . . . F5 . . . Bb5 . . . F5 . . .   E5 . . . C5 . . . A4 . . . C5 . . .   D5 . . . F5 . . . A5 . . . F5 . . .   G5 . . . Bb5 . . . D6 . . . Bb5 . . . ' +
+      'A5 . . . F5 . . . D5 . . . F5 . . .   G5 . . . Bb5 . . . G5 . . . E5 . . .   F5 . . . C5 . . . A4 . . . . . . .   F4 . . . . . . . . . . . . . . .'),
+    drums: 'k.......s....... k.......s....... k.......s....... k.......s....... k.......s....... k.......s....... k.......s....... k.......s.....h. k.......s....... k.......s....... k.......s....... k.......s....... k.......s....... k.......s....... k.......s....... k.......s...s.h.' },
+
+  // 6) 야시장: 흥겨운 축제 그루브. 펜타토닉 선율 + 반짝이는 아르페지오 (D 펜타토닉)
+  { name: 'nightmarket', bpm: 124, leadType: 'square', leadVol: 0.08, leadDur: 0.6, bassVol: 0.17, bassType: 'triangle',
+    chords: ['D', 'D', 'G', 'A',  'D', 'Bm', 'G', 'A',  'G', 'A', 'Bm', 'D',  'G', 'A', 'D', 'D'],
+    pad: null, arp: 'square', arpVol: 0.025,
+    bassPat: 'R . . R . 5 . . R . R . 5 . 6 .',
+    lead: bgmSeq(
+      'D5 . F#5 . A5 . F#5 . D5 . E5 . F#5 . . .   A5 . . F#5 . D5 . E5 . F#5 . . . . . .   G5 . B5 . D6 . B5 . G5 . A5 . B5 . . .   A5 . . E5 . . A5 . B5 . A5 . E5 . . . ' +
+      'D5 . F#5 . A5 . F#5 . D5 . E5 . F#5 . . .   B5 . . A5 . F#5 . D5 . F#5 . . . . . .   G5 . A5 . B5 . D6 . B5 . A5 . G5 . . .   A5 . B5 . A5 . E5 . D5 . . . . . . . ' +
+      'D6 . . B5 . . G5 . B5 . . A5 . . G5 .   E5 . . A5 . . B5 . A5 . . E5 . . . .   F#5 . B5 . D6 . B5 . F#5 . D5 . F#5 . . .   A5 . F#5 . D5 . F#5 . A5 . . . . . . . ' +
+      'B5 . D6 . B5 . G5 . A5 . B5 . D6 . . .   E6 . . D6 . B5 . A5 . E5 . . . . . .   D5 . F#5 . A5 . D6 . A5 . F#5 . D5 . . .   D5 . . . . . . . A4 . . . . . . .'),
+    drums: 'k..h.k..s..h.k.h k..h.k..s..h.k.h k..h.k..s..h.k.h k..h.k..s..hs.sh k..h.k..s..h.k.h k..h.k..s..h.k.h k..h.k..s..h.k.h k..h.k..s.sss.sh k..h.k..s..h.k.h k..h.k..s..h.k.h k..h.k..s..h.k.h k..h.k..s..hs.sh k..h.k..s..h.k.h k..h.k..s..h.k.h k..h.k..s..h.k.h k.k.s.s.ss.sssss' },
+];
+
+// 트랙 준비: 문자열을 배열로 바꾸고 길이를 맞춘다
+for (const tr of BGM_TRACKS) {
+  tr.stepDur = 60 / tr.bpm / 4;
+  tr.bass = tr.bassPat.trim().split(/\s+/);
+  tr.drum = tr.drums.replace(/\s+/g, '').split('');
+  tr.len = tr.chords.length * 16;
+  if (tr.lead.length !== tr.len) console.warn('bgm lead length', tr.name, tr.lead.length, tr.len);
+  if (tr.drum.length !== tr.len) console.warn('bgm drum length', tr.name, tr.drum.length, tr.len);
 }
+
+// 테마별 출력 버스. 곡이 바뀔 때 이전 버스는 서서히 줄이고 새 버스는 서서히 키운다.
+SND.theme = -1;
+SND.bus = null;
+SND.buses = [];
+SND.switches = 0;
+
+function bgmDropBus(bus, fade) {
+  if (!bus || !SND.ctx) return;
+  const now = SND.ctx.currentTime;
+  try {
+    bus.gain.cancelScheduledValues(now);
+    bus.gain.setTargetAtTime(0.0001, now, fade);
+  } catch (e) {}
+  setTimeout(() => {
+    try { bus.disconnect(); } catch (e) {}
+    SND.buses = SND.buses.filter(b => b !== bus);
+  }, Math.ceil(fade * 6000) + 200);
+}
+// 화면에 보이는 배경 테마와 BGM 을 맞춘다. 같은 테마 안에서는 곡을 끊지 않고 이어서 튼다.
+function bgmSyncTheme() {
+  const idx = bgThemeIndex(S.stage);
+  if (!SND.ctx) { SND.theme = idx; SND.track = idx; return; }
+  if (idx === SND.theme && SND.bus) return;
+  const changed = idx !== SND.theme;
+  if (SND.bus) bgmDropBus(SND.bus, 0.16);
+  SND.theme = idx;
+  SND.track = idx;
+  if (changed || SND.step >= BGM_TRACKS[idx].len) SND.step = 0;
+  const bus = SND.ctx.createGain();
+  const now = SND.ctx.currentTime;
+  bus.gain.setValueAtTime(0.0001, now);
+  bus.gain.setTargetAtTime(1, now, 0.2);
+  bus.connect(SND.music);
+  SND.bus = bus;
+  SND.buses.push(bus);
+  SND.nextT = now + 0.06;
+  SND.switches++;
+}
+function bgmForStage() { bgmSyncTheme(); }
 function bgmStart() {
   if (!SND.ctx || SND.bgmTimer) return;
-  SND.track = bgmPickNext();
+  SND.theme = -1;
+  SND.bus = null;
   SND.step = 0;
-  SND.nextT = SND.ctx.currentTime + 0.08;
+  bgmSyncTheme();
   SND.bgmTimer = setInterval(bgmSchedule, 40);
   bgmSchedule();
 }
 function bgmSchedule() {
   if (!SND.ctx) return;
+  bgmSyncTheme();
   const ac = SND.ctx;
   if (SND.nextT < ac.currentTime - 0.2) SND.nextT = ac.currentTime + 0.05;
   while (SND.nextT < ac.currentTime + 0.18) {
-    const tr = BGM_TRACKS[SND.track];
-    const i = SND.step;
+    const tr = BGM_TRACKS[SND.track] || BGM_TRACKS[0];
+    const bus = SND.bus || SND.music;
+    const i = SND.step % tr.len;
     const t = SND.nextT;
-    const lf = tr.lead[i], bf = tr.bass[i];
+    const sd = tr.stepDur;
+    const bar = Math.floor(i / 16), inBar = i % 16;
+    const chord = tr.chords[bar];
+
+    const lf = tr.lead[i];
     if (lf) {
-      bgmNote(lf, t, tr.step * 0.9, tr.leadType, tr.leadVol);
-      if (tr.leadType === 'triangle') bgmNote(lf * 2, t, tr.step * 0.5, 'sine', 0.03);
+      // 이어지는 쉼표까지 길이를 늘려 부드럽게 (leadDur 칸 수만큼, 최대 다음 음 전까지)
+      let n = 1;
+      while (n < tr.leadDur && i + n < tr.len && !tr.lead[i + n]) n++;
+      const dur = Math.max(sd * 0.4, sd * Math.min(tr.leadDur, n + 0.6));
+      bgmNote(lf, t, dur, tr.leadType, tr.leadVol, bus);
+      if (tr.leadType === 'triangle') bgmNote(lf * 2, t, dur * 0.6, 'sine', 0.025, bus);
     }
-    if (bf) bgmNote(bf, t, tr.step * 1.6, 'triangle', tr.bassVol);
-    // 가벼운 박자: 작은 소리의 하이햇 느낌
-    if (i % 2 === 0) bgmHat(t, i % 4 === 0 ? 0.025 : 0.015);
-    SND.step++;
-    SND.nextT += tr.step;
-    if (SND.step >= tr.lead.length) { SND.step = 0; }
+
+    if (inBar % 1 === 0) {
+      const bp = tr.bass[inBar];
+      if (bp && bp !== '.') {
+        let f = 0;
+        if (bp === 'R') f = bgmRoot(chord, 2);
+        else if (bp === '5') f = bgmRoot(chord, 2) * Math.pow(2, 7 / 12);
+        else if (bp === '6') f = bgmRoot(chord, 2) * Math.pow(2, 9 / 12);
+        else if (bp === '7') f = bgmRoot(chord, 2) * Math.pow(2, 11 / 12);
+        else if (bp === 'b7') f = bgmRoot(chord, 2) * Math.pow(2, 10 / 12);
+        else if (bp === '8') f = bgmRoot(chord, 2) * 2;
+        else if (bp === '3') { const tones = bgmChordTones(chord, 2); f = tones[1]; }
+        if (f) bgmNote(f, t, sd * 1.5, tr.bassType, tr.bassVol, bus);
+      }
+    }
+
+    if (tr.pad && inBar === 0) {
+      for (const f of bgmChordTones(chord, 4)) bgmNote(f, t, sd * 15, tr.pad, tr.padVol, bus);
+    }
+    if (tr.arp && inBar % 2 === 0) {
+      const tones = bgmChordTones(chord, 5);
+      const f = tones[(inBar / 2) % tones.length];
+      bgmNote(f * (inBar % 8 === 6 ? 2 : 1), t, sd * 1.2, tr.arp, tr.arpVol, bus);
+    }
+
+    const d = tr.drum[i];
+    if (d === 'k') bgmKick(t, bus);
+    else if (d === 's') bgmSnare(t, bus);
+    else if (d === 'h') bgmHat(t, 0.018, bus);
+
+    SND.step = (i + 1) % tr.len;
+    SND.nextT += sd;
   }
 }
-function bgmNote(f, t, dur, type, vol) {
+function bgmNote(f, t, dur, type, vol, dest) {
   const ac = SND.ctx;
   const o = ac.createOscillator(), g = ac.createGain();
   o.type = type;
   o.frequency.setValueAtTime(f, t);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(vol, t + 0.01);
+  g.gain.linearRampToValueAtTime(vol, t + 0.012);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(SND.music);
+  o.connect(g); g.connect(dest || SND.bus || SND.music);
   o.start(t); o.stop(t + dur + 0.03);
 }
-function bgmHat(t, vol) {
+function bgmHat(t, vol, dest) {
   const ac = SND.ctx;
   const src = ac.createBufferSource(); src.buffer = SND.noiseBuf;
-  const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6000;
+  const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6500;
   const g = ac.createGain();
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
-  src.connect(f); f.connect(g); g.connect(SND.music);
+  src.connect(f); f.connect(g); g.connect(dest || SND.bus || SND.music);
   src.start(t, Math.random() * 0.5); src.stop(t + 0.06);
+}
+function bgmSnare(t, dest) {
+  const ac = SND.ctx;
+  const src = ac.createBufferSource(); src.buffer = SND.noiseBuf;
+  const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.7;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.07, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+  src.connect(f); f.connect(g); g.connect(dest || SND.bus || SND.music);
+  src.start(t, Math.random() * 0.5); src.stop(t + 0.13);
+}
+function bgmKick(t, dest) {
+  const ac = SND.ctx;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(150, t);
+  o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+  g.gain.setValueAtTime(0.22, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  o.connect(g); g.connect(dest || SND.bus || SND.music);
+  o.start(t); o.stop(t + 0.18);
+}
+function bgmInfo() {
+  return { theme: SND.theme, name: BG_THEMES[SND.theme] || null, track: SND.track, trackName: (BGM_TRACKS[SND.track] || {}).name || null, buses: SND.buses.length, switches: SND.switches, step: SND.step, unlocked: SND.unlocked, muted: SND.muted, musicGain: SND.music ? SND.music.gain.value : null, stage: S.stage, bg: bgThemeIndex(S.stage) };
 }
 
 // 음소거 버튼 (HUD 오른쪽 위, 목숨 공 왼쪽)
@@ -1921,7 +2104,7 @@ function loop(now) {
 function start() { last = performance.now(); requestAnimationFrame(loop); }
 
 // test hook (no visible UI)
-window.__wawa = { hitBlock, collideBlocks, applyItem, dropItem, clearPowers, updateItems, SPLASH_CHARGES, PROG, hasSaveRecord, currentStageNo, TITLE_BTN, STAGE_BACK_BTN, stageCellRect, bgThemeIndex, BG_THEMES, ITEM_ORDER, dogFrame, DOG_ANIM, GAME_VERSION, S, TYPES, ITEM_KINDS, launch, newGame, loadStage, nextStage, stageClear, BW, BH, BALL_R, FLOOR_Y, DOG_TOP_OFF, STAGES, W, H, stageSpeed };
+window.__wawa = { bgmInfo, hitBlock, collideBlocks, applyItem, dropItem, clearPowers, updateItems, SPLASH_CHARGES, PROG, hasSaveRecord, currentStageNo, TITLE_BTN, STAGE_BACK_BTN, stageCellRect, bgThemeIndex, BG_THEMES, ITEM_ORDER, dogFrame, DOG_ANIM, GAME_VERSION, S, TYPES, ITEM_KINDS, launch, newGame, loadStage, nextStage, stageClear, BW, BH, BALL_R, FLOOR_Y, DOG_TOP_OFF, STAGES, W, H, stageSpeed };
 })();
 </script>
 <script src="../../assets/wawa_fullscreen.js" data-orientation="portrait"></script>
