@@ -2816,8 +2816,8 @@ const CROW_CHAT = {
     ['야, 내 리젠트 괜찮냐?', '아니, 오늘따라 더 삐딱한데?'],
     ['야, 니 머플러 소리 좀 죽인다?', '당연하지, 어젯밤에 새로 갈았거든'],
     ['자... 슬슬 순찰 돌 시간인데?', '가자, 공원은 우리가 접수다!'],
-    ['잠깐, 가기 전에 한 대만 더 빨고 가자', '아? 방금 피웠잖아, 벌써 떨어졌냐?'],
-    ['어, 담뱃갑 비었네… 너 있잖아?', '야, 나도 딱 한 개비 남았는데?'],
+    ['좋아, 폭주 뛰기 전에 마지막 한 대 더 빨자고!', '스읍~ 하~~'],
+    ['에이, 담배 다 떨어졌네...'],   // 1번 대사를 하는 왼쪽 까마귀가 혼자 말하고 → 다시 1번으로
   ],
   en: [
     ['Yo, gimme a smoke.', 'Shut up! Am I your lackey?'],
@@ -2828,8 +2828,8 @@ const CROW_CHAT = {
     ['My pompadour still sharp?', 'Sharp as ever, boss.'],
     ['Yo, your muffler sounds sick!', 'Tuned it myself last night.'],
     ['Time to cruise the block?', "Let's roll, this park is ours!"],
-    ['Hold up, one more smoke first.', 'Huh? Already out of smokes?'],
-    ["Yeah, pack's empty... got one?", 'Man, I only got one left too!'],
+    ['Alright, one last smoke before we ride!', 'Puff... ahhh~~'],
+    ["Aw man, I'm out of smokes..."],
   ],
   ja: [
     ['コラッ！ワレ、タバコ1本くれや', '黙れ！俺がおめぇの子分かよ？'],
@@ -2840,8 +2840,8 @@ const CROW_CHAT = {
     ['ワイのリーゼント、崩れてへん？', 'いや、今日もビシッと決まっとるで'],
     ['ワレのマフラー、ええ音しとるやんけ', '昨夜チューンしたったんや！'],
     ['そろそろ巡回行くか？', 'よっしゃ、この公園はワイらのもんや！'],
-    ['ちょい待ち、行く前にもう1本吸わせてや', 'あぁ？さっき吸うたやろ、もう切れたんか？'],
-    ['せやねん、箱カラや…ワレ持っとるやろ？', 'いや、ワイもあと1本しかあらへんで？'],
+    ['よっしゃ、走る前に最後の1本吸うたろか！', 'スゥ〜… ハァ〜〜'],
+    ['ちっ、タバコ切れたわ…'],
   ],
 };
 // 한 마디 2.6초 → 잠깐 쉼 0.4초 → 대답 2.6초 → 교환 사이 쉼 1.0초
@@ -2851,23 +2851,38 @@ const CROW_SPEAKERS = [
   { x: 215, y: 652 },   // 벤치 쪽 왼쪽 까마귀들 (오른쪽을 보고 있음)
   { x: 372, y: 676 },   // 가운데 무리 오른쪽 까마귀들 (왼쪽을 보고 있음)
 ];
-function crowChatState(now, n) {
-  const t = (now / 1000) % (CROW_CYCLE * n);
-  const ex = Math.floor(t / CROW_CYCLE);
-  const u = t - ex * CROW_CYCLE;
-  if (u < CROW_SAY) return { ex, side: 0, age: u };
-  if (u < CROW_SAY + CROW_GAP) return null;
-  if (u < CROW_SAY * 2 + CROW_GAP) return { ex, side: 1, age: u - CROW_SAY - CROW_GAP };
+// 대사 묶음을 [말하는 쪽, 대사] 순서로 편다. 2개짜리 묶음은 왼쪽(0) → 오른쪽(1), 1개짜리 마지막 묶음은 왼쪽(0) 혼자
+function crowTurns(list) {
+  const turns = [];
+  for (const e of list) {
+    turns.push({ side: 0, text: e[0] });
+    if (e.length > 1) turns.push({ side: 1, text: e[1] });
+  }
+  return turns;
+}
+// 한 마디 2.6초 → 대답으로 넘어갈 땐 0.4초 쉼, 다음 묶음(또는 처음으로) 넘어갈 땐 1.0초 쉼
+function crowChatState(now, turns) {
+  const n = turns.length;
+  const pauseAfter = (i) => (turns[i].side === 0 && turns[(i + 1) % n].side === 1) ? CROW_GAP : CROW_REST;
+  let total = 0;
+  for (let i = 0; i < n; i++) total += CROW_SAY + pauseAfter(i);
+  let t = (now / 1000) % total;
+  for (let i = 0; i < n; i++) {
+    if (t < CROW_SAY) return { turn: i, side: turns[i].side, text: turns[i].text, age: t };
+    t -= CROW_SAY;
+    const p = pauseAfter(i);
+    if (t < p) return null;
+    t -= p;
+  }
   return null;
 }
 function drawCrowChat() {
   if (bgThemeIndex(S.stage) !== 3) return;
   if (!(S.mode === 'ready' || S.mode === 'play')) return;
-  const list0 = CROW_CHAT[LANG] || CROW_CHAT.ko;
-  const st = crowChatState(performance.now(), list0.length);
-  if (!st) return;
   const list = CROW_CHAT[LANG] || CROW_CHAT.ko;
-  const text = list[st.ex % list.length][st.side];
+  const st = crowChatState(performance.now(), crowTurns(list));
+  if (!st) return;
+  const text = st.text;
   const sp = CROW_SPEAKERS[st.side];
   const pop = Math.min(1, st.age / 0.16);
   const scale = 0.7 + 0.3 * (1 - Math.pow(1 - pop, 3));
