@@ -39,6 +39,9 @@ const I18N = {
     sub: '겨울 포장마차 황금 붕어빵 대작전!',
     startNew: '처음부터 시작',
     continueBtn: '이어하기',
+    resetBtn: '처음부터',
+    resetAsk: '저장된 진행과 업그레이드를\n초기화하고 처음부터 시작할까요?',
+    cancelBtn: '취소',
     stageSelect: '스테이지 고르기',
     shopBtn: '가게 업그레이드',
     howToBtn: '게임 방법',
@@ -123,6 +126,9 @@ const I18N = {
     sub: 'Winter Night Golden Fish-Pastry Stall!',
     startNew: 'New Game',
     continueBtn: 'Continue',
+    resetBtn: 'New Game',
+    resetAsk: 'Reset saved progress and upgrades\nand start from the beginning?',
+    cancelBtn: 'Cancel',
     stageSelect: 'Stage Select',
     shopBtn: 'Shop Upgrades',
     howToBtn: 'How to Play',
@@ -207,6 +213,9 @@ const I18N = {
     sub: '冬の屋台で黄金たい焼き大作戦！',
     startNew: 'はじめから',
     continueBtn: 'つづきから',
+    resetBtn: 'はじめから',
+    resetAsk: '保存された進行とアップグレードを\nリセットして、はじめから始めますか？',
+    cancelBtn: 'キャンセル',
     stageSelect: 'ステージ選択',
     shopBtn: '屋台アップグレード',
     howToBtn: 'あそびかた',
@@ -302,37 +311,40 @@ const SAVE_KEY = 'wawa_bungeoppang_save_v1';
 const TUT_KEY = 'wawa_bungeoppang_tut_seen_v1';
 const FONT = '"Jua","Do Hyeon","Noto Sans KR","Noto Sans JP",system-ui,sans-serif';
 
-const BASE_PRICE = { red: 800, cus: 1000 };
+const BASE_PRICE = { red: 80, cus: 100 };
 
 const STAGES = [
-  { goal: 26000, spawnInt: 6.2, patience: 30, maxQty: 2, vipRate: 0.08 },
-  { goal: 28000, spawnInt: 5.7, patience: 29, maxQty: 2, vipRate: 0.10 },
-  { goal: 39000, spawnInt: 5.3, patience: 28, maxQty: 3, vipRate: 0.12 },
-  { goal: 52000, spawnInt: 5.0, patience: 27, maxQty: 3, vipRate: 0.14 },
-  { goal: 100000, spawnInt: 4.8, patience: 26, maxQty: 3, vipRate: 0.16 },
-  { goal: 110000, spawnInt: 4.5, patience: 25, maxQty: 4, vipRate: 0.18 },
-  { goal: 116000, spawnInt: 4.3, patience: 24, maxQty: 4, vipRate: 0.19 },
-  { goal: 120000, spawnInt: 4.1, patience: 23, maxQty: 4, vipRate: 0.20 },
-  { goal: 122000, spawnInt: 3.9, patience: 22, maxQty: 4, vipRate: 0.22 },
-  { goal: 112000, spawnInt: 3.7, patience: 21, maxQty: 5, vipRate: 0.23 },
-  { goal: 290000, spawnInt: 3.5, patience: 20, maxQty: 5, vipRate: 0.25 },
-  { goal: 305000, spawnInt: 3.4, patience: 19, maxQty: 5, vipRate: 0.26 },
-  { goal: 330000, spawnInt: 3.2, patience: 18, maxQty: 5, vipRate: 0.28 },
-  { goal: 350000, spawnInt: 3.1, patience: 17, maxQty: 6, vipRate: 0.30 },
-  { goal: 370000, spawnInt: 2.9, patience: 16, maxQty: 6, vipRate: 0.32 }
+  { goal: 2600, spawnInt: 6.2, patience: 30, maxQty: 2, vipRate: 0.08 },
+  { goal: 2800, spawnInt: 5.7, patience: 29, maxQty: 2, vipRate: 0.10 },
+  { goal: 3900, spawnInt: 5.3, patience: 28, maxQty: 3, vipRate: 0.12 },
+  { goal: 5200, spawnInt: 5.0, patience: 27, maxQty: 3, vipRate: 0.14 },
+  { goal: 10000, spawnInt: 4.8, patience: 26, maxQty: 3, vipRate: 0.16 },
+  { goal: 11000, spawnInt: 4.5, patience: 25, maxQty: 4, vipRate: 0.18 },
+  { goal: 11600, spawnInt: 4.3, patience: 24, maxQty: 4, vipRate: 0.19 },
+  { goal: 12000, spawnInt: 4.1, patience: 23, maxQty: 4, vipRate: 0.20 },
+  { goal: 12200, spawnInt: 3.9, patience: 22, maxQty: 4, vipRate: 0.22 },
+  { goal: 11200, spawnInt: 3.7, patience: 21, maxQty: 5, vipRate: 0.23 },
+  { goal: 29000, spawnInt: 3.5, patience: 20, maxQty: 5, vipRate: 0.25 },
+  { goal: 30500, spawnInt: 3.4, patience: 19, maxQty: 5, vipRate: 0.26 },
+  { goal: 33000, spawnInt: 3.2, patience: 18, maxQty: 5, vipRate: 0.28 },
+  { goal: 35000, spawnInt: 3.1, patience: 17, maxQty: 6, vipRate: 0.30 },
+  { goal: 37000, spawnInt: 2.9, patience: 16, maxQty: 6, vipRate: 0.32 }
 ];
 
-const UP_COSTS = [1500, 3500, 6500, 11000, 18000];
+const UP_COSTS = [150, 350, 650, 1100, 1800];
 
 /* ==================== Save Data ==================== */
 let save = loadSave();
+try { if (save.moneyScale === 10) localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
 function loadSave() {
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
     return {
       unlocked: Math.max(1, Math.min(STAGE_COUNT, raw.unlocked || 1)),
       stars: Array.isArray(raw.stars) ? raw.stars : new Array(STAGE_COUNT).fill(0),
-      coins: typeof raw.coins === 'number' ? raw.coins : 0,
+      // 2026-12-25: all money scaled to 1/10; convert coins saved at the old scale once
+      coins: typeof raw.coins === 'number' ? (raw.moneyScale === 10 ? raw.coins : Math.round(raw.coins / 10)) : 0,
+      moneyScale: 10,
       up: Array.isArray(raw.up) && raw.up.length === 4 ? raw.up : [0, 0, 0, 0],
       muted: !!raw.muted
     };
@@ -469,7 +481,8 @@ const S = {
   })),
   t: 0,
   result: null,
-  tut: { open: false, step: 0, returnTo: 'title', startAfter: false }
+  tut: { open: false, step: 0, returnTo: 'title', startAfter: false },
+  resetAsk: false
 };
 
 function makeMolds() {
@@ -595,7 +608,7 @@ function finishStage() {
   else if (S.money >= goal * 1.2) stars = 2;
   else if (S.money >= goal) stars = 1;
   const cleared = stars > 0;
-  const coinsEarned = Math.round(S.money * (cleared ? 0.12 : 0.04)) + stars * 300;
+  const coinsEarned = Math.round(S.money * (cleared ? 0.12 : 0.04)) + stars * 30;
   save.coins += coinsEarned;
   if (cleared) {
     if (stars > (save.stars[S.stage - 1] || 0)) save.stars[S.stage - 1] = stars;
@@ -1720,6 +1733,38 @@ function drawAikoTribute(cx, cy, size){
   ctx.restore();
 }
 
+const T_BTN_CONT  = { x: 110, y: 790, w: 242, h: 84 };
+const T_BTN_RESET = { x: 368, y: 790, w: 242, h: 84 };
+const RESET_YES_BTN = { x: 110, y: 690, w: 240, h: 80 };
+const RESET_NO_BTN  = { x: 370, y: 690, w: 240, h: 80 };
+function hasProgress() {
+  return save.unlocked > 1 || save.coins > 0 || (save.stars || []).some(v => v > 0) || (save.up || []).some(v => v > 0);
+}
+function resetProgressAndStart() {
+  const muted = !!save.muted;
+  save = { unlocked: 1, stars: new Array(STAGE_COUNT).fill(0), coins: 0, up: [0, 0, 0, 0], muted, moneyScale: 10 };
+  writeSave();
+  S.resetAsk = false;
+  startStage(1);
+}
+function drawResetConfirm() {
+  ctx.fillStyle = 'rgba(10,6,4,0.78)';
+  ctx.fillRect(0, 0, W, H);
+  rr(60, 440, W - 120, 360, 26);
+  ctx.fillStyle = '#2d190f'; ctx.fill();
+  ctx.strokeStyle = '#f59f00'; ctx.lineWidth = 5; ctx.stroke();
+  const lines = T().resetAsk.split('\n');
+  lines.forEach((ln, idx) => txt(ln, W / 2, 540 + idx * 52 - (lines.length - 1) * 26, 27, '#fff4e6', 'center', 'middle', '#1a0c05', 4));
+  const btn = (r, label, bg, rim) => {
+    rr(r.x, r.y, r.w, r.h, 18);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.strokeStyle = rim; ctx.lineWidth = 4; ctx.stroke();
+    txt(label, r.x + r.w / 2, r.y + r.h / 2, 28, '#fff', 'center', 'middle', '#2e1205', 5);
+  };
+  btn(RESET_YES_BTN, T().resetBtn, '#c92a2a', '#ffa8a8');
+  btn(RESET_NO_BTN, T().cancelBtn, '#5c331e', '#ffd8a8');
+}
+
 function drawTitle() {
   if (IMG.title.complete && IMG.title.naturalWidth) {
     ctx.drawImage(IMG.title, 0, 0, W, H);
@@ -1759,8 +1804,14 @@ function drawTitle() {
     ctx.strokeStyle = rim; ctx.lineWidth = 4; ctx.stroke();
     txt(label, rect.x + rect.w / 2, rect.y + rect.h / 2, 29, '#fff', 'center', 'middle', '#2e1205', 5);
   };
-  const playLabel = save.unlocked > 1 ? (T().continueBtn + ' (ST.' + save.unlocked + ')') : T().startNew;
+  if (hasProgress()) {
+    const contLabel = T().continueBtn + (save.unlocked > 1 ? ' (ST.' + save.unlocked + ')' : '');
+    drawBtn(T_BTN_CONT, contLabel, '#e8590c', '#ffd43b');
+    drawBtn(T_BTN_RESET, T().resetBtn, '#5e321a', '#ffb74d');
+  } else {
+    const playLabel = save.unlocked > 1 ? (T().continueBtn + ' (ST.' + save.unlocked + ')') : T().startNew;
   drawBtn(T_BTN_PLAY, playLabel, '#e8590c', '#ffd43b');
+  }
   drawBtn(T_BTN_STAGES, T().stageSelect, '#8c3b1e', '#ffb74d');
   drawBtn(T_BTN_SHOP, T().shopBtn + ' (' + save.coins.toLocaleString() + ')', '#5e321a', '#f59f00');
   drawBtn(T_BTN_HOWTO, '📖 ' + T().howToBtn, '#3c2518', '#d9a066');
@@ -1909,6 +1960,7 @@ function frame(now) {
   else if (S.screen === 'play') drawPlay();
   else if (S.screen === 'result') drawResult();
   if (S.tut.open) drawTutorialModal();
+  if (S.resetAsk) drawResetConfirm();
   requestAnimationFrame(frame);
 }
 
@@ -1923,6 +1975,12 @@ function goHub() {
 
 function onTap(x, y) {
   ensureAudio();
+
+  if (S.resetAsk) {
+    if (hit(RESET_YES_BTN, x, y)) { sfx.click(); resetProgressAndStart(); return; }
+    if (hit(RESET_NO_BTN, x, y)) { sfx.click(); S.resetAsk = false; return; }
+    return;
+  }
 
   if (S.tut.open) {
     const maxStep = T().tutSteps.length - 1;
@@ -1948,7 +2006,10 @@ function onTap(x, y) {
       }
     }
     if (hit({ x: W - 150, y: 22, w: 130, h: 40 }, x, y)) { sfx.click(); goHub(); return; }
-    if (hit(T_BTN_PLAY, x, y)) { sfx.click(); startStage(save.unlocked); return; }
+    if (hasProgress()) {
+      if (hit(T_BTN_CONT, x, y)) { sfx.click(); startStage(save.unlocked); return; }
+      if (hit(T_BTN_RESET, x, y)) { sfx.click(); S.resetAsk = true; return; }
+    } else if (hit(T_BTN_PLAY, x, y)) { sfx.click(); startStage(save.unlocked); return; }
     if (hit(T_BTN_STAGES, x, y)) { sfx.click(); S.screen = 'stages'; return; }
     if (hit(T_BTN_SHOP, x, y)) { sfx.click(); S.screen = 'shop'; return; }
     if (hit(T_BTN_HOWTO, x, y)) { sfx.click(); openTutorial('title', false); return; }
