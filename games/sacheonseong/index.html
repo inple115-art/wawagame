@@ -13,6 +13,7 @@
   html, body {
     width: 100%; height: 100%; overflow: hidden;
     background: radial-gradient(circle at 50% 25%, #3a2315 0%, #1a0f09 100%);
+    transition: background 0.45s ease;
     display: flex; align-items: center; justify-content: center;
     font-family: 'Jua', 'Do Hyeon', 'Noto Sans KR', 'Noto Sans JP', sans-serif;
   }
@@ -20,6 +21,7 @@
     display: block; touch-action: none;
     border-radius: 14px;
     box-shadow: 0 20px 60px rgba(0,0,0,0.72), 0 0 0 2px rgba(200,146,90,0.35);
+    transition: box-shadow 0.45s ease;
   }
 </style>
 </head>
@@ -56,9 +58,9 @@ const I18N = {
     bonusBanner: '⚡ 블록 제거 보너스! 원하는 블록을 클릭!', bonusShort: '블록 제거 보너스', timerPaused: '정지',
     grav: { fixed: '고정', down: '아래 ↓', up: '위 ↑', left: '왼쪽 ←', right: '오른쪽 →', center_h: '가운데 ↔', center_v: '위아래 ↕' },
     pairsWord: '가능', timeLeftWord: '남은 시간', steelWord: '강철', keyBadge: n => '🔑×' + n, silhouetteWord: '입문',
-    tierTabs: ['초급 1-10', '중급 11-20', '고급 21-30', '특급 31-40'],
-    chapterDesc: ['입문 · 실루엣', '강철 성벽', '열쇠와 자물쇠', '대요새 · 연쇄열쇠'],
-    stageNames: ["위아래 띠","좌우 날개","네 모서리","대각선 섬","하트","십자 성당","다이아몬드","나비 날개","드럼 세트","테두리 링","쌍둥이 강철벽","성문 통로","석조 기둥 마당","쌍성문 성벽","엇갈린 성벽","쌍성벽 요새","쌍성문 회랑","중앙 성채","강철 회랑","삼중 강철 성벽","붉은 열쇠 문","푸른 성벽","초록 수호 성채","황금 열쇠 성벽","붉은 대각선 벽","푸른 금고","초록 쌍날개","황금 십자 신전","붉은 삼중 성문","푸른 대성채","홍청 쌍둥이 벽","계단식 삼색 성벽","연쇄 황금 요새","쌍둥이 날개 요새","일렬 강철 회랑","청금 연쇄 내성","삼색 계단 요새","이중 강철 성곽","삼중 연쇄 미궁","그랜드 와와 요새"],
+    tierTabs: ['초급 1-10', '중급 11-20', '고급 21-30', '특급 31-40', '미궁 41-50', '최종 51-60'],
+    chapterDesc: ['입문 · 실루엣', '강철 성벽', '열쇠와 자물쇠', '대요새 · 연쇄열쇠', '미궁 금고 · 꼬인 연쇄열쇠', '최종 요새 · 깊은 연쇄금고'],
+    stageNames: ["위아래 띠","좌우 날개","네 모서리","대각선 섬","하트","십자 성당","다이아몬드","나비 날개","드럼 세트","테두리 링","쌍둥이 강철벽","성문 통로","석조 기둥 마당","쌍성문 성벽","엇갈린 성벽","쌍성벽 요새","쌍성문 회랑","중앙 성채","강철 회랑","삼중 강철 성벽","붉은 열쇠 문","푸른 성벽","초록 수호 성채","황금 열쇠 성벽","붉은 대각선 벽","푸른 금고","초록 쌍날개","황금 십자 신전","붉은 삼중 성문","푸른 대성채","홍청 쌍둥이 벽","계단식 삼색 성벽","연쇄 황금 요새","쌍둥이 날개 요새","일렬 강철 회랑","청금 연쇄 내성","삼색 계단 요새","이중 강철 성곽","삼중 연쇄 미궁","그랜드 와와 요새","붉은 미궁 금고","갈라진 열쇠 회랑","봉인된 붉은 방","엇갈린 쌍금고","삼색 미궁 입구","푸른 봉인 통로","초록 심층 금고","갈림길 쇠창살","삼중 잠금 미궁","미궁 금고 심장부","사색 연쇄 관문","좁은 강철 미로","겹겹의 봉인실","갈라진 최종 회랑","심층 삼중 금고","황금 봉인 내실","사중 연쇄 성채","뒤틀린 요새 회랑","최종 요새 심부","와와 최종 요새"],
     howToTitle: '와와 사천성 게임 방법',
     howToLines: [
       '1. 똑같은 그림 패 2개를 눌러 짝을 맞추세요!',
@@ -108,9 +110,9 @@ const I18N = {
     bonusBanner: '⚡ BLOCK CLEAR BONUS! Tap any tile!', bonusShort: 'BLOCK CLEAR BONUS', timerPaused: 'PAUSE',
     grav: { fixed: 'FIXED', down: 'DOWN ↓', up: 'UP ↑', left: 'LEFT ←', right: 'RIGHT →', center_h: 'CENTER ↔', center_v: 'CENTER ↕' },
     pairsWord: 'Pairs', timeLeftWord: 'TIME LEFT', steelWord: 'STEEL', keyBadge: n => '🔑×' + n, silhouetteWord: 'BASIC',
-    tierTabs: ['EASY 1-10', 'STEEL 11-20', 'KEY 21-30', 'FORT 31-40'],
-    chapterDesc: ['Silhouettes', 'Steel Walls', 'Key & Lock', 'Grand Fortress'],
-    stageNames: ["Top & Bottom","Left & Right","Four Corners","Diagonal Pods","Heart","Grand Cross","Diamond","Twin Wings","Drum Kit","Hollow Ring","Twin Steel Bars","Central Gate","Pillar Yard","Twin Steel Gate","Staggered Bars","Twin Keep","Twin Gate Hall","Central Keep","Steel Corridor","Triple Rampart","Red Key Gate","Blue Rampart","Green Bastion","Golden Fortress","Red Diagonal","Blue Vault","Green Wings","Gold Cross Keep","Red Triple Bar","Blue Citadel","Red & Blue Wall","Stepped Barrier","Chained Gold Keep","Twin Wing Locks","Long Steel Rows","Blue-Gold Chain","Tri-Key Bastion","Double Ramparts","Triple Chain","Grand Wawa Keep"],
+    tierTabs: ['EASY 1-10', 'STEEL 11-20', 'KEY 21-30', 'FORT 31-40', 'MAZE 41-50', 'FINAL 51-60'],
+    chapterDesc: ['Silhouettes', 'Steel Walls', 'Key & Lock', 'Grand Fortress', 'Labyrinth Vault · Twisted Chains', 'Final Fortress · Deep Vaults'],
+    stageNames: ["Top & Bottom","Left & Right","Four Corners","Diagonal Pods","Heart","Grand Cross","Diamond","Twin Wings","Drum Kit","Hollow Ring","Twin Steel Bars","Central Gate","Pillar Yard","Twin Steel Gate","Staggered Bars","Twin Keep","Twin Gate Hall","Central Keep","Steel Corridor","Triple Rampart","Red Key Gate","Blue Rampart","Green Bastion","Golden Fortress","Red Diagonal","Blue Vault","Green Wings","Gold Cross Keep","Red Triple Bar","Blue Citadel","Red & Blue Wall","Stepped Barrier","Chained Gold Keep","Twin Wing Locks","Long Steel Rows","Blue-Gold Chain","Tri-Key Bastion","Double Ramparts","Triple Chain","Grand Wawa Keep","Red Labyrinth Vault","Split Key Corridor","Sealed Red Chamber","Crossed Twin Vaults","Tri-Color Maze Gate","Blue Sealed Passage","Green Deep Vault","Forked Iron Bars","Triple Lock Maze","Labyrinth Vault Heart","Four-Color Chain Gate","Narrow Steel Maze","Layered Seal Rooms","Split Final Corridor","Deep Triple Vault","Golden Sealed Sanctum","Quadruple Chain Keep","Twisted Fortress Hall","Final Fortress Depths","Wawa Final Fortress"],
     howToTitle: 'HOW TO PLAY',
     howToLines: [
       '1. Tap two identical tiles to clear the pair!',
@@ -160,9 +162,9 @@ const I18N = {
     bonusBanner: '⚡ ブロック除去ボーナス！好きな牌をタップ！', bonusShort: 'ブロック除去ボーナス', timerPaused: '停止',
     grav: { fixed: '固定', down: '下 ↓', up: '上 ↑', left: '左 ←', right: '右 →', center_h: '中央 ↔', center_v: '上下 ↕' },
     pairsWord: 'ペア', timeLeftWord: '残り時間', steelWord: '鋼鉄', keyBadge: n => '🔑×' + n, silhouetteWord: '初級',
-    tierTabs: ['初級 1-10', '鋼鉄 11-20', '鍵 21-30', '要塞 31-40'],
-    chapterDesc: ['シルエット', '鋼鉄の城壁', '鍵とロック壁', '大要塞・連鎖鍵'],
-    stageNames: ["上下バンド","左右ウィング","四隅","対角アイランド","ハート","グランドクロス","ダイヤモンド","バタフライ","ドラムセット","ホローリング","双子の鋼鉄壁","中央の城門","石柱の中庭","双城門の壁","互い違いの壁","双城壁要塞","双城門の回廊","中央城砦","鋼鉄回廊","三重鋼鉄城壁","赤い鍵の門","青い城壁","緑の守護砦","黄金の鍵要塞","赤い斜め壁","青い金庫","緑の双翼","黄金十字神殿","赤い三重城門","青い大城砦","赤青の双壁","階段式の城壁","連鎖の黄金要塞","双翼の鍵要塞","一列の鋼鉄回廊","青金の連鎖城","三色階段要塞","二重鋼鉄城郭","三重連鎖迷宮","グランドワワ要塞"],
+    tierTabs: ['初級 1-10', '鋼鉄 11-20', '鍵 21-30', '要塞 31-40', '迷宮 41-50', '最終 51-60'],
+    chapterDesc: ['シルエット', '鋼鉄の城壁', '鍵とロック壁', '大要塞・連鎖鍵', '迷宮金庫・ねじれた連鎖鍵', '最終要塞・深層連鎖金庫'],
+    stageNames: ["上下バンド","左右ウィング","四隅","対角アイランド","ハート","グランドクロス","ダイヤモンド","バタフライ","ドラムセット","ホローリング","双子の鋼鉄壁","中央の城門","石柱の中庭","双城門の壁","互い違いの壁","双城壁要塞","双城門の回廊","中央城砦","鋼鉄回廊","三重鋼鉄城壁","赤い鍵の門","青い城壁","緑の守護砦","黄金の鍵要塞","赤い斜め壁","青い金庫","緑の双翼","黄金十字神殿","赤い三重城門","青い大城砦","赤青の双壁","階段式の城壁","連鎖の黄金要塞","双翼の鍵要塞","一列の鋼鉄回廊","青金の連鎖城","三色階段要塞","二重鋼鉄城郭","三重連鎖迷宮","グランドワワ要塞","赤い迷宮金庫","分かれた鍵の回廊","封印された赤い部屋","交差する双子金庫","三色迷宮の入口","青い封印通路","緑の深層金庫","分かれ道の鉄格子","三重ロック迷宮","迷宮金庫の中心","四色連鎖の門","狭い鋼鉄迷路","幾重の封印室","分かれた最終回廊","深層三重金庫","黄金封印の内室","四重連鎖城砦","ねじれた要塞回廊","最終要塞深部","ワワ最終要塞"],
     howToTitle: 'ワワ四川省のあそびかた',
     howToLines: [
       '1. 同じ絵柄の牌を2枚タップして消そう！',
@@ -1449,6 +1451,406 @@ const STAGES = [
       "########",
       "r######b"
     ]
+  },
+  {
+    "id": 41,
+    "cols": 8,
+    "rows": 10,
+    "types": 18,
+    "gravity": "fixed",
+    "time": 260,
+    "map": [
+      "########",
+      "#S####S#",
+      "##r##r##",
+      "#S####S#",
+      "##BBBB##",
+      "########",
+      "########",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 42,
+    "cols": 8,
+    "rows": 10,
+    "types": 18,
+    "gravity": "fixed",
+    "time": 262,
+    "map": [
+      "########",
+      "#S####S#",
+      "#Sr##rS#",
+      "#S####S#",
+      "##BBBB##",
+      "########",
+      "########",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 43,
+    "cols": 8,
+    "rows": 10,
+    "types": 19,
+    "gravity": "fixed",
+    "time": 265,
+    "map": [
+      "########",
+      "##r##r##",
+      "#S####S#",
+      "#SS##SS#",
+      "##BBBB##",
+      "#S####S#",
+      "########",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 44,
+    "cols": 8,
+    "rows": 10,
+    "types": 19,
+    "gravity": "fixed",
+    "time": 268,
+    "map": [
+      "########",
+      "#S####S#",
+      "##r##r##",
+      "##S##S##",
+      "#BBBBBB#",
+      "########",
+      "########",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 45,
+    "cols": 8,
+    "rows": 10,
+    "types": 20,
+    "gravity": "fixed",
+    "time": 270,
+    "map": [
+      "#.BBB.##",
+      "SBS##SBS",
+      "SgS##SgS",
+      "#SS##SSS",
+      "#S####S#",
+      "##r##r##",
+      "#S####S#",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 46,
+    "cols": 8,
+    "rows": 10,
+    "types": 20,
+    "gravity": "fixed",
+    "time": 273,
+    "map": [
+      "#.BBB.##",
+      "SBS##SBS",
+      "SgS##SgS",
+      "#SS##SSS",
+      "########",
+      "##r##r##",
+      "#S####S#",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 47,
+    "cols": 8,
+    "rows": 10,
+    "types": 21,
+    "gravity": "fixed",
+    "time": 276,
+    "map": [
+      "#.BBB.##",
+      "SBS##SBS",
+      "SgS##SgS",
+      "#SS##SSS",
+      "#S####S#",
+      "#Sr##rS#",
+      "#S####S#",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 48,
+    "cols": 8,
+    "rows": 10,
+    "types": 21,
+    "gravity": "fixed",
+    "time": 280,
+    "map": [
+      "#.BBB.B#",
+      "SBS##SBS",
+      "SgS##SgS",
+      "SSS##SSS",
+      "##S##S##",
+      "##r##r##",
+      "#SS##SS#",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 49,
+    "cols": 8,
+    "rows": 10,
+    "types": 22,
+    "gravity": "fixed",
+    "time": 284,
+    "map": [
+      "#.BBB.##",
+      "SBS##SBS",
+      "SgS##SgS",
+      "#SS##SSS",
+      "#S####S#",
+      "##r##r##",
+      "##S##S##",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 50,
+    "cols": 8,
+    "rows": 10,
+    "types": 22,
+    "gravity": "fixed",
+    "time": 288,
+    "map": [
+      "S.BBB.BS",
+      "SBS##SBS",
+      "SgS##SgS",
+      "SSS##SSS",
+      "########",
+      "#Sr##rS#",
+      "#S####S#",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 51,
+    "cols": 8,
+    "rows": 10,
+    "types": 20,
+    "gravity": "fixed",
+    "time": 292,
+    "map": [
+      "#.BBB.##",
+      "SBS##SBS",
+      "SgS##SgS",
+      "SSS##SSS",
+      "##r##r##",
+      "SS###SSS",
+      "SyG##GyS",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 52,
+    "cols": 8,
+    "rows": 10,
+    "types": 21,
+    "gravity": "fixed",
+    "time": 296,
+    "map": [
+      "#.BBB.##",
+      "SBS##SBS",
+      "SgS##SgS",
+      "SSS##SSS",
+      "#Sr##rS#",
+      "SS###SSS",
+      "SyG##GyS",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 53,
+    "cols": 8,
+    "rows": 10,
+    "types": 22,
+    "gravity": "fixed",
+    "time": 300,
+    "map": [
+      "#.BBB.B#",
+      "SBS##SBS",
+      "SgS##SgS",
+      "SSS##SSS",
+      "##r##r##",
+      "SSS##SSS",
+      "SyG##GyS",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 54,
+    "cols": 8,
+    "rows": 10,
+    "types": 22,
+    "gravity": "fixed",
+    "time": 304,
+    "map": [
+      "#.BBB.##",
+      "SBS##SBS",
+      "SgS##SgS",
+      "SSS##SSS",
+      "#r####r#",
+      "SS###SSS",
+      "SyG##GyS",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 55,
+    "cols": 8,
+    "rows": 10,
+    "types": 23,
+    "gravity": "fixed",
+    "time": 308,
+    "map": [
+      "S.BBB.BS",
+      "SBS##SBS",
+      "SgS##SgS",
+      "SSS##SSS",
+      "SSr##rSS",
+      "SSS##SSS",
+      "SyG##GyS",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 56,
+    "cols": 8,
+    "rows": 10,
+    "types": 23,
+    "gravity": "fixed",
+    "time": 312,
+    "map": [
+      "#.BBB.B#",
+      "SBS##SBS",
+      "SgS##SgS",
+      "SSS##SSS",
+      "#Sr##rS#",
+      "SSS##SSS",
+      "SyG##GyS",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 57,
+    "cols": 8,
+    "rows": 10,
+    "types": 24,
+    "gravity": "fixed",
+    "time": 316,
+    "map": [
+      "S.BBB.#S",
+      "SBS##SBS",
+      "SgS##SgS",
+      "SSS##SSS",
+      "##r##r##",
+      "SS###SSS",
+      "SyG##GyS",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
+  },
+  {
+    "id": 58,
+    "cols": 8,
+    "rows": 10,
+    "types": 24,
+    "gravity": "fixed",
+    "time": 320,
+    "map": [
+      "#.BBB.##",
+      "SBS##SBS",
+      "SgS##SgS",
+      "SSS##SSS",
+      "##r##r##",
+      "SSS##SSS",
+      "SyG##GyS",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRR#SRRS"
+    ]
+  },
+  {
+    "id": 59,
+    "cols": 8,
+    "rows": 10,
+    "types": 24,
+    "gravity": "fixed",
+    "time": 324,
+    "map": [
+      "#.BBB.##",
+      "SBS##SBS",
+      "SgS##SgS",
+      "SSS##SSS",
+      "##r##r##",
+      "SSS##SSS",
+      "SyG##GyS",
+      "SSS##SSS",
+      "SbS##SbS",
+      "S#R#S#RS"
+    ]
+  },
+  {
+    "id": 60,
+    "cols": 8,
+    "rows": 10,
+    "types": 24,
+    "gravity": "fixed",
+    "time": 330,
+    "map": [
+      "#.BBB.##",
+      "SBS##SBS",
+      "SgS##SgS",
+      "SSS##SSS",
+      "#Sr##rS#",
+      "SS###SSS",
+      "SyG##GyS",
+      "SSS##SSS",
+      "SbS##SbS",
+      "SRS##SRS"
+    ]
   }
 ];
 
@@ -1469,6 +1871,8 @@ const CHAPTERS = [
   { from: 11, to: 20 },
   { from: 21, to: 30 },
   { from: 31, to: 40 },
+  { from: 41, to: 50 },
+  { from: 51, to: 60 },
 ];
 let stageTab = 0;
 
@@ -2276,14 +2680,127 @@ function drawButton(x, y, w, h, label, opts = {}) {
   if (onClick && !disabled) registerHit(hitId || label, x, y, w, h, onClick);
 }
 
+/* ==================== Difficulty Tier Themes (ST 1-10 / 11-20 / 21-30 / 31-40) ==================== */
+// Keyed by tier 0..3. Tier 0 keeps the original classic Hangame look exactly.
+const STAGE_THEMES = {
+  0: { // Tier 1 · 입문: warm dark wood + classic emerald felt + walnut frame
+    name: 'emerald',
+    pageIn: '#3a2315', pageOut: '#1a0f09',
+    bgTop: '#4e2f1c', bgMid: '#351e12', bgBot: '#24130a',
+    grain: 'rgba(0,0,0,0.18)', glow: 'rgba(255, 200, 120, 0.22)',
+    feltIn: '#1e5e46', feltOut: '#103b2c',
+    vignette: 'rgba(0, 0, 0, 0.22)', grid: 'rgba(255, 255, 255, 0.035)',
+    frame: '#8a5a32', frameEdge: '#d49a5a', accent: '#c8925a', accentDim: '#a36e3e',
+    ring: 'rgba(200,146,90,0.35)'
+  },
+  1: { // Tier 2 · 강철 성벽: midnight slate-blue page + deep ocean-teal felt + bronze-slate frame
+    name: 'steel-teal',
+    pageIn: '#1b2740', pageOut: '#080d18',
+    bgTop: '#22304d', bgMid: '#16213a', bgBot: '#0b1120',
+    grain: 'rgba(0,0,0,0.20)', glow: 'rgba(125, 180, 230, 0.16)',
+    feltIn: '#123952', feltOut: '#0c283b',
+    vignette: 'rgba(0, 4, 12, 0.30)', grid: 'rgba(170, 215, 245, 0.045)',
+    frame: '#5b5148', frameEdge: '#b08d6a', accent: '#a98a6c', accentDim: '#8a7058',
+    ring: 'rgba(176,141,106,0.42)'
+  },
+  2: { // Tier 3 · 열쇠와 자물쇠: espresso-wine page + plum-burgundy felt + antique-gold trim
+    name: 'burgundy',
+    pageIn: '#3a1622', pageOut: '#140609',
+    bgTop: '#431a27', bgMid: '#2c1019', bgBot: '#17080d',
+    grain: 'rgba(0,0,0,0.20)', glow: 'rgba(255, 170, 120, 0.15)',
+    feltIn: '#4a192c', feltOut: '#33101e',
+    vignette: 'rgba(10, 0, 4, 0.30)', grid: 'rgba(255, 220, 170, 0.045)',
+    frame: '#7a5a2a', frameEdge: '#e2bf72', accent: '#cfa85e', accentDim: '#a9864a',
+    ring: 'rgba(226,191,114,0.45)'
+  },
+  3: { // Tier 4 · 연쇄 요새: midnight-violet page + amethyst/indigo felt + royal gold-violet frame
+    name: 'amethyst',
+    pageIn: '#261a45', pageOut: '#0a0714',
+    bgTop: '#2d2050', bgMid: '#1d1436', bgBot: '#0e0a1c',
+    grain: 'rgba(0,0,0,0.22)', glow: 'rgba(190, 150, 255, 0.16)',
+    feltIn: '#271847', feltOut: '#190f30',
+    vignette: 'rgba(4, 0, 12, 0.32)', grid: 'rgba(220, 200, 255, 0.05)',
+    frame: '#5b4678', frameEdge: '#e6c878', accent: '#c9a868', accentDim: '#a3884f',
+    ring: 'rgba(230,200,120,0.45)'
+  },
+  4: { // Tier 5 · 미궁 금고: dark bronze-charcoal page + deep obsidian-bronze/amber felt + antique bronze frame
+    name: 'obsidian-bronze',
+    pageIn: '#2e2418', pageOut: '#0d0a07',
+    bgTop: '#352a1c', bgMid: '#241c12', bgBot: '#120e09',
+    grain: 'rgba(0,0,0,0.22)', glow: 'rgba(235, 180, 95, 0.15)',
+    feltIn: '#3b3020', feltOut: '#241c11',
+    vignette: 'rgba(6, 3, 0, 0.32)', grid: 'rgba(255, 214, 150, 0.05)',
+    frame: '#6e5230', frameEdge: '#d2a25a', accent: '#c49a5c', accentDim: '#9c7844',
+    ring: 'rgba(210,162,90,0.45)'
+  },
+  5: { // Tier 6 · 최종 요새: crimson-obsidian page + deep royal midnight crimson felt + royal gold frame
+    name: 'crimson-obsidian',
+    pageIn: '#2a0d14', pageOut: '#070406',
+    bgTop: '#330f18', bgMid: '#200a10', bgBot: '#0b0507',
+    grain: 'rgba(0,0,0,0.24)', glow: 'rgba(255, 120, 90, 0.13)',
+    feltIn: '#3a0f1c', feltOut: '#1c070e',
+    vignette: 'rgba(0, 0, 0, 0.36)', grid: 'rgba(255, 215, 140, 0.05)',
+    frame: '#7a5c22', frameEdge: '#f0cf78', accent: '#e0b85e', accentDim: '#b08c42',
+    ring: 'rgba(240,207,120,0.5)'
+  }
+};
+const STAGE_THEMES_MAX = 5;
+const THEME_COLOR_KEYS = ['pageIn', 'pageOut', 'bgTop', 'bgMid', 'bgBot', 'grain', 'glow', 'feltIn', 'feltOut', 'vignette', 'grid', 'frame', 'frameEdge', 'accent', 'accentDim', 'ring'];
+function parseCssColor(c) {
+  if (c[0] === '#') {
+    const n = parseInt(c.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 1];
+  }
+  const m = c.match(/[\d.]+/g).map(Number);
+  return [m[0], m[1], m[2], m.length > 3 ? m[3] : 1];
+}
+function mixCssColor(a, b, t) {
+  const A = parseCssColor(a), B = parseCssColor(b);
+  const r = Math.round(A[0] + (B[0] - A[0]) * t), g = Math.round(A[1] + (B[1] - A[1]) * t), bl = Math.round(A[2] + (B[2] - A[2]) * t);
+  const al = A[3] + (B[3] - A[3]) * t;
+  return 'rgba(' + r + ',' + g + ',' + bl + ',' + (Math.round(al * 1000) / 1000) + ')';
+}
+function tierForStageId(id) { return Math.max(0, Math.min(STAGE_THEMES_MAX, Math.floor((id - 1) / 10))); }
+// Title / How-to: Tier 1. Stage select: the chapter tab being browsed. Play: the current stage's tier.
+function desiredThemeTier() {
+  if (screen === 'play') return tierForStageId(curStageIdx + 1);
+  if (screen === 'stages') return Math.max(0, Math.min(STAGE_THEMES_MAX, stageTab | 0));
+  return 0;
+}
+let themeTier = 0;          // tier currently targeted
+let themeFromTier = 0;      // tier we are fading from
+let themeMix = 1;           // 0..1 progress of the fade
+let themeCur = Object.assign({}, STAGE_THEMES[0]);
+let themeBodyApplied = -1;
+const THEME_FADE_SEC = 0.45;
+function updateTheme(dt) {
+  const want = desiredThemeTier();
+  if (want !== themeTier) { themeFromTier = themeTier; themeTier = want; themeMix = 0; }
+  if (themeMix < 1) {
+    themeMix = Math.min(1, themeMix + dt / THEME_FADE_SEC);
+    const e = themeMix < 0.5 ? 2 * themeMix * themeMix : 1 - Math.pow(-2 * themeMix + 2, 2) / 2;
+    const A = STAGE_THEMES[themeFromTier], B = STAGE_THEMES[themeTier];
+    if (themeMix >= 1) themeCur = Object.assign({}, B);
+    else for (const k of THEME_COLOR_KEYS) themeCur[k] = mixCssColor(A[k], B[k], e);
+  }
+  if (themeBodyApplied !== themeTier) {
+    themeBodyApplied = themeTier;
+    const T0 = STAGE_THEMES[themeTier];
+    try {
+      document.body.style.background = 'radial-gradient(circle at 50% 25%, ' + T0.pageIn + ' 0%, ' + T0.pageOut + ' 100%)';
+      canvas.style.boxShadow = '0 20px 60px rgba(0,0,0,0.72), 0 0 0 2px ' + T0.ring;
+    } catch {}
+  }
+}
+
 function drawWoodBackground() {
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#4e2f1c'); g.addColorStop(0.5, '#351e12'); g.addColorStop(1, '#24130a');
+  g.addColorStop(0, themeCur.bgTop); g.addColorStop(0.5, themeCur.bgMid); g.addColorStop(1, themeCur.bgBot);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 2;
+  ctx.strokeStyle = themeCur.grain; ctx.lineWidth = 2;
   for (let x = 90; x < W; x += 90) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
   const rad = ctx.createRadialGradient(W / 2, 120, 40, W / 2, 260, 540);
-  rad.addColorStop(0, 'rgba(255, 200, 120, 0.22)'); rad.addColorStop(1, 'rgba(255, 200, 120, 0)');
+  rad.addColorStop(0, themeCur.glow); rad.addColorStop(1, themeCur.glow.replace(/,[\d.]+\)$/, ',0)'));
   ctx.fillStyle = rad; ctx.fillRect(0, 0, W, H);
 }
 
@@ -2735,7 +3252,7 @@ function renderStages() {
 
   const tabs = T('tierTabs');
   const tabN = CHAPTERS.length;
-  const tabGap = 10;
+  const tabGap = tabN > 4 ? 6 : 10;
   const tabW = (W - 48 - tabGap * (tabN - 1)) / tabN;
   const tabY = 108, tabH = 58;
   for (let i = 0; i < tabN; i++) {
@@ -2743,7 +3260,7 @@ function renderStages() {
     const active = stageTab === i;
     drawButton(tx, tabY, tabW, tabH, tabs[i] || ((CHAPTERS[i].from) + '-' + CHAPTERS[i].to), {
       bgTop: active ? '#f59e0b' : '#573620', bgBot: active ? '#b45309' : '#3a2214',
-      border: active ? '#fef08a' : '#8a5a32', shadow: '#1e1008', fontSize: 20, radius: 14,
+      border: active ? '#fef08a' : '#8a5a32', shadow: '#1e1008', fontSize: tabN > 4 ? 16 : 20, radius: 14,
       hitId: 'tab_' + i, onClick: () => { SFX.btn(); stageTab = i; }
     });
   }
@@ -2871,12 +3388,12 @@ function renderPlay() {
 
   // TOP HUD
   drawButton(18, 18, 64, 60, '☰', {
-    bgTop: '#6b4226', bgBot: '#462916', border: '#c8925a', shadow: '#1f1108', fontSize: 30, radius: 14, hitId: 'btn_pause',
+    bgTop: '#6b4226', bgBot: '#462916', border: themeCur.accent, shadow: '#1f1108', fontSize: 30, radius: 14, hitId: 'btn_pause',
     onClick: () => { SFX.btn(); modal = 'pause'; }
   });
   roundRectPath(92, 18, 306, 60, 15);
   ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fill();
-  ctx.lineWidth = 2.5; ctx.strokeStyle = '#c8925a'; ctx.stroke();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = themeCur.accent; ctx.stroke();
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = '700 26px "Jua","Noto Sans JP",sans-serif'; ctx.fillStyle = '#fde047';
   ctx.fillText(T('stageShort')(st.id), 106, 49);
@@ -2889,13 +3406,13 @@ function renderPlay() {
 
   roundRectPath(408, 18, 220, 60, 15);
   ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fill();
-  ctx.lineWidth = 2.5; ctx.strokeStyle = '#c8925a'; ctx.stroke();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = themeCur.accent; ctx.stroke();
   ctx.textAlign = 'left'; ctx.font = '700 18px "Jua","Noto Sans JP",sans-serif'; ctx.fillStyle = '#f3d8a8';
   ctx.fillText(T('scoreWord'), 422, 38);
   ctx.textAlign = 'right'; ctx.font = '700 30px "Jua","Noto Sans JP",sans-serif'; ctx.fillStyle = '#ffffff';
   ctx.fillText(String(score), 614, 51);
   drawButton(638, 18, 64, 60, saveData.sound ? '🔊' : '🔇', {
-    bgTop: '#6b4226', bgBot: '#462916', border: '#c8925a', shadow: '#1f1108', fontSize: 26, radius: 14, hitId: 'hud_sound',
+    bgTop: '#6b4226', bgBot: '#462916', border: themeCur.accent, shadow: '#1f1108', fontSize: 26, radius: 14, hitId: 'hud_sound',
     onClick: () => { saveData.sound = !saveData.sound; persistSave(); applyMute(); if (saveData.sound) SFX.btn(); }
   });
 
@@ -2903,7 +3420,7 @@ function renderPlay() {
   const barX = 18, barY = 92, barW = W - 36, barH = 34;
   roundRectPath(barX, barY, barW, barH, 17);
   ctx.fillStyle = '#1b0f08'; ctx.fill();
-  ctx.lineWidth = 3; ctx.strokeStyle = bonusMode ? '#e879f9' : (timeFlash > 0 ? '#fde047' : '#a36e3e'); ctx.stroke();
+  ctx.lineWidth = 3; ctx.strokeStyle = bonusMode ? '#e879f9' : (timeFlash > 0 ? '#fde047' : themeCur.accentDim); ctx.stroke();
   const ratio = Math.max(0, Math.min(1, timeLeft / maxTime));
   const fillW = Math.max(0, (barW - 8) * ratio);
   if (fillW > 8) {
@@ -2953,7 +3470,7 @@ function renderPlay() {
     } else ctx.fillStyle = 'rgba(255,255,255,0.10)';
     ctx.fill();
   }
-  ctx.lineWidth = 2.5; ctx.strokeStyle = bonusMode ? '#e879f9' : '#a36e3e';
+  ctx.lineWidth = 2.5; ctx.strokeStyle = bonusMode ? '#e879f9' : themeCur.accentDim;
   roundRectPath(cbX, cbY, cbW, cbH, 17); ctx.stroke();
   ctx.textAlign = 'left'; ctx.font = '700 20px "Jua",sans-serif';
   ctx.fillStyle = shown >= 4 ? '#fbbf24' : '#fde68a';
@@ -2965,12 +3482,27 @@ function renderPlay() {
 
   // BOARD
   roundRectPath(boardRect.x - 5, boardRect.y - 5, boardRect.w + 10, boardRect.h + 10, 22);
-  ctx.fillStyle = '#8a5a32'; ctx.fill();
-  ctx.lineWidth = 3.5; ctx.strokeStyle = '#d49a5a'; ctx.stroke();
+  ctx.fillStyle = themeCur.frame; ctx.fill();
+  ctx.lineWidth = 3.5; ctx.strokeStyle = themeCur.frameEdge; ctx.stroke();
   roundRectPath(boardRect.x, boardRect.y, boardRect.w, boardRect.h, 18);
   const felt = ctx.createRadialGradient(W / 2, boardRect.y + boardRect.h * 0.45, 60, W / 2, boardRect.y + boardRect.h * 0.5, 540);
-  felt.addColorStop(0, '#1e5e46'); felt.addColorStop(1, '#103b2c');
+  felt.addColorStop(0, themeCur.feltIn); felt.addColorStop(1, themeCur.feltOut);
   ctx.fillStyle = felt; ctx.fill();
+
+  // subtle felt grid + inner vignette (under the tiles)
+  ctx.save();
+  roundRectPath(boardRect.x, boardRect.y, boardRect.w, boardRect.h, 18);
+  ctx.clip();
+  ctx.strokeStyle = themeCur.grid; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let gx = boardRect.x + 38; gx < boardRect.x + boardRect.w; gx += 38) { ctx.moveTo(gx + 0.5, boardRect.y); ctx.lineTo(gx + 0.5, boardRect.y + boardRect.h); }
+  for (let gy = boardRect.y + 38; gy < boardRect.y + boardRect.h; gy += 38) { ctx.moveTo(boardRect.x, gy + 0.5); ctx.lineTo(boardRect.x + boardRect.w, gy + 0.5); }
+  ctx.stroke();
+  const vg = ctx.createRadialGradient(W / 2, boardRect.y + boardRect.h * 0.5, Math.min(boardRect.w, boardRect.h) * 0.42, W / 2, boardRect.y + boardRect.h * 0.5, Math.max(boardRect.w, boardRect.h) * 0.72);
+  vg.addColorStop(0, themeCur.vignette.replace(/,[\d.]+\)$/, ',0)'));
+  vg.addColorStop(1, themeCur.vignette);
+  ctx.fillStyle = vg; ctx.fillRect(boardRect.x, boardRect.y, boardRect.w, boardRect.h);
+  ctx.restore();
 
   ctx.save();
   roundRectPath(boardRect.x, boardRect.y, boardRect.w, boardRect.h, 18);
@@ -3606,6 +4138,7 @@ function tick(now) {
     if (f.life <= 0) floats.splice(i, 1);
   }
 
+  updateTheme(dt);
   hitAreas = [];
   if (screen === 'title') renderTitle();
   else if (screen === 'stages') renderStages();
@@ -3647,6 +4180,7 @@ window.addEventListener('keydown', unlockAudio, { once: true });
 /* ==================== Debug Hook (Automated QA) ==================== */
 function pub(t) { return t ? { uid: t.uid, gx: t.gx, gy: t.gy, z: t.z, tileId: t.tileId, blocked: t.blocked, alive: t.alive, steel: !!t.steel, keyColor: t.keyColor || null, lockColor: t.lockColor || null } : null; }
 window.__SACHEON_DEBUG = {
+  getTheme: () => ({ tier: themeTier, from: themeFromTier, mix: themeMix, desired: desiredThemeTier(), cur: { ...themeCur }, bodyBg: document.body.style.background, canvasShadow: canvas.style.boxShadow }),
   getState: () => ({
     screen, modal, failReason, failMessage: failReason === 'nomoves' ? T('failNoMovesTitle') : T('failTitle'),
     lang: LANG, stage: curStageIdx + 1, cols, rows, cellW: pitchX, cellH: pitchY, remaining, score, timeLeft, combo, maxCombo,
