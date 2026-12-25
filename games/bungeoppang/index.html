@@ -815,6 +815,113 @@ function rollOrderQty(cfg) {
   return 1 + Math.floor(Math.random() * top);
 }
 
+/* ==================== Crow delinquent customer shouts (KO/EN/JA) ==================== */
+const CROW_SPRITE = 5;
+const CROW_LINES = {
+  ko: {
+    wait: [
+      { one: '어이! 빨리 내놔!', two: ['어이!', '빨리 내놔!'] },
+      { one: '코노야로! 빨리 내놔!', two: ['코노야로!', '빨리 내놔!'] },
+      { one: '늦으면 다 부숴버린다!', two: ['늦으면', '다 부숴버린다!'] }
+    ],
+    angry: { one: '코노야로! 다 부숴버린다!!', two: ['코노야로!', '다 부숴버린다!!'] },
+    served: '흥, 먹을 만하네!'
+  },
+  en: {
+    wait: [
+      { one: 'Hey! Hurry up!', two: ['Hey!', 'Hurry up!'] },
+      { one: 'Hand it over, punk!', two: ['Hand it over,', 'punk!'] },
+      { one: "I'll wreck this place!", two: ["I'll wreck", 'this place!'] }
+    ],
+    angry: { one: "That's it! I'll wreck it!!", two: ["That's it!", "I'll wreck it!!"] },
+    served: 'Hmph, not bad!'
+  },
+  ja: {
+    wait: [
+      { one: 'おい！早く出せ！！', two: ['おい！', '早く出せ！！'] },
+      { one: 'この野郎！早く出せ！', two: ['この野郎！', '早く出せ！'] },
+      { one: 'ぶっ壊すぞコラ！！', two: ['ぶっ壊すぞ', 'コラ！！'] }
+    ],
+    angry: { one: 'この野郎！ぶっ壊すぞ！！', two: ['この野郎！', 'ぶっ壊すぞ！！'] },
+    served: 'ふん、悪くねぇな！'
+  }
+};
+function crowLines() { return CROW_LINES[LANG] || CROW_LINES.ko; }
+function isCrowCustomer(c) { return !!c && c.spriteIdx === CROW_SPRITE && !c.vip; }
+// VIP fast-service bonus: 1.5x when served instantly, scaling smoothly down to 1.0x as patience runs out
+function vipSpeedMult(c) {
+  const ratio = c && c.max > 0 ? Math.max(0, Math.min(1, c.left / c.max)) : 0;
+  return 1 + 0.5 * ratio;
+}
+function crowAngryNow(c) {
+  if (!c) return false;
+  if (c.state === 'leave' || c.state === 'angry' || c.state === 'displeased') return true;
+  return c.state === 'wait' && c.max > 0 && (c.left / c.max) < 0.35;
+}
+// No duplicate characters on screen: pick only sprites not currently used by any customer still on screen
+// (waiting, happy, angry or leaving). Fallback to the normal pool only if every roster character is on screen.
+const CUSTOMER_ROSTER = [0, 1, 2, 3, 4, 5, 6];
+const REGULAR_CUSTOMER_SPRITES = [0, 1, 2, 4, 5, 6];
+function pickCustomerSprite(vip, present) {
+  const used = new Set();
+  for (const c of (present || [])) if (c && c.spriteIdx != null) used.add(c.spriteIdx);
+  let pool;
+  if (vip && !used.has(3)) pool = [3];
+  else pool = REGULAR_CUSTOMER_SPRITES.filter(id => !used.has(id));
+  if (!pool.length) pool = CUSTOMER_ROSTER.filter(id => !used.has(id));
+  if (!pool.length) pool = vip ? [3] : REGULAR_CUSTOMER_SPRITES;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function crowMeasure(s, sz) { ctx.font = '800 ' + sz + 'px ' + FONT; return ctx.measureText(s).width; }
+// Dark-red / gold delinquent shout pill near the crow, always below the order bubble.
+function drawCrowShout(c, cx, alpha, maxW, topY) {
+  if (!isCrowCustomer(c) || c.state === 'happy') return;
+  const L = crowLines();
+  const angry = crowAngryNow(c);
+  const idx = ((c.crowBark | 0) % L.wait.length + L.wait.length) % L.wait.length;
+  const line = angry ? L.angry : L.wait[idx];
+  const padX = 9;
+  let sz = 18, rows = [line.one];
+  while (sz > 15 && crowMeasure(line.one, sz) + padX * 2 > maxW) sz--;
+  if (crowMeasure(line.one, sz) + padX * 2 > maxW) {
+    rows = line.two; sz = 17;
+    while (sz > 12 && Math.max(...rows.map(r => crowMeasure(r, sz))) + padX * 2 > maxW) sz--;
+  }
+  const tw = Math.max(...rows.map(r => crowMeasure(r, sz)));
+  const bw = Math.min(maxW, Math.ceil(tw + padX * 2));
+  const lh = sz + 3;
+  const bh = rows.length * lh + 8;
+  let bx = Math.round(cx - bw / 2);
+  bx = Math.max(4, Math.min(W - 4 - bw, bx));
+  const by = topY;
+  const jx = angry ? Math.sin(S.t * 42 + c.id) * 3 : 0;
+  const jy = angry ? Math.cos(S.t * 37 + c.id) * 1.5 : 0;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(jx, jy);
+  // little tail pointing up toward the crow
+  ctx.fillStyle = '#5a0d12';
+  ctx.beginPath();
+  ctx.moveTo(cx - 7, by + 1); ctx.lineTo(cx, by - 8); ctx.lineTo(cx + 7, by + 1);
+  ctx.closePath(); ctx.fill();
+  rr(bx, by, bw, bh, 9);
+  ctx.fillStyle = angry ? '#7a0c12' : '#5a0d12';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = angry ? '#ffd43b' : '#f2c14e';
+  ctx.stroke();
+  rows.forEach((r, i) => {
+    const ry = by + 4 + lh * i + lh / 2;
+    ctx.font = '800 ' + sz + 'px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#2a0406';
+    ctx.strokeText(r, bx + bw / 2, ry);
+    ctx.fillStyle = angry ? '#fff3bf' : '#ffe08a';
+    ctx.fillText(r, bx + bw / 2, ry);
+  });
+  ctx.restore();
+}
+
 function spawnCustomer() {
   const free = [];
   for (let i = 0; i < MAX_CUST; i++) if (!S.customers[i]) free.push(i);
@@ -846,9 +953,9 @@ function spawnCustomer() {
   const maxP = cfg.patience * patienceMult() * (vip ? 0.86 : 1.0);
   // Sprite index: 3 is VIP Shiba, 0..2 are regular winter animals
   // Regular customers: 0,1,2,4,5,6 (dangdang, cat, rabbit, dalgomi, crow, bulldog), equal chance; 3 = VIP shiba
-  const REGULAR_SPRITES = [0, 1, 2, 4, 5, 6];
-  const spriteIdx = vip ? 3 : REGULAR_SPRITES[Math.floor(Math.random() * REGULAR_SPRITES.length)];
+  const spriteIdx = pickCustomerSprite(vip, S.customers);
   S.customers[slot] = {
+    crowBark: Math.floor(Math.random() * 3),
     id: S.nextCid++,
     slot, x: slotX(slot),
     spriteIdx,
@@ -1132,13 +1239,15 @@ function serveCustomer(slot) {
     pay += p;
   }
   pay *= comboMult();
-  if (c.vip) pay *= 1.5;
+  let vipSpd = 1;
+  if (c.vip) { vipSpd = vipSpeedMult(c); pay *= 1.5 * vipSpd; }
   if (S.feverT > 0) pay *= 1.5;
   pay = Math.round(pay);
   S.money += pay;
 
   c.state = 'happy';
   c.mood = goldInOrder > 0 ? 'golden' : 'happy';
+  if (isCrowCustomer(c)) floatText(crowLines().served, c.x, 372, '#ffe08a', 24);
   c.stateT = 0;
   S.wawaPose = 2;
   S.wawaPoseT = 0.75;
@@ -1146,6 +1255,7 @@ function serveCustomer(slot) {
   playCashRegister((S.streak >= 2 || S.feverT > 0 || goldInOrder > 0) ? 1.12 : 1);
   burst(c.x, 330, goldInOrder ? '#ffd43b' : '#51cf66', goldInOrder ? 20 : 14);
   floatText('+' + fmtMoney(pay), c.x, 220, goldInOrder ? '#ffe066' : '#69db7c', 32, true);
+  if (c.vip) floatText('VIP x' + vipSpd.toFixed(1), c.x, 186, '#ffd43b', 24);
   if (S.streak >= 2) floatText(S.streak + ' ' + T().comboWord + ' x' + comboMult().toFixed(1), c.x, 260, '#ffd43b', 23);
 
   const goal = STAGES[S.stage - 1].goal;
@@ -1361,7 +1471,7 @@ function update(dt) {
     if (!c) continue;
     if (c.xFlash > 0) c.xFlash = Math.max(0, c.xFlash - dt);
     if (c.state === 'wait') {
-      c.left -= dt;
+      c.left -= dt * (isCrowCustomer(c) ? 1.5 : 1); // crow customers lose patience 1.5x faster
       if (c.left <= 0) {
         c.state = 'leave';
         c.mood = 'bad';
@@ -1801,6 +1911,11 @@ function drawCustomer(c) {
       txt(lblTxt, bx + 54, ry + 1, fsz, row.col, 'left');
     });
 
+  }
+  // Crow delinquent shout: on the lower body, well below the order bubble (bubble ends ~y268) and patience bar
+  drawCrowShout(c, cx, alpha, 166, 404);
+
+  if (c.state === 'wait') {
     // Red X flash on short stock
     if (c.xFlash > 0) {
       ctx.strokeStyle = '#ff2a2a';
