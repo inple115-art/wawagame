@@ -502,10 +502,10 @@ const TOTAL_STAGES = STAGES.length;
 // 공 속도: 초반은 예전과 비슷하게, 후반으로 갈수록 예전보다 확실히 빨라진다 (마지막 660 → 860)
 function stageSpeed(i) {
   const t = i / (TOTAL_STAGES - 1);
-  return Math.round(500 + 260 * t + 340 * t * t);
+  return Math.round(500 + 90 * t);   // 1스테이지 500 → 50스테이지 590 (약 +18%)
 }
-// 한 스테이지 안에서 공이 점점 빨라지는 한계 배율: 초반 1.45배 → 후반 1.75배
-function stageAccelCap(i) { return 1.45 + 0.3 * (i / (TOTAL_STAGES - 1)); }
+// 한 스테이지 안에서 공이 점점 빨라지는 한계 배율: 어느 스테이지든 1.15배까지만
+function stageAccelCap(i) { return 1.15; }
 
 // ---------- state ----------
 const S = {
@@ -950,13 +950,14 @@ function bgmDropBus(bus, fade) {
 // 화면에 보이는 배경 테마와 BGM 을 맞춘다. 같은 테마 안에서는 곡을 끊지 않고 이어서 튼다.
 function bgmSyncTheme() {
   const idx = bgThemeIndex(S.stage);
-  if (!SND.ctx) { SND.theme = idx; SND.track = idx; return; }
+  const trk = bgmTrackForTheme(idx);
+  if (!SND.ctx) { SND.theme = idx; SND.track = trk; return; }
   if (idx === SND.theme && SND.bus) return;
   const changed = idx !== SND.theme;
   if (SND.bus) bgmDropBus(SND.bus, 0.16);
   SND.theme = idx;
-  SND.track = idx;
-  if (changed || SND.step >= BGM_TRACKS[idx].len) SND.step = 0;
+  SND.track = trk;
+  if (changed || SND.step >= BGM_TRACKS[trk].len) SND.step = 0;
   const bus = SND.ctx.createGain();
   const now = SND.ctx.currentTime;
   bus.gain.setValueAtTime(0.0001, now);
@@ -2013,25 +2014,32 @@ function update(dt) {
 // ---------- draw ----------
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
-// 배경 테마(BGM도 같은 번호): 1~8 집안 거실 / 9~16 주택가 / 17~25 놀이방 / 26~33 공사장 / 34~41 주택가 노을 / 42~50 야시장
-const BG_THEMES = ['living', 'village', 'playroom', 'construction', 'sunset', 'nightmarket'];
-const BG_KEYS = ['bg', 'bg2', 'bg3', 'bg4', 'bg5', 'bg6'];
+// 배경 테마: 5스테이지마다 다음 배경. 1~5 거실, 6~10 놀이방은 처음 한 번만, 11스테이지부터는 바깥 배경 4개(2~5)를 돈다
+// 0 집안 거실(bg_stage1) / 1 실내 강아지 놀이방(bg_stage3) / 2 낮 주택가(bg_stage2) / 3 노을 진 주택가(bg_stage5) / 4 밤 불량배 까마귀 공원(bg_stage4) / 5 밤 야시장(bg_stage6)
+// 1~5 거실 · 6~10 놀이방 · 11~15, 31~35 낮 주택가 · 16~20, 36~40 노을 주택가 · 21~25, 41~45 까마귀 공원 · 26~30, 46~50 야시장
+const BG_THEMES = ['living', 'playroom', 'village', 'sunset', 'construction', 'nightmarket'];
+const BG_KEYS = ['bg', 'bg3', 'bg2', 'bg5', 'bg4', 'bg6'];
 const BG_FALLBACK = [
-  ['#1e2338', '#3c3040'],
-  ['#4c7ea8', '#7d5646'],
-  ['#28304a', '#5a4340'],
-  ['#5682a6', '#7b533e'],
-  ['#3f285e', '#d97248'],
-  ['#101836', '#4a2a24'],
+  ['#1e2338', '#3c3040'],   // living
+  ['#28304a', '#5a4340'],   // playroom
+  ['#4c7ea8', '#7d5646'],   // village
+  ['#3f285e', '#d97248'],   // sunset
+  ['#5682a6', '#7b533e'],   // crows park
+  ['#101836', '#4a2a24'],   // nightmarket
 ];
 // 낮/밝은 하늘 배경에서도 뼈다귀 블록과 공이 또렷하게 보이도록 상단~중단 가독성 틴트 조정
-const BG_DIM = [0.0, 0.14, 0.04, 0.14, 0.08, 0.02];
-const BG_THEME_STARTS = [1, 9, 17, 26, 34, 42];   // 각 테마가 시작되는 스테이지 번호
+const BG_DIM = [0.0, 0.04, 0.14, 0.08, 0.14, 0.02];
+const CROW_THEME = 4;   // 밤 불량배 까마귀 공원 (bg4)
 function bgThemeIndex(stage) {
-  const n = Math.max(0, stage | 0) + 1;
-  let idx = 0;
-  for (let k = 0; k < BG_THEME_STARTS.length; k++) if (n >= BG_THEME_STARTS[k]) idx = k;
-  return Math.min(idx, BG_THEMES.length - 1);
+  const n = Math.max(1, (stage | 0) + 1);
+  const block = Math.floor((n - 1) / 5);
+  return block < 2 ? block : 2 + ((block - 2) % 4);
+}
+// BGM은 배경 이름으로 고른다 (배경 순서가 바뀌어도 같은 배경엔 같은 곡)
+function bgmTrackForTheme(idx) {
+  const name = BG_THEMES[idx];
+  const i = BGM_TRACKS.findIndex(t => t.name === name);
+  return i < 0 ? 0 : i;
 }
 function drawBackground() {
   const idx = bgThemeIndex(S.stage);
@@ -2914,7 +2922,7 @@ function crowChatState(now, turns) {
   return null;
 }
 function crowSceneOn() {
-  return bgThemeIndex(S.stage) === 3 && (S.mode === 'ready' || S.mode === 'play');
+  return bgThemeIndex(S.stage) === CROW_THEME && (S.mode === 'ready' || S.mode === 'play');
 }
 function crowSpeakerPoint(side) {
   const c = CROW_SPEAKERS[side] || CROW_SPEAKERS[0];
