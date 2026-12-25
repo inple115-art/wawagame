@@ -95,6 +95,20 @@ const LANGS = {
     hintSolved: '이미 다 맞췄어요!',
     hintUnknown: '힌트를 찾지 못했어요. 되돌리기나 다시하기를 써 보세요',
     stage2Banner: '2스테이지부터는 힌트를 쓸 수 있어요! 막히면 위의 💡 힌트를 눌러 보세요. 상자는 밀기만 되고 당길 수는 없어요.',
+    gIntro: '빛나는 화살표 방향으로 가서 첫 상자를 아래로 밀어 보세요! 상자를 모두 발바닥 자리에 넣으면 클리어예요.',
+    gNoPull: '상자는 밀 수만 있고 당길 수는 없어요. 화살표를 따라 다음 상자 뒤로 돌아가 보세요.',
+    gFirstGoal: '좋아요! 이 상자를 아래로 밀어 빛나는 발바닥 자리에 넣어 보세요.',
+    gMove: '빛나는 화살표 방향으로 움직여 보세요.',
+    gSide: '상자를 옆에서 밀어 자리를 옮겨 보세요. 구석에 몰아넣으면 못 빼내니 조심!',
+    gAround: '마지막 상자를 넣을 차례예요. 화살표를 따라 상자 옆으로 돌아가 보세요.',
+    gFinal: '마지막으로 상자를 왼쪽으로 밀어 넣으면 1스테이지 클리어!',
+    gCue: '빛나는 {d} 화살표를 따라가요',
+    s2Title1: '1단계 · 목표와 조작',
+    s2Body1: '빛나는 발바닥 자리에 상자를 모두 밀어 넣으면 클리어! 방향키, WASD, 스와이프, 방향 버튼으로 자유롭게 움직여 보세요.',
+    s2Title2: '2단계 · 밀기만 돼요!',
+    s2Body2: '상자는 밀 수만 있고 당길 수는 없어요. 구석에 몰아넣으면 못 빼내니 조심! 막히면 위의 💡 힌트를 눌러 보세요.',
+    s2Title3: '3단계 · 되돌리기와 힌트',
+    s2Body3: '상자가 막히면 왼쪽의 되돌리기(판당 3회)나 다시하기를 쓰고, 다음 수가 궁금하면 위의 💡 힌트를 눌러 보세요!',
   },
   en: {
     title: 'Sokoban - Box Push',
@@ -150,6 +164,20 @@ const LANGS = {
     hintSolved: 'Already solved!',
     hintUnknown: 'No hint found. Try Undo or Restart',
     stage2Banner: 'From Stage 2 you can use hints! If you get stuck, tap 💡 Hint at the top. Crates can only be pushed, never pulled.',
+    gIntro: 'Follow the glowing arrow and push the first crate down! Put every crate on a paw spot to clear.',
+    gNoPull: 'You can only PUSH crates, never pull them. Follow the arrow to get behind the next crate.',
+    gFirstGoal: 'Nice! Push this crate down onto the glowing paw spot.',
+    gMove: 'Move in the direction of the glowing arrow.',
+    gSide: 'Push the crate from the side to move it over. Don\'t trap a crate in a corner!',
+    gAround: 'Time for the last crate. Follow the arrow around to the side of the crate.',
+    gFinal: 'Push the crate left onto the goal to clear Stage 1!',
+    gCue: 'Follow the glowing {d} arrow',
+    s2Title1: 'Step 1 · Goal & Controls',
+    s2Body1: 'Push every crate onto a glowing paw spot to clear! Move freely with the arrow keys, WASD, a swipe, or the D-pad.',
+    s2Title2: 'Step 2 · Push only!',
+    s2Body2: 'You can only PUSH crates, never pull them. Don\'t trap a crate in a corner! If you get stuck, tap 💡 Hint at the top.',
+    s2Title3: 'Step 3 · Undo & Hint',
+    s2Body3: 'If a crate gets stuck, use Undo (3 per stage) or Restart on the left. Want the next move? Tap 💡 Hint at the top!',
   },
   ja: {
     title: '倉庫番 - 箱運び',
@@ -205,6 +233,20 @@ const LANGS = {
     hintSolved: 'もうクリアしてるよ！',
     hintUnknown: 'ヒントが見つからないよ。「戻す」か「やり直す」を使ってね',
     stage2Banner: 'ステージ2からはヒントが使えるよ！詰まったら上の💡 ヒントを押してね。箱は押すだけで、引くことはできません。',
+    gIntro: '光る矢印の方向へ進んで、最初の箱を下に押してみよう！箱をぜんぶ肉球マスに入れればクリアだよ。',
+    gNoPull: '箱は押すことしかできず、引くことはできません。矢印にそって次の箱の後ろへ回り込もう。',
+    gFirstGoal: 'いいね！この箱を下に押して、光る肉球マスに入れよう。',
+    gMove: '光る矢印の方向へ動いてみよう。',
+    gSide: '箱を横から押して移動させよう。隅に追い込むと出せなくなるので注意！',
+    gAround: '最後の箱の番だよ。矢印にそって箱の横へ回り込もう。',
+    gFinal: '最後に箱を左へ押し込んだらステージ1クリア！',
+    gCue: '光る{d}の矢印にそって進もう',
+    s2Title1: 'ステップ1 · 目標と操作',
+    s2Body1: '光る肉球マスに箱をぜんぶ押し込めばクリア！矢印キー、WASD、スワイプ、方向ボタンで自由に動いてみよう。',
+    s2Title2: 'ステップ2 · 押すだけ！',
+    s2Body2: '箱は押すことしかできず、引くことはできません。隅に追い込むと出せなくなるので注意！詰まったら上の💡 ヒントを押してね。',
+    s2Title3: 'ステップ3 · 戻すとヒント',
+    s2Body3: '箱が詰まったら左の「戻す」（1ステージ3回）か「やり直す」を使おう。次の手が知りたいときは上の💡 ヒントを押してね！',
   }
 };
 let lang = 'ko';
@@ -667,6 +709,7 @@ function spawnConfetti(count = 56){
 
 function applyMove(d, animate = true){
   if (S.screen !== 'play' || S.paused) return false;
+  if (!guideAllows(d)) return false;
   const [dx, dy] = DIRS[d];
   S.lastDir = d;
   if (dx) S.face = dx;
@@ -720,6 +763,8 @@ function applyMove(d, animate = true){
       }
     }
     tutAfterAction(true);
+    guideSync();
+    s2AfterAction(true);
     clearHint();
     checkClear();
     return true;
@@ -729,6 +774,8 @@ function applyMove(d, animate = true){
   S.moves++;
   S.hist.push({ d, push: false, px: from.x, py: from.y });
   tutAfterAction(false);
+  guideSync();
+  s2AfterAction(false);
   clearHint();
   if (animate) {
     S.anim = { type: 'walk', d, t: 0, dur: 0.145, from, to: { x: nx, y: ny } };
@@ -756,6 +803,7 @@ function undo(){
   S.undosLeft = Math.max(0, S.undosLeft - 1);
   S.queue = [];
   S.dogState = 'idle'; S.dogStateT = 0; S.wasMoving = false;
+  guideSync();
   clearHint();
   SFX.undo();
   return true;
@@ -763,6 +811,7 @@ function undo(){
 
 function requestMove(d){
   if (S.screen !== 'play' || S.paused) return;
+  if (!guideAllows(d)) return;
   if (S.queue.length < 3) S.queue.push(d);
   pump();
 }
@@ -977,8 +1026,158 @@ function solveSokoban(L, boxes, px, py, budget = 250000){
 }
 
 
+
+// ---------- Stage 1 guided-course tutorial (locks wrong directions until clear) ----------
+const GUIDE_PATH = 'DULDULDRRDDRDLLRUUULLDURRDL'; // verified optimal clear of Stage 1 (27 moves)
+const GUIDE_MSG = [];
+for (let i = 0; i < GUIDE_PATH.length; i++) {
+  let m = 'gMove';
+  if (i === 0) m = 'gIntro';
+  else if (i <= 5) m = 'gNoPull';
+  else if (i === 6) m = 'gFirstGoal';
+  else if (i <= 14) m = 'gSide';
+  else if (i <= 25) m = 'gAround';
+  else if (i === 26) m = 'gFinal';
+  GUIDE_MSG.push(m);
+}
+function guideActive(){ return TUT.active && S.level === 0 && S.screen === 'play' && TUT.i < GUIDE_PATH.length; }
+function guideDir(){ return guideActive() ? GUIDE_PATH[TUT.i] : null; }
+function guideAllows(d){
+  if (!guideActive()) return true;
+  if (d === GUIDE_PATH[TUT.i]) return true;
+  TUT.nudgeT = S.time;
+  SFX.bump();
+  return false;
+}
+function guideSync(){
+  if (!TUT.active || S.level !== 0) return;
+  TUT.i = Math.min(S.hist.length, GUIDE_PATH.length);
+}
+function guideNudge(){ return Math.max(0, 1 - (S.time - TUT.nudgeT) / 0.5); }
+function drawGuideOverlay(){
+  if (!guideActive()) return;
+  const d = GUIDE_PATH[TUT.i];
+  const [dx, dy] = DIRS[d];
+  const cs = LAY.cs;
+  const tx = S.px + dx, ty = S.py + dy;
+  highlightCell(S.px, S.py, '#5ad0ff');
+  if (!isWall(tx, ty)) highlightCell(tx, ty, boxAt(tx, ty) >= 0 ? '#ffd23a' : '#7ce085');
+  // glowing arrow from the player toward the guided direction
+  const shake = guideNudge() > 0 ? Math.sin(S.time * 50) * 7 * guideNudge() : 0;
+  const bob = Math.round(pulse() * 6);
+  const cx = cellX(S.px) + cs / 2 + dx * (cs * 0.55 + bob) + (dy ? shake : 0);
+  const cy = cellY(S.py) + cs / 2 + dy * (cs * 0.55 + bob) + (dx ? shake : 0);
+  ctx.save();
+  ctx.translate(Math.round(cx), Math.round(cy));
+  if (d === 'L') ctx.scale(-1, 1);
+  else if (d === 'D') ctx.rotate(Math.PI / 2);
+  else if (d === 'U') ctx.rotate(-Math.PI / 2);
+  const s = cs / 64;
+  ctx.shadowColor = '#ffe45a'; ctx.shadowBlur = 16;
+  ctx.fillStyle = guideNudge() > 0 ? '#ff9a3a' : '#ffe45a';
+  ctx.strokeStyle = '#2a1408'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-20*s, -7*s); ctx.lineTo(4*s, -7*s); ctx.lineTo(4*s, -16*s); ctx.lineTo(24*s, 0);
+  ctx.lineTo(4*s, 16*s); ctx.lineTo(4*s, 7*s); ctx.lineTo(-20*s, 7*s); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function dpadRect(d){
+  const cy = 1074, cx = 360, b = 104, gap = 8;
+  if (d === 'U') return { x: cx - b / 2, y: cy - b * 1.5 - gap, w: b, h: b };
+  if (d === 'D') return { x: cx - b / 2, y: cy + b / 2 + gap, w: b, h: b };
+  if (d === 'L') return { x: cx - b * 1.5 - gap, y: cy - b / 2, w: b, h: b };
+  return { x: cx + b / 2 + gap, y: cy - b / 2, w: b, h: b };
+}
+function drawGuideDpad(){
+  if (!guideActive()) return;
+  const want = GUIDE_PATH[TUT.i];
+  for (const d of ['U', 'D', 'L', 'R']) {
+    const r = dpadRect(d);
+    if (d !== want) {
+      ctx.save();
+      ctx.globalAlpha = 0.62;
+      ctx.fillStyle = '#1a1118';
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.restore();
+    }
+  }
+  const r = dpadRect(want);
+  const n = guideNudge();
+  const shake = n > 0 ? Math.round(Math.sin(S.time * 50) * 6 * n) : 0;
+  ctx.save();
+  ctx.globalAlpha = 0.55 + 0.45 * pulse();
+  ctx.strokeStyle = n > 0 ? '#ff9a3a' : '#ffe45a';
+  ctx.lineWidth = 7;
+  ctx.strokeRect(r.x - 5 + shake, r.y - 5, r.w + 10, r.h + 10);
+  ctx.restore();
+}
+function drawGuidePanel(){
+  if (!TUT.active || S.level !== 0 || S.screen !== 'play') return;
+  const P = TUT_PANEL;
+  drawPanel(P.x, P.y, P.w, P.h);
+  const n = GUIDE_PATH.length;
+  const cur = Math.min(TUT.i + 1, n);
+  // progress bar
+  const bx = P.x + 22, by = P.y + 18, bw = 150, bh = 16;
+  pxBox(bx, by, bw, bh, '#d8c39c', '#5a3014', null, null, 3);
+  const fw = Math.round((bw - 6) * TUT.i / n);
+  if (fw > 0) ctx.fillStyle = '#e0762f', ctx.fillRect(bx + 3, by + 3, fw, bh - 6);
+  text(cur + ' / ' + n, bx + bw + 14, by + bh / 2 + 1, 22, '#b54a24', 'left', 'bold');
+  button('tut_skip', P.x + P.w - 160, P.y + 8, 140, 40, T('tutSkip'), { fill: '#7a5a44', size: 21 });
+  const key = GUIDE_MSG[Math.min(TUT.i, n - 1)];
+  const dn = (DIRNAME[lang] || DIRNAME.ko)[GUIDE_PATH[Math.min(TUT.i, n - 1)]];
+  const body = T(key).replace('{d}', dn);
+  const size = lang === 'en' ? 20 : 22;
+  const lines = wrapLines(body, P.w - 48, size);
+  lines.slice(0, 3).forEach((ln, i) => text(ln, P.x + 24, P.y + 66 + i * 26, size, '#4a2c16', 'left', 'bold'));
+  text('▶ ' + T('gCue').replace('{d}', dn), P.x + 24, P.y + P.h - 26, lang === 'en' ? 19 : 20, '#2f7a3e', 'left', 'bold');
+}
+
+// ---------- Stage 2 gentle hint guide (free movement, 3 tips) ----------
+const S2G = { active: false, step: 1, moved: false, pushed: false, goals0: 0 };
+function s2Start(){ S2G.active = true; S2G.step = 1; S2G.moved = false; S2G.pushed = false; S2G.goals0 = onGoalCount(); }
+function s2End(){ S2G.active = false; if (S.L) computeLayout(); }
+function s2AfterAction(pushed){
+  if (!S2G.active || S.level !== 1) return;
+  S2G.moved = true;
+  if (pushed) S2G.pushed = true;
+  if (S2G.step === 1 && S2G.moved && S2G.pushed) S2G.step = 2;
+  if (S2G.step <= 2 && onGoalCount() > S2G.goals0) S2G.step = 3;
+}
+function drawStage2Guide(){
+  if (!S2G.active || S.level !== 1 || S.screen !== 'play') return;
+  const P = TUT_PANEL;
+  drawPanel(P.x, P.y, P.w, P.h);
+  const step = S2G.step;
+  for (let i = 1; i <= 3; i++) pxBox(P.x + 22 + (i - 1) * 26, P.y + 18, 18, 18, i <= step ? '#3f7fbf' : '#d8c39c', '#1d3c5c', null, null, 3);
+  {
+    const ttl = T('s2Title' + step);
+    const maxW = (step === 3 ? P.w - 308 : P.w - 160) - 112 - 12;
+    let ts = lang === 'en' ? 24 : 26;
+    ctx.font = 'bold ' + ts + 'px ' + FONT;
+    while (ctx.measureText(ttl).width > maxW && ts > 15) { ts--; ctx.font = 'bold ' + ts + 'px ' + FONT; }
+    text(ttl, P.x + 112, P.y + 28, ts, '#2d5f96', 'left', 'bold');
+  }
+  const size = lang === 'en' ? 20 : 21;
+  const lines = wrapLines(T('s2Body' + step), P.w - 60, size);
+  lines.slice(0, 3).forEach((ln, i) => text(ln, P.x + 24, P.y + 72 + i * 23, size, '#4a2c16', 'left', 'bold'));
+  button('s2_skip', P.x + P.w - 160, P.y + 8, 140, 40, T('tutSkip'), { fill: '#7a5a44', size: 21 });
+  if (step === 3) button('s2_ok', P.x + P.w - 308, P.y + 8, 140, 40, T('tutOk'), { fill: '#4c8a57', size: 21 });
+}
+function drawStage2ButtonsPulse(){
+  if (!S2G.active || S.level !== 1 || S2G.step !== 3 || S.screen !== 'play') return;
+  const cy = 1074, b = 104;
+  const rects = [[16, cy - b - 10, 178, 96], [16, cy + 20, 178, 96]];
+  ctx.save();
+  ctx.globalAlpha = 0.5 + 0.5 * pulse();
+  ctx.strokeStyle = '#ffe45a'; ctx.lineWidth = 6;
+  for (const [x, y, w, h] of rects) ctx.strokeRect(x - 5, y - 5, w + 10, h + 10);
+  ctx.restore();
+}
+
 // ---------- Stage 1 participatory tutorial + Stage 2+ hint system ----------
-const TUT = { active: false, step: 0, moved: false, pushed: false, goals0: 0, donePulse: 0 };
+const TUT = { active: false, step: 0, moved: false, pushed: false, goals0: 0, donePulse: 0, i: 0, nudgeT: -10 };
 const HINT = { res: null, t: 0, banner: 0, computing: false };
 const DIRNAME = {
   ko: { U: '위쪽', D: '아래쪽', L: '왼쪽', R: '오른쪽' },
@@ -987,7 +1186,7 @@ const DIRNAME = {
 };
 function tutStart(){
   TUT.active = (S.level === 0);
-  TUT.step = 1; TUT.moved = false; TUT.pushed = false;
+  TUT.step = 1; TUT.moved = false; TUT.pushed = false; TUT.i = 0; TUT.nudgeT = -10;
   TUT.goals0 = onGoalCount();
 }
 function tutSkip(){ TUT.active = false; TUT.step = 0; if (S.L) computeLayout(); }
@@ -1001,8 +1200,10 @@ function tutAfterAction(pushed){
 }
 function onLevelLoaded(){
   HINT.res = null; HINT.t = 0;
-  HINT.banner = (S.level === 1) ? 7.5 : 0;
+  HINT.banner = 0;
+  S2G.active = false;
   if (S.level === 0) tutStart(); else tutSkip();
+  if (S.level === 1) s2Start();
 }
 function hintText(){
   const r = HINT.res;
@@ -1088,6 +1289,7 @@ function drawPanel(x, y, w, h, fill = 'rgba(38,22,14,0.94)'){
 }
 const TUT_PANEL = { x: 18, y: 752, w: 684, h: 164 };
 function drawTutorial(){
+  return;
   if (!TUT.active || S.level !== 0 || S.screen !== 'play') return;
   const cs = LAY.cs;
   // highlights on the board
@@ -1141,7 +1343,7 @@ function drawTutorial(){
   if (step === 3) button('tut_ok', P.x + P.w - 308, P.y + 8, 140, 40, T('tutOk'), { fill: '#4c8a57', size: 21 });
 }
 function drawTutorialButtonsPulse(){
-  if (!TUT.active || TUT.step !== 3 || S.level !== 0) return;
+  return;
   const cy = 1074, b = 104;
   const rects = [[16, cy - b - 10, 178, 96], [16, cy + 20, 178, 96]];
   const p = pulse();
@@ -1168,7 +1370,7 @@ function drawHintButton(){
 function drawHintOverlay(){
   if (S.level < 1 || S.screen !== 'play') return;
   // stage 2 entry banner (non-blocking)
-  if (HINT.banner > 0 && S.level === 1) {
+  if (false && HINT.banner > 0 && S.level === 1) {
     const x = 30, y = 176, w = 660, h = 118;
     ctx.save();
     ctx.globalAlpha = Math.min(1, HINT.banner / 0.6);
@@ -1215,7 +1417,7 @@ function computeLayout(){
   LAY.ox = Math.round((W - cs * S.L.w) / 2);
   LAY.oy = Math.round(BOARD.y + (BOARD.h - cs * S.L.h) / 2);
   // While the Stage 1 tutorial panel is open, lift the board so the panel never covers goal tiles.
-  if (TUT.active && S.level === 0) LAY.oy = BOARD.y + 16;
+  if ((TUT.active && S.level === 0) || (S2G.active && S.level === 1)) LAY.oy = BOARD.y + 16;
 }
 const cellX = x => LAY.ox + x * LAY.cs;
 const cellY = y => LAY.oy + y * LAY.cs;
@@ -1716,9 +1918,13 @@ function drawPlay(){
   drawBackground();
   drawHud();
   drawBoard();
+  drawGuideOverlay();
   drawTutorial();
   drawControls();
-  drawTutorialButtonsPulse();
+  drawGuideDpad();
+  drawGuidePanel();
+  drawStage2Guide();
+  drawStage2ButtonsPulse();
   drawHintOverlay();
   drawVersion(0.5);
   if (S.paused) drawPauseMenu();
@@ -1862,6 +2068,7 @@ function press(id){
   if (id.startsWith('lv_')) { SFX.btn(); loadLevel(parseInt(id.slice(3), 10)); return; }
   if (id === 'U' || id === 'D' || id === 'L' || id === 'R') { requestMove(id); return; }
   if (id === 'tut_skip' || id === 'tut_ok') { SFX.btn(); tutSkip(); return; }
+  if (id === 's2_skip' || id === 's2_ok') { SFX.btn(); s2End(); return; }
   if (id === 'hint') { useHint(); return; }
   if (id === 'undo')  { undo(); return; }
   if (id === 'retry') { SFX.btn(); loadLevel(S.level); return; }
@@ -1944,7 +2151,7 @@ function start(){
 window.__sokoban = {
   S, LEVELS, SOLUTIONS, GAME_VERSION, MAX_UNDOS, loadLevel, applyMove, requestMove,
   undo, isSolved, onGoalCount, press, setPaused, toggleMute, exitToHub,
-  solveSokoban, useHint, tutSkip, TUT, HINT,
+  solveSokoban, useHint, tutSkip, TUT, HINT, S2G, GUIDE_PATH, guideDir, s2End,
   wawaFrame, BGM, SFX,
   get lang(){ return lang; },
   setLang(l){ applyLang(l, true); },
@@ -1966,6 +2173,8 @@ window.__sokoban = {
     wawaFrame: wawaFrame(),
     title: T('title'),
     tut: { active: TUT.active, step: TUT.step, moved: TUT.moved, pushed: TUT.pushed },
+    guide: { active: guideActive(), i: TUT.i, next: guideDir(), total: GUIDE_PATH.length, nudge: guideNudge() > 0 },
+    s2: { active: S2G.active, step: S2G.step },
     hint: HINT.res, hintBanner: HINT.banner, hintText: hintText(),
     buttons: S.buttons.map(b => b.id),
   }),
