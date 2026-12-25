@@ -360,7 +360,7 @@ const SRC = {
   bg: 'assets/bg_stage1.jpg?v=3',
   bg2: 'assets/bg_stage2.jpg',
   bg3: 'assets/bg_stage3.jpg?v=2',
-  bg4: 'assets/bg_stage4.jpg?v=5',
+  bg4: 'assets/bg_stage4.jpg?v=6',
   bg5: 'assets/bg_stage5.jpg',
   bg6: 'assets/bg_stage6.jpg',
   // 옆모습 와와: 대기 · 출발(앞발을 뻗으며 출발) · 달리기 · 멈춤(대기로 돌아옴). 모두 오른쪽을 보는 옆모습, 192x128 칸
@@ -2823,9 +2823,9 @@ function drawStageSelect() {
 // ---------- 26~33스테이지 밤 까마귀 불량배 공원: 까마귀들이 양아치 말투로 번갈아 떠드는 말풍선 ----------
 const CROW_CHAT = {
   ko: [
-    [0, '야! 너 담배 한 대만 줘라'],
-    [1, '닥쳐! 내가 네 꼬봉이냐?'],
-    [2, '저 강아지 뭐냐, 공 치네?'],
+    [1, '야! 너 담배 한 대만 줘라'],
+    [0, '닥쳐! 내가 네 꼬봉이냐?'],
+    [1, '저 강아지 뭐냐, 공 치네?'],
     [3, '너보다 잘 치는 거 아니냐? ㅋㅋ'],
     [0, '오늘 밤 오토바이로 밟아 버린다!'],
     [1, '오, 기합 빡 넣어라!'],
@@ -2841,12 +2841,12 @@ const CROW_CHAT = {
     [3, '좋았어, 이 공원은 우리 구역이다!'],
     [0, '좋아, 폭주 뛰기 전에 마지막 한 대 더 빨자고!'],
     [2, '스읍~ 하~~'],
-    [0, '칫, 담배 다 떨어졌네...'],   // 선글라스 리젠트 까마귀(0)가 말하고 → 다시 1번(0)으로
+    [1, '칫, 담배 다 떨어졌네...'],   // 대장 노란 리젠트(1)가 말하고 → 다시 1번(1)으로
   ],
   en: [
-    [0, 'Yo, gimme a smoke.'],
-    [1, 'Shut up! Am I your lackey?'],
-    [2, "What's with that puppy, hitting a ball?"],
+    [1, 'Yo, gimme a smoke.'],
+    [0, 'Shut up! Am I your lackey?'],
+    [1, "What's with that puppy, hitting a ball?"],
     [3, "Bet he's better than you lol"],
     [0, "Ridin' out tonight?"],
     [1, 'Hell yeah, rev it up!'],
@@ -2862,12 +2862,12 @@ const CROW_CHAT = {
     [3, "Let's roll, this park is ours!"],
     [0, 'Alright, one last smoke before we ride!'],
     [2, 'Puff... ahhh~~'],
-    [0, "Aw man, I'm out of smokes..."],
+    [1, "Aw man, I'm out of smokes..."],
   ],
   ja: [
-    [0, 'コラッ！ワレ、タバコ1本くれや'],
-    [1, '黙れ！俺がおめぇの子分かよ？'],
-    [2, 'なんやあの犬、玉打っとるやんけ？'],
+    [1, 'コラッ！ワレ、タバコ1本くれや'],
+    [0, '黙れ！俺がおめぇの子分かよ？'],
+    [1, 'なんやあの犬、玉打っとるやんけ？'],
     [3, 'お前よりうまいんちゃうか？ww'],
     [0, '今夜、単車でぶっ飛ばすで！'],
     [1, 'おう、気合い入れたれや！'],
@@ -2883,7 +2883,7 @@ const CROW_CHAT = {
     [3, 'よっしゃ、この公園はワイらのもんや！'],
     [0, 'よっしゃ、走る前に最後の1本吸うたろか！'],
     [2, 'スゥ〜… ハァ〜〜'],
-    [0, 'ちっ、タバコ切れたわ…'],
+    [1, 'ちっ、タバコ切れたわ…'],
   ],
 };
 // 한 마디 2.6초 → 짝 안의 대답 앞은 0.4초 쉼, 다음 짝(또는 처음으로) 넘어갈 땐 1.0초 쉼
