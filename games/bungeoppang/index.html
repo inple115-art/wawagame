@@ -558,7 +558,7 @@ IMG.wawa.src  = 'assets/wawa_bungeo_sheet.png';
 IMG.wawaPour = new Image();
 IMG.wawaPour.src = 'assets/wawa_chef_pour.png';
 IMG.bg.src    = 'assets/bg_bungeo_night.jpg?v=6';
-IMG.cust.src  = 'assets/customers_winter.png?v=12';
+IMG.cust.src  = 'assets/customers_winter.png?v=13';
 IMG.fish.src  = 'assets/bungeo_pixel_sheet.png';
 const WAWA_FW = 320, WAWA_FH = 320;
 const WAWA_POUR_DUR = 0.55; // seconds the kettle-pouring Wawa sprite stays on screen
@@ -820,6 +820,71 @@ function rollOrderQty(cfg) {
   return 1 + Math.floor(Math.random() * top);
 }
 
+/* ==================== Crisp customer outlines (dark ink + light sticker rim) ==================== */
+// Pre-rendered per sprite: light cream rim outside a dark ink outline (#1b120c), so light customers
+// (Dangdang, rabbit) and dark ones (crow) both pop off the detailed street backgrounds.
+const CUST_OUTLINE_PAD = 7;
+const CUST_OUTLINE_CACHE = {};
+let CUST_OUTLINE_SRC = null;
+function custOutlineStamp(sil, color) {
+  const t = document.createElement('canvas');
+  t.width = sil.width; t.height = sil.height;
+  const g = t.getContext('2d');
+  g.drawImage(sil, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = color;
+  g.fillRect(0, 0, t.width, t.height);
+  return t;
+}
+function custOutlineSprite(idx) {
+  if (!IMG.cust.complete || !IMG.cust.naturalWidth) return null;
+  if (CUST_OUTLINE_SRC !== IMG.cust.src) { for (const k in CUST_OUTLINE_CACHE) delete CUST_OUTLINE_CACHE[k]; CUST_OUTLINE_SRC = IMG.cust.src; }
+  if (CUST_OUTLINE_CACHE[idx]) return CUST_OUTLINE_CACHE[idx];
+  const pad = CUST_OUTLINE_PAD;
+  const fw = CUST_FW, fh = Math.min(CUST_FH, IMG.cust.naturalHeight);
+  const sil = document.createElement('canvas');
+  sil.width = fw + pad * 2; sil.height = fh + pad * 2;
+  const s = sil.getContext('2d');
+  s.imageSmoothingEnabled = false;
+  s.drawImage(IMG.cust, idx * fw, 0, fw, fh, pad, pad, fw, fh);
+  s.globalCompositeOperation = 'source-in';
+  s.fillStyle = '#ffffff';
+  s.fillRect(0, 0, sil.width, sil.height);
+  const out = document.createElement('canvas');
+  out.width = sil.width; out.height = sil.height;
+  const g = out.getContext('2d');
+  const ring = (stamp, r) => {
+    const n = 32;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      g.drawImage(stamp, Math.cos(a) * r, Math.sin(a) * r);
+    }
+  };
+  const light = custOutlineStamp(sil, '#fff4dc');
+  const dark = custOutlineStamp(sil, '#1b120c');
+  ring(light, 6.2);
+  ring(dark, 3.4);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(IMG.cust, idx * fw, 0, fw, fh, pad, pad, fw, fh);
+  CUST_OUTLINE_CACHE[idx] = out;
+  return out;
+}
+// Drop-in replacement for ctx.drawImage(IMG.cust, idx*CUST_FW, 0, CUST_FW, sh, dx, dy, dw, dh)
+function drawCustOutlined(idx, dx, dy, dw, dh) {
+  const maxFrames = Math.max(1, Math.floor(IMG.cust.naturalWidth / CUST_FW));
+  const f = (idx >= 0 && idx < maxFrames) ? idx : (Math.abs(idx || 0) % maxFrames);
+  const spr = custOutlineSprite(f);
+  if (!spr) { ctx.drawImage(IMG.cust, f * CUST_FW, 0, CUST_FW, Math.min(CUST_FH, IMG.cust.naturalHeight), dx, dy, dw, dh); return; }
+  const pad = CUST_OUTLINE_PAD;
+  const fh = Math.min(CUST_FH, IMG.cust.naturalHeight);
+  const sx = dw / CUST_FW, sy = dh / fh;
+  const prev = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(spr, dx - pad * sx, dy - pad * sy, spr.width * sx, spr.height * sy);
+  ctx.imageSmoothingEnabled = prev;
+}
+
 /* ==================== Crow delinquent customer shouts (KO/EN/JA) ==================== */
 const CROW_SPRITE = 5;
 const CROW_LINES = {
@@ -878,51 +943,123 @@ function pickCustomerSprite(vip, present) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 function crowMeasure(s, sz) { ctx.font = '800 ' + sz + 'px ' + FONT; return ctx.measureText(s).width; }
-// Dark-red / gold delinquent shout pill near the crow, always below the order bubble.
-function drawCrowShout(c, cx, alpha, maxW, topY) {
+// Cartoon / comic-book delinquent shout bubble near the crow, always below the order bubble.
+// Waiting: white/cream comic oval with bold black ink outline + sharp tail pointing up to the beak.
+// Angry (<35% patience or leaving angry): jagged yellow comic burst, shaking subtly, with a sharp tail to the beak.
+// The counter is painted after the customers, so the whole bubble (spikes included) stays above counterTop.
+function comicTailUp(tx, edgeY, fill, len, halfW) {
+  const tipX = tx - halfW * 0.45, tipY = edgeY - len;
+  // fill (base tucked inside the body)
+  ctx.beginPath();
+  ctx.moveTo(tx - halfW, edgeY + 6);
+  ctx.lineTo(tipX, tipY);
+  ctx.lineTo(tx + halfW, edgeY + 6);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  // ink outline on the two sides only, starting just at the body edge
+  ctx.beginPath();
+  ctx.moveTo(tx - halfW * 0.92, edgeY + 1.5);
+  ctx.lineTo(tipX, tipY);
+  ctx.lineTo(tx + halfW * 0.92, edgeY + 1.5);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#111';
+  ctx.stroke();
+}
+function comicBurstPath(cx, cy, rx, ry, spikes, seed) {
+  const n = spikes * 2;
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI * 2) / n;
+    const outer = i % 2 === 0;
+    const wob = outer ? 1 + 0.06 * Math.sin(i * 2.3 + seed) : 1;
+    const k = outer ? 1.0 : 0.76;
+    const px = cx + Math.cos(a) * rx * k * wob;
+    const py = cy + Math.sin(a) * ry * k * wob;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+function drawCrowShout(c, cx, alpha, maxW, counterTop) {
   if (!isCrowCustomer(c) || c.state === 'happy') return;
   const L = crowLines();
   const angry = crowAngryNow(c);
   const idx = ((c.crowBark | 0) % L.wait.length + L.wait.length) % L.wait.length;
   const line = angry ? L.angry : L.wait[idx];
-  const padX = 9;
-  let sz = 18, rows = [line.one];
-  while (sz > 15 && crowMeasure(line.one, sz) + padX * 2 > maxW) sz--;
-  if (crowMeasure(line.one, sz) + padX * 2 > maxW) {
-    rows = line.two; sz = 17;
-    while (sz > 12 && Math.max(...rows.map(r => crowMeasure(r, sz))) + padX * 2 > maxW) sz--;
+  // Keep bubbles inside their customer slot so neighbours stay readable.
+  const slotW = Math.min(maxW, 168);
+  const padX = angry ? 10 : 11;
+  // burst: outer spikes reach rx, inner valleys sit at 0.76 rx -> text must fit inside the valleys
+  const innerK = angry ? 0.80 : 0.94;
+  const fitW = slotW * innerK;
+  let sz = 17, rows = [line.one];
+  while (sz > 13 && crowMeasure(line.one, sz) + padX * 2 > fitW) sz--;
+  if (crowMeasure(line.one, sz) + padX * 2 > fitW) {
+    rows = line.two; sz = 16;
+    while (sz > 11 && Math.max(...rows.map(r => crowMeasure(r, sz))) + padX * 2 > fitW) sz--;
   }
   const tw = Math.max(...rows.map(r => crowMeasure(r, sz)));
-  const bw = Math.min(maxW, Math.ceil(tw + padX * 2));
-  const lh = sz + 3;
-  const bh = rows.length * lh + 8;
-  let bx = Math.round(cx - bw / 2);
-  bx = Math.max(4, Math.min(W - 4 - bw, bx));
-  const by = topY;
-  const jx = angry ? Math.sin(S.t * 42 + c.id) * 3 : 0;
-  const jy = angry ? Math.cos(S.t * 37 + c.id) * 1.5 : 0;
+  const lh = sz + 6;
+  const textW2 = tw + padX * 2;
+  let bw = Math.ceil(textW2 / innerK);
+  bw = Math.min(slotW, Math.max(bw, 64));
+  const textH = rows.length * lh;
+  let bh = angry ? Math.ceil((textH + 8) / 0.80) : textH + 10;
+  const tailLen = angry ? 22 : 16;
+  // vertical placement: bottom of the shape just above the counter
+  const bottom = counterTop - 4;
+  const by = bottom - bh;           // body top
+  const bcx0 = cx;
+  let bx = Math.round(bcx0 - bw / 2);
+  bx = Math.max(3, Math.min(W - 3 - bw, bx));
+  const bcx = bx + bw / 2, bcy = by + bh / 2;
+  const jx = angry ? Math.sin(S.t * 42 + c.id) * 2.2 : 0;
+  const jy = angry ? Math.cos(S.t * 37 + c.id) * 1.2 : 0;
+  const tx = Math.max(bx + 14, Math.min(bx + bw - 14, cx));
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(jx, jy);
-  // little tail pointing up toward the crow
-  ctx.fillStyle = '#5a0d12';
-  ctx.beginPath();
-  ctx.moveTo(cx - 7, by + 1); ctx.lineTo(cx, by - 8); ctx.lineTo(cx + 7, by + 1);
-  ctx.closePath(); ctx.fill();
-  rr(bx, by, bw, bh, 9);
-  ctx.fillStyle = angry ? '#7a0c12' : '#5a0d12';
+  ctx.lineJoin = 'round';
+
+  const bodyPath = () => {
+    if (angry) comicBurstPath(bcx, bcy, bw / 2, bh / 2, rows.length > 1 ? 18 : 14, c.id || 0);
+    else { ctx.beginPath(); ctx.ellipse(bcx, bcy, bw / 2, bh / 2, 0, 0, Math.PI * 2); ctx.closePath(); }
+  };
+  const fill = angry ? '#ffe033' : '#fffdf4';
+
+  // subtle drop shadow
+  ctx.save();
+  ctx.translate(2.5, 3);
+  bodyPath();
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.fill();
+  ctx.restore();
+
+  bodyPath();
+  ctx.fillStyle = fill;
   ctx.fill();
   ctx.lineWidth = 3;
-  ctx.strokeStyle = angry ? '#ffd43b' : '#f2c14e';
+  ctx.strokeStyle = '#111';
   ctx.stroke();
+
+  // tail on top, pointing up toward the beak; for the burst start at the spike valley line
+  const edgeY = angry ? bcy - (bh / 2) * 0.80 : by;
+  comicTailUp(tx, edgeY, fill, tailLen, 8);
+
   rows.forEach((r, i) => {
-    const ry = by + 4 + lh * i + lh / 2;
-    ctx.font = '800 ' + sz + 'px ' + FONT;
+    const ry = bcy - textH / 2 + lh * i + lh / 2 + 0.5;
+    ctx.font = '900 ' + sz + 'px ' + FONT;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#2a0406';
-    ctx.strokeText(r, bx + bw / 2, ry);
-    ctx.fillStyle = angry ? '#fff3bf' : '#ffe08a';
-    ctx.fillText(r, bx + bw / 2, ry);
+    if (angry) {
+      ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#2a0606';
+      ctx.strokeText(r, bcx, ry);
+      ctx.fillStyle = '#d6121a';
+    } else {
+      ctx.fillStyle = '#14100c';
+    }
+    ctx.fillText(r, bcx, ry);
   });
   ctx.restore();
 }
@@ -1849,7 +1986,7 @@ function drawCustomer(c) {
     const fIdx = (c.spriteIdx >= 0 && c.spriteIdx < maxFrames) ? c.spriteIdx : (Math.abs(c.spriteIdx || 0) % maxFrames);
     const sh = Math.min(CUST_FH, IMG.cust.naturalHeight);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(IMG.cust, fIdx * CUST_FW, 0, CUST_FW, sh, cx - dw / 2, baseY - dh, dw, dh);
+    drawCustOutlined(fIdx, cx - dw / 2, baseY - dh, dw, dh);
     ctx.imageSmoothingEnabled = true;
   }
 
@@ -1929,7 +2066,7 @@ function drawCustomer(c) {
 
   }
   // Crow delinquent shout: on the lower body, well below the order bubble (bubble ends ~y268) and patience bar
-  drawCrowShout(c, cx, alpha, 166, 404);
+  drawCrowShout(c, cx, alpha, 166, 452);
 
   if (c.state === 'wait') {
     // Red X flash on short stock
@@ -2340,7 +2477,7 @@ function drawTutorialModal() {
     txt('➜', 340, 456, 48, '#69db7c');
     if (IMG.cust.complete && IMG.cust.naturalWidth) {
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(IMG.cust, 0, 0, CUST_FW, CUST_FH, 415, 420, 150, 162);
+      drawCustOutlined(0, 415, 420, 150, 162);
       ctx.imageSmoothingEnabled = true;
     }
     rr(400, 306, 180, 96, 14);
