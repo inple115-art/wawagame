@@ -87,6 +87,11 @@ const I18N = {
     legendNow: '진행 중',
     legendLocked: '잠김',
     backBtn: '돌아가기',
+    titleSub: '와와와 함께 뼈다귀 블록 50스테이지 대모험!',
+    howToBtn: '게임 방법',
+    closeBtn: '닫기',
+    howBlocks: '뼈다귀 블록',
+    howItems: '아이템',
   },
   en: {
     docTitle: 'Wawa Breakout · WAWAGAMES',
@@ -138,7 +143,7 @@ const I18N = {
     hudBalls: n => 'BALLS ' + n,
     startGame: 'Start Game',
     continueBtn: 'Continue',
-    resetBtn: 'New Game',
+    resetBtn: 'Start Over',
     resetAsk: ['Reset saved progress and', 'start from the beginning?'],
     resetYes: 'Reset',
     cancel: 'Cancel',
@@ -148,6 +153,11 @@ const I18N = {
     legendNow: 'Current',
     legendLocked: 'Locked',
     backBtn: 'Back',
+    titleSub: 'Smash 50 stages of bone bricks with Wawa!',
+    howToBtn: 'How to Play',
+    closeBtn: 'Close',
+    howBlocks: 'Bone Bricks',
+    howItems: 'Items',
   },
   ja: {
     docTitle: 'ワワのブロック崩し · WAWAGAMES',
@@ -209,6 +219,11 @@ const I18N = {
     legendNow: 'プレイ中',
     legendLocked: 'ロック',
     backBtn: 'もどる',
+    titleSub: 'ワワと一緒にホネブロック50ステージ大冒険！',
+    howToBtn: 'あそびかた',
+    closeBtn: 'とじる',
+    howBlocks: 'ホネブロック',
+    howItems: 'アイテム',
   }
 };
 const T = () => I18N[LANG] || I18N.ko;
@@ -235,6 +250,7 @@ window.addEventListener('resize', fit); fit();
 
 // ---------- assets ----------
 const SRC = {
+  title: 'assets/title_brick.jpg?v=1',
   bg: 'assets/bg_stage1.jpg?v=3',
   bg2: 'assets/bg_stage2.jpg',
   bg3: 'assets/bg_stage3.jpg?v=2',
@@ -441,6 +457,7 @@ function currentStageNo() {   // 지금 진행 중인 스테이지 = 열린 곳 
 }
 loadProgress();
 S.confirmReset = false;
+S.howTo = false;   // 타이틀의 게임 방법 팝업
 
 
 // ---------- sound (Web Audio 로 직접 만든 소리, 외부 음원 없음) ----------
@@ -1092,7 +1109,7 @@ function setPaused(v) {
   if (SND.music && SND.ctx) SND.music.gain.setTargetAtTime(v ? 0.18 : 0.55, SND.ctx.currentTime, 0.05);
 }
 function goTitle() {
-  S.paused = false;
+  S.paused = false; S.howTo = false; S.confirmReset = false;
   if (SND.music && SND.ctx) SND.music.gain.setTargetAtTime(0.55, SND.ctx.currentTime, 0.05);
   S.mode = 'title'; S.items = []; S.parts = []; S.floats = [];
   S.dog.x = W / 2; S.dog.st = 'idle'; S.dog.stT = 0;
@@ -1110,7 +1127,7 @@ function cornerPointer(x, y) {
       if (id === 'resume') setPaused(false);
       else if (id === 'sound') toggleMute();
       else if (id === 'title') goTitle();
-      else if (id === 'list') location.href = '../../index.html';
+      else if (id === 'list') goHub();
       return true;
     }
     return true;   // 멈춘 동안 다른 곳을 눌러도 아무 일도 없음
@@ -1157,7 +1174,7 @@ function drawPauseMenu() {
     ctx.lineWidth = 5; ctx.strokeStyle = '#7a4510'; rr(r.x, r.y, r.w, r.h, 18); ctx.stroke();
     ctx.fillStyle = i === 0 ? '#fff8e6' : '#5a3a1e';
     ctx.font = 'bold 34px "Noto Sans CJK KR", "Gothic A1", sans-serif';
-    const label = it.id === 'sound' ? (SND.muted ? T().soundOn : T().soundOff) : it.label;
+    const label = it.id === 'sound' ? (SND.muted ? T().soundOn : T().soundOff) : it.id === 'resume' ? T().resume : it.id === 'title' ? T().goTitle : T().goList;
     ctx.fillText(label, W / 2, r.y + r.h / 2 + 2);
   });
   ctx.restore();
@@ -1166,12 +1183,25 @@ function drawPauseMenu() {
 
 // ---------- 타이틀 버튼 · 스테이지 선택 · 초기화 확인 ----------
 const TITLE_BTN = {
-  start:    { x: 170, y: 846, w: 380, h: 78 },
-  cont:     { x: 170, y: 838, w: 380, h: 64 },
-  reset:    { x: 170, y: 912, w: 380, h: 54 },
+  reset:    { x: 110, y: 916,  w: 500, h: 70 },
+  cont:     { x: 110, y: 998,  w: 500, h: 70 },
+  start:    { x: 110, y: 998,  w: 500, h: 70 },   // (예전 '게임 시작' 자리 = 이어하기 자리)
+  howto:    { x: 110, y: 1080, w: 500, h: 70 },
+  hub:      { x: 110, y: 1162, w: 500, h: 70 },
   yes:      { x: 116, y: 672, w: 230, h: 70 },
   no:       { x: 374, y: 672, w: 230, h: 70 },
 };
+const LANG_PILL = i => ({ x: 24 + i * 68, y: 22, w: 60, h: 40 });
+const HOWTO_CLOSE_BTN = { x: 210, y: 1136, w: 300, h: 66 };
+function goHub() { location.href = '../../index.html?lang=' + LANG; }
+function setLang(l) {
+  if (!LANGS.includes(l) || l === LANG) return;
+  LANG = l;
+  document.documentElement.lang = LANG;
+  document.title = T().docTitle;
+  try { localStorage.setItem(LANG_KEY, LANG); } catch (e) {}
+  try { const u = new URL(location.href); u.searchParams.set('lang', LANG); history.replaceState(null, '', u); } catch (e) {}
+}
 const STAGE_BACK_BTN = { x: 220, y: 1062, w: 280, h: 68 };
 // 50스테이지: 8칸 × 7줄 (마지막 줄 49·50은 가운데 정렬). 패널 안(y 350~1048)에 스크롤 없이 모두 들어간다
 const STAGE_GRID = { cols: 8, x0: 64, y0: 356, cw: 68, ch: 86, gx: 7, gy: 12 };
@@ -1192,11 +1222,23 @@ function menuPointer(x, y) {
       else if (inRect(x, y, TITLE_BTN.no)) { sfxButton(); S.confirmReset = false; }
       return true;
     }
-    if (hasSaveRecord()) {
-      if (inRect(x, y, TITLE_BTN.cont)) { sfxButton(); openStageSelect(); }
-      else if (inRect(x, y, TITLE_BTN.reset)) { sfxButton(); S.confirmReset = true; }
-    } else if (inRect(x, y, TITLE_BTN.start)) {
-      sfxButton(); startFromStage(0);   // 첫 플레이: 바로 1스테이지
+    if (S.howTo) {
+      if (inRect(x, y, HOWTO_CLOSE_BTN)) { sfxButton(); S.howTo = false; }
+      return true;
+    }
+    for (let i = 0; i < LANGS.length; i++) {
+      if (inRect(x, y, LANG_PILL(i))) { sfxButton(); setLang(LANGS[i]); return true; }
+    }
+    if (inRect(x, y, TITLE_BTN.cont)) {
+      sfxButton();
+      if (hasSaveRecord()) openStageSelect(); else startFromStage(0);   // 저장 없으면 1스테이지부터
+    } else if (inRect(x, y, TITLE_BTN.reset)) {
+      sfxButton();
+      if (hasSaveRecord()) S.confirmReset = true; else startFromStage(0);
+    } else if (inRect(x, y, TITLE_BTN.howto)) {
+      sfxButton(); S.howTo = true;
+    } else if (inRect(x, y, TITLE_BTN.hub)) {
+      sfxButton(); goHub();
     }
     return true;
   }
@@ -1215,6 +1257,7 @@ function menuPointer(x, y) {
 function menuKey() {   // 스페이스 · 엔터
   if (S.mode === 'title') {
     if (S.confirmReset) return true;
+    if (S.howTo) { sfxButton(); S.howTo = false; return true; }
     sfxButton();
     if (hasSaveRecord()) openStageSelect(); else startFromStage(0);
     return true;
@@ -1311,6 +1354,7 @@ window.addEventListener('keydown', e => {
   if (k === 'ArrowRight' || k === 'd' || k === 'D') { S.keys.r = true; S.pointerActive = false; S.mouseFollow = false; e.preventDefault(); }
   if (k === 'm' || k === 'M') { toggleMute(); return; }
   if (k === 'Escape' && S.mode === 'title' && S.confirmReset) { e.preventDefault(); S.confirmReset = false; return; }
+  if (k === 'Escape' && S.mode === 'title' && S.howTo) { e.preventDefault(); sfxButton(); S.howTo = false; return; }
   if (k === 'Escape' && S.mode === 'stages') { e.preventDefault(); sfxButton(); S.mode = 'title'; return; }
   if (k === 'Escape' || k === 'p' || k === 'P') {
     e.preventDefault();
@@ -2112,13 +2156,187 @@ function drawCheck(cx, cy, s) {
   ctx.beginPath(); ctx.moveTo(cx - s * 0.5, cy); ctx.lineTo(cx - s * 0.12, cy + s * 0.38); ctx.lineTo(cx + s * 0.55, cy - s * 0.4); ctx.stroke();
   ctx.restore();
 }
-function drawTitleButtons(blink) {
-  if (hasSaveRecord()) {
-    drawMenuBtn(TITLE_BTN.cont, T().continueBtn, blink ? '#f2a33a' : '#e08a24', '#fff8e6', 36);
-    drawMenuBtn(TITLE_BTN.reset, T().resetBtn, '#f6e7c8', '#5a3a1e', 30);
+function drawTitleBtn(r, label, kind) {
+  // kind: 'primary' 주황·금 / 'warm' 갈색 / 'dark' 짙은 갈색
+  const fill = kind === 'primary' ? '#e8590c' : kind === 'warm' ? '#6b3d1f' : '#3c2518';
+  const rim = kind === 'primary' ? '#ffd43b' : kind === 'warm' ? '#ffb74d' : '#d9a066';
+  ctx.save();
+  ctx.fillStyle = 'rgba(10,5,2,.45)'; rr(r.x + 3, r.y + 6, r.w, r.h, 20); ctx.fill();
+  ctx.fillStyle = fill; rr(r.x, r.y, r.w, r.h, 20); ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = rim; rr(r.x, r.y, r.w, r.h, 20); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.16)'; rr(r.x + 10, r.y + 6, r.w - 20, r.h * 0.34, 12); ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const size = fitText(label, r.w - 48, 34, 18);
+  ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#2e1205';
+  ctx.strokeText(label, r.x + r.w / 2, r.y + r.h / 2 + 2);
+  ctx.fillStyle = '#fff8ec';
+  ctx.fillText(label, r.x + r.w / 2, r.y + r.h / 2 + 2);
+  ctx.restore();
+  void size;
+}
+function drawTitleButtons() {
+  const saved = hasSaveRecord();
+  drawTitleBtn(TITLE_BTN.reset, T().resetBtn, saved ? 'warm' : 'primary');
+  drawTitleBtn(TITLE_BTN.cont, T().continueBtn, saved ? 'primary' : 'warm');
+  drawTitleBtn(TITLE_BTN.howto, '📖 ' + T().howToBtn, 'dark');
+  drawTitleBtn(TITLE_BTN.hub, '🏠 ' + T().goList, 'dark');
+}
+function drawTitleScreen() {
+  ctx.save();
+  if (IMG.title && IMG.title.complete && IMG.title.naturalWidth) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(IMG.title, 0, 0, W, H);
+    ctx.imageSmoothingEnabled = true;
   } else {
-    drawMenuBtn(TITLE_BTN.start, T().startGame, blink ? '#f2a33a' : '#e08a24', '#fff8e6', 38);
+    ctx.fillStyle = '#3a2414'; ctx.fillRect(0, 0, W, H);
   }
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, 'rgba(24,12,6,0.42)');
+  g.addColorStop(0.26, 'rgba(24,12,6,0.10)');
+  g.addColorStop(0.62, 'rgba(20,10,5,0.05)');
+  g.addColorStop(0.72, 'rgba(18,8,4,0.55)');
+  g.addColorStop(1, 'rgba(14,6,3,0.86)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // 언어 선택 KO | EN | JA
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  LANGS.forEach((l, i) => {
+    const b = LANG_PILL(i);
+    rr(b.x, b.y, b.w, b.h, 10);
+    ctx.fillStyle = LANG === l ? '#f59f00' : 'rgba(30,15,8,0.78)'; ctx.fill();
+    ctx.strokeStyle = '#ffd8a8'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = 'bold 17px "Noto Sans CJK KR", "Gothic A1", sans-serif';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(l.toUpperCase(), b.x + b.w / 2, b.y + b.h / 2 + 1);
+  });
+  // 버전 배지 (오른쪽 위)
+  ctx.font = 'bold 17px "Noto Sans CJK KR", sans-serif';
+  const vw = ctx.measureText(GAME_VERSION).width + 26;
+  rr(W - 24 - vw, 22, vw, 40, 10);
+  ctx.fillStyle = 'rgba(30,15,8,0.78)'; ctx.fill();
+  ctx.strokeStyle = '#ffd8a8'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#ffe082';
+  ctx.fillText(GAME_VERSION, W - 24 - vw / 2, 43);
+
+  // 타이틀 로고 + 부제
+  ctx.lineJoin = 'round';
+  const title = T().title;
+  const ts = fitText(title, W - 80, LANG === 'en' ? 84 : 92, 40);
+  ctx.font = 'bold ' + ts + 'px "Noto Sans CJK KR", "Gothic A1", sans-serif';
+  ctx.lineWidth = 16; ctx.strokeStyle = '#4a1e08';
+  ctx.strokeText(title, W / 2, 168);
+  ctx.lineWidth = 6; ctx.strokeStyle = '#b8531b';
+  ctx.strokeText(title, W / 2, 168);
+  const tg = ctx.createLinearGradient(0, 120, 0, 215);
+  tg.addColorStop(0, '#fff8dc'); tg.addColorStop(0.55, '#ffe066'); tg.addColorStop(1, '#f5a623');
+  ctx.fillStyle = tg;
+  ctx.fillText(title, W / 2, 168);
+  const sub = T().titleSub;
+  const ss = fitText(sub, W - 70, 27, 16);
+  ctx.font = 'bold ' + ss + 'px "Noto Sans CJK KR", "Gothic A1", sans-serif';
+  ctx.lineWidth = 6; ctx.strokeStyle = '#2b1206';
+  ctx.strokeText(sub, W / 2, 246);
+  ctx.fillStyle = '#ffe8cc';
+  ctx.fillText(sub, W / 2, 246);
+
+  drawTitleButtons();
+  ctx.restore();
+}
+function wrapLines(text, maxW) {
+  const out = [];
+  let line = '';
+  const words = text.split(' ');
+  for (const w of words) {
+    const t = line ? line + ' ' + w : w;
+    if (ctx.measureText(t).width <= maxW || !line) line = t; else { out.push(line); line = w; }
+  }
+  if (line) out.push(line);
+  return out;
+}
+function drawHowTo() {
+  if (!S.howTo || S.mode !== 'title') return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(10,6,8,.70)'; ctx.fillRect(0, 0, W, H);
+  const px = 30, py = 64, pw = W - 60, ph = 1156;
+  ctx.fillStyle = '#f6e7c8'; rr(px, py, pw, ph, 24); ctx.fill();
+  ctx.lineWidth = 7; ctx.strokeStyle = '#8a5a2e'; rr(px, py, pw, ph, 24); ctx.stroke();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#c89a5a'; rr(px + 10, py + 10, pw - 20, ph - 20, 16); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#b8531b';
+  fitText('📖 ' + T().howToBtn, pw - 80, 50);
+  ctx.fillText('📖 ' + T().howToBtn, W / 2, py + 62);
+
+  const section = (label, y) => {
+    ctx.font = 'bold 28px "Noto Sans CJK KR", "Gothic A1", sans-serif';
+    ctx.textAlign = 'center'; ctx.fillStyle = '#8a4514';
+    ctx.fillText('◆ ' + label + ' ◆', W / 2, y);
+  };
+  // 소개
+  ctx.fillStyle = '#3d2616';
+  const introSize = LANG === 'en' ? 22 : 23;
+  ctx.font = 'bold ' + introSize + 'px "Noto Sans CJK KR", "Gothic A1", sans-serif';
+  T().titleLines.slice(0, 3).forEach((l, i) => { fitText(l, pw - 70, introSize, 14); ctx.fillText(l, W / 2, py + 116 + i * 32); });
+
+  // 조작법
+  section(T().controlsTitle, py + 232);
+  ctx.fillStyle = '#3d2616';
+  const cs = LANG === 'en' ? 21 : 22;
+  ctx.font = 'bold ' + cs + 'px "Noto Sans CJK KR", "Gothic A1", sans-serif';
+  T().controlLines.forEach((l, i) => { fitText(l, pw - 70, cs, 13); ctx.fillText(l, W / 2, py + 276 + i * 34); });
+
+  const divider = y => { ctx.strokeStyle = 'rgba(138,90,46,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px + 50, y); ctx.lineTo(px + pw - 50, y); ctx.stroke(); };
+  divider(py + 436);
+
+  // 뼈다귀 블록 4종
+  section(T().howBlocks, py + 470);
+  ctx.imageSmoothingEnabled = false;
+  const COL_X = [px + 44, px + 44 + 300], SLOT_W = 84, TEXT_DX = SLOT_W + 14;
+  const bones = [['normal', T().blocks[0]], ['strong', T().blocks[1]], ['steel', T().blocks[2]], ['rainbow', T().blocks[3]]];
+  bones.forEach((it, i) => {
+    const x = COL_X[i % 2], y = py + 506 + Math.floor(i / 2) * 58;
+    const im = IMG[it[0]];
+    if (im && im.naturalWidth) {
+      const h = SLOT_W * im.naturalHeight / im.naturalWidth;
+      ctx.drawImage(im, x, y + 20 - h / 2, SLOT_W, h);
+    }
+    ctx.font = 'bold 22px "Noto Sans CJK KR", sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a3a1e';
+    ctx.textAlign = 'left';
+    fitText(it[1], 200, 22, 14);
+    ctx.fillText(it[1], x + TEXT_DX, y + 20);
+  });
+  ctx.imageSmoothingEnabled = true;
+  divider(py + 626);
+
+  // 아이템 5종 (불타는 공 포함)
+  section(T().howItems, py + 660);
+  const items = [
+    ['triple', T().itemTriple, T().legendTriple],
+    ['plus', T().itemPlus, T().legendPlus],
+    ['big', T().itemBig, T().legendBig],
+    ['splash', T().itemSplash, T().legendSplash],
+    ['fire', T().itemFire, T().legendFire],
+  ];
+  items.forEach((it, i) => {
+    const y = py + 694 + i * 68;
+    ctx.save(); ctx.translate(px + 44 + 34, y + 22); drawItemCapsule(it[0]); ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const tx = px + 44 + 86;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 23px "Noto Sans CJK KR", sans-serif'; ctx.fillStyle = '#8a4514';
+    ctx.fillText(it[1], tx, y + 8);
+    ctx.fillStyle = '#5a3a1e';
+    const desc = it[2];
+    const maxW = px + pw - 36 - tx;
+    let ds = 21;
+    ctx.font = 'bold ' + ds + 'px "Noto Sans CJK KR", sans-serif';
+    let lines = wrapLines(desc, maxW);
+    while (lines.length > 2 && ds > 14) { ds--; ctx.font = 'bold ' + ds + 'px "Noto Sans CJK KR", sans-serif'; lines = wrapLines(desc, maxW); }
+    if (lines.length === 1) ctx.fillText(lines[0], tx, y + 38);
+    else lines.slice(0, 2).forEach((l, k) => ctx.fillText(l, tx, y + 32 + k * 23));
+  });
+
+  drawMenuBtn(HOWTO_CLOSE_BTN, T().closeBtn, '#e08a24', '#fff8e6', 34);
+  ctx.restore();
 }
 function drawResetConfirm() {
   if (!S.confirmReset) return;
@@ -2204,42 +2422,7 @@ function drawStageSelect() {
 function drawOverlay() {
   const blink = Math.floor(performance.now() / 450) % 2 === 0;
   if (S.mode === 'title') {
-    // 아이템 설명 4줄이 들어가도록 타이틀 카드만 아래로 늘린다
-    const p = panel(T().title, T().titleLines, '#b8531b', { py: 150, ph: 890 });
-    ctx.imageSmoothingEnabled = false;
-    // 뼈다귀 설명과 아이템 설명: 같은 두 열, 같은 아이콘 칸(74px) 가운데 정렬, 같은 아이콘-글자 간격(16px), 같은 줄 간격
-    const COL_X = [p.px + 64, p.px + 64 + 284], SLOT_W = 74, TEXT_DX = SLOT_W + 16, ROW_H = 56;
-    const BONE_Y = p.py + 344, ITEM_Y = p.py + 500;
-    ctx.font = 'bold 21px "Noto Sans CJK KR", sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a3a1e';
-    const items = [['normal', T().blocks[0]], ['strong', T().blocks[1]], ['steel', T().blocks[2]], ['rainbow', T().blocks[3]]];
-    items.forEach((it, i) => {
-      const x = COL_X[i % 2], y = BONE_Y + Math.floor(i / 2) * ROW_H;
-      ctx.drawImage(IMG[it[0]], x, y, SLOT_W, 34);
-      ctx.textAlign = 'left'; ctx.fillText(it[1], x + TEXT_DX, y + 17);
-    });
-    ctx.strokeStyle = 'rgba(138,90,46,.35)'; ctx.lineWidth = 2;
-    const divY = p.py + 466;
-    ctx.beginPath(); ctx.moveTo(p.px + 50, divY); ctx.lineTo(p.px + p.pw - 50, divY); ctx.stroke();
-    const legend = [['triple', T().legendTriple], ['plus', T().legendPlus], ['big', T().legendBig], ['splash', T().legendSplash]];
-    legend.forEach((it, i) => {
-      const x = COL_X[i % 2], y = ITEM_Y + Math.floor(i / 2) * ROW_H;
-      ctx.save(); ctx.translate(x + SLOT_W / 2, y + 17); drawItemCapsule(it[0]); ctx.restore();
-      ctx.font = 'bold 21px "Noto Sans CJK KR", sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a3a1e';
-      ctx.textAlign = 'left';
-      fitText(it[1], 180, 21, 14);
-      ctx.fillText(it[1], x + TEXT_DX, y + 17);
-    });
-    {
-      // 불타는 공: 설명이 길어서 아이템 설명 셋째 줄에 한 줄 전체로
-      const y = ITEM_Y + 2 * ROW_H;
-      ctx.save(); ctx.translate(COL_X[0] + SLOT_W / 2, y + 17); drawItemCapsule('fire'); ctx.restore();
-      ctx.font = 'bold 21px "Noto Sans CJK KR", sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a3a1e';
-      ctx.textAlign = 'left';
-      fitText(T().legendFire, p.px + p.pw - 40 - (COL_X[0] + TEXT_DX), 21, 12);
-      ctx.fillText(T().legendFire, COL_X[0] + TEXT_DX, y + 17);
-    }
-    drawTitleButtons(blink);
-    drawVersion();
+    drawTitleScreen();
   } else if (S.mode === 'controls') {
     drawControls();
   } else if (S.mode === 'stages') {
@@ -2323,6 +2506,7 @@ function render() {
   drawOverlay();
   drawCornerUI();
   drawPauseMenu();
+  drawHowTo();
   drawResetConfirm();
   ctx.restore();
 }
@@ -2337,7 +2521,7 @@ function loop(now) {
 function start() { last = performance.now(); requestAnimationFrame(loop); }
 
 // test hook (no visible UI)
-window.__wawa = { itemPool, fireActive, FIRE_TIME, FIRE_FROM_STAGE, bgmInfo, hitBlock, collideBlocks, applyItem, dropItem, clearPowers, updateItems, SPLASH_CHARGES, PROG, hasSaveRecord, currentStageNo, TITLE_BTN, STAGE_BACK_BTN, stageCellRect, bgThemeIndex, BG_THEMES, ITEM_ORDER, dogFrame, DOG_ANIM, GAME_VERSION, S, TYPES, ITEM_KINDS, launch, newGame, loadStage, nextStage, stageClear, BW, BH, BALL_R, FLOOR_Y, DOG_TOP_OFF, STAGES, W, H, stageSpeed };
+window.__wawa = { itemPool, fireActive, FIRE_TIME, FIRE_FROM_STAGE, bgmInfo, hitBlock, collideBlocks, applyItem, dropItem, clearPowers, updateItems, SPLASH_CHARGES, PROG, hasSaveRecord, currentStageNo, TITLE_BTN, HOWTO_CLOSE_BTN, LANG_PILL, STAGE_BACK_BTN, stageCellRect, bgThemeIndex, BG_THEMES, ITEM_ORDER, dogFrame, DOG_ANIM, GAME_VERSION, S, TYPES, ITEM_KINDS, launch, newGame, loadStage, nextStage, stageClear, BW, BH, BALL_R, FLOOR_Y, DOG_TOP_OFF, STAGES, W, H, stageSpeed };
 })();
 </script>
 <script src="../../assets/wawa_fullscreen.js" data-orientation="portrait"></script>
