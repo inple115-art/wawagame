@@ -74,7 +74,7 @@ const I18N = {
     fireGot: '불타는 공! (5초)',
     legendFire: '10스테이지~ · 5초 동안 2타격! 기본·나무 뼈다귀를 태우며 관통, 강철은 튕김',
     itemRocket: '와와 로켓',
-    legendRocket: '30스테이지~ · 멈추고 고른 뼈다귀를 로켓으로 파괴 (강철도!), 주변 1칸은 1타격',
+    legendRocket: '멈추고 고른 뼈다귀를 로켓으로 파괴 (강철도!), 주변 1칸은 1타격',
     rocketPick: '🚀 부술 뼈를 고르세요!',
     hudFire: s => '🔥 ' + s + 's',
     hudBig: s => '커짐 ' + s,
@@ -144,7 +144,7 @@ const I18N = {
     fireGot: 'Fireball! (5s)',
     legendFire: 'Stage 10+ · 5s, 2 damage: burns through normal & wood bones, bounces off steel',
     itemRocket: 'Wawa Rocket',
-    legendRocket: 'Stage 30+ · Pause & pick a bone: rocket destroys it (even steel!), neighbors take 1 hit',
+    legendRocket: 'Pause & pick a bone: rocket destroys it (even steel!), neighbors take 1 hit',
     rocketPick: '🚀 Pick a bone to blast!',
     hudFire: s => '🔥 ' + s + 's',
     hudBig: s => 'BIG ' + s,
@@ -214,7 +214,7 @@ const I18N = {
     fireGot: '炎のボール! (5秒)',
     legendFire: 'ステージ10~ · 5秒間2ダメージ！ふつう・木のホネを燃やして貫通、はがねは跳ね返る',
     itemRocket: 'ワワロケット',
-    legendRocket: 'ステージ30~ · 止まって選んだホネをロケットで破壊（はがねも！）、周囲1マスは1ダメージ',
+    legendRocket: '止まって選んだホネをロケットで破壊（はがねも！）、周囲1マスは1ダメージ',
     rocketPick: '🚀 壊すホネを選んでね！',
     hudFire: s => '🔥 ' + s + 's',
     hudBig: s => 'ビッグ ' + s,
@@ -329,21 +329,20 @@ const ITEM_KINDS = {
   big:    { name: T().itemBig, col: '#ffd24a', mark: 'BIG' },
   splash: { name: T().itemSplash, col: '#ff5a1f', mark: '' },   // 스플래시: 불꽃 주황빨강 캡슐 + 픽셀 폭발 무늬
   fire:   { name: T().itemFire, col: '#e8341a', mark: '' },     // 불타는 공: 진한 빨강 캡슐 + 불꽃 아이콘 (10스테이지부터 등장)
-  rocket: { name: T().itemRocket, col: '#d8262a', mark: '' },   // 와와 로켓: 빨강·금색 캡슐 + 장난감 로켓 아이콘 (30스테이지부터 등장)
+  rocket: { name: T().itemRocket, col: '#d8262a', mark: '' },   // 와와 로켓: 빨강·금색 캡슐 + 장난감 로켓 아이콘 (1스테이지부터 등장)
 };
 const FIRE_DMG = 2;           // 불타는 공은 맞힌 뼈다귀에 2타격 (나무 2번 뼈다귀는 한 번에 부서짐)
-const ROCKET_FROM_STAGE = 30; // 와와 로켓은 30스테이지부터만 떨어진다
+const ROCKET_FROM_STAGE = 1;  // 와와 로켓은 1스테이지부터 모든 스테이지에서 떨어진다
 const ROCKET_FLY = 0.42;      // 로켓이 날아가는 시간(초)
 const ROCKET_BLAST = 0.45;    // 폭발 뒤 다시 움직이기까지 시간(초)
 const FIRE_TIME = 5;          // 불타는 공 지속 시간(초)
 const FIRE_FROM_STAGE = 10;   // 불타는 공은 10스테이지부터만 떨어진다
-const ITEM_ORDER = ['triple', 'plus', 'big', 'splash'];
+const ITEM_ORDER = ['triple', 'big', 'splash'];   // 공 +1(plus) 아이템은 진규 요청으로 삭제
 // 무지개 뼈다귀를 깼을 때 떨어질 수 있는 아이템 목록 (S.stage 는 0부터라 표시 스테이지는 +1)
 function itemPool() {
   let pool = ITEM_ORDER.slice();
   if (S.stage + 1 >= FIRE_FROM_STAGE) pool.push('fire');
-  // 30스테이지부터: 와와 로켓을 한 칸 더 넣어 떨어질 때마다 약 1/6(~17%) 확률로 나오게 한다
-  if (S.stage + 1 >= ROCKET_FROM_STAGE) pool.push('rocket');
+  pool.push('rocket');   // 와와 로켓: 1스테이지부터 모든 스테이지에서 떨어진다
   return pool;
 }
 const SPLASH_CHARGES = 3;   // 스플래시: 모든 공이 함께 쓰는 블록 맞히기 3번
@@ -1473,7 +1472,7 @@ function burst(x, y, t, n) {
 function floatText(x, y, txt, col) { S.floats.push({ x, y, txt, col, t: 0 }); }
 
 function dropItem(x, y, kind) {
-  S.items.push({ x, y, kind: kind || 'plus', vy: ITEM_FALL, t: 0, alive: true });
+  S.items.push({ x, y, kind: kind || 'triple', vy: ITEM_FALL, t: 0, alive: true });
 }
 
 // ---------- update ----------
@@ -1717,7 +1716,7 @@ function updateBall(dt) {
 }
 
 
-// ---------- 와와 로켓 (30스테이지~) ----------
+// ---------- 와와 로켓 (1스테이지~) ----------
 // 받으면 바로 멈추고 → 부술 뼈다귀를 고르면 → 와와가 장난감 로켓을 쏴서 → 고른 뼈다귀는 강철이라도 소멸, 주변 1칸은 1타격 → 다시 움직임
 function rocketAiming() { return !!(S.rocket && S.rocket.phase === 'pick'); }
 function brickAt(x, y) {
@@ -2585,7 +2584,6 @@ function drawHowTo() {
     section(T().howItems, py + 136);
     const items = [
       ['triple', T().itemTriple, T().legendTriple],
-      ['plus', T().itemPlus, T().legendPlus],
       ['big', T().itemBig, T().legendBig],
       ['splash', T().itemSplash, T().legendSplash],
       ['fire', T().itemFire, T().legendFire],
