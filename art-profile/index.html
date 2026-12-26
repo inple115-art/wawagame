@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b1410">
+<title>WAWAGAMES · 이미지 프로필</title>
+<link rel="icon" href="../assets/favicon.png" type="image/png">
+<style>
+  :root{
+    --bg:#1b1410; --bg2:#241a13; --panel:#2b1f16; --panel2:#34261b;
+    --line:#c8925a; --line2:#6a4327; --cream:#fbe7bf; --honey:#f2a33a; --gold:#ffd24a;
+    --muted:#c4aa88; --ink:#1b120c; --shadow:0 6px 18px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--cream)}
+  body{font-family:"Gothic A1","Apple SD Gothic Neo","Noto Sans KR","Noto Sans JP",sans-serif;font-size:15px;line-height:1.6;
+    background-image:radial-gradient(ellipse at 50% -10%, rgba(242,163,58,.14), transparent 55%), repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 2px, transparent 2px 4px);}
+  h1,h2,h3,.display{font-family:"Do Hyeon","Gothic A1",sans-serif;font-weight:400;letter-spacing:.02em}
+  button{font-family:inherit}
+  img.px{image-rendering:pixelated;image-rendering:crisp-edges}
+  [hidden]{display:none!important}
+
+  /* gate */
+  .gate{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .gate-box{max-width:460px;text-align:center;background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:30px 26px;box-shadow:0 0 0 4px #2a180d, var(--shadow)}
+  .gate-box h1{margin:0 0 10px;font-size:30px;color:var(--gold)}
+  .gate-box p{margin:0 0 18px;color:var(--muted)}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:none;
+    border:2px solid var(--line);border-radius:10px;padding:7px 14px;color:var(--cream);
+    background:linear-gradient(180deg,#6a4327,#4b2d1a 60%,#3d2414);box-shadow:0 3px 0 #2a180d;font-size:15px}
+  .btn:hover{filter:brightness(1.12)}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #2a180d}
+  .btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .btn.honey{color:#3d2414;background:linear-gradient(180deg,#ffd766,#f2a33a);border-color:#7a4510;box-shadow:0 3px 0 #8a4e12}
+
+  /* top bar */
+  .top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:10px 20px;background:rgba(27,20,16,.94);backdrop-filter:blur(6px);border-bottom:3px solid var(--line2)}
+  .top .back{flex:none}
+  .brand{display:flex;flex-direction:column;line-height:1.1;margin-right:auto}
+  .brand b{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:24px;color:var(--gold)}
+  .brand span{font-size:12px;color:var(--muted);letter-spacing:.08em}
+  .gm-badge{font-size:12px;padding:3px 9px;border-radius:999px;border:2px solid var(--honey);color:var(--honey)}
+  .langs{display:flex;gap:4px;padding:3px;border-radius:999px;border:2px solid var(--line);background:linear-gradient(180deg,#6a4327,#3d2414)}
+  .langs button{cursor:pointer;border:2px solid transparent;border-radius:999px;background:none;color:var(--cream);padding:3px 10px;font-size:14px}
+  .langs button.on{color:#3d2414;background:linear-gradient(180deg,#ffd766,#f2a33a);border-color:#7a4510}
+
+  main{max-width:1480px;margin:0 auto;padding:18px 20px 60px}
+
+  /* main tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+  .tabs button{cursor:pointer;border:3px solid var(--line2);border-bottom-width:4px;border-radius:12px 12px 6px 6px;padding:9px 18px;
+    background:var(--panel);color:var(--muted);font-family:"Do Hyeon",sans-serif;font-size:19px}
+  .tabs button:hover{color:var(--cream);border-color:var(--line)}
+  .tabs button.on{color:#3d2414;background:linear-gradient(180deg,#ffd766,#f2a33a);border-color:#7a4510}
+  .tabs button .n{font-family:"Gothic A1",sans-serif;font-size:12px;opacity:.75;margin-right:6px}
+
+  .panel{background:var(--panel);border:3px solid var(--line2);border-radius:16px;padding:18px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .panel h2{margin:0 0 10px;font-size:26px;color:var(--gold);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .panel h3{margin:0 0 8px;font-size:21px;color:var(--honey)}
+  .lead{font-size:17px;margin:0;color:var(--cream)}
+  .muted{color:var(--muted)}
+
+  /* swatches */
+  .swatches{display:flex;flex-wrap:wrap;gap:10px}
+  .swatch{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid var(--line2);border-radius:10px;background:var(--bg2);padding:6px;min-width:92px;color:var(--cream)}
+  .swatch:hover{border-color:var(--gold)}
+  .swatch i{display:block;width:78px;height:42px;border-radius:6px;border:2px solid rgba(0,0,0,.55)}
+  .swatch code{font-size:13px;color:var(--cream)}
+  .swatch small{font-size:11px;color:var(--muted)}
+
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+  ul.list{margin:0;padding-left:20px}
+  ul.list li{margin:4px 0}
+  ul.list.bad li::marker{content:"✕  ";color:#ff7b6b}
+  ul.list.good li::marker{color:var(--honey)}
+
+  /* prompts */
+  .prompt{margin-top:12px;border:2px solid var(--line2);border-radius:12px;background:var(--bg2);overflow:hidden}
+  .prompt header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--panel2);border-bottom:2px solid var(--line2)}
+  .prompt header b{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:18px;color:var(--honey)}
+  .prompt pre{margin:0;padding:12px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;color:#f4e6d1}
+  .prompt.neg header b{color:#ff9a8b}
+  .copy{cursor:pointer;border:2px solid var(--line);border-radius:8px;background:linear-gradient(180deg,#6a4327,#3d2414);color:var(--cream);padding:4px 10px;font-size:13px}
+
+  /* gallery */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+  .grid.wide{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .card{margin:0;display:flex;flex-direction:column;border:2px solid var(--line2);border-radius:12px;background:var(--bg2);overflow:hidden}
+  .card .thumb{cursor:zoom-in;display:flex;align-items:center;justify-content:center;min-height:150px;padding:10px;
+    background-color:#201710;background-image:linear-gradient(45deg,#2a1f17 25%,transparent 25%),linear-gradient(-45deg,#2a1f17 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2a1f17 75%),linear-gradient(-45deg,transparent 75%,#2a1f17 75%);
+    background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+  .card img{max-width:100%;max-height:260px;object-fit:contain;display:block}
+  .card.hero{grid-column:1/-1}
+  .card.hero img{max-height:none;width:100%}
+  .vehicles .card:not(.hero) img{max-height:320px}
+  .card figcaption{padding:8px 10px;font-size:13.5px;border-top:2px solid var(--line2);color:var(--cream)}
+  .card figcaption small{display:block;color:var(--muted);font-size:11.5px}
+
+  /* character sub tabs */
+  .layout{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+  .subtabs{display:flex;flex-direction:column;gap:6px;position:sticky;top:78px;background:var(--panel);border:3px solid var(--line2);border-radius:14px;padding:10px}
+  .subtabs button{cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left;border:2px solid transparent;border-radius:10px;background:none;color:var(--cream);padding:6px 8px;font-size:15px}
+  .subtabs button:hover{background:rgba(255,210,74,.1)}
+  .subtabs button.on{border-color:var(--gold);background:rgba(255,196,70,.18)}
+  .subtabs .av{width:40px;height:40px;flex:none;border-radius:8px;background:#201710;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid var(--line2)}
+  .subtabs .av img{max-width:100%;max-height:100%;object-fit:contain}
+  .subtabs small{display:block;color:var(--muted);font-size:11.5px}
+  .subtabs .sep{height:2px;background:var(--line2);margin:4px 2px}
+
+  .char-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .char-head h2{margin:0;font-size:32px;color:var(--gold)}
+  .role{font-size:13px;padding:2px 10px;border-radius:999px;border:2px solid var(--honey);color:var(--honey)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--panel2);border:2px solid var(--line2)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+
+  .members{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:6px}
+  .member{border:2px solid var(--line2);border-radius:12px;background:var(--bg2);overflow:hidden}
+  .member.leader{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,210,74,.35)}
+  .member .thumb{cursor:zoom-in;background:#14100c;display:flex;justify-content:center}
+  .member img{width:100%;display:block;image-rendering:auto}
+  .member .info{padding:8px 10px}
+  .member .nm{font-family:"Do Hyeon",sans-serif;font-size:22px;color:var(--cream)}
+  .member .tag{margin-left:6px;font-size:12px;padding:1px 8px;border-radius:999px;background:linear-gradient(180deg,#ffd766,#f2a33a);color:#3d2414}
+  .member p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+
+  .refnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .refnav button{cursor:pointer;border:2px solid var(--line2);border-radius:999px;background:var(--panel);color:var(--muted);padding:5px 14px;font-size:14px}
+  .refnav button.on{color:#3d2414;background:linear-gradient(180deg,#ffd766,#f2a33a);border-color:#7a4510}
+
+  footer.foot{margin-top:26px;text-align:center;color:var(--muted);font-size:12.5px}
+
+  /* lightbox */
+  .lb{position:fixed;inset:0;z-index:100;background:rgba(8,5,3,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+  .lb .stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%;overflow:auto;
+    background-color:#14100c;background-image:linear-gradient(45deg,#1e1712 25%,transparent 25%),linear-gradient(-45deg,#1e1712 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1e1712 75%),linear-gradient(-45deg,transparent 75%,#1e1712 75%);
+    background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;border:2px solid var(--line2);border-radius:12px}
+  .lb img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+  .lb img.actual{max-width:none;max-height:none}
+  .lb .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding-top:12px;width:100%}
+  .lb .cap{margin-right:auto;color:var(--cream)}
+  .lb .cap small{color:var(--muted);margin-left:8px}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:200;background:#3d2414;border:2px solid var(--gold);color:var(--cream);padding:8px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr}
+    .subtabs{position:static;flex-direction:row;flex-wrap:wrap}
+    .subtabs .sep{display:none}
+    .subtabs button{padding:4px 8px}
+    .two,.cols{grid-template-columns:1fr}
+    .tabs button{font-size:16px;padding:7px 12px}
+  }
+</style>
+</head>
+<body>
+<script src="../common/wawa-account.js?v=8"></script>
+
+<section class="gate" id="gate" hidden>
+  <div class="gate-box">
+    <h1 id="gateTitle">GM 전용 페이지</h1>
+    <p id="gateText">이 페이지는 개발자(GM) 계정으로 로그인했을 때만 볼 수 있어요.</p>
+    <a class="btn honey" id="gateBack" href="../">허브로 돌아가기</a>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <div class="top">
+    <a class="btn back" id="backHub" href="../">← 허브로</a>
+    <div class="brand"><b id="pageTitle">이미지 프로필</b><span>WAWAGAMES ART BIBLE · GM</span></div>
+    <span class="gm-badge" id="gmBadge">GM</span>
+    <div class="langs" id="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="ko">한국어</button>
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="ja">日本語</button>
+    </div>
+  </div>
+
+  <main>
+    <nav class="tabs" id="mainTabs" role="tablist"></nav>
+    <section id="view"></section>
+    <footer class="foot" id="foot"></footer>
+  </main>
+</div>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true">
+  <div class="stage"><img id="lbImg" alt=""></div>
+  <div class="bar">
+    <div class="cap"><span id="lbCap"></span><small id="lbSize"></small></div>
+    <button type="button" class="btn" id="lbPrev">‹</button>
+    <button type="button" class="btn" id="lbZoom"></button>
+    <button type="button" class="btn" id="lbNext">›</button>
+    <a class="btn" id="lbOpen" target="_blank" rel="noopener"></a>
+    <button type="button" class="btn honey" id="lbClose"></button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js?v=1"></script>
+<script>
+(function(){
+  'use strict';
+  var D = window.WAWA_ART_PROFILE || {rules:{},characters:[],references:[]};
+  var LANGS = ['ko','en','ja'];
+  var UI = {
+    ko:{title:'이미지 프로필', back:'← 허브로', tabs:['공통 제작 규칙 (아트 바이블)','캐릭터 프로필','배경 · 오브젝트 · UI · 컷신'],
+        identity:'화풍 정체성', primary:'기준 이미지 (1순위)', palette:'팔레트 스와치 · 클릭하면 복사', copy:'복사', copied:'복사했어요',
+        prompts:'복붙용 프롬프트', traits:'특징', forbid:'금지 사항', games:'출연 게임', images:'이미지', members:'멤버',
+        summary:'소개', all:'전체', zoomFit:'맞춤', zoomActual:'원본 크기', openOrig:'원본 열기', close:'닫기',
+        gateTitle:'GM 전용 페이지', gateText:'이 페이지는 개발자(GM) 계정으로 로그인했을 때만 볼 수 있어요.', gateBack:'허브로 돌아가기',
+        foot:'새 캐릭터·이미지는 art-profile/data.js 에 추가하면 탭이 자동으로 늘어나요.', clickZoom:'클릭하면 크게 보기', count:'장'},
+    en:{title:'Art Profile', back:'← Hub', tabs:['Common Art Rules (Art Bible)','Character Profiles','Backgrounds · Objects · UI · Cutscenes'],
+        identity:'Art identity', primary:'Reference images (primary)', palette:'Palette swatches · click to copy', copy:'Copy', copied:'Copied',
+        prompts:'Copy-paste prompts', traits:'Traits', forbid:'Do not', games:'Appears in', images:'Images', members:'Members',
+        summary:'About', all:'All', zoomFit:'Fit', zoomActual:'Actual size', openOrig:'Open original', close:'Close',
+        gateTitle:'GM-only page', gateText:'This page is only visible when logged in with the developer (GM) account.', gateBack:'Back to hub',
+        foot:'Add new characters or images to art-profile/data.js and the tabs grow automatically.', clickZoom:'Click to enlarge', count:'images'},
+    ja:{title:'画像プロフィール', back:'← ハブへ', tabs:['共通制作ルール（アートバイブル）','キャラクタープロフィール','背景 · オブジェクト · UI · カットシーン'],
+        identity:'画風のアイデンティティ', primary:'基準画像（第一基準）', palette:'パレットスウォッチ · クリックでコピー', copy:'コピー', copied:'コピーしました',
+        prompts:'コピペ用プロンプト', traits:'特徴', forbid:'禁止事項', games:'登場ゲーム', images:'画像', members:'メンバー',
+        summary:'紹介', all:'すべて', zoomFit:'フィット', zoomActual:'原寸', openOrig:'元画像を開く', close:'閉じる',
+        gateTitle:'GM専用ページ', gateText:'このページは開発者（GM）アカウントでログインしたときのみ表示されます。', gateBack:'ハブに戻る',
+        foot:'新しいキャラクター・画像は art-profile/data.js に追加するとタブが自動で増えます。', clickZoom:'クリックで拡大', count:'枚'}
+  };
+  var lang = 'ko';
+  function detectLang(){
+    var q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+    if (LANGS.indexOf(q) >= 0) return q;
+    try { var s = localStorage.getItem('wawa_lang'); if (LANGS.indexOf(s) >= 0) return s; } catch(e){}
+    return 'ko';
+  }
+  function t(o){ if (o == null) return ''; if (typeof o === 'string') return o; return o[lang] || o.ko || ''; }
+  function u(){ return UI[lang]; }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function $(id){ return document.getElementById(id); }
+
+  /* ---------- GM gate ---------- */
+  function isGm(){
+    try { return !!(window.WawaAccount && typeof WawaAccount.isGm === 'function' && WawaAccount.isGm()); } catch(e){ return false; }
+  }
+  var booted = false;
+  function applyGate(){
+    var gm = isGm();
+    $('gate').hidden = gm;
+    $('app').hidden = !gm;
+    if (gm && !booted){ booted = true; render(); }
+    if (!gm){ closeLb(); }
+  }
+
+  /* ---------- state ---------- */
+  var mainTab = 0, charIdx = 0, refFilter = 'all';
+  function readHash(){
+    var h = (location.hash || '').replace(/^#/, '');
+    var p = h.split('/');
+    if (p[0] === 'rules') mainTab = 0;
+    else if (p[0] === 'characters'){ mainTab = 1; var i = D.characters.findIndex(function(c){ return c.id === p[1]; }); if (i >= 0) charIdx = i; }
+    else if (p[0] === 'references'){ mainTab = 2; if (p[1]) refFilter = p[1]; }
+  }
+  function writeHash(){
+    var h = '#rules';
+    if (mainTab === 1) h = '#characters/' + (D.characters[charIdx] ? D.characters[charIdx].id : '');
+    if (mainTab === 2) h = '#references' + (refFilter !== 'all' ? '/' + refFilter : '');
+    if (location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h);
+  }
+
+  /* ---------- helpers ---------- */
+  var gallery = [];
+  function cardHtml(im, hero){
+    var idx = gallery.push(im) - 1;
+    var cls = 'card' + (hero ? ' hero' : '');
+    return '<figure class="' + cls + '"><div class="thumb" data-lb="' + idx + '" title="' + esc(u().clickZoom) + '">' +
+      '<img src="' + esc(im.src) + '" alt="' + esc(t(im.cap)) + '" loading="lazy" class="' + (im.pixel === false ? '' : 'px') + '"></div>' +
+      '<figcaption>' + esc(t(im.cap)) + '<small>' + esc(im.src.replace('assets/','')) + '</small></figcaption></figure>';
+  }
+  function swatchHtml(hex, name){
+    return '<button type="button" class="swatch" data-copy="' + esc(hex) + '" title="' + esc(u().copy) + '"><i style="background:' + esc(hex) + '"></i><code>' + esc(hex) + '</code>' + (name ? '<small>' + esc(name) + '</small>' : '') + '</button>';
+  }
+  function listHtml(arr, bad){
+    return '<ul class="list ' + (bad ? 'bad' : 'good') + '">' + (arr || []).map(function(x){ return '<li>' + esc(t(x)) + '</li>'; }).join('') + '</ul>';
+  }
+
+  /* ---------- views ---------- */
+  function renderRules(){
+    var R = D.rules, U = u(), h = '';
+    gallery = [];
+    h += '<div class="panel"><h2>' + esc(U.identity) + '</h2><p class="lead">' + esc(t(R.identity)) + '</p></div>';
+    h += '<div class="panel"><h2>' + esc(U.primary) + '</h2><div class="grid wide">' + (R.primary || []).map(function(im){ return cardHtml(im); }).join('') + '</div></div>';
+    (R.sections || []).forEach(function(s, i){
+      if (i === 0) h += '<div class="rules">';
+      h += '<div class="panel" style="margin-bottom:0"><h3>' + esc(t(s.title)) + '</h3>' + listHtml(s.items) + '</div>';
+    });
+    if ((R.sections || []).length) h += '</div><div style="height:18px"></div>';
+    h += '<div class="panel"><h2>' + esc(U.palette) + '</h2><div class="swatches">' + (R.palette || []).map(function(p){ return swatchHtml(p.hex, t(p.name)); }).join('') + '</div></div>';
+    h += '<div class="panel"><h2>' + esc(U.prompts) + '</h2>';
+    ['standard','wawa','cutscene','negative'].forEach(function(k){
+      var p = R.prompts && R.prompts[k]; if (!p) return;
+      h += '<div class="prompt' + (k === 'negative' ? ' neg' : '') + '"><header><b>' + esc(t(p.label)) + '</b><button type="button" class="copy" data-copy="' + esc(p.text) + '">' + esc(U.copy) + '</button></header><pre>' + esc(p.text) + '</pre></div>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function renderCharacters(){
+    var U = u(); gallery = [];
+    var h = '<div class="layout"><nav class="subtabs" id="subTabs" role="tablist">';
+    D.characters.forEach(function(c, i){
+      var thumb = (c.images.find(function(im){ return !/master_sheet|sheet\.png$/.test(im.src); }) || c.images[0] || {}).src || '';
+      if (c.id === 'crow-gang') thumb = 'assets/crow_sho.png';
+      if (i === 3 || i === 9) h += '<div class="sep"></div>';
+      h += '<button type="button" role="tab" data-char="' + i + '" class="' + (i === charIdx ? 'on' : '') + '" aria-selected="' + (i === charIdx) + '">' +
+        '<span class="av"><img src="' + esc(thumb) + '" alt="" class="px" loading="lazy"></span><span>' + esc(t(c.name)) + '<small>' + esc(t(c.role)) + '</small></span></button>';
+    });
+    h += '</nav><div id="charBody">';
+    var c = D.characters[charIdx];
+    if (c){
+      h += '<div class="panel"><div class="char-head"><h2>' + esc(t(c.name)) + '</h2><span class="role">' + esc(t(c.role)) + '</span></div><p class="lead">' + esc(t(c.summary)) + '</p></div>';
+      if (c.hero) h += '<div class="panel"><div class="grid">' + cardHtml({src:c.hero, cap:c.images[0] && c.images[0].src === c.hero ? c.images[0].cap : c.name, pixel:false}, true) + '</div></div>';
+      if (c.members){
+        h += '<div class="panel"><h3>' + esc(U.members) + '</h3><div class="members">';
+        c.members.forEach(function(m){
+          var idx = gallery.push({src:m.img, cap:{ko:t(m.name), en:t(m.name), ja:t(m.name)}, pixel:false}) - 1;
+          h += '<div class="member' + (m.tag ? ' leader' : '') + '"><div class="thumb" data-lb="' + idx + '"><img src="' + esc(m.img) + '" alt="' + esc(t(m.name)) + '" loading="lazy"></div>' +
+            '<div class="info"><span class="nm">' + esc(t(m.name)) + '</span>' + (m.tag ? '<span class="tag">' + esc(t(m.tag)) + '</span>' : '') + '<p>' + esc(t(m.desc)) + '</p></div></div>';
+        });
+        h += '</div></div>';
+      }
+      if (c.vehicles){
+        h += '<div class="panel"><h3>' + esc(t(c.vehicles.title)) + '</h3>' + (c.vehicles.note ? '<p class="muted" style="margin:0 0 10px">' + esc(t(c.vehicles.note)) + '</p>' : '') +
+          '<div class="grid wide vehicles">' + (c.vehicles.images || []).map(function(im, i){ return cardHtml(im, i === 0); }).join('') + '</div></div>';
+      }
+      h += '<div class="cols"><div class="panel"><h3>' + esc(U.traits) + '</h3>' + listHtml(c.traits) +
+        '<h3 style="margin-top:14px">' + esc(U.games) + '</h3><div class="chips">' + (c.games || []).map(function(g){ return '<span class="chip">' + esc(t(g)) + '</span>'; }).join('') + '</div></div>' +
+        '<div class="panel"><h3>' + esc(U.forbid) + '</h3>' + listHtml(c.forbid, true) +
+        '<h3 style="margin-top:14px">' + esc(U.palette) + '</h3><div class="swatches">' + (c.palette || []).map(function(p){ return swatchHtml(p); }).join('') + '</div></div></div>';
+      var imgs = c.images.filter(function(im){ return im.src !== c.hero; });
+      h += '<div class="panel"><h3>' + esc(U.images) + ' <span class="muted" style="font-size:14px">' + imgs.length + U.count + '</span></h3><div class="grid">' + imgs.map(function(im){ return cardHtml(im); }).join('') + '</div></div>';
+    }
+    h += '</div></div>';
+    return h;
+  }
+
+  function renderReferences(){
+    var U = u(); gallery = [];
+    var h = '<div class="refnav" id="refNav"><button type="button" data-ref="all" class="' + (refFilter === 'all' ? 'on' : '') + '">' + esc(U.all) + '</button>' +
+      D.references.map(function(r){ return '<button type="button" data-ref="' + esc(r.id) + '" class="' + (refFilter === r.id ? 'on' : '') + '">' + esc(t(r.title)) + '</button>'; }).join('') + '</div>';
+    D.references.forEach(function(r){
+      if (refFilter !== 'all' && refFilter !== r.id) return;
+      var wide = (r.id === 'backgrounds' || r.id === 'cutscenes');
+      h += '<div class="panel"><h2>' + esc(t(r.title)) + ' <span class="muted" style="font-size:14px">' + r.images.length + U.count + '</span></h2><div class="grid' + (wide ? ' wide' : '') + '">' +
+        r.images.map(function(im){ return cardHtml(im); }).join('') + '</div></div>';
+    });
+    return h;
+  }
+
+  function render(){
+    var U = u();
+    document.documentElement.lang = lang;
+    document.title = 'WAWAGAMES · ' + U.title;
+    $('pageTitle').textContent = U.title;
+    $('backHub').textContent = U.back;
+    $('backHub').href = '../?lang=' + lang;
+    $('foot').textContent = U.foot;
+    $('gateTitle').textContent = U.gateTitle; $('gateText').textContent = U.gateText; $('gateBack').textContent = U.gateBack; $('gateBack').href = '../?lang=' + lang;
+    document.querySelectorAll('#langs button').forEach(function(b){ b.classList.toggle('on', b.dataset.lang === lang); });
+    $('mainTabs').innerHTML = U.tabs.map(function(n, i){ return '<button type="button" role="tab" data-main="' + i + '" class="' + (i === mainTab ? 'on' : '') + '" aria-selected="' + (i === mainTab) + '"><span class="n">0' + (i + 1) + '</span>' + esc(n) + '</button>'; }).join('');
+    $('view').innerHTML = mainTab === 0 ? renderRules() : mainTab === 1 ? renderCharacters() : renderReferences();
+    writeHash();
+    fillSizes();
+  }
+  function fillSizes(){
+    document.querySelectorAll('#view .card img, #view .member img').forEach(function(img){
+      function set(){ var fc = img.closest('.card'); if (fc && img.naturalWidth){ var s = fc.querySelector('figcaption small'); if (s) s.textContent += ' · ' + img.naturalWidth + '×' + img.naturalHeight; } }
+      if (img.complete) set(); else img.addEventListener('load', set, {once:true});
+    });
+  }
+
+  /* ---------- lightbox ---------- */
+  var lbIdx = -1, lbActual = false;
+  function openLb(i){
+    if (!gallery[i]) return;
+    lbIdx = i; var im = gallery[i];
+    var el = $('lbImg'); el.src = im.src; el.alt = t(im.cap);
+    el.classList.toggle('px', im.pixel !== false);
+    $('lbCap').textContent = t(im.cap);
+    $('lbOpen').href = im.src;
+    $('lb').hidden = false;
+    document.body.style.overflow = 'hidden';
+    var upd = function(){ $('lbSize').textContent = el.naturalWidth + '×' + el.naturalHeight + ' · ' + im.src.replace('assets/',''); };
+    if (el.complete) upd(); else el.onload = upd;
+    applyZoom();
+  }
+  function applyZoom(){
+    $('lbImg').classList.toggle('actual', lbActual);
+    $('lbZoom').textContent = lbActual ? u().zoomFit : u().zoomActual;
+    $('lbOpen').textContent = u().openOrig; $('lbClose').textContent = u().close;
+  }
+  function closeLb(){ $('lb').hidden = true; document.body.style.overflow = ''; }
+  function stepLb(d){ if (!gallery.length) return; openLb((lbIdx + d + gallery.length) % gallery.length); }
+
+  /* ---------- copy ---------- */
+  var toastTimer;
+  function toast(msg){ var el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1600); }
+  function copyText(s){
+    function fallback(){ var ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch(e){} ta.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).catch(fallback); else fallback();
+    toast(u().copied + ' · ' + (s.length > 24 ? s.slice(0, 24) + '…' : s));
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function(e){
+    var b;
+    if ((b = e.target.closest('[data-main]'))){ mainTab = +b.dataset.main; render(); window.scrollTo(0,0); return; }
+    if ((b = e.target.closest('[data-char]'))){ charIdx = +b.dataset.char; render(); return; }
+    if ((b = e.target.closest('[data-ref]'))){ refFilter = b.dataset.ref; render(); return; }
+    if ((b = e.target.closest('[data-lang]'))){ lang = b.dataset.lang; try { localStorage.setItem('wawa_lang', lang); } catch(e){} try { var url = new URL(location.href); url.searchParams.set('lang', lang); history.replaceState(history.state, '', url); } catch(e){} render(); return; }
+    if ((b = e.target.closest('[data-copy]'))){ copyText(b.dataset.copy); return; }
+    if ((b = e.target.closest('[data-lb]'))){ openLb(+b.dataset.lb); return; }
+    if (e.target === $('lb') || e.target.closest('#lbClose')){ closeLb(); return; }
+  });
+  $('lbPrev').addEventListener('click', function(){ stepLb(-1); });
+  $('lbNext').addEventListener('click', function(){ stepLb(1); });
+  $('lbZoom').addEventListener('click', function(){ lbActual = !lbActual; applyZoom(); });
+  document.addEventListener('keydown', function(e){
+    if ($('lb').hidden) return;
+    if (e.key === 'Escape') closeLb();
+    else if (e.key === 'ArrowLeft') stepLb(-1);
+    else if (e.key === 'ArrowRight') stepLb(1);
+  });
+  window.addEventListener('hashchange', function(){ readHash(); if (booted) render(); });
+  window.addEventListener('storage', function(){ applyGate(); });
+  window.addEventListener('wawa:devmode-change', applyGate);
+  setInterval(applyGate, 700);
+
+  lang = detectLang();
+  readHash();
+  // account script boots on DOMContentLoaded; check right away and again after load
+  applyGate();
+  render();
+  if (!isGm()){ $('view').innerHTML = ''; }
+  window.addEventListener('load', applyGate);
+  document.addEventListener('DOMContentLoaded', applyGate);
+})();
+</script>
+</body>
+</html>

@@ -511,6 +511,23 @@ if (window.self !== window.top) {
   html[lang="ja"] .aiko-tribute{word-break:normal;line-break:strict}
   .aiko-tribute .aiko-heart{width:18px;height:17px;flex:none;fill:#ff5c7a;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
   @media (max-width:600px){.aiko-tribute{font-size:14px;margin-top:14px}}
+
+  /* GM(inple) 전용 이미지 프로필 버튼: 언어 선택 바로 옆. GM이 아니면 hidden */
+  .hub-tools{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .art-profile-btn{
+    margin-top:14px;display:inline-flex;align-items:center;gap:6px;
+    padding:7px 14px;border-radius:999px;text-decoration:none;white-space:nowrap;
+    font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:15px;line-height:1;color:#fbe7bf;
+    background:linear-gradient(180deg,#6a4327,#4b2d1a 60%,#3d2414);
+    border:3px solid #c8925a;box-shadow:0 0 0 3px #2a180d, 0 6px 14px rgba(0,0,0,.45);
+  }
+  .art-profile-btn[hidden]{display:none!important}
+  .art-profile-btn:hover{color:#ffd24a}
+  .art-profile-btn:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+  .art-profile-btn .ap-ico{font-size:16px;line-height:1}
+  @media (max-width:600px){
+    .art-profile-btn{margin-top:12px;font-size:13px;padding:6px 11px}
+  }
 </style>
 <script src="common/wawa-account.js?v=8"></script>
 <script src="common/wawa-backguard.js?v=1"></script>
@@ -525,11 +542,15 @@ if (window.self !== window.top) {
       <h1 class="brand">WAWAGAMES</h1>
       <p class="brand-ko">와와 게임즈</p>
     </div>
+  <div class="hub-tools">
     <div class="lang-switch" id="langSwitch" role="group" aria-label="언어 변경 · Language · 言語">
     <span class="lang-label" lang="en">Language</span>
     <button type="button" class="flag-btn" data-lang="ko" aria-label="한국어" title="한국어"><svg class="wawa-flag" viewBox="0 0 36 24" width="22" height="15" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#fff"/><g transform="translate(18 12) rotate(-33.69)"><path d="M-6 0A6 6 0 0 1 6 0Z" fill="#cd2e3a"/><path d="M-6 0A6 6 0 0 0 6 0Z" fill="#0047a0"/><circle cx="-3" cy="0" r="3" fill="#cd2e3a"/><circle cx="3" cy="0" r="3" fill="#0047a0"/></g><g fill="#111" transform="rotate(-33.69 7.2 4.8)"><rect x="3.1" y="3.2" width="8.2" height="0.9"/><rect x="3.1" y="4.8" width="8.2" height="0.9"/><rect x="3.1" y="6.4" width="8.2" height="0.9"/></g><g fill="#111" transform="rotate(33.69 28.8 4.8)"><rect x="24.7" y="3.2" width="3.4" height="0.9"/><rect x="28.8" y="3.2" width="3.4" height="0.9"/><rect x="24.7" y="4.8" width="8.2" height="0.9"/><rect x="24.7" y="6.4" width="3.4" height="0.9"/><rect x="28.8" y="6.4" width="3.4" height="0.9"/></g><g fill="#111" transform="rotate(33.69 7.2 19.2)"><rect x="3.1" y="17.6" width="8.2" height="0.9"/><rect x="3.1" y="19.2" width="3.4" height="0.9"/><rect x="7.9" y="19.2" width="3.4" height="0.9"/><rect x="3.1" y="20.8" width="8.2" height="0.9"/></g><g fill="#111" transform="rotate(-33.69 28.8 19.2)"><rect x="24.7" y="17.6" width="3.4" height="0.9"/><rect x="28.8" y="17.6" width="3.4" height="0.9"/><rect x="24.7" y="19.2" width="3.4" height="0.9"/><rect x="28.8" y="19.2" width="3.4" height="0.9"/><rect x="24.7" y="20.8" width="3.4" height="0.9"/><rect x="28.8" y="20.8" width="3.4" height="0.9"/></g></svg></button>
     <button type="button" class="flag-btn" data-lang="en" aria-label="English" title="English"><svg class="wawa-flag" viewBox="0 0 36 24" width="22" height="15" aria-hidden="true" focusable="false"><rect y="0.000" width="36" height="1.896" fill="#b22234"/><rect y="1.846" width="36" height="1.896" fill="#fff"/><rect y="3.692" width="36" height="1.896" fill="#b22234"/><rect y="5.538" width="36" height="1.896" fill="#fff"/><rect y="7.385" width="36" height="1.896" fill="#b22234"/><rect y="9.231" width="36" height="1.896" fill="#fff"/><rect y="11.077" width="36" height="1.896" fill="#b22234"/><rect y="12.923" width="36" height="1.896" fill="#fff"/><rect y="14.769" width="36" height="1.896" fill="#b22234"/><rect y="16.615" width="36" height="1.896" fill="#fff"/><rect y="18.462" width="36" height="1.896" fill="#b22234"/><rect y="20.308" width="36" height="1.896" fill="#fff"/><rect y="22.154" width="36" height="1.896" fill="#b22234"/><rect width="14.4" height="12.923" fill="#3c3b6e"/><circle cx="1.20" cy="1.29" r="0.62" fill="#fff"/><circle cx="3.60" cy="1.29" r="0.62" fill="#fff"/><circle cx="6.00" cy="1.29" r="0.62" fill="#fff"/><circle cx="8.40" cy="1.29" r="0.62" fill="#fff"/><circle cx="10.80" cy="1.29" r="0.62" fill="#fff"/><circle cx="13.20" cy="1.29" r="0.62" fill="#fff"/><circle cx="2.40" cy="3.88" r="0.62" fill="#fff"/><circle cx="4.80" cy="3.88" r="0.62" fill="#fff"/><circle cx="7.20" cy="3.88" r="0.62" fill="#fff"/><circle cx="9.60" cy="3.88" r="0.62" fill="#fff"/><circle cx="12.00" cy="3.88" r="0.62" fill="#fff"/><circle cx="1.20" cy="6.46" r="0.62" fill="#fff"/><circle cx="3.60" cy="6.46" r="0.62" fill="#fff"/><circle cx="6.00" cy="6.46" r="0.62" fill="#fff"/><circle cx="8.40" cy="6.46" r="0.62" fill="#fff"/><circle cx="10.80" cy="6.46" r="0.62" fill="#fff"/><circle cx="13.20" cy="6.46" r="0.62" fill="#fff"/><circle cx="2.40" cy="9.05" r="0.62" fill="#fff"/><circle cx="4.80" cy="9.05" r="0.62" fill="#fff"/><circle cx="7.20" cy="9.05" r="0.62" fill="#fff"/><circle cx="9.60" cy="9.05" r="0.62" fill="#fff"/><circle cx="12.00" cy="9.05" r="0.62" fill="#fff"/><circle cx="1.20" cy="11.63" r="0.62" fill="#fff"/><circle cx="3.60" cy="11.63" r="0.62" fill="#fff"/><circle cx="6.00" cy="11.63" r="0.62" fill="#fff"/><circle cx="8.40" cy="11.63" r="0.62" fill="#fff"/><circle cx="10.80" cy="11.63" r="0.62" fill="#fff"/><circle cx="13.20" cy="11.63" r="0.62" fill="#fff"/></svg></button>
     <button type="button" class="flag-btn" data-lang="ja" aria-label="日本語" title="日本語"><svg class="wawa-flag" viewBox="0 0 36 24" width="22" height="15" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#fff"/><circle cx="18" cy="12" r="7.2" fill="#bc002d"/></svg></button>
+    </div>
+    <a class="art-profile-btn" id="artProfileBtn" href="./art-profile/" hidden><span class="ap-ico" aria-hidden="true">🎨</span><span class="ap-label">이미지 프로필</span></a>
+  </div>
   </div>
   </header>
 
@@ -1103,6 +1124,35 @@ if (window.self !== window.top) {
   applyHubLang();
   // 뒤로가기로 돌아왔을 때 미리보기가 남아 있지 않게
   window.addEventListener("pageshow", () => closePreview());
+
+  // ===== GM(inple) 전용 [이미지 프로필] 버튼: 언어 선택 옆. GM 로그인일 때만 표시 =====
+  (function(){
+    const AP_LABEL = { ko: "이미지 프로필", en: "Art Profile", ja: "画像プロフィール" };
+    const btn = document.getElementById("artProfileBtn");
+    if (!btn) return;
+    function gmNow(){
+      try { return !!(window.WawaAccount && typeof WawaAccount.isGm === "function" && WawaAccount.isGm()); } catch (e) { return false; }
+    }
+    function syncArtProfileBtn(){
+      const gm = gmNow();
+      btn.hidden = !gm;
+      const label = AP_LABEL[hubLang] || AP_LABEL.ko;
+      btn.querySelector(".ap-label").textContent = label;
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+      btn.href = "./art-profile/?lang=" + hubLang;
+    }
+    btn.addEventListener("click", (e) => {
+      if (!gmNow()) { e.preventDefault(); return; }
+      try { localStorage.setItem(LANG_KEY, hubLang); } catch {}
+    });
+    document.querySelectorAll("#langSwitch button[data-lang]").forEach(b => b.addEventListener("click", () => setTimeout(syncArtProfileBtn, 0)));
+    window.addEventListener("storage", syncArtProfileBtn);
+    window.addEventListener("wawa:devmode-change", syncArtProfileBtn);
+    window.addEventListener("pageshow", syncArtProfileBtn);
+    setInterval(syncArtProfileBtn, 700);
+    syncArtProfileBtn();
+  })();
 </script>
 </body>
 </html>
