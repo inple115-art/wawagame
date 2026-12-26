@@ -1,0 +1,84 @@
+/* ==========================================================================
+   《와와의 얼음낚시》 장비·공구·텐트·아이스박스·미끼·집어제·음식·보온품 DB
+   ========================================================================== */
+window.ICE_GEAR_DB = {
+  // 8단계 얼음 깨기 공구 (T1 포크 무료 지급 -> T8 빙하 브레이커)
+  TOOLS: [
+    { id:"t1", tier:1, atk:5,  dur:15, price:0,     repairCost:0,   name:{ko:"포크", en:"Fork", ja:"フォーク"}, desc:{ko:"곰아저씨가 놀리며 던져 준 첫 공구. 부러지면 무료 재지급!", en:"Starter fork tossed by Bear. Free replacement if snapped!", ja:"クマおじさんがくれた最初の工具。折れても無料支給！"} },
+    { id:"t2", tier:2, atk:10, dur:24, price:350,   repairCost:60,  name:{ko:"모종삽", en:"Trowel", ja:"移植ごて"}, desc:{ko:"초반 호수가·저수지 얼음을 깔끔하게 파쇄.", en:"Cleanly breaks early lakeshore and reservoir ice.", ja:"序盤の湖畔・貯水池の氷をサクサク砕く。"} },
+    { id:"t3", tier:3, atk:16, dur:34, price:1100,  repairCost:160, name:{ko:"곡괭이", en:"Pickaxe", ja:"つるはし"}, desc:{ko:"중반 바위틈·동쪽 절벽 진입용 튼튼한 곡괭이.", en:"Sturdy pickaxe built for mid-game rock & cliff spots.", ja:"中盤の岩場・絶壁エリア向け。"} },
+    { id:"t4", tier:4, atk:22, dur:44, price:2600,  repairCost:350, name:{ko:"강철 얼음끌", en:"Steel Ice Chisel", ja:"鋼鉄アイスチゼル"}, desc:{ko:"수초지대~서쪽 칼바람 빙벽 주력 공구.", en:"Reliable steel chisel for weed beds and west gale icewall.", ja:"水草帯〜西の氷壁の主力工具。"} },
+    { id:"t5", tier:5, atk:29, dur:56, price:5500,  repairCost:700, name:{ko:"수동 얼음오거", en:"Hand Ice Auger", ja:"手動アイスオーガー"}, desc:{ko:"갈대밭~거대 빙산을 안정적으로 뚫는 나선형 오거.", en:"Spiral hand auger for blizzard reeds and icebergs.", ja:"吹雪の葦原〜巨大氷山を安定貫通。"} },
+    { id:"t6", tier:6, atk:37, dur:70, price:12000, repairCost:1400,name:{ko:"전동 드릴", en:"Power Ice Drill", ja:"電動アイスドリル"}, desc:{ko:"빙하 협곡·신비의 옹달샘을 쾌속 관통!", en:"Motorized drill tearing through canyon & spring ice.", ja:"氷河峡谷・神秘の泉を高速貫通！"} },
+    { id:"t7", tier:7, atk:46, dur:85, price:25000, repairCost:2800,name:{ko:"레이저 커터", en:"Laser Ice Cutter", ja:"レーザーカッター"}, desc:{ko:"100mm 얼음 동굴 입문용 고출력 열선 커터.", en:"High-output thermal cutter for entering the 100mm Abyss Cave.", ja:"100mm氷洞窟に挑む高出力カッター。"} },
+    { id:"t8", tier:8, atk:58, dur:100,price:55000, repairCost:5000,name:{ko:"빙하 브레이커", en:"Glacier Breaker", ja:"氷河ブレイカー"}, desc:{ko:"최종 공구! 100mm 얼음 동굴도 호쾌하게 쪼개 버린다.", en:"Ultimate tool! Shatters 100mm abyssal ice with ease.", ja:"最終工具！100mm氷洞窟も豪快に粉砕。"} }
+  ],
+
+  // 5단계 낚싯대 (Lv.1/10/20/30/40) — 역할: 힘(끌어올리는 파워/속도)
+  RODS: [
+    { id:"r1", tier:1, reqLv:1,  power:1.00, price:0,     name:{ko:"대나무 낚싯대", en:"Bamboo Rod", ja:"竹の釣竿"} },
+    { id:"r2", tier:2, reqLv:10, power:1.30, price:1200,  name:{ko:"카본 낚싯대", en:"Carbon Rod", ja:"カーボンロッド"} },
+    { id:"r3", tier:3, reqLv:20, power:1.65, price:4500,  name:{ko:"티타늄 낚싯대", en:"Titanium Rod", ja:"チタンロッド"} },
+    { id:"r4", tier:4, reqLv:30, power:2.05, price:14000, name:{ko:"다이아 낚싯대", en:"Diamond Rod", ja:"ダイヤロッド"} },
+    { id:"r5", tier:5, reqLv:40, power:2.60, price:38000, name:{ko:"미스릴 낚싯대", en:"Mythril Rod", ja:"ミスリルロッド"} }
+  ],
+
+  // 5단계 낚싯줄 — 역할: 텐션(장력 상승 억제/버팀)
+  LINES: [
+    { id:"l1", tier:1, reqLv:1,  resist:1.00, price:0,     name:{ko:"1호 나일론줄", en:"No.1 Nylon Line", ja:"1号ナイロン糸"} },
+    { id:"l2", tier:2, reqLv:10, resist:1.28, price:900,   name:{ko:"2호 카본줄", en:"No.2 Fluorocarbon", ja:"2号フロロ糸"} },
+    { id:"l3", tier:3, reqLv:20, resist:1.60, price:3600,  name:{ko:"3호 합사줄", en:"No.3 Braided Line", ja:"3号PEライン"} },
+    { id:"l4", tier:4, reqLv:30, resist:2.00, price:11500, name:{ko:"4호 케블라줄", en:"No.4 Kevlar Line", ja:"4号ケブラー糸"} },
+    { id:"l5", tier:5, reqLv:40, resist:2.55, price:32000, name:{ko:"5호 빙하와이어", en:"No.5 Glacier Wire", ja:"5号氷河ワイヤー"} }
+  ],
+
+  // 5단계 텐트 베이스캠프 (취침 피로/체온 회복 + 추위 방어)
+  TENTS: [
+    { id:"tn1", tier:1, coldResist:0.05, price:0,     name:{ko:"낡은 천막", en:"Worn Tarp Tent", ja:"ボロ天幕"} },
+    { id:"tn2", tier:2, coldResist:0.18, price:1400,  name:{ko:"방풍 텐트", en:"Windproof Tent", ja:"防風テント"} },
+    { id:"tn3", tier:3, coldResist:0.32, price:4800,  name:{ko:"단열 돔 텐트", en:"Insulated Dome Tent", ja:"断熱ドームテント"} },
+    { id:"tn4", tier:4, coldResist:0.48, price:13500, name:{ko:"단단한 이글루", en:"Sturdy Igloo", ja:"頑丈イグルー"} },
+    { id:"tn5", tier:5, coldResist:0.65, price:32000, name:{ko:"호화 극지 쉼터", en:"Luxury Polar Lodge", ja:"豪華極地ロッジ"} }
+  ],
+
+  // 5단계 아이스박스 (보관 칸수 확장)
+  ICEBOXES: [
+    { id:"ib1", tier:1, cap:8,  price:0,     name:{ko:"낡은 양동이", en:"Old Bucket", ja:"ボロバケツ"} },
+    { id:"ib2", tier:2, cap:16, price:600,   name:{ko:"스티로폼 박스", en:"Foam Cooler", ja:"発泡スチロール箱"} },
+    { id:"ib3", tier:3, cap:28, price:2400,  name:{ko:"하드 아이스박스", en:"Hard Ice Box", ja:"ハードクーラー"} },
+    { id:"ib4", tier:4, cap:45, price:7800,  name:{ko:"대형 쿨러", en:"Large Expedition Cooler", ja:"大型クーラー"} },
+    { id:"ib5", tier:5, cap:70, price:22000, name:{ko:"극지 원정용 빙하 아이스박스", en:"Polar Glacier Ice Box", ja:"極地遠征・氷河クーラー"} }
+  ],
+
+  // 미끼 (입질 보너스 + 대물/히든 확률)
+  BAITS: [
+    { id:"b1", price:20,  pack:10, biteBonus:0.05, rareBonus:0.00, name:{ko:"지렁이 (10개)", en:"Earthworms (x10)", ja:"ミミズ (10個)"} },
+    { id:"b2", price:65,  pack:10, biteBonus:0.15, rareBonus:0.04, name:{ko:"구더기 떡밥 (10개)", en:"Maggot Paste (x10)", ja:"サシ練り餌 (10個)"} },
+    { id:"b3", price:180, pack:10, biteBonus:0.25, rareBonus:0.10, name:{ko:"민물 새우 (10개)", en:"Freshwater Shrimp (x10)", ja:"川エビ (10個)"} },
+    { id:"b4", price:450, pack:10, biteBonus:0.35, rareBonus:0.18, name:{ko:"특제 빙어 루어 (10개)", en:"Special Smelt Lure (x10)", ja:"特製ワカサギルアー (10個)"} },
+    { id:"b5", price:1100,pack:10, biteBonus:0.45, rareBonus:0.30, name:{ko:"황금 크릴 미끼 (10개)", en:"Golden Krill Bait (x10)", ja:"黄金オキアミ (10個)"} }
+  ],
+
+  // 시간제 집어제 (밑밥 2~4분: 출현/입질 빈도 UP)
+  GROUNDBAITS: [
+    { id:"gb1", price:120, durSec:120, biteMult:1.35, rareBonus:0.05, name:{ko:"옥수수 밑밥 (2분)", en:"Corn Chum (2m)", ja:"コーン撒き餌 (2分)"} },
+    { id:"gb2", price:380, durSec:180, biteMult:1.60, rareBonus:0.12, name:{ko:"크릴 집어제 (3분)", en:"Krill Groundbait (3m)", ja:"オキアミ集魚剤 (3分)"} },
+    { id:"gb3", price:950, durSec:240, biteMult:1.95, rareBonus:0.24, name:{ko:"극지 특제 집어제 (4분)", en:"Polar Special Chum (4m)", ja:"極地特製集魚剤 (4分)"} }
+  ],
+
+  // 음식 (포만감 + 체력 회복)
+  FOODS: [
+    { id:"f1", price:40,  full:35, hp:15, name:{ko:"사각김밥", en:"Triangle Kimbap", ja:"おにぎり"} },
+    { id:"f2", price:110, full:60, hp:30, name:{ko:"뜨끈한 컵라면", en:"Hot Cup Ramen", ja:"熱々カップ麺"} },
+    { id:"f3", price:280, full:85, hp:55, name:{ko:"와와표 붕어빵 세트", en:"Wawa's Bungeoppang Set", ja:"ワワのたい焼きセット"} },
+    { id:"f4", price:650, full:100,hp:100,name:{ko:"특제 매운탕 정식", en:"Spicy Fish Stew Feast", ja:"特製メウンタン定食"} }
+  ],
+
+  // 시간제 보온품 (즉시 체온 + 추위 감소 버프)
+  WARMTH: [
+    { id:"w1", price:50,  temp:35, durSec:120, coldCut:0.35, name:{ko:"손난로 핫팩 (2분)", en:"Hand Warmer (2m)", ja:"使い捨てカイロ (2分)"} },
+    { id:"w2", price:160, temp:55, durSec:180, coldCut:0.55, name:{ko:"모닥불 장작 (3분)", en:"Campfire Logs (3m)", ja:"焚き火の薪 (3分)"} },
+    { id:"w3", price:420, temp:75, durSec:240, coldCut:0.72, name:{ko:"숯불 화로 (4분)", en:"Charcoal Brazier (4m)", ja:"炭火コンロ (4分)"} },
+    { id:"w4", price:1050,temp:100,durSec:300, coldCut:0.88, name:{ko:"등유 난로 (5분)", en:"Kerosene Heater (5m)", ja:"石油ストーブ (5分)"} }
+  ]
+};

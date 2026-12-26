@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>와와의 얼음낚시 · WAWA GAMES</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="cabinet" id="cabinet">
+    <!-- 메인 픽셀 캔버스 스테이지 -->
+    <div class="stage-wrap">
+      <canvas id="gameCanvas" width="360" height="540" aria-label="Wawa's Ice Fishing Canvas"></canvas>
+
+      <!-- 상단 HUD (플레이 중 표시) -->
+      <header class="play-hud" id="playHud" hidden>
+        <div class="hud-top-row">
+          <div class="hud-left">
+            <div id="hudSpot" class="hud-spot">1. 곰아저씨 앞 나루터 (-5°C)</div>
+            <div id="hudClock" class="hud-clock">D1 07:00 ☀️ 낮</div>
+          </div>
+          <div class="hud-right">
+            <button class="px-btn sm" id="btnSettings" aria-label="Settings">⚙</button>
+            <button class="px-btn sm" id="btnPause" aria-label="Pause">⏸</button>
+          </div>
+        </div>
+        <div class="hud-meta-row">
+          <span id="hudLvGold" class="hud-pill">Lv.1 · 150G · SP 1</span>
+          <span id="hudGear" class="hud-pill">⛏ 포크 (15/15) · 🧊 0/8</span>
+          <span id="hudRecover" class="hud-pill danger" hidden>🏥 회복 중</span>
+        </div>
+        <!-- 5대 생존 게이지 -->
+        <div class="gauges-grid">
+          <div class="g-item"><span id="lbl_hp">체력</span><div class="g-track"><div id="gHp" class="g-fill hp"></div></div></div>
+          <div class="g-item"><span id="lbl_full">포만</span><div class="g-track"><div id="gFull" class="g-fill full"></div></div></div>
+          <div class="g-item"><span id="lbl_fat">피로</span><div class="g-track"><div id="gFat" class="g-fill fat"></div></div></div>
+          <div class="g-item"><span id="lbl_temp">체온</span><div class="g-track"><div id="gTemp" class="g-fill temp"></div></div></div>
+          <div class="g-item"><span id="lbl_lp">행운</span><div class="g-track"><div id="gLp" class="g-fill lp"></div></div></div>
+        </div>
+        <!-- 힘겨루기 전용 바 (거리 + 텐션 + 4표정 상태) -->
+        <div class="fight-bars" id="fightBars" hidden>
+          <div id="fightExprText" class="fight-expr">😤 기세 등등</div>
+          <div class="fb-row"><span>PULL</span><div class="g-track big"><div id="fDistBar" class="g-fill dist"></div></div></div>
+          <div class="fb-row"><span>TENS</span><div class="g-track big"><div id="fTenBar" class="g-fill ten"></div></div></div>
+        </div>
+      </header>
+
+      <!-- A급 도트 타이틀 오버레이 -->
+      <section class="title-overlay" id="titleOverlay">
+        <div class="title-badge" id="titleZone">북부 빙하 원정 구역</div>
+        <h1 class="title-main" id="titleMain">와와의 얼음낚시</h1>
+        <p class="title-sub" id="titleSub">WAWA GAMES STUDIO · 첫 정식 타이틀</p>
+        <div class="title-lang" id="titleLang">
+          <button type="button" data-lang="ko" class="on">한국어</button>
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="ja">日本語</button>
+        </div>
+        <div class="title-btns">
+          <button type="button" class="px-btn primary big" id="btnContinue" hidden>이어하기</button>
+          <button type="button" class="px-btn warn big" id="btnNewGame">새로 시작</button>
+          <div class="title-sub-btns">
+            <button type="button" class="px-btn" id="btnTitleSettings">⚙ 설정</button>
+            <button type="button" class="px-btn" id="btnTitleHub">← 허브</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 토스트 & 자동저장 배지 -->
+      <div class="auto-save-badge" id="autoSaveBadge">💾 자동 저장됨</div>
+      <div class="game-toast" id="gameToast"></div>
+    </div>
+
+    <!-- 하단 컨트롤 & 메뉴 도크 -->
+    <section class="bottom-dock" id="bottomDock" hidden>
+      <div class="action-bar" id="actionBar"></div>
+      <nav class="nav-grid" aria-label="Game Menu">
+        <button class="nav-btn" id="btnNavMap">🗺 지도</button>
+        <button class="nav-btn" id="btnNavShop">🏪 상점</button>
+        <button class="nav-btn" id="btnNavTent">⛺ 텐트</button>
+        <button class="nav-btn" id="btnNavSkills">⭐ 스킬</button>
+        <button class="nav-btn" id="btnNavDex">📖 도감</button>
+        <button class="nav-btn" id="btnNavQuests">📜 퀘스트</button>
+        <button class="nav-btn" id="btnNavRank">🏆 랭킹</button>
+        <button class="nav-btn" id="btnNavBox">🧊 아이스박스</button>
+      </nav>
+    </section>
+
+    <!-- 공통 픽셀 모달 -->
+    <div class="modal-overlay" id="modalOverlay" hidden>
+      <div class="modal-box" id="modalBody" role="dialog" aria-modal="true"></div>
+    </div>
+  </main>
+
+  <!-- 와와게임즈 공통 계정/클라우드 동기화 -->
+  <script src="../../common/wawa-account.js"></script>
+  <!-- 모듈형 코어 & DB -->
+  <script src="js/balance.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data/fish_db.js"></script>
+  <script src="js/data/spots_db.js"></script>
+  <script src="js/data/gear_db.js"></script>
+  <script src="js/data/skills_db.js"></script>
+  <script src="js/data/quests_db.js"></script>
+  <script src="js/assets_manifest.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>

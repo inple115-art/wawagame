@@ -24,7 +24,7 @@
     { id: 'solitaire', keys: ['wawa_solitaire_stats', 'wawa_solitaire_booklet_seen'], ko: '와와 솔리테어', en: 'Wawa Solitaire', ja: 'ワワ ソリティア' },
     { id: 'sokoban', keys: ['wawa_sokoban_v2'], ko: '소코반 - 상자옮기기', en: 'Sokoban - Box Push', ja: '倉庫番 - 箱運び' },
     { id: 'adventure', keys: ['wawa_adventure_best_bones_v1'], ko: '와와의 모험', en: "Wawa's Adventure", ja: 'ワワの冒険' },
-    { id: 'icefishing', keys: ['wawa_icefishing_v3_save'], ko: '와와의 얼음낚시', en: "Wawa's Ice Fishing", ja: 'ワワの氷釣り', noRank: true }
+    { id: 'icefishing', keys: ['wawa_icefishing_save_v1', 'wawa_icefishing_v3_save'], ko: '와와의 얼음낚시', en: "Wawa's Ice Fishing", ja: 'ワワの氷釣り' }
   ];
   // 클라우드 랭킹 점수(floors)는 서버가 0~100000 정수만 받고, 계정별 최고값만 유지한다.
   var CLOUD_SCORE_GAMES = { brick: true, adventure: true };
@@ -353,7 +353,7 @@
         rank = bones;
       }
     } else if (gid === 'icefishing') {
-      var ic = pj(saves['wawa_icefishing_v3_save']);
+      var ic = pj(saves['wawa_icefishing_save_v1']) || pj(saves['wawa_icefishing_v3_save']);
       if (ic && typeof ic === 'object') {
         has = true;
         parts.push('🪙 ' + num(ic.gold).toLocaleString());

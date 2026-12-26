@@ -744,6 +744,26 @@ if (window.self !== window.top) {
         "assets/burger_shot_3.jpg"
       ],
       href: "games/burger/index.html"
+    },
+    {
+      id: "wawa-icefishing",
+      gmOnly: true,
+      name: "와와의 얼음낚시",
+      version: "Phase 1 (GM)",
+      genre: "생존 낚시 RPG",
+      desc: "[GM 블라인드 테스트] 와와게임즈 첫 정식 타이틀! 12개 북부 빙하 포인트, 52종 어종(은·금관), 2단 얼음깨기, 4표정 힘겨루기, 60 SP 스킬트리!",
+      i18n: {
+        en: { name: "Wawa's Ice Fishing", genre: "Survival Fishing RPG", desc: "[GM Blind Test] Wawa Games' first flagship title! 12 glacial spots, 52 species (Silver/Gold Crowns), 2-step ice breaking, 4-expression fights & 60 SP skill tree!" },
+        ja: { name: "ワワの氷釣り", genre: "サバイバル釣りRPG", desc: "[GMテスト] ワワゲームズ初の正式タイトル！12の氷河ポイント、52魚種(銀・金冠)、2段階氷割り、4表情ファイト＆60SPスキルツリー！" }
+      },
+      icon: "games/wawa-icefishing/assets/icon_wawa_icefishing.png",
+      intro: "games/wawa-icefishing/assets/icon_wawa_icefishing.png",
+      introShape: "portrait",
+      orientation: "portrait",
+      shots: [
+        "games/wawa-icefishing/assets/icon_wawa_icefishing.png"
+      ],
+      href: "games/wawa-icefishing/index.html"
     }
   ];
 
@@ -811,7 +831,8 @@ if (window.self !== window.top) {
     document.querySelector(".brand-ko").textContent = t.brandSub;
     const st = document.querySelector(".shelf-title");
     st.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = " " + t.shelf + " "; });
-    document.getElementById("count").textContent = t.count(GAMES.length);
+    const visCount = GAMES.filter(g => !g.gmOnly || (window.WawaAccount && typeof WawaAccount.isGm === "function" && WawaAccount.isGm())).length;
+    document.getElementById("count").textContent = t.count(visCount);
     list.setAttribute("aria-label", t.listAria);
     document.querySelector("footer").textContent = t.footer;
     document.querySelector(".hero-label").textContent = t.intro;
@@ -872,6 +893,7 @@ if (window.self !== window.top) {
     b.type = "button";
     b.className = "app";
     b.dataset.id = g.id;
+    if (g.gmOnly) { b.dataset.gmOnly = "1"; b.hidden = true; }
     b.setAttribute("aria-label", T().openPreview(g.name));
     const icon = document.createElement("span");
     icon.className = "app-icon";
@@ -1136,6 +1158,10 @@ if (window.self !== window.top) {
     function syncArtProfileBtn(){
       const gm = gmNow();
       btn.hidden = !gm;
+      document.querySelectorAll('#games .app[data-gm-only="1"]').forEach(el => { el.hidden = !gm; });
+      const visN = GAMES.filter(g => !g.gmOnly || gm).length;
+      const cntEl = document.getElementById("count");
+      if (cntEl) cntEl.textContent = T().count(visN);
       const label = AP_LABEL[hubLang] || AP_LABEL.ko;
       btn.querySelector(".ap-label").textContent = label;
       btn.title = label;
