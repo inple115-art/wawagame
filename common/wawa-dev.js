@@ -26,7 +26,11 @@
   function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
   function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
 
-  function isOn() { return ssGet(ON_KEY) === '1'; }
+  // DEV 모드는 허브 상단바의 GM(inple) 전용 DEV ON/OFF 토글(localStorage wawa_gm_dev_mode)로만 켜진다.
+  function gmDevOn() {
+    try { return !!(window.WawaAccount && typeof window.WawaAccount.isDevMode === 'function' && window.WawaAccount.isDevMode()); } catch (e) { return false; }
+  }
+  function isOn() { return gmDevOn(); }
 
   // 이 게임의 일반 저장을 백업 (이미 백업이 있으면 유지)
   function backupGame(id) {
@@ -58,7 +62,9 @@
   }
 
   // ---- 게임 스크립트가 저장을 읽기 전에 처리 ----
-  if (isOn()) {
+  ssDel(ON_KEY); // 예전 비밀번호 방식의 DEV 상태는 더 이상 쓰지 않는다
+  var startedOn = isOn();
+  if (startedOn) {
     backupGame(gid);
     unlockAll();
   } else {
@@ -239,6 +245,7 @@
       ssDel(ON_KEY);
       ssDel(JUMP_KEY);
       for (var id in GAMES) restoreGame(id);
+      try { if (window.WawaAccount && window.WawaAccount.setDevMode) window.WawaAccount.setDevMode(false); } catch (e) {}
       location.reload();
     });
     box.appendChild(exit);
@@ -258,7 +265,8 @@
 
   function openModal() {
     if (mask) return;
-    if (isOn()) openPanel(); else openPassword();
+    if (!isOn()) return;
+    openPanel();
   }
 
   // DEV 창이 떠 있는 동안 키 입력이 게임(일시정지 토글 등)으로 새지 않게 막는다
@@ -296,6 +304,19 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  var devReloadQueued = false;
+  function onDevModeChange() {
+    if (devReloadQueued) return;
+    devReloadQueued = true;
+    setTimeout(function () { location.reload(); }, 30);
+  }
+  window.addEventListener('wawa:devmode-change', onDevModeChange);
+  window.addEventListener('storage', function (e) {
+    if (!e || e.key === null || e.key === 'wawa_gm_dev_mode' || e.key === 'wawa_account_session_v1') {
+      if (isOn() !== startedOn) onDevModeChange();
+    }
+  });
 
   window.WawaDev = {
     open: openModal,

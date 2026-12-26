@@ -10,9 +10,9 @@
   #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
   canvas{display:block;touch-action:none;cursor:default;image-rendering:auto;box-shadow:0 0 40px rgba(0,0,0,.6);}
 </style>
-<script src="../../common/wawa-account.js?v=5"></script>
+<script src="../../common/wawa-account.js?v=6"></script>
 <script src="../../common/wawa-backguard.js?v=1"></script>
-<script src="../../common/wawa-dev.js?v=2"></script>
+<script src="../../common/wawa-dev.js?v=3"></script>
 </head>
 <body>
 <div id="wrap"><canvas id="game" width="720" height="1280"></canvas></div>
@@ -1342,7 +1342,7 @@ function cornerPointer(x, y) {
     for (let i = 0; i < LANGS.length; i++) {
       if (inRect(x, y, pauseLangRect(i))) { sfxButton(); setLang(LANGS[i]); return true; }
     }
-    if (inRect(x, y, pauseDevRect())) { sfxButton(); if (window.WawaDev && window.WawaDev.open) window.WawaDev.open(); return true; }
+    if (!!(window.WawaAccount && window.WawaAccount.isDevMode && window.WawaAccount.isDevMode()) && inRect(x, y, pauseDevRect())) { sfxButton(); if (window.WawaDev && window.WawaDev.open) window.WawaDev.open(); return true; }
     for (let i = 0; i < PAUSE_ITEMS.length; i++) {
       if (!inRect(x, y, pauseBtnRect(i))) continue;
       const id = PAUSE_ITEMS[i].id;
@@ -1402,7 +1402,8 @@ function drawPauseMenu() {
     ctx.fillText(label, W / 2, r.y + r.h / 2 + 2);
   });
   wawaDrawLangPicker(ctx, W / 2, pauseLangRect(0).y, LANG, { center: true, labelW: PAUSE_LANG.labelW, bw: PAUSE_LANG.bw, bh: PAUSE_LANG.bh, gap: PAUSE_LANG.gap, fw: 34, fh: 23, labelSize: 22 });
-  {
+  // DEV 버튼은 GM(inple)이 상단바 DEV 토글을 켰을 때만 보인다
+  if (!!(window.WawaAccount && window.WawaAccount.isDevMode && window.WawaAccount.isDevMode())) {
     const on = !!(window.WawaDev && window.WawaDev.isActive());
     const r = pauseDevRect();
     ctx.fillStyle = on ? 'rgba(70,50,10,0.95)' : 'rgba(0,0,0,0.35)'; rr(r.x, r.y, r.w, r.h, 10); ctx.fill();

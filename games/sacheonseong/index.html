@@ -24,9 +24,9 @@
     transition: box-shadow 0.45s ease;
   }
 </style>
-<script src="../../common/wawa-account.js?v=5"></script>
+<script src="../../common/wawa-account.js?v=6"></script>
 <script src="../../common/wawa-backguard.js?v=1"></script>
-<script src="../../common/wawa-dev.js?v=2"></script>
+<script src="../../common/wawa-dev.js?v=3"></script>
 </head>
 <body>
 <canvas id="game" width="720" height="1280"></canvas>
@@ -3515,8 +3515,8 @@ function renderModal() {
       const rects = wawaDrawLangPicker(ctx, W / 2, my + 624, LANG, { center: true, labelW: 110, bw: 64, bh: 50, fw: 34, fh: 23, labelSize: 22, labelColor: '#5a3418', stroke: false });
       rects.forEach(r => registerHit('m_lang_' + r.l, r.x, r.y, r.w, r.h, () => { SFX.btn(); setLang(r.l); }));
     }
-    // 일시정지 메뉴 카드 오른쪽 아래 구석 작은 DEV 버튼
-    {
+    // 일시정지 메뉴 카드 오른쪽 아래 구석 작은 DEV 버튼 — GM(inple)이 상단바 DEV 토글을 켰을 때만
+    if (!!(window.WawaAccount && window.WawaAccount.isDevMode && window.WawaAccount.isDevMode())) {
       const on = !!(window.WawaDev && window.WawaDev.isActive());
       const dx = mx + mw - 20 - 104, dy = my + mh - 14 - 36, dw = 104, dh = 36;
       roundRectPath(dx, dy, dw, dh, 10);

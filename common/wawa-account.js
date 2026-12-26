@@ -190,6 +190,55 @@
   function device() { return (window.innerWidth <= 760 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) ? 'mobile' : 'desktop'; }
   function devOn() { return ssGet('wawa_dev_on') === '1' || lsGet('wawa_dev_mode') === '1'; }
 
+  /* ---------- GM (inple) · DEV 모드 ---------- */
+  var GM_DEV_KEY = 'wawa_gm_dev_mode';
+  var GM_FLAG_PREFIX = 'wawa_gm_flag_';
+  function isGm() {
+    var id = sessionId();
+    if (!id) return false;
+    if (String(id).toLowerCase() === 'inple') return true;
+    var acc = null;
+    try { acc = db().accounts[id]; } catch (e) {}
+    if (acc && (acc.isGm === true || String(acc.username || acc.name || '').toLowerCase() === 'inple')) return true;
+    return lsGet(GM_FLAG_PREFIX + id) === '1';
+  }
+  function isDevMode() {
+    if (!isGm()) return false;
+    return lsGet(GM_DEV_KEY) === '1';
+  }
+  function applyDevAttr() {
+    try { document.documentElement.dataset.wawaDev = isDevMode() ? '1' : '0'; } catch (e) {}
+  }
+  var lastDevState = null;
+  function notifyDevChange(force) {
+    var on = isDevMode();
+    applyDevAttr();
+    renderGmDevBtn();
+    if (force || lastDevState !== on) {
+      lastDevState = on;
+      try { window.dispatchEvent(new CustomEvent('wawa:devmode-change', { detail: { enabled: on } })); } catch (e) {}
+    }
+  }
+  function setDevMode(enabled) {
+    enabled = !!enabled && isGm();
+    lsSet(GM_DEV_KEY, enabled ? '1' : '0');
+    try { document.documentElement.dataset.wawaDev = enabled ? '1' : '0'; } catch (e) {}
+    lastDevState = enabled;
+    renderGmDevBtn();
+    try { window.dispatchEvent(new CustomEvent('wawa:devmode-change', { detail: { enabled: enabled } })); } catch (e) {}
+    return enabled;
+  }
+  function rememberGmFlag(id, data) {
+    if (!id || !data || typeof data !== 'object') return;
+    var u = data.user && typeof data.user === 'object' ? data.user : data;
+    var flag = null;
+    if (u.isGm === true || data.isGm === true) flag = true;
+    else if (u.isGm === false || data.isGm === false) flag = false;
+    if (flag === null) return;
+    if (flag) lsSet(GM_FLAG_PREFIX + id, '1'); else lsDel(GM_FLAG_PREFIX + id);
+    try { var d = db(); if (d.accounts[id]) { d.accounts[id].isGm = flag; saveDb(d); } } catch (e) {}
+  }
+
   function sessionId() {
     var s = jGet(SESS_KEY);
     if (s && typeof s === 'object') s = s.id;
@@ -496,6 +545,7 @@
       if (res.ok) {
         var data = res.data || {};
         if (data.token) setTokenFor(id, String(data.token));
+        rememberGmFlag(id, data);
         return { ok: true, data: data };
       }
       if (kind === 'signup' && res.status === 409) return { authError: 409 };
@@ -510,7 +560,9 @@
     return cloudReq('/api/auth/me', 'GET', undefined, { token: tok }).then(function (res) {
       if (!res || !res.ok) { if (res && !res.offline && res.status === 401) setTokenFor(id, null); return null; }
       applyCloudState(id, res.data);
+      rememberGmFlag(id, res.data);
       renderAll();
+      notifyDevChange(false);
       return res.data;
     }).catch(function () { return null; });
   }
@@ -538,8 +590,8 @@
   }
   function cloudScores(gid) {
     if (!cloudUrl()) return Promise.resolve(null);
-    var id = sessionId(); var tok = id ? tokenFor(id) : null;
-    return cloudReq('/api/scores?game=' + encodeURIComponent(gid) + '&limit=20', 'GET', undefined, { token: tok }).then(function (res) {
+    var id = sessionId(); var tok = id ? (tokenFor(id) || cloudToken) : null;
+    return cloudReq('/api/scores?game=' + encodeURIComponent(gid) + '&limit=20', 'GET', undefined, { token: tok, auth: true }).then(function (res) {
       if (!res || !res.ok) { delete cloudRank[gid]; cloudRankOk[gid] = false; return null; }
       var rows = extractRows(res.data);
       if (!rows) { delete cloudRank[gid]; cloudRankOk[gid] = false; return null; }
@@ -619,6 +671,9 @@
   '#wawaAcctBar .wa-acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}' +
   '.wa-toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:2147483600;background:rgba(42,24,13,.95);color:#ffe7a8;border:2px solid #c8925a;border-radius:999px;padding:9px 18px;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:92vw;text-align:center;font-family:"Gothic A1","Noto Sans CJK KR",sans-serif}' +
   '.wa-toast.show{opacity:1;transform:translate(-50%,0)}' +
+  '#wawaAcctBar .wa-gmdev{font-family:"Gothic A1","Noto Sans CJK KR",sans-serif;font-weight:900;letter-spacing:.5px;font-size:12.5px;padding:6px 10px;border-radius:10px;border:2px solid #6b7280;background:#2b2f3a;color:#c9cbd6;cursor:pointer;white-space:nowrap;line-height:1.2}' +
+  '#wawaAcctBar .wa-gmdev.on{border-color:#ffbf3c;background:#46320a;color:#ffd166;box-shadow:0 0 0 2px rgba(255,191,60,.35)}' +
+  '#wawaAcctBar .wa-gmdev[hidden]{display:none}' +
   '@media (max-width:480px){#wawaAcctBar .wa-acts{width:100%;margin-left:0}#wawaAcctBar .wa-acts .wa-btn{flex:1;padding:7px 6px;font-size:13.5px}.wa-sgrid{grid-template-columns:1fr 1fr}}' +
   '@media (max-height:820px){.wa-key{height:42px;font-size:24px}.wa-pin{width:46px;height:44px;font-size:25px}.wa-title{font-size:23px}}' +
   '@media (max-height:700px){.wa-key{height:38px}.wa-pin{width:42px;height:40px}}';
@@ -676,7 +731,7 @@
 
     if (isHub) {
       barEl = el('<section id="wawaAcctBar" aria-live="polite"><div class="wa-who"><span aria-hidden="true">👤</span><span class="nm" id="waBarName"></span><span class="wa-badge" id="waBarBadge"></span></div>' +
-        '<div class="wa-acts"><button type="button" class="wa-btn small" id="waBarLog"></button><button type="button" class="wa-btn small" id="waBarRank"></button><button type="button" class="wa-btn small wood" id="waBarAuth"></button></div></section>');
+        '<div class="wa-acts"><button type="button" class="wa-btn small" id="waBarLog"></button><button type="button" class="wa-btn small" id="waBarRank"></button><button type="button" class="wa-btn small wood" id="waBarAuth"></button><button type="button" class="wa-gmdev" id="waBarGmDev" hidden aria-pressed="false">DEV OFF</button></div></section>');
       var header = document.querySelector('main.wrap > header') || document.querySelector('header');
       if (header && header.parentNode) header.parentNode.insertBefore(barEl, header.nextSibling);
       else document.body.appendChild(barEl);
@@ -1003,8 +1058,27 @@
       $('waBarBadge').textContent = id ? (cloudOnline ? L.synced : L.localOnly) : L.guestMode;
       $('waBarLog').textContent = L.logBtn; $('waBarRank').textContent = L.rankBtn;
       $('waBarAuth').textContent = id ? L.logout : L.loginBtn;
+      renderGmDevBtn();
     }
   }
+  var GM_DEV_TIP = {
+    ko: { on: 'GM 개발자 모드 켜짐 · 누르면 꺼짐', off: 'GM 개발자 모드 꺼짐 · 누르면 켜짐' },
+    en: { on: 'GM developer mode ON · tap to turn off', off: 'GM developer mode OFF · tap to turn on' },
+    ja: { on: 'GM開発者モード ON · タップでOFF', off: 'GM開発者モード OFF · タップでON' }
+  };
+  function renderGmDevBtn() {
+    var b = $('waBarGmDev');
+    if (!b) return;
+    var gm = isGm();
+    b.hidden = !gm;
+    var on = gm && isDevMode();
+    b.textContent = on ? 'DEV ON' : 'DEV OFF';
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var tip = (GM_DEV_TIP[lang] || GM_DEV_TIP.ko)[on ? 'on' : 'off'];
+    b.title = tip; b.setAttribute('aria-label', tip);
+  }
+
   function renderAll() {
     if (!loginEl) return;
     lang = detectLang();
@@ -1052,6 +1126,7 @@
       $('waBarLog').addEventListener('click', openDrawer);
       $('waBarRank').addEventListener('click', function () { openRank(); });
       $('waBarAuth').addEventListener('click', function () { if (isLoggedIn()) logout(); else openLogin('login'); });
+      $('waBarGmDev').addEventListener('click', function () { if (!isGm()) return; setDevMode(!isDevMode()); });
     }
     // 물리 키보드: 숫자 0-9, Backspace, Enter
     window.addEventListener('keydown', function (e) {
@@ -1077,6 +1152,7 @@
     }, true);
     window.addEventListener('storage', function (e) {
       if (!e || e.key === null || e.key === LANG_KEY || e.key === SESS_KEY || e.key === STORE_KEY) renderAll();
+      if (!e || e.key === null || e.key === GM_DEV_KEY || e.key === SESS_KEY || e.key === STORE_KEY || (e.key && e.key.indexOf(GM_FLAG_PREFIX) === 0)) notifyDevChange(false);
     });
     try { new MutationObserver(function () { var l = detectLang(); if (l !== lang) renderAll(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {}
     window.addEventListener('message', function (e) {
@@ -1088,6 +1164,8 @@
     lang = detectLang();
     buildDom();
     renderAll();
+    lastDevState = isDevMode();
+    applyDevAttr();
     if (ssGet('wawa_reload_after_logout') === '1') { ssDel('wawa_reload_after_logout'); }
     if (!isLoggedIn() && !guestChosen() && !embedded) openLogin();
     if (isLoggedIn()) cloudMe();
@@ -1103,6 +1181,9 @@
     openRanking: function (gameId) { openRank(gameId); },
     maskId: maskId,
     logout: logout,
+    isGm: isGm,
+    isDevMode: isDevMode,
+    setDevMode: setDevMode,
     games: GAMES.map(function (g) { return g.id; })
   };
 })();
