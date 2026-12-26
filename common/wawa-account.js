@@ -1,0 +1,829 @@
+/* 와와게임즈 계정 로그인 · 계정별 저장 · 저장 이력 로그 · 랭킹 (아이코 버전)
+   - ID 자유 입력 + 숫자 4자리 PIN(화면 키패드), PIN은 솔트 해시로만 저장
+   - 계정별 게임 저장 분리(localStorage 키 스냅샷 교체) + 저장 이력 로그
+   - 허브 상단 계정 바 + 계정/로그 모달 + 랭킹 모달
+   - window.WAWA_CLOUD_API_URL 이 설정되면 클라우드 서버와 자동 동기화 */
+(function () {
+  'use strict';
+  if (window.WawaAccount) return;
+
+  var STORE_KEY = 'wawa_accounts_store_v1';
+  var SESS_KEY = 'wawa_account_session_v1';
+  var OWNER_KEY = 'wawa_account_owner_v1';
+  var GUEST_SS = 'wawa_guest_session_v1';
+  var LANG_KEY = 'wawa_lang';
+  var LOG_MAX = 300;
+  var LOG_MERGE_MS = 4000;
+
+  var GAMES = [
+    { id: 'bungeoppang', keys: ['wawa_bungeoppang_save_v1', 'wawa_bungeoppang_tut_seen_v1'], ko: '와와의 붕어빵가게', en: "Wawa's Bungeoppang Shop", ja: 'ワワのたい焼き' },
+    { id: 'burger', keys: ['wawa_burger_save_v2', 'wawa_burger_tut_seen_v1', 'wawa_burger_first_guide_v1', 'wawa_burger_challenge_v1', 'wawa_burger_challenge_best_v1'], ko: '와와의 햄버거가게', en: "Wawa's Burger Shop", ja: 'ワワのバーガー' },
+    { id: 'brick', keys: ['wawa_brick_progress', 'wawa_brick_best'], ko: '와와 벽돌깨기', en: 'Wawa Breakout', ja: 'ワワのブロック崩し' },
+    { id: 'sacheonseong', keys: ['wawa_sacheonseong_save_v1'], ko: '와와 사천성', en: 'Wawa Sacheonseong', ja: 'ワワ四川省' },
+    { id: 'solitaire', keys: ['wawa_solitaire_stats'], ko: '와와 솔리테어', en: 'Wawa Solitaire', ja: 'ワワ ソリティア' },
+    { id: 'sokoban', keys: ['wawa_sokoban_v2'], ko: '소코반 - 상자옮기기', en: 'Sokoban - Box Push', ja: '倉庫番 - 箱運び' }
+  ];
+  var KEY2GAME = {};
+  GAMES.forEach(function (g) { g.keys.forEach(function (k) { KEY2GAME[k] = g.id; }); });
+
+  var T = {
+    ko: {
+      loginTitle: '로그인하고 이어서 해요',
+      loginSub: '게임 진행 상황을 저장하고 이어하기 위해 로그인합니다. 저장이 필요 없다면 아래 비로그인으로 바로 플레이할 수 있어요.',
+      tabLogin: '로그인', tabSignup: '새 계정 만들기',
+      idLabel: '아이디', idHint: '아무렇게나 써도 돼요 (한글·영어·숫자)', idPh: '아이디를 입력하세요',
+      pinLabel: '비밀번호 (숫자 4자리)', show: '👁 보기', hide: '🙈 숨기기', clear: '초기화',
+      submitLogin: '로그인', submitSignup: '계정 만들고 시작',
+      guest: '저장 없이 비로그인으로 플레이', guestNote: '비로그인 기록은 이 브라우저에만 남아요.',
+      localNote: '※ 계정과 저장 기록은 이 브라우저에 저장돼요.', cloudNote: '☁ 클라우드 서버와 동기화돼요.',
+      errEmptyId: '아이디를 입력해 주세요.', errDup: '이미 있는 아이디예요. 다른 아이디를 쓰거나 로그인해 주세요.',
+      errNoAccount: '없는 아이디예요. 새 계정을 만들어 보세요.', errWrongPin: '비밀번호가 맞지 않아요. 다시 입력해 주세요.',
+      errPin4: '비밀번호 숫자 4자리를 입력해 주세요.',
+      okCreated: '계정을 만들었어요! 반가워요, ', okLogin: '다시 만나서 반가워요, ', carried: ' 지금까지 플레이한 기록도 계정에 저장했어요.',
+      synced: '☁ 동기화됨', localOnly: '📱 이 기기에 저장', guestName: '비로그인',
+      logBtn: '📋 계정/로그', rankBtn: '🏆 랭킹', logout: '로그아웃', loginBtn: '로그인', switchAcct: '계정 전환',
+      savedToast: function (g) { return '☁ ' + g + ' 계정에 자동 저장!'; },
+      drawerTitle: '계정 및 저장 로그', acctK: '계정', modeK: '저장 방식', createdK: '가입', pinK: '저장된 비밀번호', pinHashed: '해시로만 저장 (원본 숫자 저장 안 함)',
+      cloudMode: '클라우드 계정', localMode: '계정 · 이 기기에 저장', guestMode: '비로그인 · 계정 저장 없음', savesK: '저장 횟수', times: function (n) { return n + '회'; },
+      savedTitle: '게임별 저장 데이터', logTitle: '저장 이력 로그', noLog: '아직 저장 기록이 없어요. 게임을 플레이하면 자동으로 쌓여요.',
+      guestLogNote: '비로그인 상태예요. 로그인하면 계정별로 저장되고 저장 기록이 남아요.',
+      noSave: '저장 없음', devMobile: '📱 모바일', devDesktop: '🖥 PC', logoutToast: '로그아웃했어요.', close: '닫기',
+      stage: function (n) { return '스테이지 ' + n; }, coins: function (n) { return '🪙 ' + n.toLocaleString(); }, stars: function (n) { return '★ ' + n; },
+      best: function (n) { return '최고 ' + n.toLocaleString(); }, wins: function (n) { return n + '승'; }, cleared: function (n) { return '클리어 ' + n; },
+      rankTitle: '랭킹', rankLocal: '이 기기에 저장된 계정들의 기록이에요.', rankCloud: '☁ 클라우드 랭킹', rankEmpty: '아직 기록이 없어요. 로그인하고 플레이하면 랭킹에 올라가요.',
+      me: '나', rankCol: '순위', idCol: '아이디', recCol: '기록', myRank: function (r) { return '내 순위: ' + r + '위'; }, myNoRec: '내 기록: 아직 없음',
+      scoreLabel: '점수'
+    },
+    en: {
+      loginTitle: 'Log in to keep playing',
+      loginSub: "Log in to save and continue your game progress. If you don't need to save, you can play right away without logging in below.",
+      tabLogin: 'Log In', tabSignup: 'Create Account',
+      idLabel: 'ID', idHint: 'Anything goes (letters, Korean, numbers)', idPh: 'Enter your ID',
+      pinLabel: 'Password (4-digit PIN)', show: '👁 Show', hide: '🙈 Hide', clear: 'Clear',
+      submitLogin: 'Log In', submitSignup: 'Create & Start',
+      guest: 'Play without logging in (no save)', guestNote: 'Progress without login stays in this browser only.',
+      localNote: '* Accounts and saves are stored in this browser.', cloudNote: '☁ Synced with the cloud server.',
+      errEmptyId: 'Please enter an ID.', errDup: 'That ID already exists. Use another ID or log in.',
+      errNoAccount: 'No account with that ID. Try creating one.', errWrongPin: 'Wrong PIN. Please try again.',
+      errPin4: 'Please enter your 4-digit PIN.',
+      okCreated: 'Account created! Welcome, ', okLogin: 'Welcome back, ', carried: ' Your progress so far was saved to this account.',
+      synced: '☁ Synced', localOnly: '📱 Saved on this device', guestName: 'Not logged in',
+      logBtn: '📋 Account/Log', rankBtn: '🏆 Ranking', logout: 'Log Out', loginBtn: 'Log In', switchAcct: 'Switch Account',
+      savedToast: function (g) { return '☁ ' + g + ' saved to your account!'; },
+      drawerTitle: 'Account & Save Log', acctK: 'Account', modeK: 'Storage', createdK: 'Created', pinK: 'Stored password', pinHashed: 'Stored as a hash only (no plain digits)',
+      cloudMode: 'Cloud account', localMode: 'Account · saved on this device', guestMode: 'Not logged in · no account save', savesK: 'Saves', times: function (n) { return n + ''; },
+      savedTitle: 'Saved data per game', logTitle: 'Save History Log', noLog: 'No saves yet. Play a game and saves will be logged automatically.',
+      guestLogNote: 'You are not logged in. Log in to save per account and keep a save history.',
+      noSave: 'No save', devMobile: '📱 Mobile', devDesktop: '🖥 PC', logoutToast: 'Logged out.', close: 'Close',
+      stage: function (n) { return 'Stage ' + n; }, coins: function (n) { return '🪙 ' + n.toLocaleString(); }, stars: function (n) { return '★ ' + n; },
+      best: function (n) { return 'Best ' + n.toLocaleString(); }, wins: function (n) { return n + ' wins'; }, cleared: function (n) { return 'Cleared ' + n; },
+      rankTitle: 'Ranking', rankLocal: 'Records of accounts saved on this device.', rankCloud: '☁ Cloud ranking', rankEmpty: 'No records yet. Log in and play to join the ranking.',
+      me: 'ME', rankCol: 'Rank', idCol: 'ID', recCol: 'Record', myRank: function (r) { return 'My rank: #' + r; }, myNoRec: 'My record: none yet',
+      scoreLabel: 'Score'
+    },
+    ja: {
+      loginTitle: 'ログインして続きから',
+      loginSub: 'ゲームの進行状況を保存して続きから遊ぶためにログインします。保存が不要なら、下のログインなしでそのまま遊べます。',
+      tabLogin: 'ログイン', tabSignup: 'アカウント作成',
+      idLabel: 'ID', idHint: '自由に決められます（日本語・英語・数字）', idPh: 'IDを入力してください',
+      pinLabel: 'パスワード（数字4桁）', show: '👁 表示', hide: '🙈 隠す', clear: 'クリア',
+      submitLogin: 'ログイン', submitSignup: 'アカウントを作って始める',
+      guest: 'ログインなしで遊ぶ（保存なし）', guestNote: 'ログインなしの記録はこのブラウザにだけ残ります。',
+      localNote: '※ アカウントと保存記録はこのブラウザに保存されます。', cloudNote: '☁ クラウドサーバーと同期します。',
+      errEmptyId: 'IDを入力してください。', errDup: 'そのIDはすでに使われています。別のIDにするかログインしてください。',
+      errNoAccount: 'そのIDのアカウントはありません。新しく作成してみてください。', errWrongPin: 'パスワードが違います。もう一度入力してください。',
+      errPin4: 'パスワードの数字4桁を入力してください。',
+      okCreated: 'アカウントを作成しました！ようこそ、', okLogin: 'おかえりなさい、', carried: ' これまでのプレイ記録もアカウントに保存しました。',
+      synced: '☁ 同期済み', localOnly: '📱 この端末に保存', guestName: 'ログインなし',
+      logBtn: '📋 アカウント/ログ', rankBtn: '🏆 ランキング', logout: 'ログアウト', loginBtn: 'ログイン', switchAcct: 'アカウント切替',
+      savedToast: function (g) { return '☁ ' + g + ' をアカウントに自動保存！'; },
+      drawerTitle: 'アカウントと保存ログ', acctK: 'アカウント', modeK: '保存方法', createdK: '登録', pinK: '保存されたパスワード', pinHashed: 'ハッシュのみ保存（元の数字は保存しません）',
+      cloudMode: 'クラウドアカウント', localMode: 'アカウント · この端末に保存', guestMode: 'ログインなし · アカウント保存なし', savesK: '保存回数', times: function (n) { return n + '回'; },
+      savedTitle: 'ゲーム別の保存データ', logTitle: '保存履歴ログ', noLog: 'まだ保存記録がありません。ゲームをプレイすると自動で記録されます。',
+      guestLogNote: 'ログインしていません。ログインするとアカウントごとに保存され、保存履歴が残ります。',
+      noSave: '保存なし', devMobile: '📱 モバイル', devDesktop: '🖥 PC', logoutToast: 'ログアウトしました。', close: '閉じる',
+      stage: function (n) { return 'ステージ' + n; }, coins: function (n) { return '🪙 ' + n.toLocaleString(); }, stars: function (n) { return '★ ' + n; },
+      best: function (n) { return 'ベスト' + n.toLocaleString(); }, wins: function (n) { return n + '勝'; }, cleared: function (n) { return 'クリア' + n; },
+      rankTitle: 'ランキング', rankLocal: 'この端末に保存されたアカウントの記録です。', rankCloud: '☁ クラウドランキング', rankEmpty: 'まだ記録がありません。ログインしてプレイするとランキングに載ります。',
+      me: '自分', rankCol: '順位', idCol: 'ID', recCol: '記録', myRank: function (r) { return '自分の順位：' + r + '位'; }, myNoRec: '自分の記録：まだなし',
+      scoreLabel: 'スコア'
+    }
+  };
+
+  /* ---------- raw storage (bypass our own hooks) ---------- */
+  var rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem, rawGet = Storage.prototype.getItem;
+  function lsGet(k) { try { return rawGet.call(localStorage, k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { rawSet.call(localStorage, k, String(v)); } catch (e) {} }
+  function lsDel(k) { try { rawRemove.call(localStorage, k); } catch (e) {} }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  function jGet(k) { try { var v = lsGet(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+
+  function db() { var d = jGet(STORE_KEY); if (!d || typeof d !== 'object' || !d.accounts) d = { v: 1, accounts: {}, guest: { saves: {} } }; if (!d.guest) d.guest = { saves: {} }; return d; }
+  function saveDb(d) { lsSet(STORE_KEY, JSON.stringify(d)); }
+
+  /* ---------- salted PIN hash (pure JS SHA-256, iterated) ---------- */
+  function sha256hex(ascii) {
+    function rr(n, x) { return (x >>> n) | (x << (32 - n)); }
+    var mathPow = Math.pow, maxWord = mathPow(2, 32), result = '', words = [], asciiBitLength = ascii.length * 8;
+    var hash = sha256hex.h = sha256hex.h || [], k = sha256hex.k = sha256hex.k || [], primeCounter = k.length;
+    var isComposite = {};
+    for (var candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (var i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    ascii += '\x80';
+    while (ascii.length % 64 - 56) ascii += '\x00';
+    for (i = 0; i < ascii.length; i++) {
+      var j = ascii.charCodeAt(i);
+      if (j >> 8) return '';
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = ((asciiBitLength / maxWord) | 0);
+    words[words.length] = (asciiBitLength);
+    for (j = 0; j < words.length;) {
+      var w = words.slice(j, j += 16), oldHash = hash;
+      hash = hash.slice(0, 8);
+      for (i = 0; i < 64; i++) {
+        var w15 = w[i - 15], w2 = w[i - 2];
+        var a = hash[0], e = hash[4];
+        var temp1 = hash[7] + (rr(6, e) ^ rr(11, e) ^ rr(25, e)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(7, w15) ^ rr(18, w15) ^ (w15 >>> 3)) + w[i - 7] + (rr(17, w2) ^ rr(19, w2) ^ (w2 >>> 10))) | 0);
+        var temp2 = (rr(2, a) ^ rr(13, a) ^ rr(22, a)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(temp1 + temp2) | 0].concat(hash);
+        hash[4] = (hash[4] + temp1) | 0;
+      }
+      for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    for (i = 0; i < 8; i++) for (j = 3; j + 1; j--) { var b = (hash[i] >> (j * 8)) & 255; result += ((b < 16) ? '0' : '') + b.toString(16); }
+    return result;
+  }
+  function utf8(s) { return unescape(encodeURIComponent(s)); }
+  function newSalt() { var a = new Uint8Array(8); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function hashPin(pin, salt) { var h = utf8('wawa-account|' + salt + '|' + pin); for (var i = 0; i < 1500; i++) h = sha256hex(h + salt); return 'sha256$' + h; }
+
+  /* ---------- environment ---------- */
+  var embedded = false;
+  try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+  var isHub = !!document.getElementById('gameStage') && !/\/games\//.test(location.pathname);
+  var lang = 'ko';
+  function detectLang() {
+    var q = null;
+    try { q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase(); } catch (e) {}
+    if (q && T[q]) return q;
+    var s = (lsGet(LANG_KEY) || '').toLowerCase();
+    if (s && T[s]) return s;
+    var h = (document.documentElement.lang || '').slice(0, 2).toLowerCase();
+    if (h && T[h]) return h;
+    return 'ko';
+  }
+  function t() { return T[lang] || T.ko; }
+  function gname(id) { for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id === id) return GAMES[i][lang] || GAMES[i].ko; return id; }
+  function device() { return (window.innerWidth <= 760 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) ? 'mobile' : 'desktop'; }
+  function devOn() { return ssGet('wawa_dev_on') === '1' || lsGet('wawa_dev_mode') === '1'; }
+
+  function sessionId() {
+    var s = jGet(SESS_KEY);
+    if (s && typeof s === 'object') s = s.id;
+    if (!s || typeof s !== 'string') return null;
+    var d = db();
+    return d.accounts[s] ? s : null;
+  }
+  function isLoggedIn() { return !!sessionId(); }
+  function guestChosen() { return ssGet(GUEST_SS) === '1'; }
+  function cloudUrl() { var u = window.WAWA_CLOUD_API_URL; return (typeof u === 'string' && u) ? u.replace(/\/+$/, '') : ''; }
+
+  /* ---------- per-account save snapshots ---------- */
+  function readLive() {
+    var o = {};
+    for (var k in KEY2GAME) { var v = lsGet(k); if (v !== null) o[k] = v; }
+    return o;
+  }
+  function writeLive(saves) {
+    saves = saves || {};
+    for (var k in KEY2GAME) {
+      if (Object.prototype.hasOwnProperty.call(saves, k) && saves[k] !== null && saves[k] !== undefined) lsSet(k, saves[k]);
+      else lsDel(k);
+    }
+  }
+  function snapshotOwner(d, owner) {
+    var live = readLive();
+    if (owner && owner !== '__guest__') { if (d.accounts[owner]) d.accounts[owner].saves = live; }
+    else d.guest.saves = live;
+  }
+  function currentOwner() { var s = sessionId(); return s ? s : '__guest__'; }
+
+  // 페이지 로드 시: 저장된 소유자와 현재 세션이 다르면(다른 탭에서 로그인/로그아웃 등) 맞춰 준다
+  (function reconcileOnLoad() {
+    if (devOn()) return;
+    var owner = lsGet(OWNER_KEY);
+    var cur = currentOwner();
+    if (owner === null) { lsSet(OWNER_KEY, cur); return; }
+    if (owner !== cur) {
+      var d = db();
+      snapshotOwner(d, owner);
+      saveDb(d);
+      writeLive(cur === '__guest__' ? d.guest.saves : (d.accounts[cur] && d.accounts[cur].saves));
+      lsSet(OWNER_KEY, cur);
+    }
+  })();
+
+  function hasAnyProgress(saves) { for (var k in saves) if (saves[k]) return true; return false; }
+
+  function reloadForAccountChange() {
+    if (isHub) {
+      var stage = document.getElementById('gameStage');
+      var fr = document.getElementById('gameFrame');
+      renderAll();
+      if (stage && fr && stage.classList.contains('open') && fr.src && fr.src !== 'about:blank') { try { fr.contentWindow.location.reload(); } catch (e) {} }
+      return;
+    }
+    try { location.reload(); } catch (e) {}
+  }
+
+  /* ---------- summaries ---------- */
+  function pj(s) { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function num(v) { v = Number(v); return isFinite(v) ? v : 0; }
+  function summarize(gid, saves) {
+    var L = t(); saves = saves || {};
+    var parts = [], rank = 0, has = false;
+    if (gid === 'bungeoppang' || gid === 'burger') {
+      var s = pj(saves[gid === 'burger' ? 'wawa_burger_save_v2' : 'wawa_bungeoppang_save_v1']);
+      if (s) {
+        has = true;
+        var st = Math.max(1, num(s.unlocked) || 1), stars = Array.isArray(s.stars) ? s.stars.reduce(function (a, b) { return a + num(b); }, 0) : 0;
+        parts.push(L.stage(st), L.coins(num(s.coins)), L.stars(stars));
+        rank = st * 100000 + stars * 1000 + num(s.coins);
+      }
+      if (gid === 'burger') { var cb = num(saves['wawa_burger_challenge_best_v1']); if (cb) { has = true; parts.push(L.best(cb)); } }
+    } else if (gid === 'brick') {
+      var p = pj(saves['wawa_brick_progress']); var bb = num(saves['wawa_brick_best']);
+      if (p || bb) {
+        has = true;
+        var cl = p && Array.isArray(p.cleared) ? p.cleared.length : 0;
+        if (p) parts.push(L.stage(Math.max(1, num(p.unlocked) || 1)), L.cleared(cl));
+        if (bb) parts.push(L.best(bb));
+        rank = bb * 1000 + cl;
+      }
+    } else if (gid === 'sacheonseong') {
+      var sd = pj(saves['wawa_sacheonseong_save_v1']);
+      if (sd) {
+        has = true;
+        var sum = 0, c2 = 0; for (var kk in (sd.bestScores || {})) { sum += num(sd.bestScores[kk]); c2++; }
+        parts.push(L.stage(Math.max(1, num(sd.unlocked) || 1)));
+        if (sum) parts.push(L.scoreLabel + ' ' + sum.toLocaleString());
+        rank = sum * 1000 + Math.max(1, num(sd.unlocked) || 1) * 10 + c2;
+      }
+    } else if (gid === 'solitaire') {
+      var ss = pj(saves['wawa_solitaire_stats']);
+      if (ss) { has = true; parts.push(L.wins(num(ss.wins)), L.best(num(ss.best))); rank = num(ss.best) * 1000 + num(ss.wins); }
+    } else if (gid === 'sokoban') {
+      var sk = pj(saves['wawa_sokoban_v2']);
+      if (sk) {
+        has = true;
+        var c3 = 0; if (sk.best && typeof sk.best === 'object') for (var kb in sk.best) if (sk.best[kb] != null) c3++;
+        parts.push(L.stage(Math.max(1, num(sk.unlocked) || 1)), L.cleared(c3));
+        rank = c3 * 1000 + Math.max(1, num(sk.unlocked) || 1);
+      }
+    }
+    return { has: has, text: has ? parts.join(' · ') : L.noSave, rank: rank };
+  }
+
+  /* ---------- auto-save hook ---------- */
+  var pending = {};
+  function recordSave(key) {
+    var gid = KEY2GAME[key]; if (!gid) return;
+    if (devOn()) return;
+    var id = sessionId(); if (!id) return; // 비로그인: 계정 저장/로그 동기화 건너뜀
+    if (lsGet(OWNER_KEY) !== id) return;
+    clearTimeout(pending[gid]);
+    pending[gid] = setTimeout(function () { commitSave(gid, id); }, 350);
+  }
+  function commitSave(gid, id) {
+    try {
+      if (sessionId() !== id || devOn()) return;
+      var d = db(); var acc = d.accounts[id]; if (!acc) return;
+      var g = null; GAMES.forEach(function (x) { if (x.id === gid) g = x; });
+      var live = readLive(); var changed = false;
+      acc.saves = acc.saves || {};
+      g.keys.forEach(function (k) {
+        var before = Object.prototype.hasOwnProperty.call(acc.saves, k) ? acc.saves[k] : null;
+        var now = Object.prototype.hasOwnProperty.call(live, k) ? live[k] : null;
+        if (before !== now) changed = true;
+      });
+      if (!changed) return;
+      g.keys.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(live, k)) acc.saves[k] = live[k]; else delete acc.saves[k]; });
+      var sum = summarize(gid, live);
+      acc.log = acc.log || [];
+      var last = acc.log.length ? acc.log[acc.log.length - 1] : null;
+      var now = Date.now();
+      if (last && last.game === gid && now - last.ts < LOG_MERGE_MS) { last.ts = now; last.summary = sum.text; last.device = device(); }
+      else { acc.log.push({ ts: now, game: gid, summary: sum.text, device: device() }); acc.saveCount = (acc.saveCount || 0) + 1; }
+      if (acc.log.length > LOG_MAX) acc.log = acc.log.slice(-LOG_MAX);
+      saveDb(d);
+      cloudPutSave(id, gid, acc);
+      if (!embedded || isHub) toast(t().savedToast(gname(gid)));
+      else { try { window.parent.postMessage({ type: 'wawa-account-saved', game: gid }, '*'); } catch (e) {} }
+      renderAll();
+    } catch (e) {}
+  }
+  function installHooks() {
+    try {
+      Storage.prototype.setItem = function (k, v) {
+        var r = rawSet.apply(this, arguments);
+        try { if (this === window.localStorage && KEY2GAME[k]) recordSave(k); } catch (e) {}
+        return r;
+      };
+      Storage.prototype.removeItem = function (k) {
+        var r = rawRemove.apply(this, arguments);
+        try { if (this === window.localStorage && KEY2GAME[k]) recordSave(k); } catch (e) {}
+        return r;
+      };
+    } catch (e) {}
+  }
+  installHooks();
+
+  /* ---------- cloud hooks (optional) ---------- */
+  var cloudToken = null;
+  function cloudReq(path, method, body) {
+    var base = cloudUrl(); if (!base || !window.fetch) return Promise.resolve(null);
+    var h = { 'Content-Type': 'application/json' };
+    if (cloudToken) h.Authorization = 'Bearer ' + cloudToken;
+    return fetch(base + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.ok ? r.json().catch(function () { return {}; }) : null; })
+      .catch(function () { return null; });
+  }
+  function cloudAuth(kind, id, pin) {
+    if (!cloudUrl()) return Promise.resolve(null);
+    return cloudReq(kind === 'signup' ? '/api/auth/register' : '/api/auth/login', 'POST', { id: id, pin: pin }).then(function (res) {
+      if (res && res.token) cloudToken = res.token;
+      if (res && res.saves && kind === 'login') {
+        var d = db(); var acc = d.accounts[id];
+        if (acc) { acc.saves = res.saves; if (Array.isArray(res.log)) acc.log = res.log; saveDb(d); writeLive(acc.saves); }
+      }
+      return res;
+    });
+  }
+  function cloudPutSave(id, gid, acc) {
+    if (!cloudUrl()) return;
+    cloudReq('/api/save', 'PUT', { id: id, game: gid, saves: acc.saves, log: (acc.log || []).slice(-20) });
+  }
+  function cloudScores(gid) {
+    if (!cloudUrl()) return Promise.resolve(null);
+    return cloudReq('/api/scores?game=' + encodeURIComponent(gid), 'GET');
+  }
+
+  /* ---------- DOM ---------- */
+  var CSS = '' +
+  '.wa-ov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(22,12,6,.78);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s;font-family:"Gothic A1","Noto Sans CJK KR","Noto Sans KR","Noto Sans JP",sans-serif;box-sizing:border-box}' +
+  '.wa-ov *{box-sizing:border-box}' +
+  '.wa-ov.open{opacity:1;visibility:visible}' +
+  '.wa-panel{width:min(420px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;background:linear-gradient(180deg,#f9edd2,#f0d9ae);color:#4a2c18;border-radius:24px;border:5px solid #c8925a;box-shadow:0 0 0 4px #2a180d,0 20px 50px rgba(0,0,0,.6);padding:12px 16px 10px}' +
+  '.wa-head{text-align:center}.wa-title{margin:0;font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:25px;color:#7a3f12;line-height:1.15;font-weight:400}' +
+  '.wa-sub{margin:5px 0 0;font-size:13px;color:#6a4327;line-height:1.45;word-break:keep-all}html[lang="ja"] .wa-sub,html[lang="en"] .wa-sub{word-break:normal}' +
+  '.wa-langs{display:flex;width:max-content;margin:6px auto 0;gap:4px;padding:3px 6px;border-radius:999px;background:linear-gradient(180deg,#4b2d1a,#3a2416);border:2px solid #c8925a}' +
+  '.wa-langs button{appearance:none;cursor:pointer;border:2px solid rgba(200,146,90,.55);background:none;color:#fbe7bf;border-radius:9px;font-size:12px;font-weight:800;padding:3px 8px}' +
+  '.wa-langs button.on{background:rgba(255,196,70,.28);border-color:#ffd24a;color:#ffd24a}' +
+  '.wa-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;padding:4px;border-radius:16px;background:#e6cd9f;border:2px solid #c8925a}' +
+  '.wa-tab{appearance:none;cursor:pointer;border:2px solid transparent;border-radius:12px;padding:9px 6px;font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:17px;color:#6a4327;background:none}' +
+  '.wa-tab.on{color:#3d2414;background:linear-gradient(180deg,#ffd766,#f2a33a);border-color:#7a4510;box-shadow:0 2px 0 #8a4e12}' +
+  '.wa-label{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:13px;color:#6a4327;margin:0 2px 5px}.wa-label .hint{font-weight:600;font-size:11.5px;color:#8a6444}' +
+  '.wa-id{width:100%;font-family:inherit;font-weight:700;font-size:18px;color:#3d2414;padding:11px 13px;border-radius:14px;border:3px solid #c8925a;background:#fff8e6;box-shadow:inset 0 2px 4px rgba(90,50,20,.15);outline:none}' +
+  '.wa-id:focus{border-color:#f2a33a;box-shadow:0 0 0 3px rgba(255,210,74,.55),inset 0 2px 4px rgba(90,50,20,.15)}' +
+  '.wa-pinhead{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 4px}.wa-pinhead .wa-label{margin:0}' +
+  '.wa-eye{appearance:none;cursor:pointer;border:2px solid #c8925a;background:#fff8e6;color:#6a4327;border-radius:999px;font-size:12px;font-weight:800;padding:3px 9px}' +
+  '.wa-pins{display:flex;justify-content:center;gap:10px;cursor:pointer;border-radius:14px;padding:2px;outline:none}' +
+  '.wa-pin{width:50px;height:48px;border-radius:14px;border:3px solid #c8925a;background:#fff8e6;display:grid;place-items:center;font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:28px;color:#7a3f12;box-shadow:inset 0 2px 4px rgba(90,50,20,.15)}' +
+  '.wa-pin.next{border-color:#f2a33a;box-shadow:0 0 0 3px rgba(255,210,74,.5),inset 0 2px 4px rgba(90,50,20,.15)}' +
+  '.wa-pin .dot{width:18px;height:18px;border-radius:50%;background:#7a3f12}' +
+  '.wa-pins.shake{animation:waShake .32s}@keyframes waShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}' +
+  '.wa-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}' +
+  '.wa-key{appearance:none;cursor:pointer;height:46px;border-radius:14px;border:2px solid #c8925a;background:linear-gradient(180deg,#fff8e6,#f3dfb6);color:#4a2c18;font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:26px;box-shadow:0 3px 0 #b98a55;user-select:none;touch-action:manipulation}' +
+  '.wa-key:active{transform:translateY(2px);box-shadow:0 1px 0 #b98a55;background:#ffe7a8}' +
+  '.wa-key.fn{font-size:17px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#e9d3a8,#d9bb88);color:#5a381c}' +
+  '.wa-msg{min-height:18px;margin:6px 2px 0;font-size:13px;font-weight:800;text-align:center;line-height:1.35}.wa-msg.err{color:#b3261e}.wa-msg.ok{color:#2f6b2a}' +
+  '.wa-btn{appearance:none;cursor:pointer;border-radius:14px;border:2px solid #7a4510;font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:16px;line-height:1.1;padding:9px 14px;color:#3d2414;background:linear-gradient(180deg,#ffd766,#f2a33a);box-shadow:0 3px 0 #8a4e12}' +
+  '.wa-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8a4e12}.wa-btn:disabled{cursor:not-allowed;filter:grayscale(.6) brightness(.8);opacity:.7}' +
+  '.wa-btn.wood{color:#fbe7bf;background:linear-gradient(180deg,#6a4327,#4b2d1a);border-color:#c8925a;box-shadow:0 3px 0 #2a180d}' +
+  '.wa-btn.small{font-size:14px;padding:7px 10px;border-radius:12px}' +
+  '.wa-submit{width:100%;margin-top:4px;font-size:20px;padding:11px 10px;border-radius:16px}' +
+  '.wa-guestwrap{text-align:center;margin-top:7px}.wa-guest{appearance:none;cursor:pointer;background:none;border:0;color:#7a5636;font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:4px 6px;font-family:inherit}' +
+  '.wa-guestnote{display:block;font-size:11.5px;color:#8a6444;margin-top:2px}.wa-note{margin:5px 0 0;text-align:center;font-size:11px;color:#9a7550}' +
+  '.wa-x{appearance:none;cursor:pointer;width:36px;height:36px;border-radius:50%;border:2px solid #7a4510;background:linear-gradient(180deg,#ffd766,#f2a33a);color:#3d2414;font-size:18px;font-weight:900;box-shadow:0 2px 0 #8a4e12;flex:none}' +
+  '.wa-dhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.wa-dhead h2{margin:0;font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:24px;color:#7a3f12;font-weight:400}' +
+  '.wa-card{margin-top:12px;padding:10px 12px;border-radius:16px;background:#fff8e6;border:2px solid #d9b27a;font-size:13px;line-height:1.6}.wa-card .k{color:#8a6444;font-weight:700;margin-right:6px}' +
+  '.wa-sec{margin:14px 0 8px;font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:18px;color:#7a3f12;font-weight:400;display:flex;align-items:center;gap:8px}' +
+  '.wa-count{font-family:inherit;font-weight:800;font-size:12px;background:#f2a33a;color:#3d2414;border-radius:999px;padding:2px 9px}' +
+  '.wa-sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wa-sitem{padding:6px 8px;border-radius:12px;background:#fff8e6;border:2px solid #d9b27a;min-width:0}' +
+  '.wa-sitem .n{font-weight:800;font-size:12.5px;line-height:1.2}.wa-sitem .p{font-size:11.5px;color:#7a5636;margin-top:2px}' +
+  '.wa-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.wa-logrow{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:7px 10px;border-radius:12px;background:#fff8e6;border:2px solid #d9b27a;font-size:12.5px}' +
+  '.wa-logrow .t{color:#8a6444;font-variant-numeric:tabular-nums;white-space:nowrap}.wa-logrow .g{font-weight:800;color:#6a3a10}.wa-logrow .s{grid-column:2;color:#5a381c}.wa-logrow .d{grid-column:1;font-size:11px;color:#8a6444}' +
+  '.wa-empty{padding:14px;border-radius:12px;background:#fff8e6;border:2px dashed #d9b27a;text-align:center;color:#8a6444;font-size:13px}' +
+  '.wa-foot{margin-top:14px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}' +
+  '.wa-rtabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 8px;padding-bottom:2px}.wa-rtab{flex:none;appearance:none;cursor:pointer;border-radius:999px;border:2px solid #c8925a;background:#fff8e6;color:#6a4327;font-weight:800;font-size:12.5px;padding:6px 11px;font-family:inherit;white-space:nowrap}' +
+  '.wa-rtab.on{background:linear-gradient(180deg,#ffd766,#f2a33a);border-color:#7a4510;color:#3d2414}' +
+  '.wa-rnote{font-size:12px;color:#8a6444;margin:0 2px 6px}.wa-myrank{font-size:13px;font-weight:800;color:#7a3f12;margin:6px 2px}' +
+  '.wa-rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}' +
+  '.wa-rrow{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:#fff8e6;border:2px solid #d9b27a;font-size:13.5px}' +
+  '.wa-rrow .rk{font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:18px;color:#7a3f12;text-align:center}' +
+  '.wa-rrow .rid{font-weight:800;color:#4a2c18;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px;min-width:0}' +
+  '.wa-rrow .rr{font-size:12px;color:#6a4327;text-align:right}' +
+  '.wa-rrow.me{background:#fff1c2;border-color:#e0a526;box-shadow:0 0 0 2px rgba(255,196,70,.6)}' +
+  '.wa-me{flex:none;font-size:11px;font-weight:900;border-radius:999px;padding:1px 7px;background:#d9482b;color:#fff}' +
+  '#wawaAcctBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 auto 14px;max-width:100%;padding:8px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(75,45,26,.94),rgba(58,36,22,.94));border:3px solid #c8925a;box-shadow:0 0 0 3px #2a180d,0 6px 14px rgba(0,0,0,.4);font-family:"Gothic A1","Noto Sans CJK KR",sans-serif}' +
+  '#wawaAcctBar .wa-who{display:flex;align-items:center;gap:7px;font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:19px;color:#ffd24a;min-width:0;flex:1 1 auto}' +
+  '#wawaAcctBar .wa-who .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38vw}' +
+  '#wawaAcctBar .wa-badge{font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap;background:#8a5a32;color:#fff3dc}' +
+  '#wawaAcctBar .wa-acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}' +
+  '.wa-toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:2147483600;background:rgba(42,24,13,.95);color:#ffe7a8;border:2px solid #c8925a;border-radius:999px;padding:9px 18px;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:92vw;text-align:center;font-family:"Gothic A1","Noto Sans CJK KR",sans-serif}' +
+  '.wa-toast.show{opacity:1;transform:translate(-50%,0)}' +
+  '@media (max-width:480px){#wawaAcctBar .wa-acts{width:100%;margin-left:0}#wawaAcctBar .wa-acts .wa-btn{flex:1;padding:7px 6px;font-size:13.5px}.wa-sgrid{grid-template-columns:1fr 1fr}}' +
+  '@media (max-height:820px){.wa-key{height:42px;font-size:24px}.wa-pin{width:46px;height:44px;font-size:25px}.wa-title{font-size:23px}}' +
+  '@media (max-height:700px){.wa-key{height:38px}.wa-pin{width:42px;height:40px}}';
+
+  function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  var mode = 'login', pin = '', pinVisible = false, revealIdx = -1, revealTimer = null;
+  var loginEl, drawerEl, rankEl, toastEl, barEl;
+  var rankGame = 'bungeoppang';
+  var cloudRank = {};
+
+  function buildDom() {
+    var st = document.createElement('style'); st.id = 'wawaAccountCss'; st.textContent = CSS; document.head.appendChild(st);
+    loginEl = el('<div class="wa-ov" id="wawaLoginOverlay" role="dialog" aria-modal="true" aria-labelledby="waLoginTitle">' +
+      '<div class="wa-panel"><div class="wa-head"><h2 class="wa-title" id="waLoginTitle"></h2><p class="wa-sub" id="waLoginSub"></p>' +
+      '<div class="wa-langs" id="waLangs"><button type="button" data-walang="ko">한국어</button><button type="button" data-walang="en">English</button><button type="button" data-walang="ja">日本語</button></div></div>' +
+      '<div class="wa-tabs" role="tablist"><button type="button" class="wa-tab on" id="waTabLogin" role="tab"></button><button type="button" class="wa-tab" id="waTabSignup" role="tab"></button></div>' +
+      '<form id="waForm" autocomplete="off" novalidate>' +
+      '<label class="wa-label" for="waId"><span id="waIdLabel"></span><span class="hint" id="waIdHint"></span></label>' +
+      '<input class="wa-id" id="waId" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<div class="wa-pinhead"><div class="wa-label"><span id="waPinLabel"></span></div><button type="button" class="wa-eye" id="waEye"></button></div>' +
+      '<div class="wa-pins" id="waPins" tabindex="0" role="group" aria-label="PIN"><div class="wa-pin"></div><div class="wa-pin"></div><div class="wa-pin"></div><div class="wa-pin"></div></div>' +
+      '<div class="wa-keys" id="waKeys"></div><div class="wa-msg" id="waMsg" aria-live="polite"></div>' +
+      '<button type="submit" class="wa-btn wa-submit" id="waSubmit" disabled></button></form>' +
+      '<div class="wa-guestwrap"><button type="button" class="wa-guest" id="waGuest"></button><span class="wa-guestnote" id="waGuestNote"></span></div>' +
+      '<p class="wa-note" id="waNote"></p></div></div>');
+    document.body.appendChild(loginEl);
+    var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'B'];
+    $('waKeys').innerHTML = keys.map(function (k) {
+      if (k === 'C') return '<button type="button" class="wa-key fn" data-k="C" id="waKeyClear"></button>';
+      if (k === 'B') return '<button type="button" class="wa-key fn" data-k="B" aria-label="backspace"><svg viewBox="0 0 32 22" width="30" height="21" aria-hidden="true"><path d="M10 2h19a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H10L2 11z" fill="none" stroke="#5a381c" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 7l8 8M23 7l-8 8" stroke="#5a381c" stroke-width="2.2" stroke-linecap="round"/></svg></button>';
+      return '<button type="button" class="wa-key" data-k="' + k + '">' + k + '</button>';
+    }).join('');
+
+    drawerEl = el('<div class="wa-ov" id="wawaLogOverlay" role="dialog" aria-modal="true" aria-labelledby="waDrawerTitle"><div class="wa-panel" style="width:min(460px,100%)">' +
+      '<div class="wa-dhead"><h2 id="waDrawerTitle"></h2><button type="button" class="wa-x" id="waDrawerClose" aria-label="close">✕</button></div>' +
+      '<div class="wa-card" id="waAcctCard"></div><div class="wa-sec"><span id="waSavedTitle"></span></div><div class="wa-sgrid" id="waSaveGrid"></div>' +
+      '<div class="wa-sec"><span id="waLogTitle"></span><span class="wa-count" id="waLogCount"></span></div><ul class="wa-log" id="waLogList"></ul>' +
+      '<div class="wa-foot" id="waDrawerFoot"></div></div></div>');
+    document.body.appendChild(drawerEl);
+
+    rankEl = el('<div class="wa-ov" id="wawaRankOverlay" role="dialog" aria-modal="true" aria-labelledby="waRankTitle"><div class="wa-panel" style="width:min(480px,100%)">' +
+      '<div class="wa-dhead"><h2 id="waRankTitle"></h2><button type="button" class="wa-x" id="waRankClose" aria-label="close">✕</button></div>' +
+      '<div class="wa-rtabs" id="waRankTabs" role="tablist"></div><p class="wa-rnote" id="waRankNote"></p><div class="wa-myrank" id="waMyRank"></div>' +
+      '<ol class="wa-rlist" id="waRankList"></ol></div></div>');
+    document.body.appendChild(rankEl);
+
+    toastEl = el('<div class="wa-toast" id="wawaAcctToast" role="status" aria-live="polite"></div>');
+    document.body.appendChild(toastEl);
+
+    if (isHub) {
+      barEl = el('<section id="wawaAcctBar" aria-live="polite"><div class="wa-who"><span aria-hidden="true">👤</span><span class="nm" id="waBarName"></span><span class="wa-badge" id="waBarBadge"></span></div>' +
+        '<div class="wa-acts"><button type="button" class="wa-btn small" id="waBarLog"></button><button type="button" class="wa-btn small" id="waBarRank"></button><button type="button" class="wa-btn small wood" id="waBarAuth"></button></div></section>');
+      var header = document.querySelector('main.wrap > header') || document.querySelector('header');
+      if (header && header.parentNode) header.parentNode.insertBefore(barEl, header.nextSibling);
+      else document.body.appendChild(barEl);
+    }
+    wire();
+  }
+
+  var toastTimer = null;
+  function toast(msg) { if (!toastEl) return; toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200); }
+
+  /* ---------- login modal ---------- */
+  function loginOpen() { return loginEl && loginEl.classList.contains('open'); }
+  window.WawaAccountLoginOpen = loginOpen;
+  function openLogin(m) {
+    pin = ''; revealIdx = -1; setMsg('');
+    $('waId').value = '';
+    setMode(m || (Object.keys(db().accounts).length ? 'login' : 'signup'));
+    loginEl.classList.add('open');
+    renderPin();
+  }
+  function closeLogin() { loginEl.classList.remove('open'); }
+  function setMode(m) { mode = m; $('waTabLogin').classList.toggle('on', m === 'login'); $('waTabSignup').classList.toggle('on', m === 'signup'); setMsg(''); pin = ''; revealIdx = -1; renderTexts(); renderPin(); }
+  function setMsg(text, kind) { var m = $('waMsg'); m.textContent = text || ''; m.className = 'wa-msg' + (kind ? ' ' + kind : ''); }
+  function renderPin() {
+    var boxes = $('waPins').children;
+    for (var i = 0; i < 4; i++) {
+      var b = boxes[i]; var filled = i < pin.length;
+      b.className = 'wa-pin' + (i === pin.length && pin.length < 4 ? ' next' : '');
+      if (!filled) b.innerHTML = '';
+      else if (pinVisible || i === revealIdx) b.textContent = pin[i];
+      else b.innerHTML = '<span class="dot"></span>';
+    }
+    var idOk = $('waId').value.trim().length > 0;
+    $('waSubmit').disabled = !(idOk && pin.length === 4);
+    $('waEye').textContent = pinVisible ? t().hide : t().show;
+  }
+  function pinPush(d) {
+    if (pin.length >= 4) return;
+    pin += d; revealIdx = pin.length - 1;
+    clearTimeout(revealTimer); revealTimer = setTimeout(function () { revealIdx = -1; renderPin(); }, 650);
+    if ($('waMsg').classList.contains('err')) setMsg('');
+    renderPin();
+  }
+  function pinPop() { if (!pin.length) return; pin = pin.slice(0, -1); revealIdx = -1; renderPin(); }
+  function pinClear() { pin = ''; revealIdx = -1; renderPin(); }
+
+  function switchToAccount(d, id) {
+    // 이전 소유자 저장 → 새 계정 저장 복원
+    var prevOwner = lsGet(OWNER_KEY) || '__guest__';
+    if (!devOn()) snapshotOwner(d, prevOwner);
+    lsSet(SESS_KEY, JSON.stringify({ id: id }));
+    ssDel(GUEST_SS);
+    saveDb(d);
+    if (!devOn()) writeLive(d.accounts[id].saves);
+    lsSet(OWNER_KEY, id);
+  }
+
+  function submitAuth() {
+    var L = t();
+    var id = $('waId').value.trim();
+    if (!id) { setMsg(L.errEmptyId, 'err'); $('waId').focus(); return; }
+    if (pin.length !== 4) { setMsg(L.errPin4, 'err'); return; }
+    var d = db();
+    var wasLogged = isLoggedIn();
+    var prevId = sessionId();
+    if (mode === 'signup') {
+      if (Object.prototype.hasOwnProperty.call(d.accounts, id)) { setMsg(L.errDup, 'err'); return; }
+      var salt = newSalt();
+      var prevOwner = lsGet(OWNER_KEY) || '__guest__';
+      if (!devOn()) snapshotOwner(d, prevOwner);
+      // 새 계정: 비로그인(게스트) 상태에서 만든 기기 진행도를 이어받는다
+      var carry = (!wasLogged && d.guest && d.guest.saves) ? JSON.parse(JSON.stringify(d.guest.saves)) : {};
+      var carried = !wasLogged && hasAnyProgress(carry);
+      d.accounts[id] = { id: id, salt: salt, pinHash: hashPin(pin, salt), createdAt: Date.now(), saves: carry, log: [], saveCount: 0 };
+      if (carried) {
+        GAMES.forEach(function (g) {
+          var has = g.keys.some(function (k) { return carry[k] != null; });
+          if (has) { var s = summarize(g.id, carry); d.accounts[id].log.push({ ts: Date.now(), game: g.id, summary: s.text, device: device() }); d.accounts[id].saveCount++; }
+        });
+      }
+      lsSet(SESS_KEY, JSON.stringify({ id: id })); ssDel(GUEST_SS);
+      saveDb(d);
+      if (!devOn()) writeLive(carry);
+      lsSet(OWNER_KEY, id);
+      closeLogin();
+      cloudAuth('signup', id, pin);
+      renderAll();
+      toast(L.okCreated + id + '!' + (carried ? L.carried : ''));
+      if (wasLogged && prevId !== id) reloadForAccountChange();
+      else if (!isHub && carried) reloadForAccountChange();
+    } else {
+      var acc = Object.prototype.hasOwnProperty.call(d.accounts, id) ? d.accounts[id] : null;
+      if (!acc) { setMsg(L.errNoAccount, 'err'); return; }
+      if (hashPin(pin, acc.salt) !== acc.pinHash) {
+        setMsg(L.errWrongPin, 'err'); pinClear();
+        var pb = $('waPins'); pb.classList.remove('shake'); void pb.offsetWidth; pb.classList.add('shake');
+        return;
+      }
+      if (prevId === id) { closeLogin(); renderAll(); return; }
+      switchToAccount(d, id);
+      closeLogin();
+      cloudAuth('login', id, pin).then(function () { renderAll(); });
+      renderAll();
+      toast(L.okLogin + id + '!');
+      reloadForAccountChange();
+    }
+  }
+
+  function chooseGuest() {
+    ssSet(GUEST_SS, '1');
+    closeLogin();
+    renderAll();
+  }
+
+  function logout() {
+    var d = db();
+    var id = sessionId();
+    if (id && !devOn()) snapshotOwner(d, id);
+    saveDb(d);
+    lsDel(SESS_KEY);
+    ssDel(GUEST_SS);
+    if (!devOn()) writeLive(d.guest.saves);
+    lsSet(OWNER_KEY, '__guest__');
+    cloudToken = null;
+    closeDrawer();
+    renderAll();
+    toast(t().logoutToast);
+    openLogin('login');
+    if (!isHub) { try { sessionStorage.setItem('wawa_reload_after_logout', '1'); } catch (e) {} }
+  }
+
+  /* ---------- account/log drawer ---------- */
+  function fmtTime(ts) {
+    var d = new Date(ts); function p(n) { return (n < 10 ? '0' : '') + n; }
+    return p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function openDrawer() { renderDrawer(); drawerEl.classList.add('open'); }
+  function closeDrawer() { drawerEl.classList.remove('open'); }
+  function renderDrawer() {
+    var L = t(); var d = db(); var id = sessionId();
+    $('waDrawerTitle').textContent = L.drawerTitle;
+    var card = $('waAcctCard'), grid = $('waSaveGrid'), list = $('waLogList');
+    if (id) {
+      var acc = d.accounts[id];
+      var saves = readLive();
+      card.innerHTML = '<div><span class="k">' + L.acctK + '</span>👤 ' + esc(id) + '</div>' +
+        '<div><span class="k">' + L.modeK + '</span>' + (cloudUrl() ? L.cloudMode : L.localMode) + '</div>' +
+        '<div><span class="k">' + L.createdK + '</span>' + fmtTime(acc.createdAt || Date.now()) + '</div>' +
+        '<div><span class="k">' + L.savesK + '</span>' + L.times(acc.saveCount || 0) + '</div>' +
+        '<div><span class="k">' + L.pinK + '</span>' + L.pinHashed + '</div>';
+      $('waSavedTitle').textContent = L.savedTitle;
+      grid.innerHTML = GAMES.map(function (g) { var s = summarize(g.id, saves); return '<div class="wa-sitem" data-game="' + g.id + '"><div class="n">' + esc(gname(g.id)) + '</div><div class="p">' + esc(s.text) + '</div></div>'; }).join('');
+      $('waLogTitle').textContent = L.logTitle;
+      var logs = (acc.log || []).slice().reverse();
+      $('waLogCount').textContent = L.times(acc.saveCount || 0);
+      list.innerHTML = logs.length ? logs.map(function (e) {
+        return '<li class="wa-logrow" data-game="' + esc(e.game) + '"><span class="t">' + fmtTime(e.ts) + '</span><span class="g">' + esc(gname(e.game)) + '</span><span class="d">' + (e.device === 'mobile' ? L.devMobile : L.devDesktop) + '</span><span class="s">' + esc(e.summary || '') + '</span></li>';
+      }).join('') : '<li class="wa-empty">' + L.noLog + '</li>';
+      $('waDrawerFoot').innerHTML = '<button type="button" class="wa-btn small" id="waDrawerSwitch">' + L.switchAcct + '</button><button type="button" class="wa-btn small wood" id="waDrawerLogout">' + L.logout + '</button>';
+    } else {
+      card.innerHTML = '<div><span class="k">' + L.acctK + '</span>' + L.guestName + '</div><div><span class="k">' + L.modeK + '</span>' + L.guestMode + '</div><div>' + L.guestLogNote + '</div>';
+      $('waSavedTitle').textContent = L.savedTitle;
+      var live = readLive();
+      grid.innerHTML = GAMES.map(function (g) { var s = summarize(g.id, live); return '<div class="wa-sitem" data-game="' + g.id + '"><div class="n">' + esc(gname(g.id)) + '</div><div class="p">' + esc(s.text) + '</div></div>'; }).join('');
+      $('waLogTitle').textContent = L.logTitle; $('waLogCount').textContent = L.times(0);
+      list.innerHTML = '<li class="wa-empty">' + L.guestLogNote + '</li>';
+      $('waDrawerFoot').innerHTML = '<button type="button" class="wa-btn small" id="waDrawerLogin">' + L.loginBtn + '</button>';
+    }
+    var sw = $('waDrawerSwitch'); if (sw) sw.onclick = function () { closeDrawer(); openLogin('login'); };
+    var lo = $('waDrawerLogout'); if (lo) lo.onclick = function () { logout(); if (!isHub) reloadForAccountChange(); };
+    var li = $('waDrawerLogin'); if (li) li.onclick = function () { closeDrawer(); openLogin('login'); };
+  }
+
+  /* ---------- ranking ---------- */
+  function maskId(id) {
+    var chars = Array.from(String(id));
+    if (chars.length <= 1) return (chars[0] || '') + '*';
+    return chars[0] + new Array(chars.length).join('*');
+  }
+  function localRanking(gid) {
+    var d = db(); var rows = [];
+    Object.keys(d.accounts).forEach(function (id) {
+      var acc = d.accounts[id];
+      var saves = (sessionId() === id) ? readLive() : (acc.saves || {});
+      var s = summarize(gid, saves);
+      if (s.has) rows.push({ id: id, rank: s.rank, text: s.text });
+    });
+    rows.sort(function (a, b) { return b.rank - a.rank || (a.id < b.id ? -1 : 1); });
+    return rows;
+  }
+  function openRank() { renderRank(); rankEl.classList.add('open'); if (cloudUrl()) cloudScores(rankGame).then(function (r) { if (r && Array.isArray(r.rows || r)) { cloudRank[rankGame] = r.rows || r; renderRank(); } }); }
+  function closeRank() { rankEl.classList.remove('open'); }
+  function renderRank() {
+    var L = t(); var me = sessionId();
+    $('waRankTitle').textContent = '🏆 ' + L.rankTitle;
+    $('waRankTabs').innerHTML = GAMES.map(function (g) { return '<button type="button" class="wa-rtab' + (g.id === rankGame ? ' on' : '') + '" data-rgame="' + g.id + '" role="tab">' + esc(gname(g.id)) + '</button>'; }).join('');
+    var rows;
+    if (cloudUrl() && cloudRank[rankGame]) {
+      rows = cloudRank[rankGame].map(function (r) { return { id: String(r.id), rank: num(r.score), text: r.summary || (L.scoreLabel + ' ' + num(r.score).toLocaleString()) }; });
+      $('waRankNote').textContent = L.rankCloud;
+    } else { rows = localRanking(rankGame); $('waRankNote').textContent = L.rankLocal; }
+    var myIdx = -1;
+    rows.forEach(function (r, i) { if (me && r.id === me) myIdx = i; });
+    $('waMyRank').textContent = me ? (myIdx >= 0 ? L.myRank(myIdx + 1) : L.myNoRec) : '';
+    $('waRankList').innerHTML = rows.length ? rows.map(function (r, i) {
+      var mine = !!me && r.id === me;
+      var shown = mine ? r.id : maskId(r.id);
+      return '<li class="wa-rrow' + (mine ? ' me' : '') + '" data-me="' + (mine ? '1' : '0') + '"><span class="rk">' + (i + 1) + '</span><span class="rid"><span class="ridtxt">' + esc(shown) + '</span>' + (mine ? '<span class="wa-me">' + L.me + '</span>' : '') + '</span><span class="rr">' + esc(r.text) + '</span></li>';
+    }).join('') : '<li class="wa-empty">' + L.rankEmpty + '</li>';
+  }
+
+  /* ---------- rendering ---------- */
+  function renderTexts() {
+    var L = t();
+    $('waLoginTitle').textContent = L.loginTitle;
+    $('waLoginSub').textContent = L.loginSub;
+    $('waTabLogin').textContent = L.tabLogin; $('waTabSignup').textContent = L.tabSignup;
+    $('waIdLabel').textContent = L.idLabel; $('waIdHint').textContent = L.idHint; $('waId').placeholder = L.idPh;
+    $('waPinLabel').textContent = L.pinLabel;
+    $('waKeyClear').textContent = L.clear;
+    $('waSubmit').textContent = mode === 'login' ? L.submitLogin : L.submitSignup;
+    $('waGuest').textContent = L.guest; $('waGuestNote').textContent = L.guestNote;
+    $('waNote').textContent = cloudUrl() ? L.cloudNote : L.localNote;
+    document.querySelectorAll('#waLangs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-walang') === lang); });
+    if (barEl) {
+      var id = sessionId();
+      $('waBarName').textContent = id ? id : L.guestName;
+      $('waBarBadge').textContent = id ? (cloudUrl() ? L.synced : L.localOnly) : L.guestMode;
+      $('waBarLog').textContent = L.logBtn; $('waBarRank').textContent = L.rankBtn;
+      $('waBarAuth').textContent = id ? L.logout : L.loginBtn;
+    }
+  }
+  function renderAll() {
+    if (!loginEl) return;
+    lang = detectLang();
+    renderTexts(); renderPin();
+    if (drawerEl.classList.contains('open')) renderDrawer();
+    if (rankEl.classList.contains('open')) renderRank();
+  }
+
+  function setLangFromModal(l) {
+    if (!T[l]) return;
+    lsSet(LANG_KEY, l);
+    try { var u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(history.state, '', u); } catch (e) {}
+    // 허브/게임 자체 언어 버튼과 맞추기 위해 가능하면 해당 버튼을 눌러 준다
+    var btn = document.querySelector('#langSwitch button[data-lang="' + l + '"]');
+    if (btn && isHub) { btn.click(); }
+    else { location.reload(); return; }
+    lang = l; renderAll();
+  }
+
+  function wire() {
+    $('waTabLogin').addEventListener('click', function () { setMode('login'); });
+    $('waTabSignup').addEventListener('click', function () { setMode('signup'); });
+    $('waId').addEventListener('input', renderPin);
+    $('waEye').addEventListener('click', function () { pinVisible = !pinVisible; renderPin(); });
+    $('waPins').addEventListener('click', function () { $('waPins').focus(); });
+    $('waKeys').addEventListener('pointerdown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
+    $('waKeys').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-k]'); if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (k === 'C') pinClear(); else if (k === 'B') pinPop(); else pinPush(k);
+    });
+    $('waForm').addEventListener('submit', function (e) { e.preventDefault(); submitAuth(); });
+    $('waGuest').addEventListener('click', chooseGuest);
+    $('waLangs').addEventListener('click', function (e) { var b = e.target.closest('button[data-walang]'); if (b) setLangFromModal(b.getAttribute('data-walang')); });
+    $('waDrawerClose').addEventListener('click', closeDrawer);
+    drawerEl.addEventListener('click', function (e) { if (e.target === drawerEl) closeDrawer(); });
+    $('waRankClose').addEventListener('click', closeRank);
+    rankEl.addEventListener('click', function (e) { if (e.target === rankEl) closeRank(); });
+    $('waRankTabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-rgame]'); if (!b) return;
+      rankGame = b.getAttribute('data-rgame'); renderRank();
+      if (cloudUrl()) cloudScores(rankGame).then(function (r) { if (r && Array.isArray(r.rows || r)) { cloudRank[rankGame] = r.rows || r; renderRank(); } });
+    });
+    if (barEl) {
+      $('waBarLog').addEventListener('click', openDrawer);
+      $('waBarRank').addEventListener('click', openRank);
+      $('waBarAuth').addEventListener('click', function () { if (isLoggedIn()) logout(); else openLogin('login'); });
+    }
+    // 물리 키보드: 숫자 0-9, Backspace, Enter
+    window.addEventListener('keydown', function (e) {
+      if (!loginOpen()) {
+        if (e.key === 'Escape') { if (drawerEl.classList.contains('open')) closeDrawer(); if (rankEl.classList.contains('open')) closeRank(); }
+        return;
+      }
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); return; } // 로그인 안내는 로그인 또는 비로그인 선택으로만 닫힘
+      var tgt = e.target;
+      var inId = tgt && tgt.id === 'waId';
+      if (/^[0-9]$/.test(e.key) && !inId) { e.preventDefault(); pinPush(e.key); return; }
+      if (e.key === 'Backspace') {
+        if (inId && $('waId').value.length) return; // ID 글자 지우기는 허용
+        e.preventDefault(); pinPop(); return;
+      }
+      if (e.key === 'Enter') { e.preventDefault(); submitAuth(); return; }
+    }, true);
+    // 언어 변경 감지
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('[data-lang]');
+      if (b) setTimeout(renderAll, 0);
+    }, true);
+    window.addEventListener('storage', function (e) {
+      if (!e || e.key === null || e.key === LANG_KEY || e.key === SESS_KEY || e.key === STORE_KEY) renderAll();
+    });
+    try { new MutationObserver(function () { var l = detectLang(); if (l !== lang) renderAll(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {}
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'wawa-account-saved' && isHub) { renderAll(); toast(t().savedToast(gname(e.data.game))); }
+    });
+  }
+
+  function boot() {
+    lang = detectLang();
+    buildDom();
+    renderAll();
+    if (ssGet('wawa_reload_after_logout') === '1') { ssDel('wawa_reload_after_logout'); }
+    if (!isLoggedIn() && !guestChosen() && !embedded) openLogin();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+  window.WawaAccount = {
+    isLoggedIn: isLoggedIn,
+    currentId: sessionId,
+    isGuest: function () { return !isLoggedIn(); },
+    openLogin: openLogin,
+    openLog: function () { openDrawer(); },
+    openRanking: function () { openRank(); },
+    maskId: maskId,
+    logout: logout,
+    games: GAMES.map(function (g) { return g.id; })
+  };
+})();
