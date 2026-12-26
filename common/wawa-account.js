@@ -21,9 +21,10 @@
     { id: 'burger', keys: ['wawa_burger_save_v2', 'wawa_burger_tut_seen_v1', 'wawa_burger_first_guide_v1', 'wawa_burger_challenge_v1', 'wawa_burger_challenge_best_v1'], ko: '와와의 햄버거가게', en: "Wawa's Burger Shop", ja: 'ワワのバーガー' },
     { id: 'brick', keys: ['wawa_brick_progress', 'wawa_brick_best'], ko: '와와 벽돌깨기', en: 'Wawa Breakout', ja: 'ワワのブロック崩し' },
     { id: 'sacheonseong', keys: ['wawa_sacheonseong_save_v1'], ko: '와와 사천성', en: 'Wawa Sacheonseong', ja: 'ワワ四川省' },
-    { id: 'solitaire', keys: ['wawa_solitaire_stats'], ko: '와와 솔리테어', en: 'Wawa Solitaire', ja: 'ワワ ソリティア' },
+    { id: 'solitaire', keys: ['wawa_solitaire_stats', 'wawa_solitaire_booklet_seen'], ko: '와와 솔리테어', en: 'Wawa Solitaire', ja: 'ワワ ソリティア' },
     { id: 'sokoban', keys: ['wawa_sokoban_v2'], ko: '소코반 - 상자옮기기', en: 'Sokoban - Box Push', ja: '倉庫番 - 箱運び' },
-    { id: 'adventure', keys: ['wawa_adventure_best_bones_v1'], ko: '와와의 모험', en: "Wawa's Adventure", ja: 'ワワの冒険' }
+    { id: 'adventure', keys: ['wawa_adventure_best_bones_v1'], ko: '와와의 모험', en: "Wawa's Adventure", ja: 'ワワの冒険' },
+    { id: 'icefishing', keys: ['wawa_icefishing_v3_save'], ko: '와와의 얼음낚시', en: "Wawa's Ice Fishing", ja: 'ワワの氷釣り', noRank: true }
   ];
   // 클라우드 랭킹 점수(floors)는 서버가 0~100000 정수만 받고, 계정별 최고값만 유지한다.
   var CLOUD_SCORE_GAMES = { brick: true, adventure: true };
@@ -33,15 +34,15 @@
 
   var T = {
     ko: {
-      loginTitle: '로그인하고 이어서 해요',
-      loginSub: '게임 진행 상황을 저장하고 이어하기 위해 로그인합니다. 저장이 필요 없다면 아래 비로그인으로 바로 플레이할 수 있어요.',
-      tabLogin: '로그인', tabSignup: '새 계정 만들기',
-      idLabel: '아이디', idHint: '아무렇게나 써도 돼요 (한글·영어·숫자)', idPh: '아이디를 입력하세요',
+      loginTitle: '이름(ID)으로 시작해요',
+      loginSub: '이메일·인증 없이 이름과 숫자 4자리만 넣으면 바로 시작해요. 처음 쓰는 이름이면 계정이 자동으로 만들어져요.',
+      idRemember: '입력한 이름이 내 ID가 돼요! 다른 기기나 브라우저에서 클라우드 저장을 이어하려면 이름(ID)과 숫자 4자리 비밀번호를 꼭 기억해 주세요.',
+      idLabel: '이름 (ID)', idHint: '아무렇게나 써도 돼요 (한글·영어·숫자)', idPh: '이름을 입력하세요',
       pinLabel: '비밀번호 (숫자 4자리)', show: '👁 보기', hide: '🙈 숨기기', clear: '초기화',
-      submitLogin: '로그인', submitSignup: '계정 만들고 시작',
-      guest: '저장 없이 비로그인으로 플레이', guestNote: '비로그인 기록은 이 브라우저에만 남아요.',
-      localNote: '※ 계정과 저장 기록은 이 브라우저에 저장돼요.', cloudNote: '☁ 클라우드 서버와 동기화돼요.',
-      errEmptyId: '아이디를 입력해 주세요.', errDup: '이미 있는 아이디예요. 다른 아이디를 쓰거나 로그인해 주세요.',
+      submitStart: '시작하기',
+      cloudNote: '☁ 클라우드 서버와 동기화돼요.',
+      errEmptyId: '이름을 입력해 주세요.',
+      errTaken: '이미 사용 중인 이름(ID)이에요. 본인 계정이면 비밀번호를 확인하거나, 다른 이름을 입력해 주세요.',
       errNoAccount: '없는 아이디예요. 새 계정을 만들어 보세요.', errWrongPin: '비밀번호가 맞지 않아요. 다시 입력해 주세요.',
       errPin4: '비밀번호 숫자 4자리를 입력해 주세요.',
       okCreated: '계정을 만들었어요! 반가워요, ', okLogin: '다시 만나서 반가워요, ', carried: ' 지금까지 플레이한 기록도 계정에 저장했어요.',
@@ -60,15 +61,15 @@
       scoreLabel: '점수'
     },
     en: {
-      loginTitle: 'Log in to keep playing',
-      loginSub: "Log in to save and continue your game progress. If you don't need to save, you can play right away without logging in below.",
-      tabLogin: 'Log In', tabSignup: 'Create Account',
-      idLabel: 'ID', idHint: 'Anything goes (letters, Korean, numbers)', idPh: 'Enter your ID',
+      loginTitle: 'Start with your name (ID)',
+      loginSub: 'No email or verification needed. Just enter a name and a 4-digit PIN to start. If the name is new, your account is created automatically.',
+      idRemember: 'The name you enter becomes your ID! Please remember your ID and 4-digit PIN so you can continue your cloud save on other devices or browsers.',
+      idLabel: 'Name (ID)', idHint: 'Anything goes (letters, Korean, numbers)', idPh: 'Enter your name',
       pinLabel: 'Password (4-digit PIN)', show: '👁 Show', hide: '🙈 Hide', clear: 'Clear',
-      submitLogin: 'Log In', submitSignup: 'Create & Start',
-      guest: 'Play without logging in (no save)', guestNote: 'Progress without login stays in this browser only.',
-      localNote: '* Accounts and saves are stored in this browser.', cloudNote: '☁ Synced with the cloud server.',
-      errEmptyId: 'Please enter an ID.', errDup: 'That ID already exists. Use another ID or log in.',
+      submitStart: 'Start',
+      cloudNote: '☁ Synced with the cloud server.',
+      errEmptyId: 'Please enter a name.',
+      errTaken: "This name (ID) is already taken. Check your PIN if it's yours, or try a different name.",
       errNoAccount: 'No account with that ID. Try creating one.', errWrongPin: 'Wrong PIN. Please try again.',
       errPin4: 'Please enter your 4-digit PIN.',
       okCreated: 'Account created! Welcome, ', okLogin: 'Welcome back, ', carried: ' Your progress so far was saved to this account.',
@@ -87,15 +88,15 @@
       scoreLabel: 'Score'
     },
     ja: {
-      loginTitle: 'ログインして続きから',
-      loginSub: 'ゲームの進行状況を保存して続きから遊ぶためにログインします。保存が不要なら、下のログインなしでそのまま遊べます。',
-      tabLogin: 'ログイン', tabSignup: 'アカウント作成',
-      idLabel: 'ID', idHint: '自由に決められます（日本語・英語・数字）', idPh: 'IDを入力してください',
+      loginTitle: '名前(ID)で始めよう',
+      loginSub: 'メールや認証はいりません。名前と数字4桁を入れるだけで始められます。初めて使う名前なら、アカウントが自動で作られます。',
+      idRemember: '入力した名前があなたのIDになります！ほかの端末やブラウザでクラウドのセーブを続けるために、名前(ID)と数字4桁のパスワードを必ず覚えておいてください。',
+      idLabel: '名前 (ID)', idHint: '自由に決められます（日本語・英語・数字）', idPh: '名前を入力してください',
       pinLabel: 'パスワード（数字4桁）', show: '👁 表示', hide: '🙈 隠す', clear: 'クリア',
-      submitLogin: 'ログイン', submitSignup: 'アカウントを作って始める',
-      guest: 'ログインなしで遊ぶ（保存なし）', guestNote: 'ログインなしの記録はこのブラウザにだけ残ります。',
-      localNote: '※ アカウントと保存記録はこのブラウザに保存されます。', cloudNote: '☁ クラウドサーバーと同期します。',
-      errEmptyId: 'IDを入力してください。', errDup: 'そのIDはすでに使われています。別のIDにするかログインしてください。',
+      submitStart: 'はじめる',
+      cloudNote: '☁ クラウドサーバーと同期します。',
+      errEmptyId: '名前を入力してください。',
+      errTaken: 'この名前(ID)はすでに使われています。ご自身のアカウントなら暗証番号を確認するか、別の名前を入力してください。',
       errNoAccount: 'そのIDのアカウントはありません。新しく作成してみてください。', errWrongPin: 'パスワードが違います。もう一度入力してください。',
       errPin4: 'パスワードの数字4桁を入力してください。',
       okCreated: 'アカウントを作成しました！ようこそ、', okLogin: 'おかえりなさい、', carried: ' これまでのプレイ記録もアカウントに保存しました。',
@@ -188,7 +189,8 @@
   function t() { return T[lang] || T.ko; }
   function gname(id) { for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id === id) return GAMES[i][lang] || GAMES[i].ko; return id; }
   function device() { return (window.innerWidth <= 760 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) ? 'mobile' : 'desktop'; }
-  function devOn() { return ssGet('wawa_dev_on') === '1' || lsGet('wawa_dev_mode') === '1'; }
+  // 예전 DEV 키 + 허브 상단바 GM DEV ON/OFF(wawa_gm_dev_mode). DEV 중에는 계정 저장·클라우드 동기화를 막는다.
+  function devOn() { if (ssGet('wawa_dev_on') === '1' || lsGet('wawa_dev_mode') === '1') return true; try { return isDevMode(); } catch (e) { return false; } }
 
   /* ---------- GM (inple) · DEV 모드 ---------- */
   var GM_DEV_KEY = 'wawa_gm_dev_mode';
@@ -347,6 +349,14 @@
         parts.push(L.bones(bones));
         rank = bones;
       }
+    } else if (gid === 'icefishing') {
+      var ic = pj(saves['wawa_icefishing_v3_save']);
+      if (ic && typeof ic === 'object') {
+        has = true;
+        parts.push('🪙 ' + num(ic.gold).toLocaleString());
+        if (num(ic.totalCatch)) parts.push(lang === 'en' ? ('Caught ' + num(ic.totalCatch)) : lang === 'ja' ? ('釣果 ' + num(ic.totalCatch)) : ('잡은 물고기 ' + num(ic.totalCatch)));
+        rank = num(ic.gold);
+      }
     } else if (gid === 'sokoban') {
       var sk = pj(saves['wawa_sokoban_v2']);
       if (sk) {
@@ -382,6 +392,7 @@
         if (before !== now) changed = true;
       });
       if (!changed) return;
+      var removed = g.keys.filter(function (k) { return Object.prototype.hasOwnProperty.call(acc.saves, k) && !Object.prototype.hasOwnProperty.call(live, k); });
       g.keys.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(live, k)) acc.saves[k] = live[k]; else delete acc.saves[k]; });
       var sum = summarize(gid, live);
       acc.log = acc.log || [];
@@ -391,7 +402,7 @@
       else { acc.log.push({ ts: now, game: gid, summary: sum.text, device: device() }); acc.saveCount = (acc.saveCount || 0) + 1; }
       if (acc.log.length > LOG_MAX) acc.log = acc.log.slice(-LOG_MAX);
       saveDb(d);
-      cloudPutSave(id, gid, acc);
+      cloudPutSave(id, gid, acc, removed);
       if (!embedded || isHub) toast(t().savedToast(gname(gid)));
       else { try { window.parent.postMessage({ type: 'wawa-account-saved', game: gid }, '*'); } catch (e) {} }
       renderAll();
@@ -462,10 +473,33 @@
   }
 
   function stringifyPayload(v) { if (v == null) return null; if (typeof v === 'string') return v; try { return JSON.stringify(v); } catch (e) { return String(v); } }
+  // 게임에서 저장 키를 지운 경우(초기화 등) 서버에는 삭제 표시를 올려 두고, 복원할 때 그 키를 지운다 (서버에 삭제 API 없음)
+  var DELETED_MARK = '__wawaDeleted';
+  function isDeletedPayload(v) {
+    if (v && typeof v === 'object' && !Array.isArray(v) && v.payload !== undefined && Object.keys(v).length <= 4) v = v.payload;
+    if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { return false; } }
+    return !!(v && typeof v === 'object' && !Array.isArray(v) && v[DELETED_MARK] === true);
+  }
+  function countSaveRows(saves) {
+    if (!saves || typeof saves !== 'object') return 0;
+    var n = 0;
+    function hit(k) { if (k && KEY2GAME[k]) n++; }
+    if (Array.isArray(saves)) { saves.forEach(function (row) { if (row && typeof row === 'object') hit(row.saveKey || row.key); }); return n; }
+    Object.keys(saves).forEach(function (k) {
+      var v = saves[k];
+      if (KEY2GAME[k]) { n++; return; }
+      if (v && typeof v === 'object') {
+        if (Array.isArray(v)) { v.forEach(function (row) { if (row && typeof row === 'object') hit(row.saveKey || row.key); }); return; }
+        if (v.saveKey && KEY2GAME[v.saveKey]) { n++; return; }
+        Object.keys(v).forEach(function (kk) { hit(kk); });
+      }
+    });
+    return n;
+  }
   function normalizeSaves(saves) {
     if (!saves || typeof saves !== 'object') return null;
     var out = {};
-    function put(k, v) { if (k && KEY2GAME[k]) { var sv = stringifyPayload(v && typeof v === 'object' && !Array.isArray(v) && v.payload !== undefined ? v.payload : v); if (sv !== null) out[k] = sv; } }
+    function put(k, v) { if (k && KEY2GAME[k] && isDeletedPayload(v)) { delete out[k]; return; } if (k && KEY2GAME[k]) { var sv = stringifyPayload(v && typeof v === 'object' && !Array.isArray(v) && v.payload !== undefined ? v.payload : v); if (sv !== null) out[k] = sv; } }
     if (Array.isArray(saves)) {
       saves.forEach(function (row) { if (row && typeof row === 'object') put(row.saveKey || row.key, row.payload); });
       return out;
@@ -493,12 +527,14 @@
     try {
       if (!data || typeof data !== 'object' || !id) return;
       var saves = normalizeSaves(data.saves);
+      var hadRows = countSaveRows(data.saves) > 0;
       var logs = normalizeLogs(data.logs || data.log);
       var d = db(); var acc = d.accounts[id]; if (!acc) return;
-      if (saves && Object.keys(saves).length) {
+      if (saves && (Object.keys(saves).length || hadRows)) {
         acc.saves = saves;
         if (sessionId() === id && lsGet(OWNER_KEY) === id && !devOn()) writeLive(saves);
       }
+      acc.cloudHadSaves = hadRows;
       if (logs && logs.length) { acc.log = logs.slice(-LOG_MAX); }
       saveDb(d);
     } catch (e) {}
@@ -548,8 +584,10 @@
         rememberGmFlag(id, data);
         return { ok: true, data: data };
       }
-      if (kind === 'signup' && res.status === 409) return { authError: 409 };
-      if (kind === 'login' && (res.status === 401 || res.status === 404)) return { authError: res.status };
+      var code = (res.data && typeof res.data === 'object' && res.data.error) ? String(res.data.error) : '';
+      if (kind === 'signup' && res.status === 409) return { authError: 409, code: code };
+      if (kind === 'login' && (res.status === 401 || res.status === 404)) return { authError: res.status, code: code };
+      if (res.status >= 400 && res.status < 500) return { rejected: res.status, code: code };
       return { offline: true };
     });
   }
@@ -566,15 +604,20 @@
       return res.data;
     }).catch(function () { return null; });
   }
-  function cloudPutSave(id, gid, acc) {
-    if (!cloudUrl() || !id) return;
+  function cloudPutSave(id, gid, acc, removed) {
+    if (!cloudUrl() || !id || devOn()) return;
     var tok = tokenFor(id);
     if (!tok) return;
     var g = null; GAMES.forEach(function (x) { if (x.id === gid) g = x; });
     if (!g) return;
     var sum = summarize(gid, acc.saves || {});
     g.keys.forEach(function (k) {
-      if (!acc.saves || !Object.prototype.hasOwnProperty.call(acc.saves, k)) return;
+      if (!acc.saves || !Object.prototype.hasOwnProperty.call(acc.saves, k)) {
+        if (!removed || removed.indexOf(k) < 0) return;
+        var gone = {}; gone[DELETED_MARK] = true;
+        cloudReq('/api/save', 'PUT', { gameId: gid, saveKey: k, payload: gone, summary: sum.text, device: device() }, { token: tok }).catch(function () {});
+        return;
+      }
       var raw = acc.saves[k], payload = raw;
       if (typeof raw === 'string') { try { payload = JSON.parse(raw); } catch (e) { payload = raw; } }
       cloudReq('/api/save', 'PUT', { gameId: gid, saveKey: k, payload: payload, summary: sum.text, device: device() }, { token: tok }).catch(function () {});
@@ -642,6 +685,7 @@
   '.wa-submit{width:100%;margin-top:4px;font-size:20px;padding:11px 10px;border-radius:16px}' +
   '.wa-guestwrap{text-align:center;margin-top:7px}.wa-guest{appearance:none;cursor:pointer;background:none;border:0;color:#7a5636;font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:4px 6px;font-family:inherit}' +
   '.wa-guestnote{display:block;font-size:11.5px;color:#8a6444;margin-top:2px}.wa-note{margin:5px 0 0;text-align:center;font-size:11px;color:#9a7550}' +
+  '.wa-remember{margin:8px 0 2px;padding:8px 11px;border-radius:12px;background:#fff1c2;border:2px solid #e0a526;color:#6a3a10;font-size:12.5px;font-weight:800;line-height:1.45;text-align:center;word-break:keep-all}html[lang="ja"] .wa-remember,html[lang="en"] .wa-remember{word-break:normal}' +
   '.wa-x{appearance:none;cursor:pointer;width:36px;height:36px;border-radius:50%;border:2px solid #7a4510;background:linear-gradient(180deg,#ffd766,#f2a33a);color:#3d2414;font-size:18px;font-weight:900;box-shadow:0 2px 0 #8a4e12;flex:none}' +
   '.wa-dhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.wa-dhead h2{margin:0;font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:24px;color:#7a3f12;font-weight:400}' +
   '.wa-card{margin-top:12px;padding:10px 12px;border-radius:16px;background:#fff8e6;border:2px solid #d9b27a;font-size:13px;line-height:1.6}.wa-card .k{color:#8a6444;font-weight:700;margin-right:6px}' +
@@ -682,7 +726,7 @@
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  var mode = 'login', pin = '', pinVisible = false, revealIdx = -1, revealTimer = null;
+  var pin = '', pinVisible = false, revealIdx = -1, revealTimer = null;
   var loginEl, drawerEl, rankEl, toastEl, barEl;
   var rankGame = 'bungeoppang';
   var cloudRank = {};
@@ -694,7 +738,6 @@
     loginEl = el('<div class="wa-ov" id="wawaLoginOverlay" role="dialog" aria-modal="true" aria-labelledby="waLoginTitle">' +
       '<div class="wa-panel"><div class="wa-head"><h2 class="wa-title" id="waLoginTitle"></h2><p class="wa-sub" id="waLoginSub"></p>' +
       '<div class="wa-langs" id="waLangs"><button type="button" data-walang="ko">한국어</button><button type="button" data-walang="en">English</button><button type="button" data-walang="ja">日本語</button></div></div>' +
-      '<div class="wa-tabs" role="tablist"><button type="button" class="wa-tab on" id="waTabLogin" role="tab"></button><button type="button" class="wa-tab" id="waTabSignup" role="tab"></button></div>' +
       '<form id="waForm" autocomplete="off" novalidate>' +
       '<label class="wa-label" for="waId"><span id="waIdLabel"></span><span class="hint" id="waIdHint"></span></label>' +
       '<input class="wa-id" id="waId" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false">' +
@@ -702,7 +745,7 @@
       '<div class="wa-pins" id="waPins" tabindex="0" role="group" aria-label="PIN"><div class="wa-pin"></div><div class="wa-pin"></div><div class="wa-pin"></div><div class="wa-pin"></div></div>' +
       '<div class="wa-keys" id="waKeys"></div><div class="wa-msg" id="waMsg" aria-live="polite"></div>' +
       '<button type="submit" class="wa-btn wa-submit" id="waSubmit" disabled></button></form>' +
-      '<div class="wa-guestwrap"><button type="button" class="wa-guest" id="waGuest"></button><span class="wa-guestnote" id="waGuestNote"></span></div>' +
+      '<p class="wa-remember" id="waRemember"></p>' +
       '<p class="wa-note" id="waNote"></p></div></div>');
     document.body.appendChild(loginEl);
     var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'B'];
@@ -748,12 +791,11 @@
   function openLogin(m) {
     pin = ''; revealIdx = -1; setMsg('');
     $('waId').value = '';
-    setMode(m || 'login');
+    setMsg('');
     loginEl.classList.add('open');
     renderPin();
   }
   function closeLogin() { loginEl.classList.remove('open'); }
-  function setMode(m) { mode = m; $('waTabLogin').classList.toggle('on', m === 'login'); $('waTabSignup').classList.toggle('on', m === 'signup'); setMsg(''); pin = ''; revealIdx = -1; renderTexts(); renderPin(); }
   function setMsg(text, kind) { var m = $('waMsg'); m.textContent = text || ''; m.className = 'wa-msg' + (kind ? ' ' + kind : ''); }
   function renderPin() {
     var boxes = $('waPins').children;
@@ -797,7 +839,7 @@
     var d = db();
     var wasLogged = isLoggedIn();
     var prevId = sessionId();
-    if (Object.prototype.hasOwnProperty.call(d.accounts, id)) { setMsg(L.errDup, 'err'); return; }
+    if (Object.prototype.hasOwnProperty.call(d.accounts, id)) { setMsg(L.errTaken, 'err'); return; }
     var salt = newSalt();
     var prevOwner = lsGet(OWNER_KEY) || '__guest__';
     if (!devOn()) snapshotOwner(d, prevOwner);
@@ -839,16 +881,14 @@
     if (prevId === id) {
       if (cloudData) {
         applyCloudState(id, cloudData);
-        var cs0 = normalizeSaves(cloudData.saves);
-        if (!cs0 || !Object.keys(cs0).length) pushAllSaves(id);
+        if (!countSaveRows(cloudData.saves)) pushAllSaves(id);
       }
       closeLogin(); renderAll(); return;
     }
     switchToAccount(d, id);
     if (cloudData) {
       applyCloudState(id, cloudData);
-      var cs = normalizeSaves(cloudData.saves);
-      if (!cs || !Object.keys(cs).length) pushAllSaves(id);
+      if (!countSaveRows(cloudData.saves)) pushAllSaves(id);
     }
     closeLogin();
     renderAll();
@@ -859,24 +899,35 @@
   function localAcc(id) { var d = db(); return Object.prototype.hasOwnProperty.call(d.accounts, id) ? d.accounts[id] : null; }
   function localPinOk(id, p) { var a = localAcc(id); return !!a && hashPin(p, a.salt) === a.pinHash; }
   // 서버가 비공개였을 때 이 브라우저에만 만들어진(클라우드 토큰 없는) 계정을 서버에 올리고 기록을 밀어 올린다
+  // 서버가 비공개였을 때 이 브라우저에만 만들어진(클라우드 토큰 없는) 계정을 서버에 올리고 기록을 밀어 올린다
   function claimLocalAccount(id, p) {
     return cloudAuth('signup', id, p).then(function (r) {
       if (r && r.ok) return { ok: true, data: r.data || {} };
       if (r && r.authError === 409) {
         return cloudAuth('login', id, p).then(function (lr) {
           if (lr && lr.ok) return { ok: true, data: lr.data || {} };
-          return { dup: true };
+          if (lr && (lr.authError === 401 || lr.authError === 409)) return { dup: true };
+          return { offline: true };
         });
       }
       return { offline: true };
     }).then(function (res) {
       authBusy = false; renderPin();
-      if (res && res.dup) { setMsg(t().errDup, 'err'); return; }
+      if (res && res.dup) { setMsg(t().errTaken, 'err'); pinClear(); shakePins(); return; }
       finishLogin(id, p, res && res.ok ? res.data : null);
       if (res && res.ok) pushAllSaves(id);
     }).catch(function () { authBusy = false; renderPin(); finishLogin(id, p, null); });
   }
 
+  function doneBusy() { authBusy = false; renderPin(); }
+  function showTaken() { setMsg(t().errTaken, 'err'); pinClear(); shakePins(); }
+  function showRejected(r) {
+    var L = t();
+    if (r && r.code === 'INVALID_PIN') setMsg(L.errPin4, 'err');
+    else setMsg(L.errEmptyId, 'err');
+  }
+
+  // 통합 시작: 로그인 시도 → 없는 이름이면 자동 생성 → 바로 시작
   function submitAuth() {
     if (authBusy) return;
     var L = t();
@@ -884,46 +935,55 @@
     if (!id) { setMsg(L.errEmptyId, 'err'); $('waId').focus(); return; }
     if (pin.length !== 4) { setMsg(L.errPin4, 'err'); return; }
     var p = pin;
-    var kind = mode === 'signup' ? 'signup' : 'login';
-    var localExists = !!localAcc(id);
-    var localOnly = localExists && !tokenFor(id);
-    if (kind === 'signup' && localExists) {
-      if (localOnly && localPinOk(id, p)) {
-        authBusy = true; $('waSubmit').disabled = true;
-        claimLocalAccount(id, p);
-        return;
-      }
-      setMsg(L.errDup, 'err'); return;
-    }
     authBusy = true;
     $('waSubmit').disabled = true;
-    cloudAuth(kind, id, p).then(function (r) {
-      authBusy = false;
-      renderPin();
-      if (r && r.authError) {
-        if (kind === 'signup') { setMsg(L.errDup, 'err'); return; }
-        if (r.authError === 404 && localExists) {
-          if (localOnly && localPinOk(id, p)) { authBusy = true; claimLocalAccount(id, p); return; }
-          finishLogin(id, p, null); return;
+    cloudAuth('login', id, p).then(function (r) {
+      // 1) 서버에 있고 비밀번호 일치 → 로그인 + 클라우드 이어하기
+      if (r && r.ok) { doneBusy(); finishLogin(id, p, r.data || {}); return; }
+      // 2) 서버에 있지만 비밀번호 불일치
+      if (r && r.authError === 401) { doneBusy(); showTaken(); return; }
+      // 3) 서버에 없는 이름
+      if (r && r.authError === 404) {
+        if (localAcc(id)) {
+          // 예전에 이 기기에만 만들어진 계정
+          if (localPinOk(id, p)) {
+            if (!tokenFor(id)) { claimLocalAccount(id, p); return; }
+            doneBusy(); finishLogin(id, p, null); return;
+          }
+          doneBusy(); showTaken(); return;
         }
-        setMsg(r.authError === 404 ? L.errNoAccount : L.errWrongPin, 'err');
-        if (r.authError !== 404) { pinClear(); shakePins(); }
-        return;
+        return cloudAuth('signup', id, p).then(function (sr) {
+          if (sr && sr.ok) { doneBusy(); finishSignup(id, p, sr.data || {}); return; }
+          if (sr && sr.authError === 409) {
+            // 동시에 같은 이름이 먼저 만들어진 경우: 다시 로그인 확인
+            return cloudAuth('login', id, p).then(function (lr) {
+              doneBusy();
+              if (lr && lr.ok) { finishLogin(id, p, lr.data || {}); return; }
+              if (lr && lr.offline) { localStart(id, p); return; }
+              showTaken();
+            });
+          }
+          doneBusy();
+          if (sr && sr.rejected) { showRejected(sr); return; }
+          localStart(id, p); // 생성 중 서버 연결 끊김 → 이 기기에 생성
+        });
       }
-      var data = (r && r.ok) ? (r.data || {}) : null;
-      if (kind === 'signup') finishSignup(id, p, data);
-      else finishLogin(id, p, data);
-    }).catch(function () {
-      authBusy = false; renderPin();
-      if (kind === 'signup') finishSignup(id, p, null); else finishLogin(id, p, null);
-    });
+      doneBusy();
+      if (r && r.rejected) { showRejected(r); return; }
+      // 4) 서버 오프라인 → 이 기기 계정으로 처리
+      localStart(id, p);
+    }).catch(function () { doneBusy(); localStart(id, p); });
   }
 
-  function chooseGuest() {
-    ssSet(GUEST_SS, '1');
-    closeLogin();
-    renderAll();
+  function localStart(id, p) {
+    if (localAcc(id)) {
+      if (localPinOk(id, p)) finishLogin(id, p, null);
+      else showTaken();
+      return;
+    }
+    finishSignup(id, p, null);
   }
+
 
   function logout() {
     var d = db();
@@ -1015,7 +1075,7 @@
     $('waRankTitle').textContent = '🏆 ' + L.rankTitle;
     $('waRankPage').textContent = L.rankPage;
     $('waRankPage').setAttribute('href', RANK_PAGE_URL + '?lang=' + encodeURIComponent(lang));
-    $('waRankTabs').innerHTML = GAMES.map(function (g) { return '<button type="button" class="wa-rtab' + (g.id === rankGame ? ' on' : '') + '" data-rgame="' + g.id + '" role="tab">' + esc(gname(g.id)) + '</button>'; }).join('');
+    $('waRankTabs').innerHTML = GAMES.filter(function (g) { return !g.noRank; }).map(function (g) { return '<button type="button" class="wa-rtab' + (g.id === rankGame ? ' on' : '') + '" data-rgame="' + g.id + '" role="tab">' + esc(gname(g.id)) + '</button>'; }).join('');
     var rows;
     if (cloudUrl() && cloudRankOk[rankGame] === undefined && !cloudRank[rankGame]) {
       // 클라우드 응답 전에는 '이 기기' 기록 대신 불러오는 중 표시
@@ -1044,13 +1104,13 @@
     var L = t();
     $('waLoginTitle').textContent = L.loginTitle;
     $('waLoginSub').textContent = L.loginSub;
-    $('waTabLogin').textContent = L.tabLogin; $('waTabSignup').textContent = L.tabSignup;
     $('waIdLabel').textContent = L.idLabel; $('waIdHint').textContent = L.idHint; $('waId').placeholder = L.idPh;
     $('waPinLabel').textContent = L.pinLabel;
     $('waKeyClear').textContent = L.clear;
-    $('waSubmit').textContent = mode === 'login' ? L.submitLogin : L.submitSignup;
-    $('waGuest').textContent = L.guest; $('waGuestNote').textContent = L.guestNote;
-    $('waNote').textContent = cloudOnline ? L.cloudNote : L.localNote;
+    $('waSubmit').textContent = L.submitStart;
+    $('waRemember').textContent = L.idRemember;
+    $('waNote').textContent = cloudOnline ? L.cloudNote : '';
+    $('waNote').style.display = cloudOnline ? '' : 'none';
     document.querySelectorAll('#waLangs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-walang') === lang); });
     if (barEl) {
       var id = sessionId();
@@ -1099,8 +1159,6 @@
   }
 
   function wire() {
-    $('waTabLogin').addEventListener('click', function () { setMode('login'); });
-    $('waTabSignup').addEventListener('click', function () { setMode('signup'); });
     $('waId').addEventListener('input', renderPin);
     $('waEye').addEventListener('click', function () { pinVisible = !pinVisible; renderPin(); });
     $('waPins').addEventListener('click', function () { $('waPins').focus(); });
@@ -1111,7 +1169,6 @@
       if (k === 'C') pinClear(); else if (k === 'B') pinPop(); else pinPush(k);
     });
     $('waForm').addEventListener('submit', function (e) { e.preventDefault(); submitAuth(); });
-    $('waGuest').addEventListener('click', chooseGuest);
     $('waLangs').addEventListener('click', function (e) { var b = e.target.closest('button[data-walang]'); if (b) setLangFromModal(b.getAttribute('data-walang')); });
     $('waDrawerClose').addEventListener('click', closeDrawer);
     drawerEl.addEventListener('click', function (e) { if (e.target === drawerEl) closeDrawer(); });
@@ -1167,7 +1224,7 @@
     lastDevState = isDevMode();
     applyDevAttr();
     if (ssGet('wawa_reload_after_logout') === '1') { ssDel('wawa_reload_after_logout'); }
-    if (!isLoggedIn() && !guestChosen() && !embedded) openLogin();
+    if (!isLoggedIn() && !embedded) openLogin();
     if (isLoggedIn()) cloudMe();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
