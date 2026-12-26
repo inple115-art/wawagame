@@ -55,7 +55,7 @@
       noSave: '저장 없음', devMobile: '📱 모바일', devDesktop: '🖥 PC', logoutToast: '로그아웃했어요.', close: '닫기',
       stage: function (n) { return '스테이지 ' + n; }, coins: function (n) { return '🪙 ' + n.toLocaleString(); }, stars: function (n) { return '★ ' + n; },
       best: function (n) { return '최고 ' + n.toLocaleString(); }, wins: function (n) { return n + '승'; }, cleared: function (n) { return '클리어 ' + n; }, bones: function (n) { return '뼈다귀 ' + n.toLocaleString() + '개'; },
-      rankTitle: '랭킹', rankLocal: '이 기기에 저장된 계정들의 기록이에요.', rankCloud: '☁ 클라우드 랭킹', rankEmpty: '아직 기록이 없어요. 로그인하고 플레이하면 랭킹에 올라가요.',
+      rankTitle: '랭킹', rankLocal: '이 기기에 저장된 계정들의 기록이에요.', rankCloud: '☁ 현재 랭킹 순위', rankLoading: '현재 랭킹 순위를 불러오는 중…', rankPage: '🏆 랭킹 페이지 가기', rankEmpty: '아직 기록이 없어요. 로그인하고 플레이하면 랭킹에 올라가요.',
       me: '나', rankCol: '순위', idCol: '아이디', recCol: '기록', myRank: function (r) { return '내 순위: ' + r + '위'; }, myNoRec: '내 기록: 아직 없음',
       scoreLabel: '점수'
     },
@@ -82,7 +82,7 @@
       noSave: 'No save', devMobile: '📱 Mobile', devDesktop: '🖥 PC', logoutToast: 'Logged out.', close: 'Close',
       stage: function (n) { return 'Stage ' + n; }, coins: function (n) { return '🪙 ' + n.toLocaleString(); }, stars: function (n) { return '★ ' + n; },
       best: function (n) { return 'Best ' + n.toLocaleString(); }, wins: function (n) { return n + ' wins'; }, cleared: function (n) { return 'Cleared ' + n; }, bones: function (n) { return n.toLocaleString() + (n === 1 ? ' bone' : ' bones'); },
-      rankTitle: 'Ranking', rankLocal: 'Records of accounts saved on this device.', rankCloud: '☁ Cloud ranking', rankEmpty: 'No records yet. Log in and play to join the ranking.',
+      rankTitle: 'Ranking', rankLocal: 'Records of accounts saved on this device.', rankCloud: '☁ Current rankings', rankLoading: 'Loading current rankings…', rankPage: '🏆 Go to Ranking Page', rankEmpty: 'No records yet. Log in and play to join the ranking.',
       me: 'ME', rankCol: 'Rank', idCol: 'ID', recCol: 'Record', myRank: function (r) { return 'My rank: #' + r; }, myNoRec: 'My record: none yet',
       scoreLabel: 'Score'
     },
@@ -109,7 +109,7 @@
       noSave: '保存なし', devMobile: '📱 モバイル', devDesktop: '🖥 PC', logoutToast: 'ログアウトしました。', close: '閉じる',
       stage: function (n) { return 'ステージ' + n; }, coins: function (n) { return '🪙 ' + n.toLocaleString(); }, stars: function (n) { return '★ ' + n; },
       best: function (n) { return 'ベスト' + n.toLocaleString(); }, wins: function (n) { return n + '勝'; }, cleared: function (n) { return 'クリア' + n; }, bones: function (n) { return 'ホネ ' + n.toLocaleString() + '個'; },
-      rankTitle: 'ランキング', rankLocal: 'この端末に保存されたアカウントの記録です。', rankCloud: '☁ クラウドランキング', rankEmpty: 'まだ記録がありません。ログインしてプレイするとランキングに載ります。',
+      rankTitle: 'ランキング', rankLocal: 'この端末に保存されたアカウントの記録です。', rankCloud: '☁ 現在のランキング順位', rankLoading: '現在のランキングを読み込み中…', rankPage: '🏆 ランキングページへ', rankEmpty: 'まだ記録がありません。ログインしてプレイするとランキングに載ります。',
       me: '自分', rankCol: '順位', idCol: 'ID', recCol: '記録', myRank: function (r) { return '自分の順位：' + r + '位'; }, myNoRec: '自分の記録：まだなし',
       scoreLabel: 'スコア'
     }
@@ -540,17 +540,18 @@
     if (!cloudUrl()) return Promise.resolve(null);
     var id = sessionId(); var tok = id ? tokenFor(id) : null;
     return cloudReq('/api/scores?game=' + encodeURIComponent(gid) + '&limit=20', 'GET', undefined, { token: tok }).then(function (res) {
-      if (!res || !res.ok) { if (!res || res.offline) delete cloudRank[gid]; return null; }
+      if (!res || !res.ok) { delete cloudRank[gid]; cloudRankOk[gid] = false; return null; }
       var rows = extractRows(res.data);
-      if (!rows) { delete cloudRank[gid]; return null; }
+      if (!rows) { delete cloudRank[gid]; cloudRankOk[gid] = false; return null; }
       cloudRank[gid] = rows.map(function (r) {
         r = r || {};
         var nm = String(r.id != null ? r.id : (r.username != null ? r.username : (r.name != null ? r.name : (r.maskedId || r.masked || ''))));
         var sc = num(r.score != null ? r.score : (r.rankScore != null ? r.rankScore : r.floors));
         return { id: nm, score: sc, summary: r.summary || '', isMe: !!r.isMe, masked: nm.indexOf('*') >= 0, cloudScore: r.floors != null };
       });
+      cloudRankOk[gid] = true;
       return cloudRank[gid];
-    }).catch(function () { delete cloudRank[gid]; return null; });
+    }).catch(function () { delete cloudRank[gid]; cloudRankOk[gid] = false; return null; });
   }
 
   /* ---------- DOM ---------- */
@@ -603,6 +604,7 @@
   '.wa-rtabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 8px;padding-bottom:2px}.wa-rtab{flex:none;appearance:none;cursor:pointer;border-radius:999px;border:2px solid #c8925a;background:#fff8e6;color:#6a4327;font-weight:800;font-size:12.5px;padding:6px 11px;font-family:inherit;white-space:nowrap}' +
   '.wa-rtab.on{background:linear-gradient(180deg,#ffd766,#f2a33a);border-color:#7a4510;color:#3d2414}' +
   '.wa-rnote{font-size:12px;color:#8a6444;margin:0 2px 6px}.wa-myrank{font-size:13px;font-weight:800;color:#7a3f12;margin:6px 2px}' +
+  '.wa-rfoot{display:flex;justify-content:center;margin:12px 0 2px}.wa-rankpage{display:inline-flex;align-items:center;justify-content:center;min-width:min(260px,100%);text-decoration:none;text-align:center}' +
   '.wa-rlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}' +
   '.wa-rrow{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:#fff8e6;border:2px solid #d9b27a;font-size:13.5px}' +
   '.wa-rrow .rk{font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:18px;color:#7a3f12;text-align:center}' +
@@ -629,6 +631,8 @@
   var loginEl, drawerEl, rankEl, toastEl, barEl;
   var rankGame = 'bungeoppang';
   var cloudRank = {};
+  var cloudRankOk = {}; // 게임별 클라우드(현재 랭킹) 조회 성공 여부: true 성공, false 실패(이 기기 기록으로 대체), undefined 아직 모름
+  var RANK_PAGE_URL = 'https://wawa-ranking.apps.grok.bot/';
 
   function buildDom() {
     var st = document.createElement('style'); st.id = 'wawaAccountCss'; st.textContent = CSS; document.head.appendChild(st);
@@ -663,7 +667,8 @@
     rankEl = el('<div class="wa-ov" id="wawaRankOverlay" role="dialog" aria-modal="true" aria-labelledby="waRankTitle"><div class="wa-panel" style="width:min(480px,100%)">' +
       '<div class="wa-dhead"><h2 id="waRankTitle"></h2><button type="button" class="wa-x" id="waRankClose" aria-label="close">✕</button></div>' +
       '<div class="wa-rtabs" id="waRankTabs" role="tablist"></div><p class="wa-rnote" id="waRankNote"></p><div class="wa-myrank" id="waMyRank"></div>' +
-      '<ol class="wa-rlist" id="waRankList"></ol></div></div>');
+      '<ol class="wa-rlist" id="waRankList"></ol>' +
+      '<div class="wa-rfoot"><a class="wa-btn wa-rankpage" id="waRankPage" target="_top" rel="noopener" href="' + RANK_PAGE_URL + '"></a></div></div></div>');
     document.body.appendChild(rankEl);
 
     toastEl = el('<div class="wa-toast" id="wawaAcctToast" role="status" aria-live="polite"></div>');
@@ -953,10 +958,19 @@
   function renderRank() {
     var L = t(); var me = sessionId();
     $('waRankTitle').textContent = '🏆 ' + L.rankTitle;
+    $('waRankPage').textContent = L.rankPage;
+    $('waRankPage').setAttribute('href', RANK_PAGE_URL + '?lang=' + encodeURIComponent(lang));
     $('waRankTabs').innerHTML = GAMES.map(function (g) { return '<button type="button" class="wa-rtab' + (g.id === rankGame ? ' on' : '') + '" data-rgame="' + g.id + '" role="tab">' + esc(gname(g.id)) + '</button>'; }).join('');
     var rows;
-    if (cloudRank[rankGame] && cloudRank[rankGame].length && CLOUD_SCORE_GAMES[rankGame]) {
-      rows = cloudRank[rankGame].map(function (r) { return { id: String(r.id), rank: num(r.score), text: r.summary || (r.cloudScore ? cloudTextFromScore(rankGame, r.score) : (L.scoreLabel + ' ' + num(r.score).toLocaleString())), isMe: r.isMe, masked: r.masked }; });
+    if (cloudUrl() && cloudRankOk[rankGame] === undefined && !cloudRank[rankGame]) {
+      // 클라우드 응답 전에는 '이 기기' 기록 대신 불러오는 중 표시
+      $('waRankNote').textContent = L.rankLoading; $('waMyRank').textContent = '';
+      $('waRankList').innerHTML = '<li class="wa-empty">' + L.rankLoading + '</li>';
+      return;
+    }
+    if (cloudRankOk[rankGame] === true) {
+      // 현재(클라우드) 랭킹 순위: 모든 게임 공통
+      rows = (cloudRank[rankGame] || []).map(function (r) { return { id: String(r.id), rank: num(r.score), text: r.summary || (r.cloudScore ? cloudTextFromScore(rankGame, r.score) : (L.scoreLabel + ' ' + num(r.score).toLocaleString())), isMe: r.isMe, masked: r.masked }; });
       rows.sort(function (a, b) { return b.rank - a.rank; });
       $('waRankNote').textContent = L.rankCloud;
     } else { rows = localRanking(rankGame); $('waRankNote').textContent = L.rankLocal; }
