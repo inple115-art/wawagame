@@ -2,7 +2,8 @@
    - ID 자유 입력 + 숫자 4자리 PIN(화면 키패드), PIN은 솔트 해시로만 저장
    - 계정별 게임 저장 분리(localStorage 키 스냅샷 교체) + 저장 이력 로그
    - 허브 상단 계정 바 + 계정/로그 모달 + 랭킹 모달
-   - window.WAWA_CLOUD_API_URL 이 설정되면 클라우드 서버와 자동 동기화 */
+   - 클라우드 서버(https://wawa-ranking.apps.grok.bot)와 자동 동기화, window.WAWA_CLOUD_API_URL 로 주소 변경 가능('' 이면 끔)
+   - 서버가 Private/오프라인/CORS/비-JSON이면 조용히 이 기기 저장·로컬 랭킹으로 동작 */
 (function () {
   'use strict';
   if (window.WawaAccount) return;
@@ -194,7 +195,8 @@
   }
   function isLoggedIn() { return !!sessionId(); }
   function guestChosen() { return ssGet(GUEST_SS) === '1'; }
-  function cloudUrl() { var u = window.WAWA_CLOUD_API_URL; return (typeof u === 'string' && u) ? u.replace(/\/+$/, '') : ''; }
+  var CLOUD_DEFAULT = 'https://wawa-ranking.apps.grok.bot';
+  function cloudUrl() { var u = window.WAWA_CLOUD_API_URL; if (typeof u === 'string') return u.replace(/\/+$/, ''); return CLOUD_DEFAULT; }
 
   /* ---------- per-account save snapshots ---------- */
   function readLive() {
@@ -346,34 +348,161 @@
   }
   installHooks();
 
-  /* ---------- cloud hooks (optional) ---------- */
+  /* ---------- cloud hooks (wawa-ranking server; silent local fallback while unreachable/Private) ---------- */
+  var TOKEN_KEY = 'wawa_cloud_tokens_v1';
+  var CLOUD_TIMEOUT_MS = 3500;
   var cloudToken = null;
-  function cloudReq(path, method, body) {
-    var base = cloudUrl(); if (!base || !window.fetch) return Promise.resolve(null);
-    var h = { 'Content-Type': 'application/json' };
-    if (cloudToken) h.Authorization = 'Bearer ' + cloudToken;
-    return fetch(base + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined })
-      .then(function (r) { return r.ok ? r.json().catch(function () { return {}; }) : null; })
-      .catch(function () { return null; });
+  var cloudOnline = false;
+  function loadTokens() { var o = jGet(TOKEN_KEY); return (o && typeof o === 'object') ? o : {}; }
+  function tokenFor(id) { var o = loadTokens(); return (id && typeof o[id] === 'string') ? o[id] : null; }
+  function setTokenFor(id, tok) {
+    cloudToken = tok || null;
+    if (!id) return;
+    var o = loadTokens();
+    if (tok) o[id] = tok; else delete o[id];
+    lsSet(TOKEN_KEY, JSON.stringify(o));
+  }
+  function cloudReq(path, method, body, opts) {
+    opts = opts || {};
+    var base = cloudUrl();
+    if (!base || !window.fetch) return Promise.resolve({ offline: true });
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timer = null;
+    var h = { 'Accept': 'application/json' };
+    if (body !== undefined) h['Content-Type'] = 'application/json';
+    var tok = (opts.token !== undefined) ? opts.token : cloudToken;
+    if (tok && opts.auth !== false) h.Authorization = 'Bearer ' + tok;
+    var init = { method: method || 'GET', headers: h, redirect: 'manual', credentials: 'omit', cache: 'no-store' };
+    if (ctrl) init.signal = ctrl.signal;
+    if (body !== undefined) init.body = JSON.stringify(body);
+    var timeout = new Promise(function (resolve) { timer = setTimeout(function () { try { ctrl && ctrl.abort(); } catch (e) {} resolve({ offline: true, timeout: true }); }, CLOUD_TIMEOUT_MS); });
+    var req = fetch(base + path, init).then(function (r) {
+      if (!r || r.type === 'opaqueredirect' || r.type === 'opaque' || r.status === 0 || (r.status >= 300 && r.status < 400)) return { offline: true };
+      var ct = '';
+      try { ct = (r.headers && r.headers.get('content-type')) || ''; } catch (e) {}
+      if (ct.toLowerCase().indexOf('application/json') < 0) return { offline: true, status: r.status };
+      if (r.status >= 500) return { offline: true, status: r.status };
+      return r.text().then(function (txt) {
+        var data;
+        try { data = JSON.parse(txt); } catch (e) { return { offline: true, status: r.status }; }
+        if (r.ok) { cloudOnline = true; return { ok: true, status: r.status, data: data }; }
+        return { ok: false, offline: false, status: r.status, data: data };
+      }, function () { return { offline: true, status: r.status }; });
+    }).catch(function () { return { offline: true }; });
+    return Promise.race([req, timeout]).then(function (res) {
+      clearTimeout(timer);
+      if (res && res.offline) cloudOnline = false;
+      return res || { offline: true };
+    }, function () { clearTimeout(timer); cloudOnline = false; return { offline: true }; });
+  }
+
+  function stringifyPayload(v) { if (v == null) return null; if (typeof v === 'string') return v; try { return JSON.stringify(v); } catch (e) { return String(v); } }
+  function normalizeSaves(saves) {
+    if (!saves || typeof saves !== 'object') return null;
+    var out = {};
+    function put(k, v) { if (k && KEY2GAME[k]) { var sv = stringifyPayload(v && typeof v === 'object' && !Array.isArray(v) && v.payload !== undefined ? v.payload : v); if (sv !== null) out[k] = sv; } }
+    if (Array.isArray(saves)) {
+      saves.forEach(function (row) { if (row && typeof row === 'object') put(row.saveKey || row.key, row.payload); });
+      return out;
+    }
+    Object.keys(saves).forEach(function (k) {
+      var v = saves[k];
+      if (KEY2GAME[k]) { put(k, v); return; }
+      if (v && typeof v === 'object') {
+        if (Array.isArray(v)) { v.forEach(function (row) { if (row && typeof row === 'object') put(row.saveKey || row.key, row.payload); }); return; }
+        if (v.saveKey && KEY2GAME[v.saveKey]) { put(v.saveKey, v.payload); return; }
+        Object.keys(v).forEach(function (kk) { put(kk, v[kk]); });
+      }
+    });
+    return out;
+  }
+  function normalizeLogs(logs) {
+    if (!Array.isArray(logs)) return null;
+    return logs.map(function (e) {
+      if (!e || typeof e !== 'object') return null;
+      var ts = e.ts || e.time || (e.createdAt ? Date.parse(e.createdAt) : 0) || (e.savedAt ? Date.parse(e.savedAt) : 0) || Date.now();
+      return { ts: num(ts), game: e.game || e.gameId || '', summary: e.summary || '', device: e.device || 'desktop' };
+    }).filter(Boolean);
+  }
+  function applyCloudState(id, data) {
+    try {
+      if (!data || typeof data !== 'object' || !id) return;
+      var saves = normalizeSaves(data.saves);
+      var logs = normalizeLogs(data.logs || data.log);
+      var d = db(); var acc = d.accounts[id]; if (!acc) return;
+      if (saves && Object.keys(saves).length) {
+        acc.saves = saves;
+        if (sessionId() === id && lsGet(OWNER_KEY) === id && !devOn()) writeLive(saves);
+      }
+      if (logs && logs.length) { acc.log = logs.slice(-LOG_MAX); }
+      saveDb(d);
+    } catch (e) {}
+  }
+  function pushAllSaves(id) {
+    try {
+      var d = db(); var acc = d.accounts[id]; if (!acc) return;
+      GAMES.forEach(function (g) { if (g.keys.some(function (k) { return acc.saves && acc.saves[k] != null; })) cloudPutSave(id, g.id, acc); });
+    } catch (e) {}
   }
   function cloudAuth(kind, id, pin) {
-    if (!cloudUrl()) return Promise.resolve(null);
-    return cloudReq(kind === 'signup' ? '/api/auth/register' : '/api/auth/login', 'POST', { id: id, pin: pin }).then(function (res) {
-      if (res && res.token) cloudToken = res.token;
-      if (res && res.saves && kind === 'login') {
-        var d = db(); var acc = d.accounts[id];
-        if (acc) { acc.saves = res.saves; if (Array.isArray(res.log)) acc.log = res.log; saveDb(d); writeLive(acc.saves); }
+    if (!cloudUrl()) return Promise.resolve({ offline: true });
+    return cloudReq(kind === 'signup' ? '/api/auth/register' : '/api/auth/login', 'POST', { username: id, pin: pin }, { auth: false }).then(function (res) {
+      if (!res || res.offline) return { offline: true };
+      if (res.ok) {
+        var data = res.data || {};
+        if (data.token) setTokenFor(id, String(data.token));
+        return { ok: true, data: data };
       }
-      return res;
+      if (kind === 'signup' && res.status === 409) return { authError: 409 };
+      if (kind === 'login' && (res.status === 401 || res.status === 404)) return { authError: res.status };
+      return { offline: true };
     });
   }
+  function cloudMe() {
+    var id = sessionId(); if (!id || !cloudUrl()) return Promise.resolve(null);
+    var tok = tokenFor(id); if (!tok) return Promise.resolve(null);
+    cloudToken = tok;
+    return cloudReq('/api/auth/me', 'GET', undefined, { token: tok }).then(function (res) {
+      if (!res || !res.ok) { if (res && !res.offline && res.status === 401) setTokenFor(id, null); return null; }
+      applyCloudState(id, res.data);
+      renderAll();
+      return res.data;
+    }).catch(function () { return null; });
+  }
   function cloudPutSave(id, gid, acc) {
-    if (!cloudUrl()) return;
-    cloudReq('/api/save', 'PUT', { id: id, game: gid, saves: acc.saves, log: (acc.log || []).slice(-20) });
+    if (!cloudUrl() || !id) return;
+    var tok = tokenFor(id);
+    if (!tok) return;
+    var g = null; GAMES.forEach(function (x) { if (x.id === gid) g = x; });
+    if (!g) return;
+    var sum = summarize(gid, acc.saves || {});
+    g.keys.forEach(function (k) {
+      if (!acc.saves || !Object.prototype.hasOwnProperty.call(acc.saves, k)) return;
+      var raw = acc.saves[k], payload = raw;
+      if (typeof raw === 'string') { try { payload = JSON.parse(raw); } catch (e) { payload = raw; } }
+      cloudReq('/api/save', 'PUT', { gameId: gid, saveKey: k, payload: payload, summary: sum.text, device: device() }, { token: tok }).catch(function () {});
+    });
+  }
+  function extractRows(data) {
+    if (Array.isArray(data)) return data;
+    if (!data || typeof data !== 'object') return null;
+    var c = [data.rows, data.scores, data.ranking, data.items, data.entries, data.data];
+    for (var i = 0; i < c.length; i++) if (Array.isArray(c[i])) return c[i];
+    return null;
   }
   function cloudScores(gid) {
     if (!cloudUrl()) return Promise.resolve(null);
-    return cloudReq('/api/scores?game=' + encodeURIComponent(gid), 'GET');
+    var id = sessionId(); var tok = id ? tokenFor(id) : null;
+    return cloudReq('/api/scores?game=' + encodeURIComponent(gid) + '&limit=20', 'GET', undefined, { token: tok }).then(function (res) {
+      if (!res || !res.ok) { if (!res || res.offline) delete cloudRank[gid]; return null; }
+      var rows = extractRows(res.data);
+      if (!rows) { delete cloudRank[gid]; return null; }
+      cloudRank[gid] = rows.map(function (r) {
+        r = r || {};
+        return { id: String(r.id != null ? r.id : (r.username != null ? r.username : (r.name != null ? r.name : (r.maskedId || r.masked || '')))), score: num(r.score != null ? r.score : r.rankScore), summary: r.summary || '' };
+      });
+      return cloudRank[gid];
+    }).catch(function () { delete cloudRank[gid]; return null; });
   }
 
   /* ---------- DOM ---------- */
@@ -552,55 +681,94 @@
     lsSet(OWNER_KEY, id);
   }
 
+  var authBusy = false;
+  function shakePins() { var pb = $('waPins'); pb.classList.remove('shake'); void pb.offsetWidth; pb.classList.add('shake'); }
+
+  function finishSignup(id, p, cloudData) {
+    var L = t();
+    var d = db();
+    var wasLogged = isLoggedIn();
+    var prevId = sessionId();
+    if (Object.prototype.hasOwnProperty.call(d.accounts, id)) { setMsg(L.errDup, 'err'); return; }
+    var salt = newSalt();
+    var prevOwner = lsGet(OWNER_KEY) || '__guest__';
+    if (!devOn()) snapshotOwner(d, prevOwner);
+    var carry = (!wasLogged && d.guest && d.guest.saves) ? JSON.parse(JSON.stringify(d.guest.saves)) : {};
+    var carried = !wasLogged && hasAnyProgress(carry);
+    d.accounts[id] = { id: id, salt: salt, pinHash: hashPin(p, salt), createdAt: Date.now(), saves: carry, log: [], saveCount: 0 };
+    if (carried) {
+      GAMES.forEach(function (g) {
+        var has = g.keys.some(function (k) { return carry[k] != null; });
+        if (has) { var sm = summarize(g.id, carry); d.accounts[id].log.push({ ts: Date.now(), game: g.id, summary: sm.text, device: device() }); d.accounts[id].saveCount++; }
+      });
+    }
+    lsSet(SESS_KEY, JSON.stringify({ id: id })); ssDel(GUEST_SS);
+    saveDb(d);
+    if (!devOn()) writeLive(carry);
+    lsSet(OWNER_KEY, id);
+    if (cloudData) { applyCloudState(id, cloudData); if (carried) pushAllSaves(id); }
+    closeLogin();
+    renderAll();
+    toast(L.okCreated + id + '!' + (carried ? L.carried : ''));
+    if (wasLogged && prevId !== id) reloadForAccountChange();
+    else if (!isHub && carried) reloadForAccountChange();
+  }
+
+  function finishLogin(id, p, cloudData) {
+    var L = t();
+    var d = db();
+    var prevId = sessionId();
+    var acc = Object.prototype.hasOwnProperty.call(d.accounts, id) ? d.accounts[id] : null;
+    if (!acc) {
+      if (!cloudData) { setMsg(L.errNoAccount, 'err'); return; }
+      var salt = newSalt();
+      acc = d.accounts[id] = { id: id, salt: salt, pinHash: hashPin(p, salt), createdAt: Date.now(), saves: {}, log: [], saveCount: 0 };
+    } else if (!cloudData && hashPin(p, acc.salt) !== acc.pinHash) {
+      setMsg(L.errWrongPin, 'err'); pinClear(); shakePins(); return;
+    } else if (cloudData && hashPin(p, acc.salt) !== acc.pinHash) {
+      var salt2 = newSalt(); acc.salt = salt2; acc.pinHash = hashPin(p, salt2);
+    }
+    if (prevId === id) { if (cloudData) applyCloudState(id, cloudData); closeLogin(); renderAll(); return; }
+    switchToAccount(d, id);
+    if (cloudData) {
+      applyCloudState(id, cloudData);
+      var cs = normalizeSaves(cloudData.saves);
+      if (!cs || !Object.keys(cs).length) pushAllSaves(id);
+    }
+    closeLogin();
+    renderAll();
+    toast(L.okLogin + id + '!');
+    reloadForAccountChange();
+  }
+
   function submitAuth() {
+    if (authBusy) return;
     var L = t();
     var id = $('waId').value.trim();
     if (!id) { setMsg(L.errEmptyId, 'err'); $('waId').focus(); return; }
     if (pin.length !== 4) { setMsg(L.errPin4, 'err'); return; }
-    var d = db();
-    var wasLogged = isLoggedIn();
-    var prevId = sessionId();
-    if (mode === 'signup') {
-      if (Object.prototype.hasOwnProperty.call(d.accounts, id)) { setMsg(L.errDup, 'err'); return; }
-      var salt = newSalt();
-      var prevOwner = lsGet(OWNER_KEY) || '__guest__';
-      if (!devOn()) snapshotOwner(d, prevOwner);
-      // 새 계정: 비로그인(게스트) 상태에서 만든 기기 진행도를 이어받는다
-      var carry = (!wasLogged && d.guest && d.guest.saves) ? JSON.parse(JSON.stringify(d.guest.saves)) : {};
-      var carried = !wasLogged && hasAnyProgress(carry);
-      d.accounts[id] = { id: id, salt: salt, pinHash: hashPin(pin, salt), createdAt: Date.now(), saves: carry, log: [], saveCount: 0 };
-      if (carried) {
-        GAMES.forEach(function (g) {
-          var has = g.keys.some(function (k) { return carry[k] != null; });
-          if (has) { var s = summarize(g.id, carry); d.accounts[id].log.push({ ts: Date.now(), game: g.id, summary: s.text, device: device() }); d.accounts[id].saveCount++; }
-        });
-      }
-      lsSet(SESS_KEY, JSON.stringify({ id: id })); ssDel(GUEST_SS);
-      saveDb(d);
-      if (!devOn()) writeLive(carry);
-      lsSet(OWNER_KEY, id);
-      closeLogin();
-      cloudAuth('signup', id, pin);
-      renderAll();
-      toast(L.okCreated + id + '!' + (carried ? L.carried : ''));
-      if (wasLogged && prevId !== id) reloadForAccountChange();
-      else if (!isHub && carried) reloadForAccountChange();
-    } else {
-      var acc = Object.prototype.hasOwnProperty.call(d.accounts, id) ? d.accounts[id] : null;
-      if (!acc) { setMsg(L.errNoAccount, 'err'); return; }
-      if (hashPin(pin, acc.salt) !== acc.pinHash) {
-        setMsg(L.errWrongPin, 'err'); pinClear();
-        var pb = $('waPins'); pb.classList.remove('shake'); void pb.offsetWidth; pb.classList.add('shake');
+    var p = pin;
+    var kind = mode === 'signup' ? 'signup' : 'login';
+    if (kind === 'signup' && Object.prototype.hasOwnProperty.call(db().accounts, id)) { setMsg(L.errDup, 'err'); return; }
+    authBusy = true;
+    $('waSubmit').disabled = true;
+    cloudAuth(kind, id, p).then(function (r) {
+      authBusy = false;
+      renderPin();
+      if (r && r.authError) {
+        if (kind === 'signup') { setMsg(L.errDup, 'err'); return; }
+        if (r.authError === 404 && Object.prototype.hasOwnProperty.call(db().accounts, id)) { finishLogin(id, p, null); return; }
+        setMsg(r.authError === 404 ? L.errNoAccount : L.errWrongPin, 'err');
+        if (r.authError !== 404) { pinClear(); shakePins(); }
         return;
       }
-      if (prevId === id) { closeLogin(); renderAll(); return; }
-      switchToAccount(d, id);
-      closeLogin();
-      cloudAuth('login', id, pin).then(function () { renderAll(); });
-      renderAll();
-      toast(L.okLogin + id + '!');
-      reloadForAccountChange();
-    }
+      var data = (r && r.ok) ? (r.data || {}) : null;
+      if (kind === 'signup') finishSignup(id, p, data);
+      else finishLogin(id, p, data);
+    }).catch(function () {
+      authBusy = false; renderPin();
+      if (kind === 'signup') finishSignup(id, p, null); else finishLogin(id, p, null);
+    });
   }
 
   function chooseGuest() {
@@ -641,7 +809,7 @@
       var acc = d.accounts[id];
       var saves = readLive();
       card.innerHTML = '<div><span class="k">' + L.acctK + '</span>👤 ' + esc(id) + '</div>' +
-        '<div><span class="k">' + L.modeK + '</span>' + (cloudUrl() ? L.cloudMode : L.localMode) + '</div>' +
+        '<div><span class="k">' + L.modeK + '</span>' + (cloudOnline ? L.cloudMode : L.localMode) + '</div>' +
         '<div><span class="k">' + L.createdK + '</span>' + fmtTime(acc.createdAt || Date.now()) + '</div>' +
         '<div><span class="k">' + L.savesK + '</span>' + L.times(acc.saveCount || 0) + '</div>' +
         '<div><span class="k">' + L.pinK + '</span>' + L.pinHashed + '</div>';
@@ -685,14 +853,14 @@
     rows.sort(function (a, b) { return b.rank - a.rank || (a.id < b.id ? -1 : 1); });
     return rows;
   }
-  function openRank() { renderRank(); rankEl.classList.add('open'); if (cloudUrl()) cloudScores(rankGame).then(function (r) { if (r && Array.isArray(r.rows || r)) { cloudRank[rankGame] = r.rows || r; renderRank(); } }); }
+  function openRank() { renderRank(); rankEl.classList.add('open'); if (cloudUrl()) cloudScores(rankGame).then(function () { renderRank(); renderTexts(); }); }
   function closeRank() { rankEl.classList.remove('open'); }
   function renderRank() {
     var L = t(); var me = sessionId();
     $('waRankTitle').textContent = '🏆 ' + L.rankTitle;
     $('waRankTabs').innerHTML = GAMES.map(function (g) { return '<button type="button" class="wa-rtab' + (g.id === rankGame ? ' on' : '') + '" data-rgame="' + g.id + '" role="tab">' + esc(gname(g.id)) + '</button>'; }).join('');
     var rows;
-    if (cloudUrl() && cloudRank[rankGame]) {
+    if (cloudRank[rankGame]) {
       rows = cloudRank[rankGame].map(function (r) { return { id: String(r.id), rank: num(r.score), text: r.summary || (L.scoreLabel + ' ' + num(r.score).toLocaleString()) }; });
       $('waRankNote').textContent = L.rankCloud;
     } else { rows = localRanking(rankGame); $('waRankNote').textContent = L.rankLocal; }
@@ -717,12 +885,12 @@
     $('waKeyClear').textContent = L.clear;
     $('waSubmit').textContent = mode === 'login' ? L.submitLogin : L.submitSignup;
     $('waGuest').textContent = L.guest; $('waGuestNote').textContent = L.guestNote;
-    $('waNote').textContent = cloudUrl() ? L.cloudNote : L.localNote;
+    $('waNote').textContent = cloudOnline ? L.cloudNote : L.localNote;
     document.querySelectorAll('#waLangs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-walang') === lang); });
     if (barEl) {
       var id = sessionId();
       $('waBarName').textContent = id ? id : L.guestName;
-      $('waBarBadge').textContent = id ? (cloudUrl() ? L.synced : L.localOnly) : L.guestMode;
+      $('waBarBadge').textContent = id ? (cloudOnline ? L.synced : L.localOnly) : L.guestMode;
       $('waBarLog').textContent = L.logBtn; $('waBarRank').textContent = L.rankBtn;
       $('waBarAuth').textContent = id ? L.logout : L.loginBtn;
     }
@@ -768,7 +936,7 @@
     $('waRankTabs').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-rgame]'); if (!b) return;
       rankGame = b.getAttribute('data-rgame'); renderRank();
-      if (cloudUrl()) cloudScores(rankGame).then(function (r) { if (r && Array.isArray(r.rows || r)) { cloudRank[rankGame] = r.rows || r; renderRank(); } });
+      if (cloudUrl()) cloudScores(rankGame).then(function () { renderRank(); renderTexts(); });
     });
     if (barEl) {
       $('waBarLog').addEventListener('click', openDrawer);
@@ -812,6 +980,7 @@
     renderAll();
     if (ssGet('wawa_reload_after_logout') === '1') { ssDel('wawa_reload_after_logout'); }
     if (!isLoggedIn() && !guestChosen() && !embedded) openLogin();
+    if (isLoggedIn()) cloudMe();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
