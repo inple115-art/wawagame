@@ -36,8 +36,9 @@
     ko: {
       loginTitle: '이름(ID)으로 시작해요',
       loginSub: '이메일·인증 없이 이름과 숫자 4자리만 넣으면 바로 시작해요. 처음 쓰는 이름이면 계정이 자동으로 만들어져요.',
-      idRemember: '입력한 이름이 내 ID가 돼요! 다른 기기나 브라우저에서 클라우드 저장을 이어하려면 이름(ID)과 숫자 4자리 비밀번호를 꼭 기억해 주세요.',
-      idLabel: '이름 (ID)', idHint: '아무렇게나 써도 돼요 (한글·영어·숫자)', idPh: '이름을 입력하세요',
+      newIdTitle: '새 ID가 만들어졌어요!', newIdBody: function (id) { return '앞으로 게임 이어하기 플레이 데이터가 "' + id + '" 이름으로 저장돼요. 다른 기기나 브라우저에서 이어할 때 필요하니 이 ID와 숫자 4자리를 꼭 기억해 주세요!'; }, newIdOk: '기억했어요, 시작하기',
+      idRemember: '⚠️ 이름 = ID예요! 모든 게임의 저장·이어하기 기록은 이 이름에 그대로 저장돼요. 주의해서 꼭 기억해 주세요! 다른 기기나 브라우저에서 이어하려면 이 이름(ID)과 숫자 4자리 비밀번호가 필요해요.',
+      idLabel: '이름 (ID)', idHint: '기억하기 쉬운 이름 (한글·영어·숫자)', idPh: '이름을 입력하세요',
       pinLabel: '비밀번호 (숫자 4자리)', show: '👁 보기', hide: '🙈 숨기기', clear: '초기화',
       submitStart: '시작하기',
       cloudNote: '☁ 클라우드 서버와 동기화돼요.',
@@ -63,8 +64,9 @@
     en: {
       loginTitle: 'Start with your name (ID)',
       loginSub: 'No email or verification needed. Just enter a name and a 4-digit PIN to start. If the name is new, your account is created automatically.',
-      idRemember: 'The name you enter becomes your ID! Please remember your ID and 4-digit PIN so you can continue your cloud save on other devices or browsers.',
-      idLabel: 'Name (ID)', idHint: 'Anything goes (letters, Korean, numbers)', idPh: 'Enter your name',
+      newIdTitle: 'New ID Created!', newIdBody: function (id) { return 'Your game save & continue data will be stored under "' + id + '". Please remember this ID and your 4-digit PIN so you can continue anytime on any device!'; }, newIdOk: 'Got it, Start!',
+      idRemember: '⚠️ Name = ID! All game save & continue data is stored under this exact name, so be careful and remember it! You need this name (ID) and your 4-digit PIN to continue on other devices or browsers.',
+      idLabel: 'Name (ID)', idHint: 'Easy-to-remember name (letters & numbers)', idPh: 'Enter your name',
       pinLabel: 'Password (4-digit PIN)', show: '👁 Show', hide: '🙈 Hide', clear: 'Clear',
       submitStart: 'Start',
       cloudNote: '☁ Synced with the cloud server.',
@@ -90,8 +92,9 @@
     ja: {
       loginTitle: '名前(ID)で始めよう',
       loginSub: 'メールや認証はいりません。名前と数字4桁を入れるだけで始められます。初めて使う名前なら、アカウントが自動で作られます。',
-      idRemember: '入力した名前があなたのIDになります！ほかの端末やブラウザでクラウドのセーブを続けるために、名前(ID)と数字4桁のパスワードを必ず覚えておいてください。',
-      idLabel: '名前 (ID)', idHint: '自由に決められます（日本語・英語・数字）', idPh: '名前を入力してください',
+      newIdTitle: '新しいIDが作成されました！', newIdBody: function (id) { return '今後の続きから遊ぶプレイデータは「' + id + '」の名前で保存されます。別の端末でも引き継げるよう、このIDと4桁の数字を必ず覚えておいてください！'; }, newIdOk: '覚えました・はじめる',
+      idRemember: '⚠️ 名前 = IDです！すべてのゲームの保存・続きから遊ぶデータは、この名前にそのまま保存されます。注意して必ず覚えておいてください！ほかの端末やブラウザで続けるには、この名前(ID)と数字4桁のパスワードが必要です。',
+      idLabel: '名前 (ID)', idHint: '覚えやすい名前（文字・数字）', idPh: '名前を入力してください',
       pinLabel: 'パスワード（数字4桁）', show: '👁 表示', hide: '🙈 隠す', clear: 'クリア',
       submitStart: 'はじめる',
       cloudNote: '☁ クラウドサーバーと同期します。',
@@ -685,6 +688,9 @@
   '.wa-submit{width:100%;margin-top:4px;font-size:20px;padding:11px 10px;border-radius:16px}' +
   '.wa-guestwrap{text-align:center;margin-top:7px}.wa-guest{appearance:none;cursor:pointer;background:none;border:0;color:#7a5636;font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:4px 6px;font-family:inherit}' +
   '.wa-guestnote{display:block;font-size:11.5px;color:#8a6444;margin-top:2px}.wa-note{margin:5px 0 0;text-align:center;font-size:11px;color:#9a7550}' +
+  '.wa-newid{z-index:2147483500}.wa-newid .wa-panel{width:min(380px,100%);text-align:center;padding:20px 18px 16px}' +
+  '.wa-newid-id{margin:14px auto 12px;padding:12px 10px;border-radius:16px;background:#fff8e6;border:3px dashed #e0a526;font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:30px;color:#7a3f12;word-break:break-all;line-height:1.2}' +
+  '.wa-newid-body{margin:0 2px 14px;font-size:14px;font-weight:700;color:#5a381c;line-height:1.55;word-break:keep-all}html[lang="ja"] .wa-newid-body,html[lang="en"] .wa-newid-body{word-break:normal}' +
   '.wa-remember{margin:8px 0 2px;padding:8px 11px;border-radius:12px;background:#fff1c2;border:2px solid #e0a526;color:#6a3a10;font-size:12.5px;font-weight:800;line-height:1.45;text-align:center;word-break:keep-all}html[lang="ja"] .wa-remember,html[lang="en"] .wa-remember{word-break:normal}' +
   '.wa-x{appearance:none;cursor:pointer;width:36px;height:36px;border-radius:50%;border:2px solid #7a4510;background:linear-gradient(180deg,#ffd766,#f2a33a);color:#3d2414;font-size:18px;font-weight:900;box-shadow:0 2px 0 #8a4e12;flex:none}' +
   '.wa-dhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.wa-dhead h2{margin:0;font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:24px;color:#7a3f12;font-weight:400}' +
@@ -727,7 +733,9 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   var pin = '', pinVisible = false, revealIdx = -1, revealTimer = null;
-  var loginEl, drawerEl, rankEl, toastEl, barEl;
+  var loginEl, drawerEl, rankEl, toastEl, barEl, newIdEl;
+  var newIdPending = null; // { id: 새 ID, after: 확인 뒤 실행할 동작 }
+  var NEW_ID_SS = 'wawa_new_id_notice_v1';
   var rankGame = 'bungeoppang';
   var cloudRank = {};
   var cloudRankOk = {}; // 게임별 클라우드(현재 랭킹) 조회 성공 여부: true 성공, false 실패(이 기기 기록으로 대체), undefined 아직 모름
@@ -748,6 +756,10 @@
       '<p class="wa-remember" id="waRemember"></p>' +
       '<p class="wa-note" id="waNote"></p></div></div>');
     document.body.appendChild(loginEl);
+    newIdEl = el('<div class="wa-ov wa-newid" id="wawaNewIdOverlay" role="dialog" aria-modal="true" aria-labelledby="waNewIdTitle">' +
+      '<div class="wa-panel"><h2 class="wa-title" id="waNewIdTitle"></h2><div class="wa-newid-id" id="waNewIdValue"></div>' +
+      '<p class="wa-newid-body" id="waNewIdBody"></p><button type="button" class="wa-btn wa-submit" id="waNewIdOk"></button></div></div>');
+    document.body.appendChild(newIdEl);
     var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'B'];
     $('waKeys').innerHTML = keys.map(function (k) {
       if (k === 'C') return '<button type="button" class="wa-key fn" data-k="C" id="waKeyClear"></button>';
@@ -860,8 +872,8 @@
     closeLogin();
     renderAll();
     toast(L.okCreated + id + '!' + (carried ? L.carried : ''));
-    if (wasLogged && prevId !== id) reloadForAccountChange();
-    else if (!isHub && carried) reloadForAccountChange();
+    var needReload = (wasLogged && prevId !== id) || (!isHub && carried);
+    showNewIdNotice(id, needReload ? reloadForAccountChange : null);
   }
 
   function finishLogin(id, p, cloudData) {
@@ -1000,6 +1012,32 @@
     toast(t().logoutToast);
     openLogin('login');
     if (!isHub) { try { sessionStorage.setItem('wawa_reload_after_logout', '1'); } catch (e) {} }
+  }
+
+  /* ---------- new ID notice (처음 만들어진 ID를 기억하도록 한 번 안내) ---------- */
+  function showNewIdNotice(id, after) {
+    newIdPending = { id: id, after: after || null };
+    ssSet(NEW_ID_SS, id);
+    renderNewIdNotice();
+    newIdEl.classList.add('open');
+    try { $('waNewIdOk').focus(); } catch (e) {}
+  }
+  function renderNewIdNotice() {
+    if (!newIdEl || !newIdPending) return;
+    var L = t();
+    $('waNewIdTitle').textContent = L.newIdTitle;
+    $('waNewIdValue').textContent = newIdPending.id;
+    $('waNewIdBody').textContent = L.newIdBody(newIdPending.id);
+    $('waNewIdOk').textContent = L.newIdOk;
+  }
+  function newIdOpen() { return !!(newIdEl && newIdEl.classList.contains('open')); }
+  function closeNewIdNotice() {
+    if (!newIdOpen()) return;
+    newIdEl.classList.remove('open');
+    ssDel(NEW_ID_SS);
+    var after = newIdPending && newIdPending.after;
+    newIdPending = null;
+    if (after) after();
   }
 
   /* ---------- account/log drawer ---------- */
@@ -1145,6 +1183,7 @@
     renderTexts(); renderPin();
     if (drawerEl.classList.contains('open')) renderDrawer();
     if (rankEl.classList.contains('open')) renderRank();
+    if (newIdOpen()) renderNewIdNotice();
   }
 
   function setLangFromModal(l) {
@@ -1186,7 +1225,13 @@
       $('waBarGmDev').addEventListener('click', function () { if (!isGm()) return; setDevMode(!isDevMode()); });
     }
     // 물리 키보드: 숫자 0-9, Backspace, Enter
+    $('waNewIdOk').addEventListener('click', closeNewIdNotice);
     window.addEventListener('keydown', function (e) {
+      if (newIdOpen()) {
+        e.stopPropagation();
+        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeNewIdNotice(); }
+        return;
+      }
       if (!loginOpen()) {
         if (e.key === 'Escape') { if (drawerEl.classList.contains('open')) closeDrawer(); if (rankEl.classList.contains('open')) closeRank(); }
         return;
@@ -1226,6 +1271,9 @@
     if (ssGet('wawa_reload_after_logout') === '1') { ssDel('wawa_reload_after_logout'); }
     if (!isLoggedIn() && !embedded) openLogin();
     if (isLoggedIn()) cloudMe();
+    var pendingNew = ssGet(NEW_ID_SS);
+    if (pendingNew && pendingNew === sessionId()) showNewIdNotice(pendingNew, null);
+    else if (pendingNew) ssDel(NEW_ID_SS);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
