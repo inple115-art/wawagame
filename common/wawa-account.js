@@ -27,7 +27,8 @@
     { id: 'icefishing', keys: ['wawa_icefishing_save_v1', 'wawa_icefishing_v3_save'], ko: '와와의 얼음낚시', en: "Wawa's Ice Fishing", ja: 'ワワの氷釣り' }
   ];
   // 클라우드 랭킹 점수(floors)는 서버가 0~100000 정수만 받고, 계정별 최고값만 유지한다.
-  var CLOUD_SCORE_GAMES = { brick: true, adventure: true };
+  // 2026-12-27: 붕어빵·버거도 클라우드 랭킹에 올린다(그 전엔 brick/adventure만 올라가서 버거 기록이 랭킹에 안 남았음).
+  var CLOUD_SCORE_GAMES = { brick: true, adventure: true, bungeoppang: true, burger: true };
   var CLOUD_SCORE_MAX = 100000;
   var KEY2GAME = {};
   GAMES.forEach(function (g) { g.keys.forEach(function (k) { KEY2GAME[k] = g.id; }); });
@@ -551,6 +552,18 @@
       var cl = p && Array.isArray(p.cleared) ? p.cleared.length : 0;
       var un = p ? Math.max(1, num(p.unlocked) || 1) : 1;
       v = Math.min(99, un) * 1000 + Math.min(99, cl) * 10 + Math.min(9, Math.floor(bb / 1000));
+    } else if (gid === 'bungeoppang' || gid === 'burger') {
+      // 로컬 순위값(스테이지*100000 + 별*1000 + 코인)은 100000을 넘으므로 서버 범위(0~100000) 안으로 압축:
+      // 스테이지(최대 30)*1000 + 별 합계(최대 90)*10 + 코인 구간(0~9, 100코인당 1) -> 순서: 스테이지 > 별 > 코인
+      var shop = pj((saves || {})[gid === 'burger' ? 'wawa_burger_save_v2' : 'wawa_bungeoppang_save_v1']);
+      var chBest = gid === 'burger' ? num((saves || {})['wawa_burger_challenge_best_v1']) : 0;
+      if (!shop && !chBest) return null;
+      var sst = shop ? Math.max(1, Math.min(30, num(shop.unlocked) || 1)) : 1;
+      var sstars = shop && Array.isArray(shop.stars) ? shop.stars.reduce(function (a, b) { return a + Math.max(0, num(b)); }, 0) : 0;
+      var scoin = shop ? Math.max(0, num(shop.coins)) : 0;
+      // 게임을 열기만 해도 기본 저장(스테이지 1·별 0·코인 0)이 기록되므로, 실제 진행이 없으면 랭킹에 올리지 않는다
+      if (sst <= 1 && Math.floor(sstars) === 0 && scoin === 0 && !chBest) return null;
+      v = sst * 1000 + Math.min(90, Math.floor(sstars)) * 10 + Math.min(9, Math.floor(scoin / 100));
     } else v = s.rank;
     v = Math.max(0, Math.floor(num(v)));
     return Math.min(CLOUD_SCORE_MAX, v);
@@ -569,7 +582,23 @@
       if (v < 1000) return L.scoreLabel + ' ' + v.toLocaleString();
       return L.stage(Math.floor(v / 1000)) + ' · ' + L.cleared(Math.floor((v % 1000) / 10));
     }
+    if ((gid === 'bungeoppang' || gid === 'burger') && v >= 1000) {
+      return L.stage(Math.floor(v / 1000)) + ' · ' + L.stars(Math.floor((v % 1000) / 10));
+    }
     return L.scoreLabel + ' ' + v.toLocaleString();
+  }
+  // 페이지를 열 때(로그인 상태): 이미 저장된 진행도로 랭킹 점수를 다시 올린다(서버는 계정별 최고값만 유지).
+  // 예전에 랭킹 전송이 빠져 있던 버거 기록도 다시 플레이하지 않고 랭킹에 올라가게 한다.
+  function cloudBackfillScores(id) {
+    try {
+      if (!cloudUrl() || !id || devOn() || sessionId() !== id) return;
+      var d = db(); var acc = d.accounts[id]; if (!acc) return;
+      var saves = {}; var k;
+      for (k in (acc.saves || {})) saves[k] = acc.saves[k];
+      if (lsGet(OWNER_KEY) === id) { var live = readLive(); for (k in live) saves[k] = live[k]; }
+      var merged = { saves: saves };
+      GAMES.forEach(function (g) { if (CLOUD_SCORE_GAMES[g.id]) cloudPostScore(id, g.id, merged); });
+    } catch (e) {}
   }
   function pushAllSaves(id) {
     try {
@@ -602,6 +631,7 @@
       if (!res || !res.ok) { if (res && !res.offline && res.status === 401) setTokenFor(id, null); return null; }
       applyCloudState(id, res.data);
       rememberGmFlag(id, res.data);
+      cloudBackfillScores(id);
       renderAll();
       notifyDevChange(false);
       return res.data;
