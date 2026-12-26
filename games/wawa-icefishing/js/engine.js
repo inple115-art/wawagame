@@ -364,7 +364,12 @@ window.ICE_ENGINE = (function () {
       y: 230 + Math.random() * 240,
       dir,
       speed: (26 + Math.random() * 28) * (chosen.sil === 'small' ? 1.25 : 0.9),
-      interest: Math.random() < 0.68
+      interest: Math.random() < 0.72,
+      aiState: 'swim',
+      nibblesLeft: 0,
+      aiTimer: 0,
+      nudgePulse: 0,
+      nudgeHit: false
     });
   }
 
@@ -384,7 +389,8 @@ window.ICE_ENGINE = (function () {
     if (uw.hookY >= depthCfg().HOOK_BOTTOM_Y - 0.5) return; // 이미 바닥
     A().ensure();
     uw.linePhase = 'dropping';
-    uw.biting = false; uw.biteFish = null;
+    if (uw.activeBiter) { uw.activeBiter.aiState = 'flee'; uw.activeBiter = null; }
+    uw.biting = false; uw.biteFish = null; uw.hookPullX = 0; uw.hookPullY = 0;
     A().startLoop('unspool');
     updateActionBar();
   }
@@ -401,7 +407,8 @@ window.ICE_ENGINE = (function () {
     if (uw.hookY <= depthCfg().HOOK_TOP_Y + 0.5) return;
     A().ensure();
     uw.linePhase = 'raising';
-    uw.biting = false; uw.biteFish = null;
+    if (uw.activeBiter) { uw.activeBiter.aiState = 'flee'; uw.activeBiter = null; }
+    uw.biting = false; uw.biteFish = null; uw.hookPullX = 0; uw.hookPullY = 0;
     A().startLoop('wind');
     updateActionBar();
   }
@@ -435,7 +442,7 @@ window.ICE_ENGINE = (function () {
     stopReelLoops();
     dropHeld = false; raiseHeld = false;
     // 바늘은 구멍 바로 아래(수심 0m)에서 대기 — 꾹 눌러야 내려간다
-    uw = { hookY: depthCfg().HOOK_TOP_Y, linePhase: 'ready', silhouettes: [], biting: false, biteFish: null, biteTimer: 0, spawnTimer: 0.4 };
+    uw = { hookY: depthCfg().HOOK_TOP_Y, linePhase: 'ready', silhouettes: [], biting: false, biteFish: null, biteTimer: 0, spawnTimer: 0.4, ripples: [], hookTwitch: 0, hookPullX: 0, hookPullY: 0, activeBiter: null };
     for (let i = 0; i < 4; i++) {
       spawnSilhouette();
       uw.silhouettes[i].x = 60 + Math.random() * 240;
@@ -707,35 +714,116 @@ window.ICE_ENGINE = (function () {
       }
       const waiting = uw.linePhase === 'waiting';
 
+      if (uw.hookTwitch > 0) uw.hookTwitch = Math.max(0, uw.hookTwitch - dt);
+      if (uw.ripples && uw.ripples.length) {
+        for (let r = uw.ripples.length - 1; r >= 0; r--) {
+          uw.ripples[r].life -= dt;
+          if (uw.ripples[r].life <= 0) uw.ripples.splice(r, 1);
+        }
+      }
       if (uw.biting) {
         uw.biteTimer -= dt;
         if (uw.biteTimer <= 0 || !waiting) {
+          if (uw.activeBiter) { uw.activeBiter.aiState = 'flee'; uw.activeBiter = null; }
           uw.biting = false;
           uw.biteFish = null;
+          uw.hookPullX = 0; uw.hookPullY = 0;
           updateActionBar();
         }
       }
       for (let i = uw.silhouettes.length - 1; i >= 0; i--) {
         const sh = uw.silhouettes[i];
-        sh.x += sh.dir * sh.speed * dt;
-        const dy = Math.abs(sh.y - uw.hookY);
-        // 멈춘 바늘과 같은 수심대의 물고기는 미끼 쪽으로 슬쩍 다가온다
-        if (waiting && sh.interest && dy < D.MID_RANGE && dy > 2) {
-          sh.y += Math.sign(uw.hookY - sh.y) * Math.min(dy, D.APPROACH_SPEED * dt);
-        }
-        // 미끼 근처 조심조심 접근 -> 입질! (수심이 맞을수록 적극적)
-        if (waiting && !uw.biting && sh.interest && Math.abs(sh.x - 180) < 28 && dy < D.FAR_RANGE) {
-          const bait = G().BAITS.find(b => b.id === st.baitId) || G().BAITS[0];
-          const depthMult = dy < D.NEAR_RANGE ? 1.7 : dy < D.MID_RANGE ? 0.8 : 0.12;
-          if (Math.random() < (0.04 + bait.biteBonus * 0.08) * fastMult * depthMult) {
-            uw.biting = true;
-            uw.biteFish = sh.fish;
-            uw.biteTimer = 1.65;
-            A().sfx('bite');
-            updateActionBar();
+        const fishHalf = sh.sil === 'large' ? 34 : sh.sil === 'weird' ? 27 : sh.sil === 'mid' ? 23 : 15;
+        if (sh.nudgePulse > 0) sh.nudgePulse = Math.max(0, sh.nudgePulse - dt * 3.5);
+
+        if (sh.aiState === 'flee') {
+          sh.x += sh.dir * sh.speed * 2.5 * dt;
+        } else if (sh.aiState === 'chomp') {
+          if (!uw.biting || !waiting) {
+            sh.aiState = 'flee';
+          } else {
+            sh.x = 180 - sh.dir * (fishHalf * 0.85);
+            sh.y = uw.hookY + 10;
+          }
+        } else if (sh.aiState === 'nibble') {
+          if (!waiting) {
+            sh.aiState = 'flee';
+            if (uw.activeBiter === sh) uw.activeBiter = null;
+          } else {
+            sh.aiTimer += dt;
+            const cycle = 0.52;
+            const p = Math.min(1, sh.aiTimer / cycle);
+            const standX = 180 - sh.dir * (fishHalf + 14);
+            const lunge = p < 0.35 ? (p / 0.35) : p < 0.65 ? 1 - ((p - 0.35) / 0.30) : 0;
+            sh.x = standX + sh.dir * lunge * 13;
+            sh.y += (uw.hookY - sh.y) * Math.min(1, dt * 8);
+            if (p >= 0.32 && !sh.nudgeHit) {
+              sh.nudgeHit = true;
+              sh.nudgePulse = 1;
+              uw.hookTwitch = 0.22;
+              uw.ripples.push({ x: 180, y: uw.hookY, r: 5, life: 0.45, maxLife: 0.45, big: false });
+              A().sfx('nibble');
+            }
+            if (sh.aiTimer >= cycle) {
+              sh.aiTimer = 0;
+              sh.nudgeHit = false;
+              sh.nibblesLeft--;
+              if (sh.nibblesLeft <= 0) {
+                sh.aiState = 'chomp';
+                uw.biting = true;
+                uw.biteFish = sh.fish;
+                uw.biteTimer = 2.0;
+                uw.hookPullX = -sh.dir * 8;
+                uw.hookPullY = 12;
+                uw.ripples.push({ x: 180, y: uw.hookY, r: 8, life: 0.65, maxLife: 0.65, big: true });
+                R().spawnParticles(180, uw.hookY, '#e0f2fe', 14, 95);
+                R().triggerShake(3.5, 0.22);
+                A().sfx('bite');
+                updateActionBar();
+              }
+            }
+          }
+        } else if (sh.aiState === 'approach') {
+          if (!waiting) {
+            sh.aiState = 'swim';
+            if (uw.activeBiter === sh) uw.activeBiter = null;
+          } else {
+            const standX = 180 - sh.dir * (fishHalf + 14);
+            const dx = standX - sh.x;
+            const dy = uw.hookY - sh.y;
+            const dist = Math.hypot(dx, dy);
+            const step = Math.max(46, sh.speed * 1.45) * dt;
+            if (dist <= step + 2) {
+              sh.x = standX; sh.y = uw.hookY;
+              sh.aiState = 'nibble';
+              sh.nibblesLeft = 1 + Math.floor(Math.random() * 3);
+              sh.aiTimer = 0;
+              sh.nudgeHit = false;
+            } else {
+              sh.x += (dx / dist) * step;
+              sh.y += (dy / dist) * step;
+            }
+          }
+        } else {
+          sh.x += sh.dir * sh.speed * dt;
+          const dy = Math.abs(sh.y - uw.hookY);
+          if (waiting && sh.interest && dy < D.MID_RANGE && dy > 2) {
+            sh.y += Math.sign(uw.hookY - sh.y) * Math.min(dy, D.APPROACH_SPEED * dt);
+          }
+          if (waiting && !uw.biting && !uw.activeBiter && sh.interest && Math.abs(sh.x - 180) < 76 && dy < D.FAR_RANGE) {
+            const bait = G().BAITS.find(b => b.id === st.baitId) || G().BAITS[0];
+            const depthMult = dy < D.NEAR_RANGE ? 1.8 : dy < D.MID_RANGE ? 0.9 : 0.16;
+            if (Math.random() < (0.045 + bait.biteBonus * 0.08) * fastMult * depthMult) {
+              sh.dir = sh.x <= 180 ? 1 : -1;
+              sh.aiState = 'approach';
+              uw.activeBiter = sh;
+            }
           }
         }
-        if (sh.x < -70 || sh.x > R().W + 70) uw.silhouettes.splice(i, 1);
+        if (sh.x < -75 || sh.x > R().W + 75) {
+          if (uw.activeBiter === sh) uw.activeBiter = null;
+          uw.silhouettes.splice(i, 1);
+        }
       }
     }
 
@@ -1176,6 +1264,7 @@ window.ICE_ENGINE = (function () {
     const boxVal = st.icebox.reduce((s, x) => s + x.gold, 0);
     box.innerHTML = modalHeader(`🏪 ${I().t('shop')} · ${st.gold.toLocaleString()}G`) + `
       ${st.icebox.length > 0 ? `<div class="sell-banner"><span>🧊 ${I().t('icebox')} (${st.icebox.length})</span><button class="px-btn warn sm" data-mact="sell_all">${I().t('sellAll')} (+${boxVal.toLocaleString()}G)</button></div>` : ''}
+      <div class="scene-banner shop-scene" aria-hidden="true"></div>
       <div class="tab-bar">${tabs.map(([k, lb]) => `<button class="tab-btn ${activeShopTab === k ? 'on' : ''}" data-mact="shop_tab" data-id="${k}">${lb}</button>`).join('')}</div>
       <div class="m-scroll">${body}</div>
     `;
@@ -1186,9 +1275,10 @@ window.ICE_ENGINE = (function () {
     const tn = curTent();
     box.innerHTML = modalHeader('⛺ ' + I().t('tentTitle')) + `
       <div class="tent-scene">
-        <div class="tent-lantern">🏮</div>
-        <div class="tent-title">T${tn.tier} ${I().nameOf(tn.name)}</div>
-        <div class="tent-sub">${I().t('tentSleepCost')}</div>
+        <div class="tent-overlay">
+          <div class="tent-title">T${tn.tier} ${I().nameOf(tn.name)}</div>
+          <div class="tent-sub">${I().t('tentSleepCost')}</div>
+        </div>
       </div>
       <div class="m-actions col">
         <button class="px-btn primary" data-mact="sleep_morning">${I().t('tentSleepMorning')}</button>
@@ -1672,7 +1762,7 @@ window.ICE_ENGINE = (function () {
   function renderHospitalModal(box, extra) {
     box.innerHTML = modalHeader('🏥 ' + I().t('hospitalTitle')) + `
       <div class="hosp-body">
-        <div class="hosp-ico">🚑</div>
+        <div class="scene-banner hosp-scene" aria-hidden="true"></div>
         <p>${I().t('hospitalDesc')}</p>
         <p class="warn-txt">${I().t('hospitalBill', { g: extra.bill || 0 })}</p>
         <button class="px-btn primary" data-mact="close">${I().t('confirm')}</button>
@@ -2180,7 +2270,28 @@ window.ICE_ENGINE = (function () {
     // 검증용 디버그 뷰
     debug: () => ({ screen, modalOpen, uw, fight, dropHeld, raiseHeld, depthM: uw ? hookDepthM() : 0, loop: A().getLoop ? A().getLoop() : null }),
     debugForcePull: (dir) => { if (fight) { fight.state = dir === 'left' ? 'dart_l' : 'dart_r'; fight.pullElapsed = 0; fight.stateTimer = 999; updateActionBar(); } },
-    debugForceBite: () => { if (screen === 'underwater' && !fight) { uw.linePhase = 'waiting'; uw.biting = true; uw.biteFish = (uw.silhouettes[0] && uw.silhouettes[0].fish) || F().LIST[0]; uw.biteTimer = 6; updateActionBar(); } },
+    debugForceBite: () => {
+      if (screen === 'underwater' && !fight) {
+        uw.linePhase = 'waiting';
+        if (uw.hookY < 260) uw.hookY = 330;
+        const sh = uw.silhouettes[0];
+        if (sh) {
+          sh.dir = 1;
+          sh.aiState = 'chomp';
+          sh.x = 160;
+          sh.y = uw.hookY + 10;
+          uw.activeBiter = sh;
+        }
+        uw.biting = true;
+        uw.biteFish = (sh && sh.fish) || F().LIST[0];
+        uw.biteTimer = 6;
+        uw.hookPullX = -8;
+        uw.hookPullY = 12;
+        uw.ripples = [{ x: 180, y: uw.hookY, r: 10, life: 0.6, maxLife: 0.6, big: true }];
+        R().spawnParticles(180, uw.hookY, '#e0f2fe', 16, 90);
+        updateActionBar();
+      }
+    },
     debugStartFight: () => { const f = (uw.silhouettes[0] && uw.silhouettes[0].fish) || F().LIST[0]; uw.linePhase = 'waiting'; startFight(f); }
   };
 })();

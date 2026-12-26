@@ -200,17 +200,17 @@ window.ICE_RENDERER = (function () {
   }
 
   function drawWawa(x, y, scale = 1, rodBend = 0) {
-    const im = window.ICE_ASSETS.getChar('wawa');
+    const winterIm = window.ICE_ASSETS.getChar('wawaWinter');
+    const im = winterIm || window.ICE_ASSETS.getChar('wawa');
     const bob = Math.round(Math.sin(animTime * 2.4) * 1.5);
-    const drawW = Math.round(52 * scale);
-    const drawH = Math.round(70 * scale);
-    // 그림자
+    const drawW = Math.round((winterIm ? 96 : 52) * scale);
+    const drawH = Math.round((winterIm ? 96 : 70) * scale);
     ctx.fillStyle = 'rgba(20,30,48,0.28)';
-    ctx.fillRect(x - drawW * 0.38, y + drawH * 0.44, drawW * 0.76, 6);
+    ctx.fillRect(Math.round(x - drawW * 0.28), Math.round(y + drawH * 0.42), Math.round(drawW * 0.56), 6);
     if (im) {
+      ctx.imageSmoothingEnabled = false;
       ctx.drawImage(im, Math.round(x - drawW / 2), Math.round(y - drawH / 2 + bob), drawW, drawH);
     } else {
-      // 픽셀 폴백 치와와 (블랙탄 + 눈썹점 2개)
       ctx.fillStyle = '#1e1610';
       ctx.fillRect(x - 16, y - 24 + bob, 32, 46);
       ctx.fillStyle = '#24201e';
@@ -220,20 +220,18 @@ window.ICE_RENDERER = (function () {
       ctx.fillRect(x - 7, y - 14 + bob, 4, 3);
       ctx.fillRect(x + 3, y - 14 + bob, 4, 3);
     }
-    // 입김 (추운 겨울 디테일)
     const puffPhase = (animTime * 0.75) % 1;
     if (puffPhase < 0.55) {
       ctx.save();
-      ctx.globalAlpha = (0.55 - puffPhase) * 1.2;
+      ctx.globalAlpha = (0.55 - puffPhase) * 1.15;
       ctx.fillStyle = '#eef8ff';
-      const px = Math.round(x + 16 + puffPhase * 22);
-      const py = Math.round(y - 12 - puffPhase * 12);
-      ctx.fillRect(px, py, 6, 4);
-      ctx.fillRect(px + 4, py - 3, 5, 4);
+      const px = Math.round(x + 14 * scale + puffPhase * 20);
+      const py = Math.round(y - 14 * scale - puffPhase * 11);
+      ctx.fillRect(px, py, 5, 4);
+      ctx.fillRect(px + 4, py - 3, 4, 3);
       ctx.restore();
     }
-    // 낚싯대 (rodBend > 0 이면 힘겨루기 휨!)
-    if (rodBend >= 0) {
+    if (!winterIm && rodBend >= 0) {
       ctx.fillStyle = '#5e3c20';
       ctx.fillRect(x + 14, y - 6 + bob, 4, 4);
       ctx.strokeStyle = '#7c4c26';
@@ -241,6 +239,15 @@ window.ICE_RENDERER = (function () {
       ctx.beginPath();
       ctx.moveTo(x + 16, y - 4 + bob);
       ctx.quadraticCurveTo(x + 48, y - 34 + rodBend * 20, x + 64, y - 18 + rodBend * 36);
+      ctx.stroke();
+    } else if (winterIm && rodBend > 0.08) {
+      const tipX = Math.round(x + drawW * 0.42);
+      const tipY = Math.round(y - drawH * 0.05 + bob);
+      ctx.strokeStyle = '#7c4c26';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(tipX - 8, tipY + 6);
+      ctx.quadraticCurveTo(tipX + 10, tipY - 8 + rodBend * 14, tipX + 18, tipY + rodBend * 22);
       ctx.stroke();
     }
   }
@@ -289,48 +296,63 @@ window.ICE_RENDERER = (function () {
     }
   }
 
-  // ===== 1. A급 도트 타이틀 화면 =====
-  function renderTitle(dt) {
-    const pal = { top: 'rgb(28,54,96)', bot: 'rgb(112,174,218)', nightAmt: 0.55 };
-    drawPixelBands(0, 290, pal.top, pal.bot, 8);
-    drawStars(0.65, 210);
-    // 오로라 밴드
+  function drawTimeTint(clockSec, maxH) {
+    const t = ((clockSec % 900) + 900) % 900 / 900;
     ctx.save();
-    ctx.globalAlpha = 0.28;
-    for (let i = 0; i < 6; i++) {
-      const y = 62 + i * 9 + Math.round(Math.sin(animTime + i) * 5);
-      ctx.fillStyle = i % 2 === 0 ? '#5ef2c8' : '#78b8ff';
-      ctx.fillRect(20 + i * 18, y, 220, 6);
+    if (t >= 0.36 && t < 0.56) {
+      const k = 1 - Math.abs((t - 0.46) / 0.10);
+      ctx.fillStyle = `rgba(235, 118, 68, ${(0.24 * k).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, maxH);
+    } else if (t >= 0.56 && t < 0.90) {
+      const edge = t < 0.64 ? (t - 0.56) / 0.08 : t > 0.82 ? (0.90 - t) / 0.08 : 1;
+      ctx.fillStyle = `rgba(12, 26, 62, ${(0.46 * edge).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, maxH);
+    } else if (t >= 0.90) {
+      const k = 1 - (t - 0.90) / 0.10;
+      ctx.fillStyle = `rgba(56, 46, 102, ${(0.26 * k).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, maxH);
     }
     ctx.restore();
-    drawMountains(285, 0.45, 'glacier');
-    // 얼음 호수
-    drawPixelBands(285, 255, 'rgb(186,226,246)', 'rgb(120,174,210)', 6);
-    ctx.fillStyle = '#e8f6ff';
-    ctx.fillRect(0, 285, W, 6);
-    // 얼음 구멍
-    ctx.fillStyle = '#1d3e60';
-    ctx.fillRect(194, 386, 56, 20);
-    ctx.fillStyle = '#3874a6';
-    ctx.fillRect(198, 390, 48, 12);
-    drawTent(3, 0.6, 30, 268);
-    drawWawa(164, 362, 1.15, 0.1);
+  }
+
+  // ===== 1. A급 도트 타이틀 화면 =====
+  function renderTitle(dt) {
+    const bg = window.ICE_ASSETS.getScene('bg_title');
+    if (bg) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(bg, 0, 0, W, H);
+      drawWawa(164, 392, 0.96, 0);
+    } else {
+      const pal = { top: 'rgb(28,54,96)', bot: 'rgb(112,174,218)', nightAmt: 0.55 };
+      drawPixelBands(0, 290, pal.top, pal.bot, 8);
+      drawStars(0.65, 210);
+      drawMountains(285, 0.45, 'glacier');
+      drawPixelBands(285, 255, 'rgb(186,226,246)', 'rgb(120,174,210)', 6);
+      drawTent(3, 0.6, 30, 268);
+      drawWawa(164, 362, 1.0, 0);
+    }
     drawSnowAndParticles(dt, H);
   }
 
   // ===== 2. 얼음 위 대기 화면 (Above-Ice) =====
   function renderAbove(dt, st, spot) {
     const pal = getSkyPalette(st.clockSec);
-    drawPixelBands(0, 270, pal.top, pal.bot, 7);
-    drawStars(pal.nightAmt, 200);
-    drawMountains(270, pal.nightAmt, spot.theme);
-
-    // 빙판
-    const iceTop = pal.nightAmt > 0.6 ? 'rgb(112,148,186)' : 'rgb(208,236,252)';
-    const iceBot = pal.nightAmt > 0.6 ? 'rgb(74,106,144)'  : 'rgb(144,196,232)';
-    drawPixelBands(270, 270, iceTop, iceBot, 6);
-    ctx.fillStyle = pal.nightAmt > 0.6 ? '#8eb4d8' : '#f4fbff';
-    ctx.fillRect(0, 270, W, 5);
+    const bg = window.ICE_ASSETS.getScene('bg_above_spot1');
+    if (bg) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(bg, 0, 0, W, H);
+      drawTimeTint(st.clockSec, H);
+      drawStars(pal.nightAmt, 200);
+    } else {
+      drawPixelBands(0, 270, pal.top, pal.bot, 7);
+      drawStars(pal.nightAmt, 200);
+      drawMountains(270, pal.nightAmt, spot.theme);
+      const iceTop = pal.nightAmt > 0.6 ? 'rgb(112,148,186)' : 'rgb(208,236,252)';
+      const iceBot = pal.nightAmt > 0.6 ? 'rgb(74,106,144)'  : 'rgb(144,196,232)';
+      drawPixelBands(270, 270, iceTop, iceBot, 6);
+      ctx.fillStyle = pal.nightAmt > 0.6 ? '#8eb4d8' : '#f4fbff';
+      ctx.fillRect(0, 270, W, 5);
+    }
 
     // 텐트 베이스캠프 (클릭 가능)
     drawTent(st.tentTier, pal.nightAmt, TENT_RECT.x, TENT_RECT.y);
@@ -446,35 +468,32 @@ window.ICE_RENDERER = (function () {
   function renderUnderwater(dt, st, spot, uw, fight) {
     const splitY = 176; // 상단 1/3 (약 176px) : 하단 2/3 (364px)
     const pal = getSkyPalette(st.clockSec);
-    // 상단 1/3: 하늘 + 빙판 + 와와
-    drawPixelBands(0, 128, pal.top, pal.bot, 5);
-    drawStars(pal.nightAmt, 110);
-    drawMountains(128, pal.nightAmt, spot.theme);
-    ctx.fillStyle = pal.nightAmt > 0.6 ? '#7ca4cc' : '#d8f0fc';
-    ctx.fillRect(0, 128, W, 34);
-    // 두꺼운 얼음 단면
-    ctx.fillStyle = '#92c8e8';
-    ctx.fillRect(0, 160, W, 16);
-    ctx.fillStyle = '#5a9cc4';
-    ctx.fillRect(0, 172, W, 6);
-    // 구멍
-    ctx.fillStyle = '#1a4268';
-    ctx.fillRect(156, 158, 48, 20);
-
-    const bend = fight ? Math.min(1, fight.tension / 90 + (fight.reeling ? 0.25 : 0)) : 0;
-    drawWawa(112, 132, 0.78, bend);
-
-    // 하단 2/3: 풍부한 픽셀 수중 텍스처 (삼각 광원 없음!)
-    drawPixelBands(splitY, H - splitY, 'rgb(30,96,148)', 'rgb(10,32,62)', 9);
-    // 수중 수초/바위 픽셀 실루엣 (바닥)
-    ctx.fillStyle = '#0c2444';
-    ctx.fillRect(0, H - 36, W, 36);
-    for (let x = 12; x < W; x += 34) {
-      const h = 18 + ((x * 7) % 26);
-      ctx.fillStyle = '#164258';
-      ctx.fillRect(x, H - 32 - h, 6, h);
-      ctx.fillRect(x + 6, H - 24 - h * 0.6, 5, h * 0.6);
+    const bgU = window.ICE_ASSETS.getScene('bg_underwater_spot1');
+    if (bgU) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(bgU, 0, 0, W, H);
+      drawTimeTint(st.clockSec, 132);
+      drawStars(pal.nightAmt, 108);
+    } else {
+      drawPixelBands(0, 128, pal.top, pal.bot, 5);
+      drawStars(pal.nightAmt, 110);
+      drawMountains(128, pal.nightAmt, spot.theme);
+      ctx.fillStyle = pal.nightAmt > 0.6 ? '#7ca4cc' : '#d8f0fc';
+      ctx.fillRect(0, 128, W, 34);
+      ctx.fillStyle = '#92c8e8';
+      ctx.fillRect(0, 160, W, 16);
+      ctx.fillStyle = '#5a9cc4';
+      ctx.fillRect(0, 172, W, 6);
+      ctx.fillStyle = '#1a4268';
+      ctx.fillRect(156, 158, 48, 20);
+      drawPixelBands(splitY, H - splitY, 'rgb(30,96,148)', 'rgb(10,32,62)', 9);
+      ctx.fillStyle = '#0c2444';
+      ctx.fillRect(0, H - 36, W, 36);
     }
+
+    const bend = fight ? Math.min(1, fight.tension / 90 + (fight.reeling ? 0.25 : 0)) : (uw.biting ? 0.45 : 0);
+    drawWawa(124, 112, 0.64, bend);
+
     // 기포
     ctx.fillStyle = 'rgba(180, 232, 255, 0.35)';
     for (const b of bubbles) {
@@ -483,35 +502,57 @@ window.ICE_RENDERER = (function () {
       ctx.fillRect(Math.round(b.x), Math.round(b.y), b.r, b.r);
     }
 
-    // 낚싯줄 & 바늘/미끼
+    // 낚싯줄 & 바늘/미끼 (툭툭 입질 흔들림 + 확 물었을 때 강한 당김 반영)
     const pulling = fight && (fight.state === 'dart_l' || fight.state === 'dart_r');
     const pullT = pulling ? (fight.pullElapsed || 0) : 0;
-    // 빼기 중엔 줄이 좌우로 크게 출렁이며 계속 끌려가는 느낌
-    const hookX = 180 + (fight ? Math.sin(animTime * (pulling ? 22 : 14)) * (pulling ? 11 : 6) : 0)
+    const twitchX = (!fight && uw.hookTwitch > 0) ? Math.sin(animTime * 46) * 4 * (uw.hookTwitch / 0.22) : 0;
+    const chompX = (!fight && uw.biting) ? (uw.hookPullX || 0) + Math.sin(animTime * 34) * 5 : 0;
+    const chompY = (!fight && uw.biting) ? (uw.hookPullY || 10) + Math.abs(Math.sin(animTime * 24)) * 5 : 0;
+    const hookX = 180 + twitchX + chompX
+      + (fight ? Math.sin(animTime * (pulling ? 22 : 14)) * (pulling ? 11 : 6) : 0)
       + (pulling ? (fight.state === 'dart_l' ? -1 : 1) * 6 : 0);
-    const hookY = fight ? Math.round(splitY + 24 + (fight.distance / 100) * 280) : uw.hookY;
-    ctx.strokeStyle = fight && fight.tension > 75 ? '#ef4444' : pulling ? '#fde047' : '#e2f2ff';
-    ctx.lineWidth = pulling ? 3 : 2;
+    const hookY = fight
+      ? Math.round(splitY + 24 + (fight.distance / 100) * 280)
+      : Math.min(H - 28, Math.round(uw.hookY + chompY + (uw.hookTwitch > 0 ? 3 : 0)));
+
+    ctx.strokeStyle = fight && fight.tension > 75 ? '#ef4444' : (pulling || uw.biting) ? '#fde047' : '#e2f2ff';
+    ctx.lineWidth = (pulling || uw.biting) ? 3 : 2;
     ctx.beginPath();
-    ctx.moveTo(176, 128 + bend * 22);
+    ctx.moveTo(156, 110 + bend * 14);
     ctx.lineTo(180, splitY);
     ctx.lineTo(hookX, hookY);
     ctx.stroke();
 
-    // 찌 (입질 시 번쩍)
+    // 찌 (툭툭 시 살짝 까딱 / 확 물면 쑥 잠기며 번쩍!)
+    const bobDip = uw.biting ? 9 + Math.round(Math.sin(animTime * 28) * 2) : (uw.hookTwitch > 0 ? 3 : 0);
     ctx.fillStyle = uw.biting ? '#ef4444' : '#f97316';
-    ctx.fillRect(176, splitY - 6 + (uw.biting ? 6 : 0), 8, 12);
+    ctx.fillRect(176, splitY - 6 + bobDip, 8, 12);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(176, splitY - 6 + (uw.biting ? 6 : 0), 8, 5);
+    ctx.fillRect(176, splitY - 6 + bobDip, 8, 5);
 
     if (!fight) {
-      // 입질 대기: 4종 실루엣 유영 + BOSS / ✨ 배지 (보스엔 왕관 금지!)
-      for (const s of uw.silhouettes) {
-        drawSilhouette(s);
+      if (uw.ripples && uw.ripples.length) {
+        for (const rp of uw.ripples) {
+          const alpha = Math.max(0, rp.life / rp.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.strokeStyle = rp.big ? '#fde047' : '#bae6fd';
+          ctx.lineWidth = rp.big ? 2 : 1.5;
+          const r = rp.r + (1 - alpha) * (rp.big ? 28 : 14);
+          ctx.beginPath();
+          ctx.ellipse(Math.round(rp.x), Math.round(rp.y), r, r * 0.55, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
-      // 미끼
-      ctx.fillStyle = '#f87171';
+
+      for (const s of uw.silhouettes) {
+        drawSilhouette(s, hookX, hookY);
+      }
+      ctx.fillStyle = uw.biting ? '#fde047' : '#f87171';
       ctx.fillRect(Math.round(hookX - 3), Math.round(hookY - 3), 6, 6);
+      ctx.fillStyle = '#1b120c';
+      ctx.fillRect(Math.round(hookX - 1), Math.round(hookY + 3), 2, 3);
       if (uw.biting) {
         // 수중 화면 중앙 상단: 큼직하고 선명한 HIT ! (KO/EN/JA 공통)
         const pulse = 1 + Math.sin(animTime * 16) * 0.06;
@@ -649,18 +690,42 @@ window.ICE_RENDERER = (function () {
     }
   }
 
-  function drawSilhouette(s) {
+  function drawSilhouette(s, hookX, hookY) {
     const w = s.sil === 'large' ? 68 : s.sil === 'weird' ? 54 : s.sil === 'mid' ? 46 : 30;
     const h = s.sil === 'large' ? 24 : s.sil === 'weird' ? 18 : s.sil === 'mid' ? 16 : 10;
-    const x = Math.round(s.x), y = Math.round(s.y);
+    const isChomp = s.aiState === 'chomp';
+    const isNibble = s.aiState === 'nibble';
+    const x = isChomp ? Math.round((hookX || s.x) - s.dir * (w * 0.44)) : Math.round(s.x);
+    const y = isChomp ? Math.round((hookY || s.y) + Math.sin(animTime * 34) * 3) : Math.round(s.y);
     ctx.save();
     ctx.translate(x, y);
     if (s.dir < 0) ctx.scale(-1, 1);
-    ctx.fillStyle = s.fish.type === 'boss' ? 'rgba(90, 14, 24, 0.85)'
+    if (isChomp) {
+      ctx.rotate(Math.sin(animTime * 36) * 0.22);
+    } else if (isNibble && s.nudgePulse > 0) {
+      ctx.rotate(-0.08 * s.nudgePulse);
+    }
+    ctx.fillStyle = isChomp
+      ? (s.fish.type === 'boss' ? 'rgba(130, 18, 32, 0.96)' : 'rgba(14, 38, 68, 0.94)')
+      : s.fish.type === 'boss' ? 'rgba(90, 14, 24, 0.85)'
       : s.fish.type === 'hidden' ? 'rgba(40, 56, 92, 0.85)'
       : 'rgba(10, 24, 46, 0.72)';
     ctx.fillRect(-w / 2, -h / 2, w, h);
-    ctx.fillRect(-w / 2 - 10, -h / 2 + 2, 10, h - 4);
+    const wagSpeed = isChomp ? 34 : isNibble ? 14 : 8;
+    const wagAmp = isChomp ? 6 : 3;
+    const tailWag = Math.round(Math.sin(animTime * wagSpeed + s.y) * wagAmp);
+    ctx.fillRect(-w / 2 - 10, -h / 2 + 2 + tailWag, 10, h - 4);
+    ctx.fillRect(-4, -h / 2 - 4, 12, 4);
+    if (isChomp) {
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(w / 2 - 2, -4, 6, 3);
+      ctx.fillRect(w / 2 - 2, 2, 6, 3);
+    } else if (isNibble && s.nudgePulse > 0.3) {
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(w / 2, -2, 4, 4);
+    }
+    ctx.fillStyle = isChomp ? '#fde047' : s.fish.type === 'boss' ? '#ef4444' : s.fish.type === 'hidden' ? '#fde047' : '#7dd3fc';
+    ctx.fillRect(w / 2 - 8, -2, 3, 3);
     ctx.restore();
 
     if (s.fish.type === 'boss') {

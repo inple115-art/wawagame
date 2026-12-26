@@ -19,8 +19,19 @@ window.ICE_ASSETS = (function () {
 
   const CHAR_PNGS = {
     wawa: "assets/wawa_sprite.png",
+    wawaWinter: "assets/wawa_winter_idle.png",
     wawaFace: "assets/wawa_face.png",
     kimura: "assets/kimura.png"
+  };
+
+  const SCENE_PNGS = {
+    bg_title: "assets/bg_title.png",
+    bg_above_spot1: "assets/bg_above_spot1.png",
+    bg_underwater_spot1: "assets/bg_underwater_spot1.png",
+    bg_tent: "assets/bg_tent.png",
+    bg_shop: "assets/bg_shop.png",
+    bg_worldmap: "assets/bg_worldmap.png",
+    bg_hospital: "assets/bg_hospital.png"
   };
 
   const imgs = {};
@@ -37,10 +48,20 @@ window.ICE_ASSETS = (function () {
       im.src = src;
       imgs[k] = im;
     }
+    for (const [k, src] of Object.entries(SCENE_PNGS)) {
+      const im = new Image();
+      im.src = src;
+      imgs['scene_' + k] = im;
+    }
   }
 
   function getChar(key) {
     const im = imgs[key];
+    return im && im.complete && im.naturalWidth > 0 ? im : null;
+  }
+
+  function getScene(key) {
+    const im = imgs['scene_' + key];
     return im && im.complete && im.naturalWidth > 0 ? im : null;
   }
 
@@ -109,5 +130,5 @@ window.ICE_ASSETS = (function () {
   };
 
   loadAll();
-  return { getChar, getFishCanvas, getFishDataUrl, SKILL_EMOJI };
+  return { getChar, getScene, getFishCanvas, getFishDataUrl, SKILL_EMOJI };
 })();

@@ -139,6 +139,11 @@ window.ICE_AUDIO = (function () {
         noise(0.22, 0.24 * v, 1400, 0.10);
         tone(520, 0.12, 'triangle', 0.15 * v, 0.14, 780);
         break;
+      case 'nibble':
+        // 물고기 툭툭 입질: 가볍고 맑은 수중 톡! 소리
+        tone(340, 0.045, 'triangle', 0.13 * v, 0, 520);
+        tone(460, 0.035, 'sine', 0.09 * v, 0.045, 320);
+        break;
       case 'bite':
         tone(660, 0.08, 'square', 0.18 * v);
         tone(990, 0.14, 'square', 0.20 * v, 0.07);
