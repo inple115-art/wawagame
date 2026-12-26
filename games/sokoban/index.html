@@ -16,7 +16,7 @@
     image-rendering:auto;
   }
 </style>
-<script src="../../common/wawa-dev.js?v=1"></script>
+<script src="../../common/wawa-dev.js?v=2"></script>
 </head>
 <body>
 <div id="wrap"><canvas id="game" width="720" height="1280" aria-label="소코반 - 상자옮기기"></canvas></div>
@@ -1850,6 +1850,14 @@ function drawPauseMenu(){
     const rects = wawaDrawLangPicker(ctx, W / 2, pauseBtnRect(PAUSE_ITEMS.length - 1).y + 74 + 28, lang, { center: true, labelW: 110, bw: 64, bh: 50, fw: 34, fh: 23, labelSize: 22 });
     rects.forEach(r => S.buttons.push({ id: 'lang_' + r.l, x: r.x, y: r.y, w: r.w, h: r.h }));
   }
+  // 일시정지 메뉴: 언어 줄 아래 가운데 작은 DEV 버튼
+  {
+    const on = !!(window.WawaDev && window.WawaDev.isActive());
+    const r = { x: W / 2 - 52, y: pauseBtnRect(PAUSE_ITEMS.length - 1).y + 74 + 28 + 50 + 26, w: 104, h: 38 };
+    pxBox(r.x, r.y, r.w, r.h, on ? '#46320a' : 'rgba(0,0,0,0.35)', on ? '#ffbf3c' : 'rgba(255,233,194,0.45)', null, null, 3);
+    text(on ? 'DEV ON' : 'DEV', r.x + r.w / 2, r.y + r.h / 2 + 1, on ? 15 : 16, on ? '#ffd166' : 'rgba(255,236,210,0.8)', 'center', 'bold', null);
+    S.buttons.push({ id: 'pause_dev', x: r.x, y: r.y, w: r.w, h: r.h });
+  }
   ctx.restore();
 }
 
@@ -2173,6 +2181,7 @@ function press(id){
     if (id === 'pause_sound') { toggleMute(); return; }
     if (id === 'pause_title') { SFX.btn(); S.paused = false; S.screen = 'title'; BGM.sync(); return; }
     if (id === 'pause_list')  { exitToHub(); return; }
+    if (id === 'pause_dev')   { SFX.btn(); if (window.WawaDev && window.WawaDev.open) window.WawaDev.open(); return; }
     return;
   }
   if (id === 'pause') { SFX.btn(); setPaused(true); return; }

@@ -24,7 +24,7 @@
     transition: box-shadow 0.45s ease;
   }
 </style>
-<script src="../../common/wawa-dev.js?v=1"></script>
+<script src="../../common/wawa-dev.js?v=2"></script>
 </head>
 <body>
 <canvas id="game" width="720" height="1280"></canvas>
@@ -3508,6 +3508,19 @@ function renderModal() {
     {
       const rects = wawaDrawLangPicker(ctx, W / 2, my + 624, LANG, { center: true, labelW: 110, bw: 64, bh: 50, fw: 34, fh: 23, labelSize: 22, labelColor: '#5a3418', stroke: false });
       rects.forEach(r => registerHit('m_lang_' + r.l, r.x, r.y, r.w, r.h, () => { SFX.btn(); setLang(r.l); }));
+    }
+    // 일시정지 메뉴 카드 오른쪽 아래 구석 작은 DEV 버튼
+    {
+      const on = !!(window.WawaDev && window.WawaDev.isActive());
+      const dx = mx + mw - 20 - 104, dy = my + mh - 14 - 36, dw = 104, dh = 36;
+      roundRectPath(dx, dy, dw, dh, 10);
+      ctx.fillStyle = on ? 'rgba(70,50,10,0.95)' : 'rgba(90,52,24,0.10)'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = on ? '#d99a1b' : 'rgba(122,74,33,0.45)'; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 ' + (on ? 15 : 16) + 'px "Jua","Noto Sans JP",sans-serif';
+      ctx.fillStyle = on ? '#ffd166' : 'rgba(90,52,24,0.75)';
+      ctx.fillText(on ? 'DEV ON' : 'DEV', dx + dw / 2, dy + dh / 2 + 1);
+      registerHit('m_dev', dx, dy, dw, dh, () => { SFX.btn(); if (window.WawaDev && window.WawaDev.open) window.WawaDev.open(); });
     }
   } else if (modal === 'clear') {
     const isLast = curStageIdx >= STAGES.length - 1;

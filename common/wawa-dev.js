@@ -1,4 +1,4 @@
-/* 와와게임즈 공통 개발자 모드 (DEV) — 우측 하단 DEV 버튼 · 비밀번호 4516 · 전 스테이지 해금 · 스테이지 바로가기
+/* 와와게임즈 공통 개발자 모드 (DEV) — 일시정지 메뉴 안 DEV 버튼(window.WawaDev.open) · 비밀번호 4516 · 전 스테이지 해금 · 스테이지 바로가기
    일반 저장은 백업해 두고 DEV 모드를 끄면 그대로 되돌린다. 솔리테어는 제외. */
 (function () {
   'use strict';
@@ -114,14 +114,7 @@
 
   // ---- UI ----
   var CSS = ''
-    + '#wawaDevBtn{position:fixed;right:10px;bottom:10px;z-index:9999;height:28px;padding:0 10px;border-radius:14px;'
-    + 'border:1px solid rgba(255,255,255,.28);background:rgba(20,20,26,.55);color:#e8e8ee;font:700 11px/26px system-ui,-apple-system,"Segoe UI",sans-serif;'
-    + 'letter-spacing:.5px;opacity:.55;cursor:pointer;display:flex;align-items:center;gap:4px;box-shadow:0 1px 4px rgba(0,0,0,.35);'
-    + '-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}'
-    + '#wawaDevBtn:hover{opacity:.9}'
-    + '#wawaDevBtn.on{opacity:1;background:rgba(40,30,8,.85);border-color:#ffbf3c;color:#ffd166;box-shadow:0 0 10px rgba(255,191,60,.75)}'
-    + '#wawaDevBtn svg{width:13px;height:13px;display:block}'
-    + '.wawaDevMask{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;'
+    + '.wawaDevMask{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;'
     + 'font-family:system-ui,-apple-system,"Segoe UI","Noto Sans KR","Noto Sans JP",sans-serif}'
     + '.wawaDevBox{background:#1f2129;color:#f1f1f5;border:1px solid #3a3d4a;border-radius:14px;padding:18px 18px 14px;width:min(320px,88vw);'
     + 'box-shadow:0 10px 30px rgba(0,0,0,.5);box-sizing:border-box}'
@@ -143,7 +136,7 @@
     + '.wawaDevExit{width:100%;margin-top:10px;background:#4a2530!important;border-color:#a0485c!important}'
     + '.wawaDevClose{width:100%;margin-top:6px;height:32px;border-radius:9px;border:1px solid #4a4e5e;background:transparent;color:#c9cbd6;font-size:12px;cursor:pointer}';
 
-  var btn, mask;
+  var mask;
   function closeMask() { if (mask) { mask.remove(); mask = null; } }
   function makeMask(wide) {
     closeMask();
@@ -263,31 +256,35 @@
     location.reload();
   }
 
-  function refreshBtn() {
-    if (!btn) return;
-    var on = isOn();
-    btn.classList.toggle('on', on);
-    btn.querySelector('span').textContent = on ? T('on') : T('off');
-    btn.setAttribute('aria-label', T('title'));
+  function openModal() {
+    if (mask) return;
+    if (isOn()) openPanel(); else openPassword();
+  }
+
+  // DEV 창이 떠 있는 동안 키 입력이 게임(일시정지 토글 등)으로 새지 않게 막는다
+  function guardKeys(e) {
+    if (!mask) return;
+    var inside = e.target && mask.contains(e.target);
+    if (e.key === 'Escape') {
+      if (e.type === 'keydown') { e.preventDefault(); closeMask(); }
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      return;
+    }
+    // 입력칸 등 DEV 창 안의 키 입력은 그대로 두고, 창 밖(게임)으로 가는 키만 막는다
+    if (!inside) {
+      if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    }
   }
 
   function init() {
     var st = document.createElement('style');
     st.textContent = CSS;
     document.head.appendChild(st);
-    btn = document.createElement('button');
-    btn.id = 'wawaDevBtn';
-    btn.type = 'button';
-    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.3-2.3z"/></svg><span>DEV</span>';
-    ['pointerdown', 'pointerup', 'mousedown', 'touchstart'].forEach(function (ev) {
-      btn.addEventListener(ev, function (e) { e.stopPropagation(); });
-    });
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      if (isOn()) openPanel(); else openPassword();
-    });
-    document.body.appendChild(btn);
-    refreshBtn();
+    // 떠 있는 DEV 버튼은 만들지 않는다 — 각 게임의 일시정지 메뉴 안 DEV 버튼이 window.WawaDev.open() 을 부른다
+    ['keydown', 'keyup', 'keypress'].forEach(function (ev) { window.addEventListener(ev, guardKeys, true); });
 
     if (pendingJump >= 1 && pendingJump <= G.max) {
       var tries = 0;
@@ -300,5 +297,14 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  window.__WAWA_DEV = { isOn: isOn, game: gid, max: G.max, startStage: startStage };
+  window.WawaDev = {
+    open: openModal,
+    close: closeMask,
+    isActive: isOn,
+    isOpen: function () { return !!mask; },
+    label: function () { return isOn() ? T('on') : T('off'); },
+    game: gid,
+    max: G.max
+  };
+  window.__WAWA_DEV = { isOn: isOn, game: gid, max: G.max, startStage: startStage, open: openModal };
 })();
