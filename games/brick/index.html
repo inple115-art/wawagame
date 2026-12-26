@@ -123,8 +123,8 @@ const I18N = {
   ko: {
     docTitle: '와와 벽돌깨기 · 와와게임즈',
     title: '와와 벽돌깨기',
-    titleLines: ['와와가 좌우로 뛰어다니며', '장난감 공을 받아쳐요!', '뼈다귀 블록을 모두 깨면 다음 스테이지!', '마우스, 좌우 슬라이드나 꾹 누르기, ← → 로 이동'],
-    blocks: ['일반 · 1번', '구리 · 2번', '강철 · 3번', '무지개 · 아이템'],
+    titleLines: ['와와가 좌우로 뛰어다니며', '장난감 공을 받아쳐요!', '벽돌을 모두 깨면 다음 스테이지!', '마우스, 좌우 슬라이드나 꾹 누르기, ← → 로 이동'],
+    blocks: ['일반 · 1번', '구리 · 2번', '강철 · 3번', '? · 아이템'],
     titlePrompt: '클릭 · 터치 · 스페이스로 조작법 보기',
     controlsTitle: '조작법',
     left: '왼쪽', right: '오른쪽',
@@ -146,7 +146,7 @@ const I18N = {
     gameOver: '게임 오버',
     gameOverLines: (st, sc, bs) => ['스테이지 ' + st + ' 에서 끝났어요', '점수 ' + sc, '최고 점수 ' + bs, '', '클릭 · 스페이스로 다시 하기'],
     allClear: '모두 클리어!',
-    allClearLines: (sc, bs) => ['50개 스테이지의 뼈다귀 블록을', '와와가 전부 깼어요!', '점수 ' + sc, '최고 점수 ' + bs, '클릭 · 스페이스로 다시 하기'],
+    allClearLines: (sc, bs) => ['50개 스테이지의 벽돌을', '와와가 전부 깼어요!', '점수 ' + sc, '최고 점수 ' + bs, '클릭 · 스페이스로 다시 하기'],
     paused: '일시정지',
     resume: '계속하기',
     soundOn: '소리 켜기',
@@ -167,8 +167,8 @@ const I18N = {
     fireGot: '불타는 공! (5초)',
     legendFire: '10스테이지~ · 5초 동안 2타격! 기본·구리 블록을 태우며 관통, 강철은 튕김',
     itemRocket: '와와 로켓',
-    legendRocket: '멈추고 고른 뼈다귀를 로켓으로 파괴 (강철도!), 주변 1칸은 1타격',
-    rocketPick: '🚀 부술 뼈를 고르세요!',
+    legendRocket: '멈추고 고른 블록을 로켓으로 파괴 (강철도!), 주변 1칸은 1타격',
+    rocketPick: '🚀 부술 블록을 고르세요!',
     hudFire: s => '🔥 ' + s + 's',
     hudBig: s => '커짐 ' + s,
     hudBalls: n => '공 ' + n,
@@ -184,18 +184,18 @@ const I18N = {
     legendNow: '진행 중',
     legendLocked: '잠김',
     backBtn: '돌아가기',
-    titleSub: '와와와 함께 뼈다귀 블록 50스테이지 대모험!',
+    titleSub: '와와와 함께 벽돌 50스테이지 대모험!',
     howToBtn: '게임 방법',
     closeBtn: '닫기',
-    howBlocks: '뼈다귀 블록',
+    howBlocks: '벽돌',
     howItems: '아이템 안내',
-    howPageRules: '조작법 & 뼈다귀 블록',
+    howPageRules: '조작법 & 벽돌',
   },
   en: {
     docTitle: 'Wawa Breakout · WAWAGAMES',
     title: 'Wawa Breakout',
-    titleLines: ['Wawa dashes left and right,', 'bouncing the toy ball!', 'Break all bone blocks for the next stage!', 'Mouse, slide or hold left/right, or ← →'],
-    blocks: ['Normal · 1 hit', 'Copper · 2 hits', 'Steel · 3 hits', 'Rainbow · Item'],
+    titleLines: ['Wawa dashes left and right,', 'bouncing the toy ball!', 'Break all bricks for the next stage!', 'Mouse, slide or hold left/right, or ← →'],
+    blocks: ['Normal · 1 hit', 'Copper · 2 hits', 'Steel · 3 hits', '? · Item'],
     titlePrompt: 'Tap · Click · Space for Controls',
     controlsTitle: 'How to Play',
     left: 'LEFT', right: 'RIGHT',
@@ -217,7 +217,7 @@ const I18N = {
     gameOver: 'GAME OVER',
     gameOverLines: (st, sc, bs) => ['Stopped at Stage ' + st, 'Score ' + sc, 'Best ' + bs, '', 'Tap · Click · Space to Retry'],
     allClear: 'ALL CLEAR!',
-    allClearLines: (sc, bs) => ['Wawa broke every bone block', 'across all 50 stages!', 'Score ' + sc, 'Best ' + bs, 'Tap · Click · Space to Play Again'],
+    allClearLines: (sc, bs) => ['Wawa broke every brick', 'across all 50 stages!', 'Score ' + sc, 'Best ' + bs, 'Tap · Click · Space to Play Again'],
     paused: 'PAUSED',
     resume: 'Resume',
     soundOn: 'Sound On',
@@ -238,8 +238,8 @@ const I18N = {
     fireGot: 'Fireball! (5s)',
     legendFire: 'Stage 10+ · 5s, 2 damage: burns through normal & copper blocks, bounces off steel',
     itemRocket: 'Wawa Rocket',
-    legendRocket: 'Pause & pick a bone: rocket destroys it (even steel!), neighbors take 1 hit',
-    rocketPick: '🚀 Pick a bone to blast!',
+    legendRocket: 'Pause & pick a block: rocket destroys it (even steel!), neighbors take 1 hit',
+    rocketPick: '🚀 Pick a block to blast!',
     hudFire: s => '🔥 ' + s + 's',
     hudBig: s => 'BIG ' + s,
     hudBalls: n => 'BALLS ' + n,
@@ -255,18 +255,18 @@ const I18N = {
     legendNow: 'Current',
     legendLocked: 'Locked',
     backBtn: 'Back',
-    titleSub: 'Smash 50 stages of bone bricks with Wawa!',
+    titleSub: 'Smash 50 stages of bricks with Wawa!',
     howToBtn: 'How to Play',
     closeBtn: 'Close',
-    howBlocks: 'Bone Bricks',
+    howBlocks: 'Bricks',
     howItems: 'Item Guide',
-    howPageRules: 'Controls & Bone Bricks',
+    howPageRules: 'Controls & Bricks',
   },
   ja: {
     docTitle: 'ワワのブロック崩し · WAWAGAMES',
     title: 'ワワのブロック崩し',
-    titleLines: ['ワワが左右に走りまわって', 'おもちゃのボールを打ちかえすよ！', 'ホネブロックを全部こわすと次のステージ！', 'マウス・左右スライドや長押し・← →キーで移動'],
-    blocks: ['ふつう・1回', '銅・2回', 'はがね・3回', 'にじ・アイテム'],
+    titleLines: ['ワワが左右に走りまわって', 'おもちゃのボールを打ちかえすよ！', 'ブロックを全部こわすと次のステージ！', 'マウス・左右スライドや長押し・← →キーで移動'],
+    blocks: ['ふつう・1回', '銅・2回', 'はがね・3回', '？・アイテム'],
     titlePrompt: 'タップ・クリック・スペースで操作を見る',
     controlsTitle: 'あそびかた',
     left: 'ひだり', right: 'みぎ',
@@ -288,7 +288,7 @@ const I18N = {
     gameOver: 'ゲームオーバー',
     gameOverLines: (st, sc, bs) => ['ステージ ' + st + ' でおしまい', 'スコア ' + sc, 'ベスト ' + bs, '', 'タップ・スペースでもう一度'],
     allClear: 'ぜんぶクリア！',
-    allClearLines: (sc, bs) => ['50ステージのホネブロックを', 'ワワが全部こわしたよ！', 'スコア ' + sc, 'ベスト ' + bs, 'タップ・スペースでもう一度'],
+    allClearLines: (sc, bs) => ['50ステージのブロックを', 'ワワが全部こわしたよ！', 'スコア ' + sc, 'ベスト ' + bs, 'タップ・スペースでもう一度'],
     paused: '一時停止',
     resume: 'つづける',
     soundOn: '音 ON',
@@ -309,8 +309,8 @@ const I18N = {
     fireGot: '炎のボール! (5秒)',
     legendFire: 'ステージ10~ · 5秒間2ダメージ！ふつう・銅ブロックを燃やして貫通、はがねは跳ね返る',
     itemRocket: 'ワワロケット',
-    legendRocket: '止まって選んだホネをロケットで破壊（はがねも！）、周囲1マスは1ダメージ',
-    rocketPick: '🚀 壊すホネを選んでね！',
+    legendRocket: '止まって選んだブロックをロケットで破壊（はがねも！）、周囲1マスは1ダメージ',
+    rocketPick: '🚀 壊すブロックを選んでね！',
     hudFire: s => '🔥 ' + s + 's',
     hudBig: s => 'ビッグ ' + s,
     hudBalls: n => 'ボール ' + n,
@@ -326,12 +326,12 @@ const I18N = {
     legendNow: 'プレイ中',
     legendLocked: 'ロック',
     backBtn: 'もどる',
-    titleSub: 'ワワと一緒にホネブロック50ステージ大冒険！',
+    titleSub: 'ワワと一緒にブロック50ステージ大冒険！',
     howToBtn: 'あそびかた',
     closeBtn: 'とじる',
-    howBlocks: 'ホネブロック',
+    howBlocks: 'ブロック',
     howItems: 'アイテム案内',
-    howPageRules: 'そうさ & ホネブロック',
+    howPageRules: 'そうさ & ブロック',
   }
 };
 const T = () => I18N[LANG] || I18N.ko;
@@ -1657,7 +1657,7 @@ function burst(x, y, t, n, blk) {
     cols = [P.b, P.l, P.d, P.h, P.m];
   } else if (t === 1) cols = ['#f4e8c8', '#fff6e4', '#d6be92'];
   else if (t === 2) cols = ['#d87a42', '#f5b882', '#b85a2b', '#ffe0c0', '#8c3b19', '#ffd27a'];   // 구리빛·주황금빛 금속 조각
-  else if (t === 4) cols = ['#ff4a4a', '#ffe04a', '#4ad86a', '#3a9aff', '#b060f0', '#fff6c8'];   // 무지개 별
+  else if (t === 4) cols = ['#ffd23a', '#ffe46a', '#fff4b0', '#f0b820', '#ffffff', '#fff6c8'];   // 황금·노란 반짝이 별
   else cols = ['#e4eef8', '#a8b6c8', '#ffffff', '#7c8a9e', '#bfe8ff'];   // 금속 불꽃
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, sp = 80 + Math.random() * 220;
@@ -2341,15 +2341,10 @@ function drawBall() {
 // ---------- 고퀄 도트 벽돌 (16비트풍 픽셀 타일, 46x21 도트 → 2배 확대해서 92x42) ----------
 // 미리 오프스크린 캔버스에 도트 단위로 그려 두고, 그릴 때는 imageSmoothingEnabled = false 로 확대한다.
 const PXW = 46, PXH = 21;
-const BRICK_PAL = [   // 줄마다 색이 바뀌는 알록달록 벽돌 (icon_brick.png 색감)
-  { o: '#4a0f14', d: '#8e1f22', b: '#c8322e', l: '#e8554a', h: '#ff8a72', m: '#f3dcc4' },   // 빨강
-  { o: '#5a3a06', d: '#a8740c', b: '#e0a81a', l: '#f6c83c', h: '#fff08a', m: '#fff4dc' },   // 노랑
-  { o: '#0c2450', d: '#1c4a96', b: '#2a6cc8', l: '#4a90e6', h: '#8cc4ff', m: '#dcecff' },   // 파랑
-  { o: '#0c3a1c', d: '#1c7438', b: '#2a9a4a', l: '#46c066', h: '#8ce89a', m: '#e0f8e4' },   // 초록
-  { o: '#5a2408', d: '#b04a14', b: '#e06a22', l: '#f68c3c', h: '#ffc07a', m: '#ffe8d4' },   // 주황
-  { o: '#2e1250', d: '#5a2a96', b: '#7a40c0', l: '#9a62dc', h: '#c8a0f4', m: '#f0e4ff' },   // 보라
+const BRICK_PAL = [   // 일반 벽돌은 전부 클래식 빨간 벽돌 하나로 통일 (진규 요청)
+  { o: '#3e0e0a', d: '#8a1e18', b: '#b82f25', l: '#d94436', h: '#f28a72', m: '#d6d2cc', ms: '#9a9690' },   // 빨간 벽돌 + 밝은 회색 줄눈
 ];
-function brickPalIndex(b) { return (((b && b.r) | 0) % BRICK_PAL.length + BRICK_PAL.length) % BRICK_PAL.length; }
+function brickPalIndex(b) { return 0; }   // 모든 일반 벽돌 = 빨간 벽돌
 function pxCanvas() {
   const c = document.createElement('canvas'); c.width = PXW; c.height = PXH;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -2373,9 +2368,9 @@ function makeNormalBrick(pi) {
   for (const x of [15, 31]) pxRect(g, x, 1, 1, 9, P.m);
   for (const x of [7, 23, 39]) pxRect(g, x, 11, 1, 9, P.m);
   // 줄눈 아래·오른쪽 그늘
-  pxRect(g, 1, 11, PXW - 2, 1, P.d);
-  for (const x of [16, 32]) pxRect(g, x, 1, 1, 9, P.d);
-  for (const x of [8, 24, 40]) pxRect(g, x, 11, 1, 9, P.d);
+  pxRect(g, 1, 11, PXW - 2, 1, P.ms || P.d);
+  for (const x of [16, 32]) pxRect(g, x, 1, 1, 9, P.ms || P.d);
+  for (const x of [8, 24, 40]) pxRect(g, x, 11, 1, 9, P.ms || P.d);
   // 벽돌 한 장마다 윗면 밝은 선, 아랫면 그늘 (입체 음영)
   const courses = [ { y0: 1, y1: 9, xs: [1, 16, 32] }, { y0: 11, y1: 19, xs: [1, 8, 24, 40] } ];
   for (const cs of courses) {
@@ -2515,38 +2510,69 @@ function makeSteelBrick(dmg) {
   return c;
 }
 
-const RAINBOW_EDGE = ['#ff4a4a', '#ff9a2a', '#ffe04a', '#4ad86a', '#3a9aff', '#b060f0'];
+// 아이템 블록: 반짝이는 노란/황금 도트 블록 + 가운데 큰 '?' (진규 요청)
 function makeBonusBrick() {
   const [c, g] = pxCanvas();
-  // 금빛 바탕
-  pxRect(g, 1, 1, PXW - 2, PXH - 2, '#f0b830');
-  pxRect(g, 2, 2, PXW - 4, PXH - 4, '#ffd24a');
-  for (let y = 3; y < PXH - 3; y++) for (let x = 3; x < PXW - 3; x++) {
+  const O = '#6a3e04', D = '#b8780c', B = '#f0b820', M = '#ffd23a', L = '#ffe46a', H = '#fff4b0', HI = '#fffde0';
+  pxRect(g, 1, 1, PXW - 2, PXH - 2, M);
+  // 안쪽 패널 (살짝 밝은 노랑) + 패널 테두리 음영
+  pxRect(g, 4, 3, PXW - 8, PXH - 6, L);
+  pxRect(g, 4, 3, PXW - 8, 1, H);
+  pxRect(g, 4, 3, 1, PXH - 6, H);
+  pxRect(g, 4, PXH - 4, PXW - 8, 1, B);
+  pxRect(g, PXW - 5, 3, 1, PXH - 6, B);
+  for (let y = 4; y < PXH - 4; y++) for (let x = 5; x < PXW - 5; x++) {
     const r = pxHash(x, y, 9);
-    if (r < 0.08) pxDot(g, x, y, '#fff0a0');
-    else if (r > 0.93) pxDot(g, x, y, '#e0a020');
+    if (r < 0.06) pxDot(g, x, y, H);
+    else if (r > 0.95) pxDot(g, x, y, M);
   }
-  // 무지개 테두리 (안쪽 한 줄)
-  for (let x = 1; x < PXW - 1; x++) { const col = RAINBOW_EDGE[Math.floor((x - 1) / 4) % 6]; pxDot(g, x, 1, col); pxDot(g, x, PXH - 2, RAINBOW_EDGE[(Math.floor((x - 1) / 4) + 3) % 6]); }
-  for (let y = 2; y < PXH - 2; y++) { pxDot(g, 1, y, RAINBOW_EDGE[(y + 4) % 6]); pxDot(g, PXW - 2, y, RAINBOW_EDGE[(y + 1) % 6]); }
-  // 가운데 도트 뼈다귀 엠블럼
-  const bone = [
-    '.##.......##.',
-    '####.....####',
-    '.###########.',
-    '..#########..',
-    '.###########.',
-    '####.....####',
-    '.##.......##.',
+  // 바깥 베벨
+  pxRect(g, 1, 1, PXW - 2, 1, H);
+  pxRect(g, 1, 1, 1, PXH - 2, L);
+  pxRect(g, 1, PXH - 2, PXW - 2, 1, D);
+  pxRect(g, PXW - 2, 2, 1, PXH - 3, D);
+  pxRect(g, 2, PXH - 3, PXW - 4, 1, B);
+  // 모서리 작은 리벳 포인트
+  for (const [x, y] of [[2, 2], [PXW - 4, 2], [2, PXH - 4], [PXW - 4, PXH - 4]]) {
+    pxRect(g, x, y, 2, 2, D);
+    pxDot(g, x, y, HI);
+  }
+  // 가운데 큰 픽셀 '?' (9 x 15 도트), 어두운 갈색 테두리 + 오른쪽 아래 그림자
+  const q = [
+    '..#####..',
+    '.#######.',
+    '###...###',
+    '###...###',
+    '##....###',
+    '......###',
+    '.....###.',
+    '....###..',
+    '...###...',
+    '...###...',
+    '...###...',
+    '.........',
+    '...###...',
+    '...###...',
+    '...###...',
   ];
-  const ox = Math.floor((PXW - 13) / 2), oy = Math.floor((PXH - 7) / 2);
-  for (let y = 0; y < bone.length; y++) for (let x = 0; x < 13; x++) if (bone[y][x] === '#') pxDot(g, ox + x + 1, oy + y + 1, '#8a5a10');
-  for (let y = 0; y < bone.length; y++) for (let x = 0; x < 13; x++) if (bone[y][x] === '#') pxDot(g, ox + x, oy + y, '#fffaf0');
-  for (let x = 2; x < 11; x++) pxDot(g, ox + x, oy + 2, '#ffffff');
-  pxDot(g, ox + 1, oy + 1, '#ffffff'); pxDot(g, ox + 11, oy + 1, '#ffffff');
-  // 반짝이 점
-  for (const [x, y] of [[6, 4], [39, 15], [8, 16]]) { pxDot(g, x, y, '#ffffff'); }
-  pxOutline(g, '#5a3406');
+  const QW = 9, QH = 15;
+  const ox = Math.floor((PXW - QW) / 2), oy = Math.floor((PXH - QH) / 2);
+  const on = (x, y) => y >= 0 && y < QH && x >= 0 && x < QW && q[y][x] === '#';
+  // 그림자 (오른쪽 아래 1도트)
+  for (let y = 0; y < QH; y++) for (let x = 0; x < QW; x++) if (on(x, y)) pxDot(g, ox + x + 1, oy + y + 1, '#8a5206');
+  // 테두리
+  for (let y = -1; y <= QH; y++) for (let x = -1; x <= QW; x++) {
+    if (on(x, y)) continue;
+    if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1) || on(x - 1, y - 1) || on(x + 1, y - 1) || on(x - 1, y + 1) || on(x + 1, y + 1)) pxDot(g, ox + x, oy + y, '#4a2a02');
+  }
+  // 본체: 밝은 크림색, 왼쪽 위 흰색 하이라이트, 오른쪽 아래 살짝 그늘
+  for (let y = 0; y < QH; y++) for (let x = 0; x < QW; x++) if (on(x, y)) {
+    let col = '#fff8e4';
+    if (!on(x - 1, y) || !on(x, y - 1)) col = '#ffffff';
+    else if (!on(x + 1, y) || !on(x, y + 1)) col = '#f2dfb8';
+    pxDot(g, ox + x, oy + y, col);
+  }
+  pxOutline(g, O);
   return c;
 }
 
@@ -2573,15 +2599,15 @@ function drawBlocks() {
     if (!b.alive) continue;
     const spr = blockSprite(b);
     if (b.t === 4) {
-      // 은은한 반짝임으로 무지개 보너스 블록을 눈에 띄게
-      const g = 0.35 + 0.2 * Math.sin(time * 4 + b.c);
-      ctx.save(); ctx.globalAlpha = g; ctx.shadowColor = '#fff4b0'; ctx.shadowBlur = 18;
+      // 부드러운 황금빛 펄스 발광
+      const g = 0.30 + 0.25 * (0.5 + 0.5 * Math.sin(time * 3.2 + b.c * 0.8 + b.r * 0.5));
+      ctx.save(); ctx.globalAlpha = g; ctx.shadowColor = '#ffd84a'; ctx.shadowBlur = 22;
       ctx.drawImage(spr, b.x, b.y, BW, BH); ctx.restore();
     }
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(spr, 0, 0, PXW, PXH, b.x, b.y, BW, BH);
     if (b.t === 1 && TYPES[1].hp - b.hp > 0) drawBrickCracks(b);
-    if (b.t === 4) drawBonusShimmer(b, time);
+    if (b.t === 4) { drawBonusShimmer(b, time); drawBonusSparkles(b, time); }
     if (b.t === 3 && b.spark > 0) drawSteelSpark(b);
     if (b.flash > 0) { ctx.globalAlpha = b.flash / 0.12 * 0.55; ctx.fillStyle = '#fff'; rr(b.x + 4, b.y + 3, BW - 8, BH - 6, 6); ctx.fill(); ctx.globalAlpha = 1; }
   }
@@ -2612,6 +2638,42 @@ function drawBonusShimmer(b, time) {
   }
   ctx.restore();
   ctx.globalAlpha = 1;
+}
+// ? 노란 블록: 위·가장자리에서 주기적으로 반짝이는 작은 십자(+) 픽셀 별빛
+function drawCrossSparkle(cx, cy, size, alpha, col) {
+  if (alpha <= 0.02 || size < 1) return;
+  const P = 2;
+  const n = Math.max(1, Math.round(size));
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, alpha);
+  ctx.fillStyle = col;
+  ctx.fillRect(cx - P / 2, cy - n * P, P, (n * 2 + 1) * P - P);
+  ctx.fillRect(cx - n * P, cy - P / 2, (n * 2 + 1) * P - P, P);
+  if (n >= 2) {
+    ctx.globalAlpha = Math.min(1, alpha) * 0.6;
+    ctx.fillRect(cx - P / 2 - P, cy - P / 2 - P, P, P); ctx.fillRect(cx + P / 2, cy - P / 2 - P, P, P);
+    ctx.fillRect(cx - P / 2 - P, cy + P / 2, P, P); ctx.fillRect(cx + P / 2, cy + P / 2, P, P);
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.globalAlpha = Math.min(1, alpha);
+  ctx.fillRect(cx - P / 2, cy - P / 2, P, P);
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+function drawBonusSparkles(b, time) {
+  const spots = [
+    { x: b.x + 8, y: b.y + 2, off: 0.0 },
+    { x: b.x + BW - 6, y: b.y + BH - 4, off: 0.9 },
+    { x: b.x + BW - 14, y: b.y - 1, off: 1.7 },
+  ];
+  const per = 2.7;
+  for (const sp of spots) {
+    const ph = ((time + sp.off + b.c * 0.41 + b.r * 0.23) % per) / per;
+    if (ph > 0.32) continue;
+    const k = Math.sin((ph / 0.32) * Math.PI);   // 0 → 1 → 0
+    const cx = Math.round(sp.x / 2) * 2, cy = Math.round(sp.y / 2) * 2;
+    drawCrossSparkle(cx, cy, 1 + k * 2, k, '#fff6c0');
+  }
 }
 // 강철판을 맞으면 짧게 튀는 금속 불꽃
 function drawSteelSpark(b) {
