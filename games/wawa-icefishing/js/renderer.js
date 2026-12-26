@@ -1,15 +1,14 @@
 /* ==========================================================================
-   《와와의 얼음낚시》 모던 픽셀아트 캔버스 렌더러 (논리 해상도 360x540, nearest-neighbor)
-   - 타이틀 / 얼음 위 대기 / 2단 얼음 깨기 / 1:2 수중 단면(삼각 광원 없음) / 4표정 힘겨루기
-   - 15분 스타듀밸리식 낮->노을->밤->새벽 부드러운 색감 블렌딩
+   《와와의 얼음낚시》 모던 픽셀아트 캔버스 렌더러 v0.1 (논리 해상도 360x540, nearest-neighbor)
+   - 타이틀 / 빙판 대기(투명 픽셀 텐트·얼음구멍·도구별 찍기/드릴/레이저 깨기·기무라 쭈그려 앉기·12지점 분위기)
+   - 1:2 수중 단면(삼각 광원 없음, 툭툭 입질->확 물기 HIT!) / 4표정 힘겨루기 / 스킬 발동 배너
    ========================================================================== */
 window.ICE_RENDERER = (function () {
   const W = 360;
   const H = 540;
   let canvas, ctx;
 
-  // 눈송이 & 수중 기포 & 파편 파티클
-  const snow = Array.from({ length: 48 }, () => ({
+  const snow = Array.from({ length: 54 }, () => ({
     x: Math.random() * W,
     y: Math.random() * H,
     s: Math.random() < 0.7 ? 2 : 3,
@@ -23,13 +22,16 @@ window.ICE_RENDERER = (function () {
     vy: -14 - Math.random() * 20
   }));
   let particles = [];
+  let floatTexts = [];
   let shakeTime = 0;
   let shakeAmp = 0;
   let animTime = 0;
+  let skillBanner = null; // { text, color, timer, maxTimer }
 
-  // 텐트 클릭 히트박스 (논리 좌표)
-  const TENT_RECT = { x: 24, y: 248, w: 92, h: 72 };
-  const KIMURA_RECT = { x: 256, y: 252, w: 72, h: 86 };
+  // 클릭 히트박스 (논리 좌표)
+  const TENT_RECT = { x: 12, y: 234, w: 112, h: 106 };
+  const KIMURA_RECT = { x: 252, y: 266, w: 94, h: 112 };
+  const HOLE_RECT = { x: 186, y: 374, w: 96, h: 66 };
 
   function init(canvasEl) {
     canvas = canvasEl;
@@ -44,20 +46,35 @@ window.ICE_RENDERER = (function () {
     shakeTime = Math.max(shakeTime, sec);
   }
 
-  function spawnParticles(x, y, color, count = 14, speed = 110) {
+  function spawnParticles(x, y, color, count = 14, speed = 110, opts = {}) {
+    const gravity = opts.gravity !== undefined ? opts.gravity : 260;
+    const minSize = opts.small ? 2 : 3;
+    const maxSize = opts.small ? 3 : 5;
     for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2;
+      const a = opts.spray
+        ? -Math.PI * 0.15 - Math.random() * Math.PI * 0.7
+        : Math.random() * Math.PI * 2;
       const sp = speed * (0.35 + Math.random() * 0.75);
       particles.push({
-        x, y,
+        x: x + (Math.random() - 0.5) * (opts.spread || 8),
+        y: y + (Math.random() - 0.5) * (opts.spread || 6),
         vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 35,
-        life: 0.45 + Math.random() * 0.45,
-        maxLife: 0.9,
-        size: Math.random() < 0.5 ? 3 : 5,
+        vy: Math.sin(a) * sp - (opts.spray ? 25 : 35),
+        gravity,
+        life: 0.35 + Math.random() * 0.45,
+        maxLife: 0.85,
+        size: Math.random() < 0.5 ? minSize : maxSize,
         color
       });
     }
+  }
+
+  function spawnFloatText(x, y, text, color = '#fde047') {
+    floatTexts.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
+  }
+
+  function triggerSkillBanner(text, color = '#fde047') {
+    skillBanner = { text, color, timer: 1.35, maxTimer: 1.35 };
   }
 
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -77,37 +94,20 @@ window.ICE_RENDERER = (function () {
 
     if (clockSec < C.PHASE_DAY_END) {
       const t = Math.max(0, (clockSec - (C.PHASE_DAY_END - 40)) / 40);
-      return {
-        top: lerpRGB(dayTop, sunTop, t),
-        bot: lerpRGB(dayBot, sunBot, t),
-        nightAmt: t * 0.25
-      };
+      return { top: lerpRGB(dayTop, sunTop, t), bot: lerpRGB(dayBot, sunBot, t), nightAmt: t * 0.25 };
     }
     if (clockSec < C.PHASE_SUNSET_END) {
       const t = (clockSec - C.PHASE_DAY_END) / (C.PHASE_SUNSET_END - C.PHASE_DAY_END);
-      return {
-        top: lerpRGB(sunTop, ngtTop, t),
-        bot: lerpRGB(sunBot, ngtBot, t),
-        nightAmt: 0.25 + t * 0.75
-      };
+      return { top: lerpRGB(sunTop, ngtTop, t), bot: lerpRGB(sunBot, ngtBot, t), nightAmt: 0.25 + t * 0.75 };
     }
     if (clockSec < C.PHASE_NIGHT_END) {
-      return {
-        top: `rgb(${ngtTop.join(',')})`,
-        bot: `rgb(${ngtBot.join(',')})`,
-        nightAmt: 1.0
-      };
+      return { top: `rgb(${ngtTop.join(',')})`, bot: `rgb(${ngtBot.join(',')})`, nightAmt: 1.0 };
     }
     const t = (clockSec - C.PHASE_NIGHT_END) / (C.DAY_TOTAL_SEC - C.PHASE_NIGHT_END);
-    return {
-      top: lerpRGB(dwnTop, dayTop, t),
-      bot: lerpRGB(dwnBot, dayBot, t),
-      nightAmt: Math.max(0, 1 - t * 1.1)
-    };
+    return { top: lerpRGB(dwnTop, dayTop, t), bot: lerpRGB(dwnBot, dayBot, t), nightAmt: Math.max(0, 1 - t * 1.1) };
   }
 
   function drawPixelBands(y0, h, colTop, colBot, bands = 6) {
-    // 2~3단/계단형 픽셀 밴드 배경 (에어브러시 부드러운 그라데이션 방지)
     const bh = Math.ceil(h / bands);
     const parse = s => s.match(/\d+/g).map(Number);
     const c1 = parse(colTop), c2 = parse(colBot);
@@ -121,7 +121,6 @@ window.ICE_RENDERER = (function () {
     const colFar = nightAmt > 0.5 ? '#26395c' : '#8aaac8';
     const colMid = nightAmt > 0.5 ? '#1c2b48' : '#6b8eb2';
     const colSnow = nightAmt > 0.5 ? '#8ca4c4' : '#e8f4fc';
-    // 원경 산맥 (픽셀 계단형)
     const peaks = [
       [0, 56, 95], [60, 78, 120], [150, 62, 110], [230, 86, 130], [310, 58, 90]
     ];
@@ -133,21 +132,8 @@ window.ICE_RENDERER = (function () {
         ctx.fillRect(x, yBase - ph + row, w, 4);
       }
     }
-    // 중경 언덕/빙벽
     ctx.fillStyle = colMid;
     ctx.fillRect(0, yBase - 14, W, 16);
-    if (theme === 'cave') {
-      // 얼음 동굴 천장 고드름
-      ctx.fillStyle = '#1b3048';
-      ctx.fillRect(0, 0, W, 44);
-      for (let x = 10; x < W; x += 28) {
-        const h = 14 + ((x * 13) % 24);
-        ctx.fillStyle = '#5a94ba';
-        ctx.fillRect(x, 42, 8, h);
-        ctx.fillStyle = '#9ed8f4';
-        ctx.fillRect(x + 2, 42, 3, h - 4);
-      }
-    }
   }
 
   function drawStars(nightAmt, maxY) {
@@ -164,39 +150,109 @@ window.ICE_RENDERER = (function () {
     ctx.restore();
   }
 
-  function drawTent(tier, nightAmt, x, y) {
-    const colors = [
-      ['#8c6244', '#b88862'], // T1 낡은 천막
-      ['#3b78a8', '#68a4d4'], // T2 방풍 텐트
-      ['#c8523c', '#eb8064'], // T3 돔 텐트
-      ['#a8d4ec', '#e8f6ff'], // T4 이글루
-      ['#c88438', '#f2be68']  // T5 호화 극지 쉼터
-    ];
-    const [dark, light] = colors[Math.min(4, (tier || 1) - 1)];
-    // 그림자
-    ctx.fillStyle = 'rgba(20,30,48,0.28)';
-    ctx.fillRect(x + 4, y + 58, 84, 10);
-    // 외곽선 + 본체
-    ctx.fillStyle = '#1e1610';
-    ctx.fillRect(x + 8, y + 18, 76, 44);
-    ctx.fillRect(x + 18, y + 8, 56, 12);
-    ctx.fillStyle = light;
-    ctx.fillRect(x + 10, y + 20, 72, 40);
-    ctx.fillRect(x + 20, y + 10, 52, 12);
-    ctx.fillStyle = dark;
-    ctx.fillRect(x + 48, y + 20, 34, 40);
-    // 입구 + 밤 랜턴 불빛
-    ctx.fillStyle = nightAmt > 0.35 ? '#ffb844' : '#2c221c';
-    ctx.fillRect(x + 34, y + 34, 22, 26);
-    if (nightAmt > 0.35) {
-      ctx.fillStyle = 'rgba(255, 200, 96, 0.25)';
-      ctx.fillRect(x + 20, y + 56, 52, 14);
+  // ===== 12지점별 시각 분위기 차별화 (1~3 맑은 설원 / 4~6 산악 눈보라 / 7~9 오로라·빙산 / 10~12 심연 빙하동굴) =====
+  function drawSpotAtmosphere(spot, maxH, isUnderwater) {
+    const order = spot ? (spot.order || 1) : 1;
+    ctx.save();
+    if (order >= 4 && order <= 6) {
+      // 산악 피오르드 / 눈보라 지대
+      ctx.fillStyle = isUnderwater ? 'rgba(12, 46, 72, 0.16)' : 'rgba(42, 68, 98, 0.14)';
+      ctx.fillRect(0, 0, W, maxH);
+      if (!isUnderwater) {
+        // 좌우 암벽 실루엣
+        ctx.fillStyle = 'rgba(28, 42, 62, 0.45)';
+        ctx.fillRect(0, 145, 18, 95);
+        ctx.fillRect(W - 18, 150, 18, 90);
+      }
+    } else if (order >= 7 && order <= 9) {
+      // 극지 빙하 & 오로라 지대
+      ctx.fillStyle = isUnderwater ? 'rgba(10, 34, 82, 0.24)' : 'rgba(18, 46, 94, 0.24)';
+      ctx.fillRect(0, 0, W, maxH);
+      if (!isUnderwater) {
+        // 픽셀 오로라 리본
+        for (let i = 0; i < 18; i++) {
+          const ax = i * 20;
+          const ay = 36 + Math.round(Math.sin(animTime * 1.4 + i * 0.45) * 14);
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(52, 211, 153, 0.26)' : 'rgba(56, 189, 248, 0.22)';
+          ctx.fillRect(ax, ay, 22, 18);
+          ctx.fillStyle = 'rgba(167, 243, 208, 0.16)';
+          ctx.fillRect(ax, ay + 14, 22, 10);
+        }
+      }
+    } else if (order >= 10) {
+      // 10~12 빙하 협곡 / 신비의 옹달샘 / 심연의 얼음 동굴
+      ctx.fillStyle = isUnderwater ? 'rgba(8, 18, 54, 0.34)' : 'rgba(14, 26, 66, 0.36)';
+      ctx.fillRect(0, 0, W, maxH);
+      if (!isUnderwater) {
+        if (spot.theme === 'cave') {
+          // 심연의 얼음 동굴 천장 & 발광 수정 고드름
+          ctx.fillStyle = '#0e1d36';
+          ctx.fillRect(0, 0, W, 38);
+          for (let x = 8; x < W; x += 26) {
+            const h = 14 + ((x * 17) % 26);
+            ctx.fillStyle = '#1e3a5f';
+            ctx.fillRect(x, 34, 12, h);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(x + 3, 34, 4, h - 4);
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(x + 4, 34, 2, Math.max(4, h - 10));
+          }
+        } else if (spot.theme === 'spring') {
+          // 신비의 옹달샘: 은은한 청록빛 신비 안개
+          const glow = 0.14 + Math.sin(animTime * 2.2) * 0.05;
+          ctx.fillStyle = `rgba(56, 220, 232, ${glow.toFixed(3)})`;
+          ctx.fillRect(0, 260, W, 180);
+        }
+      } else if (spot.theme === 'cave') {
+        // 수중 심연 발광 수정
+        for (let i = 0; i < 4; i++) {
+          const cx = 36 + i * 96;
+          const pulse = 0.45 + Math.sin(animTime * 3 + i) * 0.25;
+          ctx.fillStyle = `rgba(56, 189, 248, ${pulse.toFixed(2)})`;
+          ctx.fillRect(cx, H - 36, 8, 22);
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillRect(cx + 2, H - 32, 3, 12);
+        }
+      }
     }
-    // 작은 픽셀 깃발
-    ctx.fillStyle = '#1e1610';
-    ctx.fillRect(x + 44, y - 2, 2, 12);
-    ctx.fillStyle = '#e04838';
-    ctx.fillRect(x + 46, y - 1, 10, 6);
+    ctx.restore();
+  }
+
+  // ===== 픽셀 텐트 오브젝트 (obj_tent.png + 등급 배지/야간 랜턴 글로우) =====
+  function drawTent(tier, nightAmt, x, y) {
+    const im = window.ICE_ASSETS.getObj('tent');
+    const t = Math.min(5, Math.max(1, tier || 1));
+    const drawW = 112, drawH = 112;
+    // 부드러운 바닥 접지 그림자
+    ctx.fillStyle = 'rgba(14, 34, 62, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(x + drawW * 0.5, y + drawH * 0.84, 44, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (im) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(im, Math.round(x), Math.round(y), drawW, drawH);
+      // 야간 따뜻한 랜턴 불빛 번짐
+      if (nightAmt > 0.3) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.45, nightAmt * 0.45);
+        ctx.fillStyle = '#ffb844';
+        ctx.beginPath();
+        ctx.ellipse(x + 48, y + 84, 26, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      // 업그레이드 텐트 등급 미니 배지 (T2~T5)
+      if (t >= 2) {
+        const tierCols = ['#94a3b8', '#38bdf8', '#fb923c', '#a78bfa', '#facc15'];
+        drawPixelBadge(x + 8, y + 12, 'T' + t, tierCols[t - 1], '#1b120c', 26);
+      }
+    } else {
+      ctx.fillStyle = '#1e1610';
+      ctx.fillRect(x + 12, y + 26, 80, 56);
+      ctx.fillStyle = '#b88862';
+      ctx.fillRect(x + 16, y + 30, 72, 48);
+    }
   }
 
   function drawWawa(x, y, scale = 1, rodBend = 0) {
@@ -205,21 +261,15 @@ window.ICE_RENDERER = (function () {
     const bob = Math.round(Math.sin(animTime * 2.4) * 1.5);
     const drawW = Math.round((winterIm ? 96 : 52) * scale);
     const drawH = Math.round((winterIm ? 96 : 70) * scale);
-    ctx.fillStyle = 'rgba(20,30,48,0.28)';
-    ctx.fillRect(Math.round(x - drawW * 0.28), Math.round(y + drawH * 0.42), Math.round(drawW * 0.56), 6);
+    ctx.fillStyle = 'rgba(14, 34, 62, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(Math.round(x), Math.round(y + drawH * 0.44), Math.round(drawW * 0.28), 6, 0, 0, Math.PI * 2);
+    ctx.fill();
     if (im) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(im, Math.round(x - drawW / 2), Math.round(y - drawH / 2 + bob), drawW, drawH);
-    } else {
-      ctx.fillStyle = '#1e1610';
-      ctx.fillRect(x - 16, y - 24 + bob, 32, 46);
-      ctx.fillStyle = '#24201e';
-      ctx.fillRect(x - 14, y - 22 + bob, 28, 42);
-      ctx.fillStyle = '#f0c890';
-      ctx.fillRect(x - 9, y - 6 + bob, 18, 12);
-      ctx.fillRect(x - 7, y - 14 + bob, 4, 3);
-      ctx.fillRect(x + 3, y - 14 + bob, 4, 3);
     }
+    // 입김 픽셀
     const puffPhase = (animTime * 0.75) % 1;
     if (puffPhase < 0.55) {
       ctx.save();
@@ -231,16 +281,7 @@ window.ICE_RENDERER = (function () {
       ctx.fillRect(px + 4, py - 3, 4, 3);
       ctx.restore();
     }
-    if (!winterIm && rodBend >= 0) {
-      ctx.fillStyle = '#5e3c20';
-      ctx.fillRect(x + 14, y - 6 + bob, 4, 4);
-      ctx.strokeStyle = '#7c4c26';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(x + 16, y - 4 + bob);
-      ctx.quadraticCurveTo(x + 48, y - 34 + rodBend * 20, x + 64, y - 18 + rodBend * 36);
-      ctx.stroke();
-    } else if (winterIm && rodBend > 0.08) {
+    if (winterIm && rodBend > 0.08) {
       const tipX = Math.round(x + drawW * 0.42);
       const tipY = Math.round(y - drawH * 0.05 + bob);
       ctx.strokeStyle = '#7c4c26';
@@ -252,33 +293,257 @@ window.ICE_RENDERER = (function () {
     }
   }
 
+  // ===== S11~S12 기무라 쭈그려 앉아 담배 피우는 스프라이트 + 담배 연기 =====
   function drawKimura(x, y) {
-    const im = window.ICE_ASSETS.getChar('kimura');
-    ctx.fillStyle = 'rgba(20,30,48,0.32)';
-    ctx.fillRect(x + 6, y + 66, 56, 8);
+    const im = window.ICE_ASSETS.getChar('kimuraSquat') || window.ICE_ASSETS.getChar('kimura');
+    ctx.fillStyle = 'rgba(14, 34, 62, 0.34)';
+    ctx.beginPath();
+    ctx.ellipse(x + 44, y + 102, 34, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
     if (im) {
-      // 픽셀 프레임 배지 느낌으로 깔끔하게 배치
-      ctx.fillStyle = '#1e1610';
-      ctx.fillRect(x + 8, y + 6, 52, 66);
-      ctx.drawImage(im, x + 10, y + 8, 48, 62);
-    } else {
-      ctx.fillStyle = '#1e1610';
-      ctx.fillRect(x + 16, y + 16, 36, 54);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(im, Math.round(x), Math.round(y), 92, 108);
     }
-    // 담배 연기 픽셀
-    const sm = (animTime * 1.1) % 1;
+    // 담배 연기 픽셀 (부리 앞 담배끝에서 피어오름)
+    for (let i = 0; i < 3; i++) {
+      const sm = (animTime * 0.85 + i * 0.33) % 1;
+      ctx.save();
+      ctx.globalAlpha = (1 - sm) * 0.85;
+      ctx.fillStyle = i % 2 === 0 ? '#e2e8f0' : '#cbd5e1';
+      const sx = Math.round(x + 18 - sm * 10 + Math.sin(animTime * 4 + i) * 3);
+      const sy = Math.round(y + 40 - sm * 28);
+      ctx.fillRect(sx, sy, 4 + (sm > 0.5 ? 2 : 0), 4);
+      ctx.restore();
+    }
+  }
+
+  // ===== 빙판 위 얼음 구멍 & 도구별(찍기 / 드릴 / 레이저) 실시간 깨기 연출 =====
+  function drawIceSpot(st, spot, iceFx) {
+    const cx = HOLE_RECT.x + HOLE_RECT.w / 2;
+    const cy = HOLE_RECT.y + HOLE_RECT.h / 2;
+
+    if (st.holeOpen) {
+      const im = window.ICE_ASSETS.getObj('iceHole');
+      if (im) {
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(im, HOLE_RECT.x, HOLE_RECT.y, HOLE_RECT.w, HOLE_RECT.h);
+      } else {
+        ctx.fillStyle = '#0f2848';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 34, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // 뚫린 물결 반짝임
+      const rip = Math.round(Math.sin(animTime * 3.8) * 4);
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.65)';
+      ctx.fillRect(cx - 14 + rip, cy - 2, 16, 2);
+      ctx.fillRect(cx - 6 - rip, cy + 4, 10, 2);
+      return;
+    }
+
+    // 아직 안 뚫린 빙판 상태: 맑은 얼음 위 깨기 포인트 + 진행도별 균열 + 터치 안내!
+    const maxMm = spot ? spot.mm : 10;
+    const remMm = Math.max(0, Math.min(maxMm, st.holeRemMm !== undefined ? st.holeRemMm : maxMm));
+    const pct = 1 - remMm / Math.max(1, maxMm);
+    const pulse = 0.55 + Math.sin(animTime * 5) * 0.35;
+
+    // 1) 타원형 터치 하이라이트 링 (은은한 노란/하늘 테두리)
     ctx.save();
-    ctx.globalAlpha = 1 - sm;
-    ctx.fillStyle = '#dce4ec';
-    ctx.fillRect(Math.round(x + 16 - sm * 8), Math.round(y + 22 - sm * 20), 4, 4);
-    ctx.fillRect(Math.round(x + 12 - sm * 10), Math.round(y + 14 - sm * 24), 5, 4);
+    ctx.strokeStyle = `rgba(253, 224, 71, ${pulse.toFixed(2)})`;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 38, 18, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 2) 진행도에 따른 파쇄 구멍 윤곽 & 방사형 균열(Crack)
+    if (pct > 0.01) {
+      // 파이는 중심부 (드릴이면 동그랗게, 찍기면 들쭉날쭉)
+      const isDrill = iceFx && iceFx.mode === 'drill';
+      ctx.fillStyle = `rgba(15, 48, 86, ${(0.25 + pct * 0.65).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, Math.round(10 + pct * 22), Math.round(5 + pct * 10), 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 방사형 균열선
+      const crackCount = Math.min(8, 2 + Math.ceil(pct * 6));
+      const rays = [
+        [-34, -10], [32, -8], [-26, 14], [28, 12],
+        [0, -18], [4, 18], [-38, 2], [36, -2]
+      ];
+      ctx.strokeStyle = '#e0f7ff';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < crackCount; i++) {
+        const [dx, dy] = rays[i];
+        const len = 0.35 + pct * 0.65;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(Math.round(cx + dx * len * 0.55), Math.round(cy + dy * len * 0.55 - 2));
+        ctx.lineTo(Math.round(cx + dx * len), Math.round(cy + dy * len));
+        ctx.stroke();
+      }
+      if (isDrill) {
+        // 드릴 갈림 흰 얼음가루 링
+        ctx.strokeStyle = 'rgba(240, 249, 255, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, Math.round(14 + pct * 22), Math.round(7 + pct * 11), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // 3) 도구별 실시간 깨기 액션 애니메이션!
+    if (iceFx && iceFx.timer > 0) {
+      drawToolStrikeAnim(cx, cy, iceFx);
+    }
+
+    // 4) "👇 여기를 터치해 얼음 깨기!" 직관 안내 배너 + 남은 두께(mm) 게이지
+    const I = window.ICE_I18N;
+    const toolId = st.toolId || 't1';
+    const isDrillTool = toolId === 't5' || toolId === 't6' || toolId === 't8';
+    const bounceY = Math.round(Math.sin(animTime * 6) * 3);
+    const label = I ? I.t(isDrillTool ? 'tapDrillPrompt' : 'tapIcePrompt') : '👇 Tap here to break the ice!';
+
+    ctx.save();
+    ctx.font = 'bold 11px "Pretendard", "Noto Sans KR", monospace';
+    ctx.textAlign = 'center';
+    const tw = Math.min(220, Math.ceil(ctx.measureText(label).width) + 16);
+    const bx = Math.max(8, Math.min(W - tw - 8, Math.round(cx - tw / 2)));
+    const by = HOLE_RECT.y - 34 + bounceY;
+    ctx.fillStyle = '#1b120c';
+    ctx.fillRect(bx - 2, by - 2, tw + 4, 24);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(bx, by, tw, 20);
+    ctx.fillStyle = '#1b120c';
+    ctx.fillText(label, bx + tw / 2, by + 14);
+    ctx.restore();
+
+    // 남은 얼음 두께 바 (시작 전에도 두께 표시, 깎일수록 줄어듦)
+    const barW = 84, barH = 10;
+    const barX = Math.round(cx - barW / 2);
+    const barY = HOLE_RECT.y + HOLE_RECT.h - 4;
+    ctx.fillStyle = '#1b120c';
+    ctx.fillRect(barX - 2, barY - 2, barW + 4, barH + 4);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(barX, barY, barW, barH);
+    ctx.fillStyle = pct > 0.65 ? '#38bdf8' : '#7dd3fc';
+    ctx.fillRect(barX, barY, Math.round(barW * (1 - pct)), barH);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 8px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${Math.ceil(remMm)}/${maxMm}mm`, cx, barY + 8);
+  }
+
+  // 도구별 전용 픽셀 애니메이션: 찍기(위아래 푹푹) vs 드릴(고속 빙글빙글 회전) vs 레이저
+  function drawToolStrikeAnim(cx, cy, fx) {
+    const p = 1 - Math.max(0, fx.timer / fx.maxTimer); // 0 -> 1
+    ctx.save();
+    if (fx.mode === 'drill') {
+      // ★ 드릴 계열: 절대 위아래로 찍지 않고, 드릴 날이 고속으로 빙글빙글 회전하며 얼음을 파고듦!
+      const jitterX = Math.round(Math.sin(animTime * 95) * 1.5);
+      const depthSink = Math.round(p * 10);
+      const spinPhase = Math.floor(animTime * 40) % 4;
+      const topY = cy - 46 + depthSink;
+
+      // 드릴 상단 모터/손잡이
+      ctx.fillStyle = '#1b120c';
+      ctx.fillRect(cx - 14 + jitterX, topY - 12, 28, 16);
+      ctx.fillStyle = fx.toolId === 't8' ? '#f59e0b' : fx.toolId === 't6' ? '#ef4444' : '#38bdf8';
+      ctx.fillRect(cx - 12 + jitterX, topY - 10, 24, 12);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(cx - 8 + jitterX, topY - 8, 8, 4);
+
+      // 나선형 오거/드릴 날 (수평 줄무늬가 고속으로 아래로 흐르며 회전 연출!)
+      ctx.fillStyle = '#1b120c';
+      ctx.fillRect(cx - 7 + jitterX, topY + 4, 14, 38);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(cx - 5 + jitterX, topY + 4, 10, 36);
+      // 회전하는 나선 홈
+      ctx.fillStyle = '#475569';
+      for (let row = 0; row < 34; row += 7) {
+        const yOff = (row + spinPhase * 2) % 34;
+        ctx.fillRect(cx - 5 + jitterX, topY + 5 + yOff, 10, 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx - 4 + jitterX, topY + 4 + yOff, 4, 2);
+        ctx.fillStyle = '#475569';
+      }
+      // 고속 회전 소용돌이 & 얼음가루 분사 링
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.9)';
+      ctx.lineWidth = 2;
+      const rSpin = 12 + (spinPhase * 3);
+      ctx.beginPath();
+      ctx.ellipse(cx + jitterX, cy, rSpin, Math.round(rSpin * 0.45), 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (fx.mode === 'laser') {
+      // ★ 레이저 커터: 고출력 열선 빔 회전 절단
+      const ang = p * Math.PI * 2;
+      const lx = Math.round(cx + Math.cos(ang) * 18);
+      const ly = Math.round(cy + Math.sin(ang) * 9);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(cx - 10, cy - 52); ctx.lineTo(lx, ly); ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx - 10, cy - 52); ctx.lineTo(lx, ly); ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(lx - 4, ly - 4, 8, 8);
+    } else {
+      // ★ 찍기 도구 (포크·모종삽·곡괭이·강철 얼음끌): 위아래로 푹푹 찍어 내리는 모션!
+      const plunge = p < 0.35 ? (p / 0.35) : (1 - (p - 0.35) / 0.65);
+      const ty = Math.round(cy - 38 + plunge * 34);
+      // 임팩트 충격파 별빛
+      if (p > 0.25 && p < 0.6) {
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(cx - 16, cy - 2, 32, 4);
+        ctx.fillRect(cx - 2, cy - 12, 4, 24);
+      }
+      if (fx.toolId === 't1') {
+        // 포크 (은색 3갈래)
+        ctx.fillStyle = '#1b120c';
+        ctx.fillRect(cx - 3, ty - 24, 6, 26);
+        ctx.fillRect(cx - 7, ty, 14, 12);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(cx - 1, ty - 22, 2, 22);
+        ctx.fillRect(cx - 5, ty + 2, 2, 9);
+        ctx.fillRect(cx - 1, ty + 2, 2, 9);
+        ctx.fillRect(cx + 3, ty + 2, 2, 9);
+      } else if (fx.toolId === 't2') {
+        // 모종삽
+        ctx.fillStyle = '#1b120c';
+        ctx.fillRect(cx - 4, ty - 24, 8, 16);
+        ctx.fillRect(cx - 8, ty - 8, 16, 18);
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(cx - 2, ty - 22, 4, 12);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(cx - 6, ty - 6, 12, 14);
+      } else if (fx.toolId === 't3') {
+        // 곡괭이
+        ctx.fillStyle = '#1b120c';
+        ctx.fillRect(cx - 3, ty - 24, 6, 30);
+        ctx.fillRect(cx - 16, ty - 4, 32, 8);
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(cx - 1, ty - 22, 2, 26);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(cx - 14, ty - 2, 28, 4);
+      } else {
+        // 강철 얼음끌
+        ctx.fillStyle = '#1b120c';
+        ctx.fillRect(cx - 4, ty - 26, 8, 36);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx - 2, ty - 24, 4, 14);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(cx - 2, ty - 10, 4, 18);
+      }
+    }
     ctx.restore();
   }
 
-  function drawSnowAndParticles(dt, clipH = H) {
+  function drawSnowAndParticles(dt, clipH = H, windMult = 1) {
     ctx.fillStyle = '#ffffff';
     for (const s of snow) {
-      s.x += s.vx * dt;
+      s.x += s.vx * windMult * dt;
       s.y += s.vy * dt;
       if (s.y > clipH) { s.y = -4; s.x = Math.random() * W; }
       if (s.x < -4) s.x = W + 2;
@@ -288,11 +553,42 @@ window.ICE_RENDERER = (function () {
       const p = particles[i];
       p.life -= dt;
       if (p.life <= 0) { particles.splice(i, 1); continue; }
-      p.vy += 260 * dt;
+      p.vy += (p.gravity !== undefined ? p.gravity : 260) * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       ctx.fillStyle = p.color;
       ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+    }
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const ft = floatTexts[i];
+      ft.life -= dt;
+      ft.y -= 28 * dt;
+      if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, ft.life / 0.3);
+      ctx.font = 'bold 14px monospace';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#1b120c';
+      ctx.strokeText(ft.text, Math.round(ft.x), Math.round(ft.y));
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+      ctx.restore();
+    }
+    if (skillBanner && skillBanner.timer > 0) {
+      skillBanner.timer -= dt;
+      const a = Math.min(1, skillBanner.timer / 0.3);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = '#1b120c';
+      ctx.fillRect(42, 134, W - 84, 34);
+      ctx.fillStyle = skillBanner.color || '#fde047';
+      ctx.fillRect(45, 137, W - 90, 28);
+      ctx.fillStyle = '#1b120c';
+      ctx.font = 'bold 14px "Pretendard", "Noto Sans KR", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(skillBanner.text, W / 2, 156);
+      ctx.restore();
     }
   }
 
@@ -328,150 +624,61 @@ window.ICE_RENDERER = (function () {
       drawStars(0.65, 210);
       drawMountains(285, 0.45, 'glacier');
       drawPixelBands(285, 255, 'rgb(186,226,246)', 'rgb(120,174,210)', 6);
-      drawTent(3, 0.6, 30, 268);
       drawWawa(164, 362, 1.0, 0);
     }
-    drawSnowAndParticles(dt, H);
+    drawSnowAndParticles(dt, H, 1);
   }
 
   // ===== 2. 얼음 위 대기 화면 (Above-Ice) =====
-  function renderAbove(dt, st, spot) {
+  function renderAbove(dt, st, spot, iceFx) {
     const pal = getSkyPalette(st.clockSec);
     const bg = window.ICE_ASSETS.getScene('bg_above_spot1');
     if (bg) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(bg, 0, 0, W, H);
+      drawSpotAtmosphere(spot, H, false);
       drawTimeTint(st.clockSec, H);
       drawStars(pal.nightAmt, 200);
     } else {
       drawPixelBands(0, 270, pal.top, pal.bot, 7);
       drawStars(pal.nightAmt, 200);
       drawMountains(270, pal.nightAmt, spot.theme);
-      const iceTop = pal.nightAmt > 0.6 ? 'rgb(112,148,186)' : 'rgb(208,236,252)';
-      const iceBot = pal.nightAmt > 0.6 ? 'rgb(74,106,144)'  : 'rgb(144,196,232)';
-      drawPixelBands(270, 270, iceTop, iceBot, 6);
-      ctx.fillStyle = pal.nightAmt > 0.6 ? '#8eb4d8' : '#f4fbff';
-      ctx.fillRect(0, 270, W, 5);
+      drawPixelBands(270, 270, 'rgb(156,216,244)', 'rgb(96,164,214)', 6);
+      drawSpotAtmosphere(spot, H, false);
     }
 
     // 텐트 베이스캠프 (클릭 가능)
     drawTent(st.tentTier, pal.nightAmt, TENT_RECT.x, TENT_RECT.y);
 
-    // S11~S12 기무라 상주
+    // S11~S12 기무라 상주 (쭈그려 앉아 담배 피우는 스프라이트!)
     if (spot.hasKimura) {
       drawKimura(KIMURA_RECT.x, KIMURA_RECT.y);
     }
 
-    // 얼음 구멍 상태
-    if (st.holeOpen) {
-      ctx.fillStyle = '#1b3554';
-      ctx.fillRect(184, 394, 68, 24);
-      ctx.fillStyle = '#3c7eb0';
-      ctx.fillRect(188, 398, 60, 16);
-      const rip = Math.round(Math.sin(animTime * 4) * 3);
-      ctx.fillStyle = '#98daf8';
-      ctx.fillRect(202 + rip, 404, 24, 3);
-    } else {
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      ctx.fillRect(190, 398, 56, 16);
-      ctx.strokeStyle = '#6ba2c8';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(190, 398, 56, 16);
-    }
+    // 얼음 구멍 & 도구별 실시간 깨기 포인트
+    drawIceSpot(st, spot, iceFx);
 
-    drawWawa(158, 368, 1.15, st.holeOpen ? 0 : -1);
-    drawSnowAndParticles(dt, H);
+    // 와와 (빙판 중앙)
+    drawWawa(144, 376, 1.12, st.holeOpen ? 0 : -1);
+
+    const windMult = (spot && spot.order >= 4 && spot.order <= 9) ? 2.1 : 1.0;
+    drawSnowAndParticles(dt, H, windMult);
   }
 
-  // ===== 3. 2단 타이밍 얼음 깨기 화면 =====
+  // ===== 3. (구 2단 타이밍 화면은 폴백 유지) =====
   function renderIceBreak(dt, st, spot, ib) {
-    const pal = getSkyPalette(st.clockSec);
-    drawPixelBands(0, 145, pal.top, pal.bot, 5);
-    drawMountains(145, pal.nightAmt, spot.theme);
-
-    // 얼음 단면 (중앙 145 ~ 370)
-    ctx.fillStyle = '#c8ecfc';
-    ctx.fillRect(0, 145, W, 225);
-    ctx.fillStyle = '#9cd4f0';
-    ctx.fillRect(0, 210, W, 160);
-    ctx.fillStyle = '#72b4da';
-    ctx.fillRect(0, 290, W, 80);
-
-    // 하단 수중 (370 ~ 540) — 물고기 유영 미리보기
-    drawPixelBands(370, 170, 'rgb(28,84,132)', 'rgb(14,40,74)', 5);
-    for (let i = 0; i < 3; i++) {
-      const fx = ((animTime * (28 + i * 11) + i * 130) % (W + 80)) - 40;
-      const fy = 408 + i * 38;
-      ctx.fillStyle = 'rgba(10, 24, 44, 0.55)';
-      ctx.fillRect(Math.round(fx), fy, 36 + i * 8, 12);
-      ctx.fillRect(Math.round(fx) - 8, fy + 2, 8, 8);
-    }
-
-    // 5단계 파쇄 구멍 단면
-    const pct = 1 - Math.max(0, ib.remMm) / spot.mm;
-    const stage = Math.min(5, Math.floor(pct * 5));
-    const holeH = Math.round(pct * 210);
-    ctx.fillStyle = '#1b3d60';
-    ctx.fillRect(142, 152, 76, Math.max(12, holeH));
-    // 픽셀 균열선
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    for (let c = 0; c < stage; c++) {
-      ctx.beginPath();
-      ctx.moveTo(142 + (c % 2) * 76, 168 + c * 32);
-      ctx.lineTo(142 + (c % 2 ? 98 : -22), 180 + c * 32);
-      ctx.stroke();
-    }
-
-    // 중앙 가로 타이밍 바 (1단계: 노란 구간 크리티컬)
-    const bx = 36, by = 188, bw = 248, bh = 22;
-    ctx.fillStyle = '#1e1610';
-    ctx.fillRect(bx - 3, by - 3, bw + 6, bh + 6);
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(bx, by, bw, bh);
-    // 노란 크리 구간
-    const czW = Math.round(bw * ib.critWidth);
-    const czX = Math.round(bx + (bw - czW) / 2);
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(czX, by, czW, bh);
-    ctx.fillStyle = '#fef08a';
-    ctx.fillRect(czX + Math.round(czW * 0.25), by, Math.round(czW * 0.5), bh);
-    // 이동 커서 (공구 위치)
-    const curX = Math.round(bx + ib.posX * (bw - 8));
-    ctx.fillStyle = '#ef4444';
-    ctx.fillRect(curX, by - 6, 8, bh + 12);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(curX + 2, by - 4, 4, bh + 8);
-
-    // 우측 세로 파워 게이지 (2단계)
-    const px = 312, py = 164, pw = 24, ph = 186;
-    ctx.fillStyle = '#1e1610';
-    ctx.fillRect(px - 3, py - 3, pw + 6, ph + 6);
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(px, py, pw, ph);
-    const fillH = Math.round(ib.posY * ph);
-    ctx.fillStyle = ib.posY > 0.78 ? '#ef4444' : ib.posY > 0.45 ? '#f59e0b' : '#38bdf8';
-    ctx.fillRect(px, py + ph - fillH, pw, fillH);
-
-    // 남은 두께 텍스트 (픽셀 느낌)
-    ctx.fillStyle = '#1e1610';
-    ctx.fillRect(102, 114, 156, 26);
-    ctx.fillStyle = '#fbe7bf';
-    ctx.font = 'bold 14px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(`ICE: ${Math.max(0, Math.ceil(ib.remMm))} / ${spot.mm}mm (DEF ${spot.def})`, 180, 132);
-
-    drawSnowAndParticles(dt, 160);
+    renderAbove(dt, st, spot, null);
   }
 
   // ===== 4. 1:2 수중 단면 (입질 대기 & 4표정 힘겨루기) — 삼각 광원 없음! =====
   function renderUnderwater(dt, st, spot, uw, fight) {
-    const splitY = 176; // 상단 1/3 (약 176px) : 하단 2/3 (364px)
+    const splitY = 176;
     const pal = getSkyPalette(st.clockSec);
     const bgU = window.ICE_ASSETS.getScene('bg_underwater_spot1');
     if (bgU) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(bgU, 0, 0, W, H);
+      drawSpotAtmosphere(spot, H, true);
       drawTimeTint(st.clockSec, 132);
       drawStars(pal.nightAmt, 108);
     } else {
@@ -482,13 +689,18 @@ window.ICE_RENDERER = (function () {
       ctx.fillRect(0, 128, W, 34);
       ctx.fillStyle = '#92c8e8';
       ctx.fillRect(0, 160, W, 16);
-      ctx.fillStyle = '#5a9cc4';
-      ctx.fillRect(0, 172, W, 6);
       ctx.fillStyle = '#1a4268';
       ctx.fillRect(156, 158, 48, 20);
       drawPixelBands(splitY, H - splitY, 'rgb(30,96,148)', 'rgb(10,32,62)', 9);
-      ctx.fillStyle = '#0c2444';
-      ctx.fillRect(0, H - 36, W, 36);
+      drawSpotAtmosphere(spot, H, true);
+    }
+
+    // 얼음 두께 시각 표시 (10mm -> 100mm)
+    if (spot) {
+      const thickPx = Math.min(26, Math.max(6, Math.round(spot.mm * 0.24)));
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+      ctx.fillRect(0, splitY - thickPx, 154, thickPx);
+      ctx.fillRect(206, splitY - thickPx, W - 206, thickPx);
     }
 
     const bend = fight ? Math.min(1, fight.tension / 90 + (fight.reeling ? 0.25 : 0)) : (uw.biting ? 0.45 : 0);
@@ -502,7 +714,6 @@ window.ICE_RENDERER = (function () {
       ctx.fillRect(Math.round(b.x), Math.round(b.y), b.r, b.r);
     }
 
-    // 낚싯줄 & 바늘/미끼 (툭툭 입질 흔들림 + 확 물었을 때 강한 당김 반영)
     const pulling = fight && (fight.state === 'dart_l' || fight.state === 'dart_r');
     const pullT = pulling ? (fight.pullElapsed || 0) : 0;
     const twitchX = (!fight && uw.hookTwitch > 0) ? Math.sin(animTime * 46) * 4 * (uw.hookTwitch / 0.22) : 0;
@@ -523,7 +734,6 @@ window.ICE_RENDERER = (function () {
     ctx.lineTo(hookX, hookY);
     ctx.stroke();
 
-    // 찌 (툭툭 시 살짝 까딱 / 확 물면 쑥 잠기며 번쩍!)
     const bobDip = uw.biting ? 9 + Math.round(Math.sin(animTime * 28) * 2) : (uw.hookTwitch > 0 ? 3 : 0);
     ctx.fillStyle = uw.biting ? '#ef4444' : '#f97316';
     ctx.fillRect(176, splitY - 6 + bobDip, 8, 12);
@@ -545,75 +755,88 @@ window.ICE_RENDERER = (function () {
           ctx.restore();
         }
       }
-
-      for (const s of uw.silhouettes) {
-        drawSilhouette(s, hookX, hookY);
-      }
+      for (const s of uw.silhouettes) drawSilhouette(s, hookX, hookY);
       ctx.fillStyle = uw.biting ? '#fde047' : '#f87171';
       ctx.fillRect(Math.round(hookX - 3), Math.round(hookY - 3), 6, 6);
       ctx.fillStyle = '#1b120c';
       ctx.fillRect(Math.round(hookX - 1), Math.round(hookY + 3), 2, 3);
       if (uw.biting) {
-        // 수중 화면 중앙 상단: 큼직하고 선명한 HIT ! (KO/EN/JA 공통)
         const pulse = 1 + Math.sin(animTime * 16) * 0.06;
         const flash = Math.floor(animTime * 10) % 2 === 0;
         ctx.save();
         ctx.translate(180, splitY + 78);
         ctx.scale(pulse, pulse);
-        ctx.fillStyle = '#1b120c';
-        ctx.fillRect(-92, -36, 184, 66);
-        ctx.fillStyle = flash ? '#fde047' : '#fb923c';
-        ctx.fillRect(-86, -30, 172, 54);
-        ctx.fillStyle = '#1b120c';
-        ctx.fillRect(-80, -24, 160, 42);
-        ctx.font = 'bold 40px monospace';
-        ctx.textAlign = 'center';
-        ctx.lineWidth = 6;
-        ctx.strokeStyle = '#1b120c';
-        ctx.strokeText('HIT !', 3, 12);
-        ctx.fillStyle = flash ? '#fff7ae' : '#fde047';
-        ctx.fillText('HIT !', 0, 10);
+        ctx.fillStyle = '#1b120c'; ctx.fillRect(-92, -36, 184, 66);
+        ctx.fillStyle = flash ? '#fde047' : '#fb923c'; ctx.fillRect(-86, -30, 172, 54);
+        ctx.fillStyle = '#1b120c'; ctx.fillRect(-80, -24, 160, 42);
+        ctx.font = 'bold 40px monospace'; ctx.textAlign = 'center';
+        ctx.lineWidth = 6; ctx.strokeStyle = '#1b120c'; ctx.strokeText('HIT !', 3, 12);
+        ctx.fillStyle = flash ? '#fff7ae' : '#fde047'; ctx.fillText('HIT !', 0, 10);
         ctx.restore();
       }
       drawDepthGauge(uw);
     } else {
-      // 힘겨루기: 걸린 물고기 + 4종 코믹 표정 말풍선!
       const fish = fight.fish;
       const pullDir = fight.state === 'dart_l' ? -1 : fight.state === 'dart_r' ? 1 : 0;
-      const thrash = pulling ? Math.sin(animTime * 18) : 0;
-      const fx = Math.round(hookX + pullDir * (42 + (pulling ? 8 + thrash * 7 : 0)));
+      const thrash = pulling ? Math.sin(animTime * 18) : (fight.state === 'angry' ? Math.sin(animTime * 28) * 0.6 : 0);
+      const fx = Math.round(hookX + pullDir * (42 + (pulling ? 8 + thrash * 7 : 0)) + (fight.state === 'angry' ? thrash * 3 : 0));
       const fy = Math.round(hookY + 12 + (pulling ? Math.cos(animTime * 15) * 5 + 4 : 0));
       const spr = window.ICE_ASSETS.getFishCanvas(fish);
       const sz = fish.sil === 'large' ? 88 : fish.sil === 'small' ? 56 : 72;
+
+      // 상태별 시각 오라/스피드선
+      if (fight.state === 'angry') {
+        const aPulse = 0.35 + Math.sin(animTime * 18) * 0.25;
+        ctx.strokeStyle = `rgba(239, 68, 68, ${aPulse.toFixed(2)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(fx, fy, sz * 0.58, sz * 0.44, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (pulling) {
+        // 좌우 질주 스피드선
+        ctx.fillStyle = '#fde047';
+        for (let k = -1; k <= 1; k++) {
+          const lx = fx - pullDir * (sz * 0.5 + 8 + ((Math.floor(animTime * 30 + k * 7) % 14)));
+          ctx.fillRect(Math.round(lx), fy + k * 12, 16, 2);
+        }
+      }
+
       ctx.save();
       ctx.translate(fx, fy);
       if (fight.state === 'dart_l') ctx.scale(-1, 1);
+      if (fight.state === 'groggy') ctx.rotate(Math.sin(animTime * 8) * 0.14);
       ctx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
       ctx.restore();
 
-      // 4종 코믹 표정 아이콘/배지 (기세등등 / 화난 버티기 💢 / 째기 ⚡ / 그로기 @_@)
+      // 그로기 @_@ 회전 별 3개!
+      if (fight.state === 'groggy') {
+        for (let k = 0; k < 3; k++) {
+          const ang = animTime * 6 + k * (Math.PI * 2 / 3);
+          const sx = Math.round(fx + Math.cos(ang) * 28);
+          const sy = Math.round(fy - sz * 0.42 + Math.sin(ang) * 7);
+          ctx.fillStyle = '#1b120c'; ctx.fillRect(sx - 3, sy - 3, 6, 6);
+          ctx.fillStyle = '#fde047'; ctx.fillRect(sx - 2, sy - 2, 4, 4);
+        }
+      }
+
+      // 4종 코믹 표정 배지
       drawFightExpression(fx, fy - sz / 2 - 14, fight);
 
-      // 보스/히든 마크
+      // 보스/히든 마크 (왕관과 절대 중첩 금지)
       if (fish.type === 'boss') {
         drawPixelBadge(fx - 22, fy + sz / 2 + 4, 'BOSS', '#dc2626', '#ffffff');
       } else if (fish.type === 'hidden') {
         drawPixelBadge(fx - 22, fy + sz / 2 + 4, '✨', '#eab308', '#1e1610');
       }
 
-      // 빼기 반격 방향 [◀] / [▶] + 반응 시간 바 (1초 / 2초 / 3초 구간, 입력 전까지 계속 깜빡임)
       if (pulling) {
         const PG = (window.ICE_BALANCE && window.ICE_BALANCE.FIGHT.PULL_GRADES) || { PERFECT_SEC: 1, NICE_SEC: 2, GOOD_SEC: 3 };
         const flash = Math.floor(animTime * 8) % 2 === 0;
         const late = pullT > PG.GOOD_SEC;
-        ctx.fillStyle = '#1e1610';
-        ctx.fillRect(72, splitY + 12, 216, 50);
-        ctx.fillStyle = late ? '#7f1d1d' : flash ? '#facc15' : '#b45309';
-        ctx.fillRect(74, splitY + 14, 212, 46);
-        // 시간 바: 0~3초+ 를 채우고, 1초/2초 눈금 표시
+        ctx.fillStyle = '#1e1610'; ctx.fillRect(72, splitY + 12, 216, 50);
+        ctx.fillStyle = late ? '#7f1d1d' : flash ? '#facc15' : '#b45309'; ctx.fillRect(74, splitY + 14, 212, 46);
         const bx = 82, bw = 196, by = splitY + 40;
-        ctx.fillStyle = '#1e1610';
-        ctx.fillRect(bx, by, bw, 10);
+        ctx.fillStyle = '#1e1610'; ctx.fillRect(bx, by, bw, 10);
         const shown = Math.min(pullT, PG.GOOD_SEC + 1.0);
         const segs = [
           [0, PG.PERFECT_SEC, '#fde047'],
@@ -630,60 +853,47 @@ window.ICE_RENDERER = (function () {
         ctx.fillStyle = '#ffffff';
         for (const m of [PG.PERFECT_SEC, PG.NICE_SEC, PG.GOOD_SEC]) ctx.fillRect(bx + Math.round(m * scale), by, 1, 10);
         ctx.fillStyle = late ? '#fecaca' : '#1b120c';
-        ctx.font = 'bold 15px monospace';
-        ctx.textAlign = 'center';
+        ctx.font = 'bold 15px monospace'; ctx.textAlign = 'center';
         const isL = fight.state === 'dart_l';
         const cTxt = window.ICE_I18N ? window.ICE_I18N.t(isL ? 'counterLeft' : 'counterRight') : (isL ? '◀ COUNTER L' : 'COUNTER R ▶');
         ctx.fillText((isL ? '◀ ' : '') + cTxt + (isL ? '' : ' ▶'), 180, splitY + 34);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 9px monospace';
-        ctx.textAlign = 'right';
-        ctx.fillText(pullT.toFixed(1) + 's', bx + bw + 0, splitY + 24);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'right';
+        ctx.fillText(pullT.toFixed(1) + 's', bx + bw, splitY + 24);
       }
 
-      // 판정 플로팅 텍스트
       if (fight.feedbackTimer > 0 && fight.feedbackText) {
+        ctx.font = 'bold 20px monospace'; ctx.textAlign = 'center';
+        ctx.lineWidth = 4; ctx.strokeStyle = '#1b120c';
+        ctx.strokeText(fight.feedbackText, 180, splitY + 86);
         ctx.fillStyle = fight.feedbackColor || '#fde047';
-        ctx.font = 'bold 20px monospace';
-        ctx.textAlign = 'center';
         ctx.fillText(fight.feedbackText, 180, splitY + 86);
       }
     }
 
-    drawSnowAndParticles(dt, splitY);
+    drawSnowAndParticles(dt, splitY, 1);
   }
 
-  // 수심 게이지 (오른쪽): 멈춘 바늘 수심(m)과 현재 깊이 표시
   function drawDepthGauge(uw) {
     const D = (window.ICE_BALANCE && window.ICE_BALANCE.DEPTH) || { HOOK_TOP_Y: 194, HOOK_BOTTOM_Y: 492, MAX_DEPTH_M: 12 };
     const I = window.ICE_I18N;
     const gx = W - 26, gy0 = D.HOOK_TOP_Y, gy1 = D.HOOK_BOTTOM_Y;
     const ratio = Math.max(0, Math.min(1, (uw.hookY - gy0) / (gy1 - gy0)));
-    ctx.fillStyle = 'rgba(8, 18, 34, 0.72)';
-    ctx.fillRect(gx - 4, gy0 - 4, 14, gy1 - gy0 + 8);
-    ctx.fillStyle = '#1e3a5f';
-    ctx.fillRect(gx, gy0, 6, gy1 - gy0);
+    ctx.fillStyle = 'rgba(8, 18, 34, 0.72)'; ctx.fillRect(gx - 4, gy0 - 4, 14, gy1 - gy0 + 8);
+    ctx.fillStyle = '#1e3a5f'; ctx.fillRect(gx, gy0, 6, gy1 - gy0);
     ctx.fillStyle = uw.linePhase === 'dropping' ? '#fde047' : '#38bdf8';
     ctx.fillRect(gx, gy0, 6, Math.round((gy1 - gy0) * ratio));
-    // 눈금 (0 / 중간 / 최대)
     ctx.fillStyle = '#bae6fd';
     for (let k = 0; k <= 4; k++) ctx.fillRect(gx - 3, Math.round(gy0 + (gy1 - gy0) * k / 4), 3, 1);
-    // 바늘 위치 마커
     const my = Math.round(gy0 + (gy1 - gy0) * ratio);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(gx - 6, my - 1, 16, 3);
-    // 수심 숫자
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(gx - 6, my - 1, 16, 3);
     const m = (ratio * D.MAX_DEPTH_M).toFixed(1);
     const label = (I ? I.t('depthLabel') + ' ' : '') + m + (I ? I.t('depthUnit') : 'm');
-    ctx.font = 'bold 11px monospace';
-    ctx.textAlign = 'right';
+    ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right';
     const tw = Math.ceil(ctx.measureText(label).width) + 8;
     const ly = Math.max(gy0 + 12, Math.min(gy1 - 2, my + 4));
-    ctx.fillStyle = 'rgba(8, 18, 34, 0.82)';
-    ctx.fillRect(gx - 8 - tw, ly - 12, tw, 15);
+    ctx.fillStyle = 'rgba(8, 18, 34, 0.82)'; ctx.fillRect(gx - 8 - tw, ly - 12, tw, 15);
     ctx.fillStyle = uw.linePhase === 'dropping' ? '#fde047' : '#e0f2fe';
     ctx.fillText(label, gx - 12, ly);
-    // 멈춘 수심 가로 가이드선 (대기 중)
     if (uw.linePhase === 'waiting') {
       ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
       for (let x = 8; x < gx - 12 - tw; x += 10) ctx.fillRect(x, Math.round(uw.hookY), 5, 1);
@@ -700,11 +910,8 @@ window.ICE_RENDERER = (function () {
     ctx.save();
     ctx.translate(x, y);
     if (s.dir < 0) ctx.scale(-1, 1);
-    if (isChomp) {
-      ctx.rotate(Math.sin(animTime * 36) * 0.22);
-    } else if (isNibble && s.nudgePulse > 0) {
-      ctx.rotate(-0.08 * s.nudgePulse);
-    }
+    if (isChomp) ctx.rotate(Math.sin(animTime * 36) * 0.22);
+    else if (isNibble && s.nudgePulse > 0) ctx.rotate(-0.08 * s.nudgePulse);
     ctx.fillStyle = isChomp
       ? (s.fish.type === 'boss' ? 'rgba(130, 18, 32, 0.96)' : 'rgba(14, 38, 68, 0.94)')
       : s.fish.type === 'boss' ? 'rgba(90, 14, 24, 0.85)'
@@ -729,10 +936,8 @@ window.ICE_RENDERER = (function () {
     ctx.restore();
 
     if (s.fish.type === 'boss') {
-      // 붉은 도트 BOSS 배지 (왕관 금지!)
       drawPixelBadge(x - 18, y - h / 2 - 16, 'BOSS', '#dc2626', '#ffffff');
     } else if (s.fish.type === 'hidden') {
-      // ✨ 별빛 픽셀 반짝임
       const tw = Math.sin(animTime * 6 + x) > 0;
       ctx.fillStyle = tw ? '#fef08a' : '#facc15';
       ctx.fillRect(x - 12, y - h / 2 - 10, 4, 4);
@@ -742,13 +947,12 @@ window.ICE_RENDERER = (function () {
   }
 
   function drawFightExpression(x, y, fight) {
-    let bg = '#1e293b', fg = '#ffffff', txt = '😠';
+    let bg = '#334155', fg = '#e2e8f0', txt = '😤 FIGHT';
     if (fight.state === 'angry') { bg = '#b91c1c'; fg = '#fef08a'; txt = '💢 BRACE!'; }
     else if (fight.state === 'groggy') { bg = '#0284c7'; fg = '#fef08a'; txt = '@_@ GROGGY'; }
     else if (fight.state === 'dart_l') { bg = '#d97706'; fg = '#ffffff'; txt = '⚡ ◀ DART'; }
     else if (fight.state === 'dart_r') { bg = '#d97706'; fg = '#ffffff'; txt = '⚡ DART ▶'; }
-    else { bg = '#334155'; fg = '#e2e8f0'; txt = '😤 FIGHT'; }
-    drawPixelBadge(Math.max(16, Math.min(W - 108, x - 44)), Math.max(184, y - 10), txt, bg, fg, 88);
+    drawPixelBadge(Math.max(16, Math.min(W - 108, x - 44)), Math.max(184, y - 10), txt, bg, fg, 92);
   }
 
   function drawPixelBadge(x, y, text, bg, fg, w = 44) {
@@ -774,14 +978,17 @@ window.ICE_RENDERER = (function () {
       if (shakeTime === 0) shakeAmp = 0;
     }
 
-    const { screen, st, spot, ib, uw, fight } = engineState;
+    const { screen, st, spot, ib, uw, fight, iceFx } = engineState;
     if (screen === 'title') renderTitle(dt);
-    else if (screen === 'above') renderAbove(dt, st, spot);
+    else if (screen === 'above') renderAbove(dt, st, spot, iceFx);
     else if (screen === 'ice_break') renderIceBreak(dt, st, spot, ib);
     else if (screen === 'underwater') renderUnderwater(dt, st, spot, uw, fight);
 
     ctx.restore();
   }
 
-  return { init, render, triggerShake, spawnParticles, TENT_RECT, KIMURA_RECT, W, H };
+  return {
+    init, render, triggerShake, spawnParticles, spawnFloatText, triggerSkillBanner,
+    TENT_RECT, KIMURA_RECT, HOLE_RECT, W, H
+  };
 })();

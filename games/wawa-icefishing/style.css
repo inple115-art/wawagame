@@ -505,3 +505,58 @@ html, body {
   .sk-tree { height: 270px; }
   .sk-detail { min-height: 96px; max-height: 140px; }
 }
+
+/* ===== v0.1 Version Badge, NPC Portraits & Dopamine Catch Polish ===== */
+.title-badge-row {
+  display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 6px;
+}
+.title-badge-row .title-badge { margin-bottom: 0; }
+.ver-badge {
+  display: inline-block; padding: 2px 7px; font-size: 10px; font-weight: 900;
+  background: #0284c7; color: #f0f9ff; border: 2px solid var(--outline);
+  letter-spacing: 0.5px; box-shadow: 0 2px 0 #0d0805;
+}
+.set-ver-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 5px 8px; margin-bottom: 6px; background: rgba(255,255,255,0.05);
+  border: 1px solid var(--wood-mid); font-size: 12px; font-weight: 800;
+}
+.q-card { display: flex; align-items: center; gap: 8px; }
+.q-info { flex: 1; min-width: 0; }
+.q-btns { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.npc-ava {
+  width: 46px; height: 46px; flex: 0 0 auto;
+  border: 2px solid var(--outline); box-shadow: 0 0 0 1px var(--wood-mid);
+  background: #1b2838; object-fit: cover;
+}
+.dlg-row {
+  display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; text-align: left;
+}
+.dlg-portrait {
+  width: 74px; height: 74px; flex: 0 0 auto;
+  border: 3px solid var(--outline); box-shadow: 0 0 0 2px #f2a33a, 0 3px 0 #0d0805;
+  background: #1b2838; object-fit: cover;
+}
+.dlg-row p { margin: 0; flex: 1; line-height: 1.45; }
+.catch-badges-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 6px;
+}
+.catch-badges-row .crown-banner { margin: 0; }
+.catch-stage {
+  display: flex; align-items: center; justify-content: center; padding: 8px; margin: 4px auto 6px;
+  border-radius: 4px;
+}
+.catch-stage.gold {
+  background: radial-gradient(circle, rgba(250,204,21,0.38) 0%, rgba(250,204,21,0.04) 72%);
+  box-shadow: 0 0 18px rgba(250,204,21,0.45);
+  animation: goldGlow 1.2s steps(3, end) infinite;
+}
+.catch-stage.silver {
+  background: radial-gradient(circle, rgba(203,213,225,0.32) 0%, rgba(203,213,225,0.03) 72%);
+}
+.catch-card.is-boss { border-color: #ef4444; box-shadow: 0 0 18px rgba(239,68,68,0.4); }
+.catch-card.is-hidden { border-color: #facc15; box-shadow: 0 0 18px rgba(250,204,21,0.45); }
+@keyframes goldGlow {
+  0%, 100% { filter: brightness(1.0); }
+  50% { filter: brightness(1.22); }
+}

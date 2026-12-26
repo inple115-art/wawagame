@@ -118,10 +118,45 @@ window.ICE_AUDIO = (function () {
       case 'click':
         tone(760, 0.05, 'square', 0.09 * v, 0, 920);
         break;
-      case 'ice_hit': {
-        const p = 0.85 + Math.random() * 0.35;
-        noise(0.08, 0.22 * v, 1100);
-        tone(340 * p, 0.07, 'square', 0.14 * v, 0, 140 * p);
+      case 'ice_hit':
+      case 'ice_stab': {
+        // 찍기 도구 (포크·모종삽·곡괭이·얼음끌): 쩍! 퍽! 시원한 얼음 찍는 타격음
+        const p = 0.88 + Math.random() * 0.28;
+        noise(0.09, 0.26 * v, 1200);
+        tone(380 * p, 0.06, 'square', 0.16 * v, 0, 120 * p);
+        tone(180 * p, 0.08, 'triangle', 0.18 * v, 0.01, 70);
+        break;
+      }
+      case 'ice_stab_crit':
+        noise(0.15, 0.34 * v, 950);
+        tone(620, 0.08, 'sawtooth', 0.20 * v, 0, 180);
+        tone(1080, 0.11, 'square', 0.16 * v, 0.04, 1420);
+        break;
+      case 'ice_drill': {
+        // 드릴 도구 (오거·전동 드릴·빙하 브레이커): 드르르륵 / 위이잉~ 고속 회전 + 얼음 갈리는 소리
+        const p = 0.94 + Math.random() * 0.12;
+        noise(0.24, 0.24 * v, 1750);
+        noise(0.20, 0.16 * v, 850, 0.03);
+        tone(175 * p, 0.24, 'sawtooth', 0.16 * v, 0, 260 * p);
+        for (let k = 0; k < 5; k++) {
+          tone((310 + k * 28) * p, 0.035, 'square', 0.09 * v, k * 0.042, (240 + k * 20) * p);
+        }
+        break;
+      }
+      case 'ice_drill_crit': {
+        noise(0.30, 0.30 * v, 1900);
+        tone(220, 0.28, 'sawtooth', 0.20 * v, 0, 420);
+        for (let k = 0; k < 6; k++) {
+          tone(380 + k * 45, 0.038, 'square', 0.11 * v, k * 0.04, 520 + k * 40);
+        }
+        tone(1180, 0.12, 'triangle', 0.15 * v, 0.12, 1560);
+        break;
+      }
+      case 'ice_laser': {
+        // 레이저 커터: 치이이익~ 고출력 열선 빔 + 얼음 증발음
+        noise(0.24, 0.22 * v, 2800);
+        tone(960, 0.22, 'sawtooth', 0.13 * v, 0, 1480);
+        tone(480, 0.20, 'sine', 0.14 * v, 0.02, 720);
         break;
       }
       case 'ice_crit':
