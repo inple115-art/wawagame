@@ -675,11 +675,67 @@ function sfxMetal() {
   [[1240, 0.16, 0.16], [1870, 0.22, 0.11], [2960, 0.28, 0.08], [4310, 0.18, 0.05]].forEach(([f, d, v]) => sndTone(f, t, d, 'sine', v, 0));
   sndNoise(t, 0.03, 0.12, 5000, 3000, 'highpass', 0.7);
 }
+// ---------- 재질별 타격음 ----------
+// 연속으로 블록을 깰수록 살짝 음이 올라가서 연쇄가 신나게 들리게 한다 (와와가 공을 받으면 초기화)
+function comboPitch() { return Math.pow(2, Math.min(S.combo || 0, 12) / 24); }
+// 일반 벽돌: 파삭! 깨지는 도자기·벽돌 소리 (높은 중음 잡음 + 딱딱한 타격)
+function sfxBrickCrack(b) {
+  if (!sndReady()) return;
+  const t = SND.ctx.currentTime, k = comboPitch();
+  const broken = !b || b.hp <= 1;
+  sndNoise(t, 0.018, 0.26, 3200 * k, 1800 * k, 'bandpass', 0.9);          // 딱딱 부딪는 첫 소리
+  sndTone(1350 * k, t, 0.035, 'square', 0.07, -700 * k);
+  sndNoise(t + 0.006, broken ? 0.13 : 0.07, broken ? 0.34 : 0.24, 2400 * k, 900 * k, 'bandpass', 0.8);   // 파삭 깨짐
+  if (broken) {
+    for (let i = 0; i < 3; i++) sndNoise(t + 0.03 + i * 0.028 + Math.random() * 0.012, 0.03, 0.14, (3000 + Math.random() * 1800) * k, 1400 * k, 'bandpass', 2.2);   // 조각 흩어짐
+    sndTone(620 * k, t + 0.01, 0.06, 'triangle', 0.10, -260 * k);
+  }
+}
+// 나무 블록: 통통 울리는 둔한 "톡/딱" + 부서질 때 우직 쪼개지는 소리
+function sfxWoodKnock(b) {
+  if (!sndReady()) return;
+  const t = SND.ctx.currentTime;
+  const broken = !b || b.hp <= 1;
+  const f = 300 + Math.random() * 100;
+  sndTone(f, t, 0.11, 'triangle', 0.34, -110);          // 속이 빈 나무 울림
+  sndTone(f * 2.02, t, 0.05, 'sine', 0.12, -80);
+  sndNoise(t, 0.025, 0.20, 1100, 500, 'bandpass', 1.4);  // 딱딱한 나무 타격
+  if (broken) {
+    sndNoise(t + 0.02, 0.16, 0.26, 1700, 600, 'bandpass', 0.7);   // 우직
+    for (let i = 0; i < 4; i++) sndNoise(t + 0.035 + i * 0.03 + Math.random() * 0.015, 0.022, 0.15, 2600 + Math.random() * 1400, 1200, 'bandpass', 2.5);   // 쪼개지는 소리
+    sndTone(190, t + 0.02, 0.12, 'triangle', 0.16, -70);
+  } else {
+    sndNoise(t + 0.03, 0.05, 0.10, 2000, 900, 'bandpass', 1.6);
+  }
+}
+// 강철판: 깡! 쨍! 금속 울림 (배음이 안 맞는 1100·1680·2450Hz, 빠르게 사라짐)
+function sfxSteelClang(b) {
+  if (!sndReady()) return;
+  const t = SND.ctx.currentTime;
+  const broken = !b || b.hp <= 1;
+  const tail = broken ? 1.6 : 1;
+  [[1100, 0.20, 0.20], [1680, 0.15, 0.13], [2450, 0.11, 0.10], [3720, 0.07, 0.05]].forEach(([f, d, v]) => sndTone(f * (0.98 + Math.random() * 0.04), t, d * tail, 'sine', v, 0));
+  sndNoise(t, 0.025, 0.20, 6000, 3500, 'highpass', 0.7);   // 쨍 하는 첫 금속 마찰
+  sndTone(520, t, 0.04, 'square', 0.05, -200);
+  if (broken) sndTone(2450, t + 0.05, 0.18, 'sine', 0.06, -300);   // 튕겨 나가는 금속 여운
+}
+// 무지개 보너스 블록: 반짝이는 차임 아르페지오
+function sfxBonusChime() {
+  if (!sndReady()) return;
+  const t = SND.ctx.currentTime;
+  [1319, 1661, 2093, 2637].forEach((f, i) => {
+    sndTone(f, t + i * 0.045, 0.22, 'sine', 0.16, 0);
+    sndTone(f * 2, t + i * 0.045, 0.10, 'sine', 0.04, 0);
+  });
+  sndNoise(t, 0.08, 0.06, 7000, 4000, 'highpass', 0.7);
+}
 function sfxBlock(b) {
   if (!sndReady()) return;
-  if (b.t === 3) { sfxMetal(); return; }       // 강철 뼈다귀
-  sfxSqueak();                                 // 일반 · 강한(나무) · 무지개: 삑삑이
-  if (b.t === 2) sfxWoodCrack();               // 강한 뼈다귀 = 갈색 나무 뼈다귀
+  S.combo = (S.combo || 0) + 1;
+  if (b.t === 3) { sfxSteelClang(b); return; }    // 강철판: 깡!
+  if (b.t === 2) { sfxWoodKnock(b); return; }     // 나무: 톡, 우직
+  if (b.t === 4) { sfxBonusChime(); return; }     // 무지개 보너스: 차임
+  sfxBrickCrack(b);                              // 일반 벽돌: 파삭
 }
 function sfxDog() {
   if (!sndReady()) return;
@@ -1198,6 +1254,7 @@ function loadStage(i) {
 
 function resetServe() {
   S.mode = 'ready';
+  S.aimPhase = 0; S.combo = 0;
   S.dog.x = W / 2; S.dog.vx = 0;
   clearPowers();
   const b = makeBall(S.ball);
@@ -1209,15 +1266,22 @@ function resetServe() {
   S.timer = 0;
 }
 
+// 준비 중 조준: 공이 와와 위에서 좌우로 타원 궤도를 그리며 왔다 갔다 하고, 누르는 순간의 방향으로 날아간다
+const AIM_MAX = 0.96;     // 수직에서 최대 약 55°
+const AIM_RX = 52;        // 타원 가로 반지름
+const AIM_RY = 19;        // 타원 세로 반지름
+const AIM_SPEED = 2.3;    // 위상 속도 (좌 → 우 → 좌 한 바퀴 약 2.7초)
+function aimTheta() { return Math.sin(S.aimPhase || 0) * AIM_MAX; }
+function aimDir() { const th = aimTheta(); return { x: Math.sin(th), y: -Math.cos(th), theta: th }; }
 function launch() {
   if (S.mode !== 'ready') return;
   if (!S.balls.length) resetServe();
+  const dir = aimDir();
   for (const b of S.balls) {
-    const dir = Math.random() < 0.5 ? -1 : 1;
-    const ang = (Math.PI / 180) * (66 + Math.random() * 10); // from horizontal, mostly upward
-    b.vx = Math.cos(ang) * b.speed * dir;
-    b.vy = -Math.sin(ang) * b.speed;
+    b.vx = dir.x * b.speed;
+    b.vy = dir.y * b.speed;
   }
+  S.lastLaunch = { theta: dir.theta, vx: S.balls[0] ? S.balls[0].vx : 0, vy: S.balls[0] ? S.balls[0].vy : 0, x: S.balls[0] ? S.balls[0].x : 0, y: S.balls[0] ? S.balls[0].y : 0 };
   S.mode = 'play';
   syncPrimary();
 }
@@ -1584,11 +1648,22 @@ function nextStage() {
 }
 
 // ---------- effects ----------
-function burst(x, y, t, n) {
-  const cols = t === 1 ? ['#f4e8c8', '#fff6e4', '#d6be92'] : t === 2 ? ['#cea068', '#e8c48e', '#9c7040'] : t === 4 ? ['#f05454', '#f8d650', '#68c86e', '#5696ec', '#aa6edc'] : ['#96a0ae', '#d6dee8', '#606a7a'];
+function burst(x, y, t, n, blk) {
+  let cols;
+  if (t === 1 && blk) {   // 일반 벽돌: 그 벽돌 색 그대로의 조각
+    const P = BRICK_PAL[brickPalIndex(blk)];
+    cols = [P.b, P.l, P.d, P.h, P.m];
+  } else if (t === 1) cols = ['#f4e8c8', '#fff6e4', '#d6be92'];
+  else if (t === 2) cols = ['#c98a48', '#e8b070', '#8a5424', '#a86a30', '#5a3414'];   // 나무 파편
+  else if (t === 4) cols = ['#ff4a4a', '#ffe04a', '#4ad86a', '#3a9aff', '#b060f0', '#fff6c8'];   // 무지개 별
+  else cols = ['#e4eef8', '#a8b6c8', '#ffffff', '#7c8a9e', '#bfe8ff'];   // 금속 불꽃
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, sp = 80 + Math.random() * 220;
-    S.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, life: 0.5 + Math.random() * 0.4, t: 0, s: 3 + Math.random() * 4, col: cols[i % cols.length], rot: Math.random() * 6 });
+    const p = { x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, life: 0.5 + Math.random() * 0.4, t: 0, s: 3 + Math.random() * 4, col: cols[i % cols.length], rot: Math.random() * 6 };
+    if (blk && t === 2) { p.splinter = true; p.s = 3 + Math.random() * 2; }          // 길쭉한 나무 조각
+    if (blk && t === 3) { p.spark = true; p.s = 2 + Math.random() * 2; p.life *= 0.7; p.vx *= 1.3; p.vy *= 1.3; }   // 작고 빠른 금속 불꽃
+    if (blk && t === 4) p.star = true;
+    S.parts.push(p);
   }
 }
 function floatText(x, y, txt, col) { S.floats.push({ x, y, txt, col, t: 0 }); }
@@ -1625,8 +1700,13 @@ function updateDog(dt) {
   // 옆모습 와와는 머리가 앞쪽에 있어서, 준비 중인 공은 얼굴이 아니라 등 위에 얹는다.
   if (S.mode === 'ready') {
     const b = S.balls[0] || S.ball;
-    b.x = d.x - d.face * READY_BALL_BACK * growScale();
-    b.y = FLOOR_Y - readyBackTop(d) * growScale() - BALL_R + 3;
+    const th = aimTheta();
+    // 타원 중심은 와와 등 위. 가운데(똑바로 위)일 때 가장 높고, 양끝으로 갈수록 살짝 내려오는 완만한 호
+    const cx = d.x - d.face * READY_BALL_BACK * growScale();
+    const cy = FLOOR_Y - readyBackTop(d) * growScale() - BALL_R + 3 + AIM_RY - 6;
+    b.x = cx + AIM_RX * Math.sin(th);
+    b.y = cy - AIM_RY * Math.cos(th);
+    b.aimCx = cx; b.aimCy = cy;
     S.ball = b;
   }
 }
@@ -1641,11 +1721,12 @@ function damageBlock(b, dmg) {
     b.alive = false;
     const sc = TYPES[b.t].score;
     S.score += sc;
-    burst(cx, cy, b.t, b.t === 4 ? 22 : 12);
+    burst(cx, cy, b.t, b.t === 4 ? 22 : 12, b);
     floatText(cx, cy, '+' + sc, b.t === 4 ? '#ffd6f5' : '#fff4d0');
     if (b.t === 4) { const pool = itemPool(); dropItem(cx, cy, pool[Math.floor(Math.random() * pool.length)]); }
   } else {
-    burst(cx, cy, b.t, 4);
+    burst(cx, cy, b.t, 4, b);
+    if (b.t === 3) b.spark = 0.16;
   }
 }
 
@@ -1806,6 +1887,7 @@ function updateBall(dt) {
         const m = Math.hypot(b.vx, b.vy); b.vx *= sp / m; b.vy *= sp / m;
         if (Math.abs(b.vy) < sp * 0.35) { b.vy = -sp * 0.35; b.vx = Math.sign(b.vx || 1) * Math.sqrt(sp * sp - b.vy * b.vy); }
         b.y = top - BALL_R;
+        S.combo = 0;
         sfxDog();
         burst(b.x, b.y + BALL_R, 1, 3);
       }
@@ -1995,7 +2077,7 @@ function update(dt) {
   if (crowSceneOn()) crowChatElapsed += dt;
   if (S.rocket) {         // 와와 로켓: 고르기·날아가기·폭발 동안 공·아이템·시간 모두 멈춤 (연출만 진행)
     if (S.shake > 0) S.shake -= dt;
-    for (const b of S.blocks) if (b.flash > 0) b.flash -= dt;
+    for (const b of S.blocks) { if (b.flash > 0) b.flash -= dt; if (b.spark > 0) b.spark -= dt; }
     for (const p of S.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g == null ? 600 : p.g) * dt; p.rot += dt * 8; }
     S.parts = S.parts.filter(p => p.t < p.life);
     for (const g of S.rings) g.t += dt;
@@ -2008,7 +2090,7 @@ function update(dt) {
   }
   S.timer += dt;
   if (S.shake > 0) S.shake -= dt;
-  for (const b of S.blocks) if (b.flash > 0) b.flash -= dt;
+  for (const b of S.blocks) { if (b.flash > 0) b.flash -= dt; if (b.spark > 0) b.spark -= dt; }
   for (const p of S.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g == null ? 600 : p.g) * dt; p.rot += dt * 8; }
   S.parts = S.parts.filter(p => p.t < p.life);
   for (const g of S.rings) g.t += dt;
@@ -2017,7 +2099,8 @@ function update(dt) {
   S.floats = S.floats.filter(f => f.t < 1.0);
 
   if (S.mode === 'lost' && S.timer > 1.0) resetServe();
-  if (S.mode === 'ready' && S.timer > 2.2) launch();
+  // 준비 중에는 자동으로 던지지 않는다: 공이 타원 궤도로 왔다 갔다 하다가 누르는 순간 그 방향으로 발사
+  if (S.mode === 'ready') S.aimPhase = (S.aimPhase || 0) + dt * AIM_SPEED;
   if (S.mode === 'stageclear' && S.timer > 2.4) nextStage();
 
   if (S.mode !== 'title' && S.mode !== 'controls' && S.mode !== 'stages' && S.mode !== 'gameover' && S.mode !== 'allclear') updateDog(dt);
@@ -2152,6 +2235,40 @@ function drawDog() {
   ctx.restore();
 }
 
+function drawAimGuide() {
+  if (S.mode !== 'ready' || S.paused) return;
+  const b = S.balls[0] || S.ball;
+  if (!b) return;
+  const dir = aimDir();
+  const snap = v => Math.round(v / 2) * 2;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  // 타원 궤도  hint: 공이 지나갈 길을 흐린 도트로
+  if (b.aimCx != null) {
+    ctx.fillStyle = 'rgba(255,246,214,0.28)';
+    for (let i = -6; i <= 6; i++) {
+      const th = (i / 6) * AIM_MAX;
+      const x = b.aimCx + AIM_RX * Math.sin(th), y = b.aimCy - AIM_RY * Math.cos(th);
+      ctx.fillRect(snap(x) - 1, snap(y) - 1, 2, 2);
+    }
+  }
+  // 발사 방향 점선
+  const tnow = performance.now() / 1000;
+  for (let i = 0; i < 7; i++) {
+    const dist = BALL_R + 10 + i * 11;
+    const x = b.x + dir.x * dist, y = b.y + dir.y * dist;
+    const pulse = 0.55 + 0.35 * Math.sin(tnow * 7 - i * 0.8);
+    ctx.globalAlpha = Math.max(0.2, pulse * (1 - i * 0.09));
+    const sz = i < 3 ? 6 : 4;
+    ctx.fillStyle = '#3a2210';
+    ctx.fillRect(snap(x) - sz / 2 - 1, snap(y) - sz / 2 - 1, sz + 2, sz + 2);
+    ctx.fillStyle = i % 2 ? '#ffe08a' : '#fff8e0';
+    ctx.fillRect(snap(x) - sz / 2, snap(y) - sz / 2, sz, sz);
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
 function drawBall() {
   if (S.mode === 'lost') return;
   const list = S.balls.length ? S.balls : [S.ball];
@@ -2218,23 +2335,280 @@ function drawBall() {
   }
 }
 
+
+// ---------- 고퀄 도트 벽돌 (16비트풍 픽셀 타일, 46x21 도트 → 2배 확대해서 92x42) ----------
+// 미리 오프스크린 캔버스에 도트 단위로 그려 두고, 그릴 때는 imageSmoothingEnabled = false 로 확대한다.
+const PXW = 46, PXH = 21;
+const BRICK_PAL = [   // 줄마다 색이 바뀌는 알록달록 벽돌 (icon_brick.png 색감)
+  { o: '#4a0f14', d: '#8e1f22', b: '#c8322e', l: '#e8554a', h: '#ff8a72', m: '#f3dcc4' },   // 빨강
+  { o: '#5a3a06', d: '#a8740c', b: '#e0a81a', l: '#f6c83c', h: '#fff08a', m: '#fff4dc' },   // 노랑
+  { o: '#0c2450', d: '#1c4a96', b: '#2a6cc8', l: '#4a90e6', h: '#8cc4ff', m: '#dcecff' },   // 파랑
+  { o: '#0c3a1c', d: '#1c7438', b: '#2a9a4a', l: '#46c066', h: '#8ce89a', m: '#e0f8e4' },   // 초록
+  { o: '#5a2408', d: '#b04a14', b: '#e06a22', l: '#f68c3c', h: '#ffc07a', m: '#ffe8d4' },   // 주황
+  { o: '#2e1250', d: '#5a2a96', b: '#7a40c0', l: '#9a62dc', h: '#c8a0f4', m: '#f0e4ff' },   // 보라
+];
+function brickPalIndex(b) { return (((b && b.r) | 0) % BRICK_PAL.length + BRICK_PAL.length) % BRICK_PAL.length; }
+function pxCanvas() {
+  const c = document.createElement('canvas'); c.width = PXW; c.height = PXH;
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  return [c, g];
+}
+function pxRect(g, x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+function pxDot(g, x, y, col) { if (x >= 0 && y >= 0 && x < PXW && y < PXH) { g.fillStyle = col; g.fillRect(x, y, 1, 1); } }
+function pxHash(x, y, s) { let n = (x * 374761393 + y * 668265263 + s * 1442695041) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
+// 바깥 1도트 어두운 테두리 + 모서리 깎기(둥근 도트 느낌)
+function pxOutline(g, col) {
+  pxRect(g, 1, 0, PXW - 2, 1, col); pxRect(g, 1, PXH - 1, PXW - 2, 1, col);
+  pxRect(g, 0, 1, 1, PXH - 2, col); pxRect(g, PXW - 1, 1, 1, PXH - 2, col);
+}
+
+function makeNormalBrick(pi) {
+  const P = BRICK_PAL[pi];
+  const [c, g] = pxCanvas();
+  pxRect(g, 1, 1, PXW - 2, PXH - 2, P.b);
+  // 벽돌 두 켜: 가운데 가로 줄눈, 엇갈린 세로 줄눈
+  pxRect(g, 1, 10, PXW - 2, 1, P.m);
+  for (const x of [15, 31]) pxRect(g, x, 1, 1, 9, P.m);
+  for (const x of [7, 23, 39]) pxRect(g, x, 11, 1, 9, P.m);
+  // 줄눈 아래·오른쪽 그늘
+  pxRect(g, 1, 11, PXW - 2, 1, P.d);
+  for (const x of [16, 32]) pxRect(g, x, 1, 1, 9, P.d);
+  for (const x of [8, 24, 40]) pxRect(g, x, 11, 1, 9, P.d);
+  // 벽돌 한 장마다 윗면 밝은 선, 아랫면 그늘 (입체 음영)
+  const courses = [ { y0: 1, y1: 9, xs: [1, 16, 32] }, { y0: 11, y1: 19, xs: [1, 8, 24, 40] } ];
+  for (const cs of courses) {
+    for (let k = 0; k < cs.xs.length; k++) {
+      const x0 = cs.xs[k] + (k > 0 ? 1 : 0);
+      const x1 = (k + 1 < cs.xs.length ? cs.xs[k + 1] : PXW - 1) - (k + 1 < cs.xs.length ? 1 : 0);
+      pxRect(g, x0, cs.y0, x1 - x0, 1, P.l);
+      pxRect(g, x0, cs.y1, x1 - x0, 1, P.d);
+      pxRect(g, x0, cs.y0 + 1, 1, cs.y1 - cs.y0 - 1, P.l);
+      pxRect(g, x1 - 1, cs.y0 + 1, 1, cs.y1 - cs.y0 - 1, P.d);
+      // 안쪽 질감 디더링
+      for (let y = cs.y0 + 2; y < cs.y1 - 1; y++) for (let x = x0 + 2; x < x1 - 2; x++) {
+        const r = pxHash(x, y, pi + 1);
+        if (r < 0.10) pxDot(g, x, y, P.l);
+        else if (r > 0.90) pxDot(g, x, y, P.d);
+      }
+      // 작은 점 하이라이트
+      pxDot(g, x0 + 2, cs.y0 + 1, P.h);
+    }
+  }
+  // 블록 전체 베벨: 위·왼쪽 하이라이트, 아래·오른쪽 그림자
+  pxRect(g, 1, 1, PXW - 2, 1, P.h);
+  pxRect(g, 1, 1, 1, PXH - 2, P.l);
+  pxRect(g, 1, PXH - 2, PXW - 2, 1, P.d);
+  pxRect(g, PXW - 2, 2, 1, PXH - 3, P.d);
+  pxOutline(g, P.o);
+  return c;
+}
+
+const WOOD = { o: '#3a200c', d: '#7a4a1e', b: '#a86a30', l: '#c98a48', h: '#e8b070', grain: '#8a5424', seam: '#5a3414', nail: '#3a2414', nailH: '#f0d0a0' };
+function makeWoodBrick(dmg) {
+  const P = WOOD;
+  const [c, g] = pxCanvas();
+  pxRect(g, 1, 1, PXW - 2, PXH - 2, P.b);
+  // 널빤지 세 장
+  for (const y of [7, 14]) { pxRect(g, 1, y, PXW - 2, 1, P.seam); pxRect(g, 1, y + 1, PXW - 2, 1, P.l); }
+  // 나뭇결
+  const grains = [
+    [3, 3, 12], [20, 2, 9], [33, 4, 10], [8, 5, 14], [28, 5, 6],
+    [2, 9, 8], [14, 10, 16], [34, 9, 9], [6, 12, 10], [24, 12, 7],
+    [4, 16, 11], [19, 17, 12], [35, 16, 8], [12, 18, 6],
+  ];
+  for (const [x, y, w] of grains) pxRect(g, x, y, w, 1, P.grain);
+  for (let y = 2; y < PXH - 2; y++) for (let x = 2; x < PXW - 2; x++) {
+    if (y === 7 || y === 14) continue;
+    const r = pxHash(x, y, 77);
+    if (r < 0.06) pxDot(g, x, y, P.l);
+  }
+  // 옹이
+  pxRect(g, 36, 10, 3, 2, P.grain); pxDot(g, 37, 10, P.seam);
+  // 베벨
+  pxRect(g, 1, 1, PXW - 2, 1, P.h);
+  pxRect(g, 1, 1, 1, PXH - 2, P.l);
+  pxRect(g, 1, PXH - 2, PXW - 2, 1, P.d);
+  pxRect(g, PXW - 2, 2, 1, PXH - 3, P.d);
+  // 모서리 못
+  for (const [x, y] of [[3, 3], [41, 3], [3, 16], [41, 16]]) { pxRect(g, x, y, 2, 2, P.nail); pxDot(g, x, y, P.nailH); }
+  if (dmg) {
+    // 한 번 맞아서 쪼개진 나무: 갈라진 금 + 떨어져 나간 조각
+    const crack = [[12, 1], [13, 2], [13, 3], [14, 4], [13, 5], [14, 6], [15, 7], [15, 8], [16, 9], [15, 10], [16, 11], [17, 12], [16, 13], [17, 14], [18, 15], [18, 16], [19, 17], [18, 18], [19, 19]];
+    for (const [x, y] of crack) { pxDot(g, x, y, '#2a1608'); pxDot(g, x + 1, y, P.h); }
+    const branch = [[15, 8], [18, 7], [20, 6], [21, 5], [22, 4]];
+    for (const [x, y] of branch) pxDot(g, x, y, '#2a1608');
+    const crack2 = [[33, 19], [32, 18], [33, 17], [32, 16], [31, 15], [32, 14], [31, 13]];
+    for (const [x, y] of crack2) { pxDot(g, x, y, '#2a1608'); pxDot(g, x - 1, y, P.h); }
+    // 떨어져 나간 모서리 조각
+    for (const [x, y] of [[44, 0], [45, 0], [45, 1], [43, 0], [45, 2], [44, 1]]) { g.clearRect(x, y, 1, 1); }
+    pxDot(g, 43, 1, P.o); pxDot(g, 44, 2, P.o); pxDot(g, 42, 0, P.o); pxDot(g, 45, 3, P.o);
+    // 들뜬 나무 가시
+    pxRect(g, 26, 3, 4, 1, P.h); pxDot(g, 30, 2, P.l); pxRect(g, 5, 12, 3, 1, '#2a1608');
+  }
+  pxOutlineKeepChips(g, P.o, dmg);
+  return c;
+}
+function pxOutlineKeepChips(g, col, dmg) {
+  pxOutline(g, col);
+  if (dmg) { g.clearRect(43, 0, 3, 1); g.clearRect(45, 1, 1, 2); pxDot(g, 42, 0, col); }
+}
+
+const STEEL = { o: '#1a2230', d: '#4a5668', b: '#7c8a9e', l: '#a8b6c8', h: '#e4eef8', brush: '#6c7a8e', rivet: '#2c3646', rivetH: '#f4faff' };
+function makeSteelBrick(dmg) {
+  const P = STEEL;
+  const [c, g] = pxCanvas();
+  pxRect(g, 1, 1, PXW - 2, PXH - 2, P.b);
+  // 브러시드 메탈 결
+  for (let y = 2; y < PXH - 2; y++) for (let x = 2; x < PXW - 2; x++) {
+    const r = pxHash(Math.floor(x / 3), y, 5);
+    if (r < 0.22) pxDot(g, x, y, P.brush);
+    else if (r > 0.86) pxDot(g, x, y, P.l);
+  }
+  // 대각선 금속 광택
+  for (let y = 1; y < PXH - 1; y++) {
+    const x = 30 - y * 1;
+    pxRect(g, x, y, 3, 1, P.l);
+    pxRect(g, x + 1, y, 1, 1, P.h);
+    pxRect(g, x - 7, y, 1, 1, P.l);
+  }
+  // 베벨
+  pxRect(g, 1, 1, PXW - 2, 1, P.h);
+  pxRect(g, 1, 1, 1, PXH - 2, P.l);
+  pxRect(g, 1, PXH - 2, PXW - 2, 1, P.d);
+  pxRect(g, PXW - 2, 2, 1, PXH - 3, P.d);
+  // 모서리 리벳 4개
+  for (const [x, y] of [[4, 3], [40, 3], [4, 16], [40, 16]]) {
+    pxRect(g, x, y, 3, 3, P.rivet);
+    pxDot(g, x, y, P.rivetH); pxDot(g, x + 1, y, P.l); pxDot(g, x, y + 1, P.l);
+    pxDot(g, x + 2, y + 2, '#141a24');
+  }
+  if (dmg >= 1) {
+    const s1 = [[20, 2], [21, 3], [21, 4], [22, 5], [23, 6], [23, 7], [24, 8]];
+    for (const [x, y] of s1) { pxDot(g, x, y, '#222a38'); pxDot(g, x + 1, y, P.h); }
+  }
+  if (dmg >= 2) {
+    const s2 = [[34, 18], [33, 17], [33, 16], [32, 15], [31, 14], [31, 13], [30, 12], [29, 11]];
+    for (const [x, y] of s2) { pxDot(g, x, y, '#222a38'); pxDot(g, x + 1, y, P.h); }
+    pxRect(g, 10, 10, 4, 2, P.d); pxRect(g, 11, 10, 2, 1, '#2c3646');   // 찌그러진 자국
+    pxDot(g, 14, 9, P.h);
+  }
+  pxOutline(g, P.o);
+  return c;
+}
+
+const RAINBOW_EDGE = ['#ff4a4a', '#ff9a2a', '#ffe04a', '#4ad86a', '#3a9aff', '#b060f0'];
+function makeBonusBrick() {
+  const [c, g] = pxCanvas();
+  // 금빛 바탕
+  pxRect(g, 1, 1, PXW - 2, PXH - 2, '#f0b830');
+  pxRect(g, 2, 2, PXW - 4, PXH - 4, '#ffd24a');
+  for (let y = 3; y < PXH - 3; y++) for (let x = 3; x < PXW - 3; x++) {
+    const r = pxHash(x, y, 9);
+    if (r < 0.08) pxDot(g, x, y, '#fff0a0');
+    else if (r > 0.93) pxDot(g, x, y, '#e0a020');
+  }
+  // 무지개 테두리 (안쪽 한 줄)
+  for (let x = 1; x < PXW - 1; x++) { const col = RAINBOW_EDGE[Math.floor((x - 1) / 4) % 6]; pxDot(g, x, 1, col); pxDot(g, x, PXH - 2, RAINBOW_EDGE[(Math.floor((x - 1) / 4) + 3) % 6]); }
+  for (let y = 2; y < PXH - 2; y++) { pxDot(g, 1, y, RAINBOW_EDGE[(y + 4) % 6]); pxDot(g, PXW - 2, y, RAINBOW_EDGE[(y + 1) % 6]); }
+  // 가운데 도트 뼈다귀 엠블럼
+  const bone = [
+    '.##.......##.',
+    '####.....####',
+    '.###########.',
+    '..#########..',
+    '.###########.',
+    '####.....####',
+    '.##.......##.',
+  ];
+  const ox = Math.floor((PXW - 13) / 2), oy = Math.floor((PXH - 7) / 2);
+  for (let y = 0; y < bone.length; y++) for (let x = 0; x < 13; x++) if (bone[y][x] === '#') pxDot(g, ox + x + 1, oy + y + 1, '#8a5a10');
+  for (let y = 0; y < bone.length; y++) for (let x = 0; x < 13; x++) if (bone[y][x] === '#') pxDot(g, ox + x, oy + y, '#fffaf0');
+  for (let x = 2; x < 11; x++) pxDot(g, ox + x, oy + 2, '#ffffff');
+  pxDot(g, ox + 1, oy + 1, '#ffffff'); pxDot(g, ox + 11, oy + 1, '#ffffff');
+  // 반짝이 점
+  for (const [x, y] of [[6, 4], [39, 15], [8, 16]]) { pxDot(g, x, y, '#ffffff'); }
+  pxOutline(g, '#5a3406');
+  return c;
+}
+
+const PIX = { normal: [], wood: [], steel: [], bonus: null };
+function buildPixelBricks() {
+  for (let i = 0; i < BRICK_PAL.length; i++) PIX.normal.push(makeNormalBrick(i));
+  PIX.wood = [makeWoodBrick(0), makeWoodBrick(1)];
+  PIX.steel = [makeSteelBrick(0), makeSteelBrick(1), makeSteelBrick(2)];
+  PIX.bonus = makeBonusBrick();
+}
+buildPixelBricks();
+function blockSprite(b) {
+  const dmg = Math.max(0, TYPES[b.t].hp - b.hp);
+  if (b.t === 1) return PIX.normal[brickPalIndex(b)];
+  if (b.t === 2) return PIX.wood[Math.min(dmg, 1)];
+  if (b.t === 3) return PIX.steel[Math.min(dmg, 2)];
+  return PIX.bonus;
+}
+
 function drawBlocks() {
   ctx.imageSmoothingEnabled = false;
   const time = performance.now() / 1000;
   for (const b of S.blocks) {
     if (!b.alive) continue;
-    const T = TYPES[b.t];
-    const dmg = T.hp - b.hp;
-    const spr = IMG[T.spr[Math.min(dmg, T.spr.length - 1)]];
+    const spr = blockSprite(b);
     if (b.t === 4) {
-      // 은은한 반짝임으로 무지개 뼈다귀를 눈에 띄게
+      // 은은한 반짝임으로 무지개 보너스 블록을 눈에 띄게
       const g = 0.35 + 0.2 * Math.sin(time * 4 + b.c);
-      ctx.save(); ctx.globalAlpha = g; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 18;
+      ctx.save(); ctx.globalAlpha = g; ctx.shadowColor = '#fff4b0'; ctx.shadowBlur = 18;
       ctx.drawImage(spr, b.x, b.y, BW, BH); ctx.restore();
     }
-    ctx.drawImage(spr, b.x, b.y, BW, BH);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(spr, 0, 0, PXW, PXH, b.x, b.y, BW, BH);
+    if (b.t === 1 && TYPES[1].hp - b.hp > 0) drawBrickCracks(b);
+    if (b.t === 4) drawBonusShimmer(b, time);
+    if (b.t === 3 && b.spark > 0) drawSteelSpark(b);
     if (b.flash > 0) { ctx.globalAlpha = b.flash / 0.12 * 0.55; ctx.fillStyle = '#fff'; rr(b.x + 4, b.y + 3, BW - 8, BH - 6, 6); ctx.fill(); ctx.globalAlpha = 1; }
   }
+}
+// 일반 벽돌이 여러 번 버텨야 할 때(불타는 공 등으로 체력이 남는 경우) 도트 금
+function drawBrickCracks(b) {
+  const P = 2;   // 도트 한 칸 = 2px
+  ctx.fillStyle = BRICK_PAL[brickPalIndex(b)].o;
+  for (const [x, y] of [[20, 2], [21, 4], [20, 6], [22, 8], [21, 10], [23, 12], [22, 14], [23, 16], [22, 18]]) ctx.fillRect(b.x + x * P, b.y + y * P, P, P * 2);
+}
+// 보너스 블록: 비스듬한 빛줄기가 주기적으로 스르륵 지나간다
+function drawBonusShimmer(b, time) {
+  const per = 2.2, ph = ((time + b.c * 0.37 + b.r * 0.21) % per) / per;
+  if (ph > 0.45) return;
+  const k = ph / 0.45;
+  const P = 2;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(b.x + 2, b.y + 2, BW - 4, BH - 4); ctx.clip();
+  const sx = b.x - 16 + k * (BW + 32);
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.globalAlpha = pass ? 0.75 : 0.35;
+    ctx.fillStyle = '#ffffff';
+    const w = pass ? P : P * 3;
+    for (let y = 0; y < PXH; y++) {
+      const x = sx + (PXH - y) * P - (pass ? 0 : P);
+      ctx.fillRect(Math.round(x / P) * P, b.y + y * P, w, P);
+    }
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+// 강철판을 맞으면 짧게 튀는 금속 불꽃
+function drawSteelSpark(b) {
+  const k = b.spark / 0.16;
+  const cx = b.x + BW * 0.5, cy = b.y + BH * 0.5;
+  const L = Math.round((4 + (1 - k) * 10) / 2) * 2;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, k);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(cx - L, cy - 1, L * 2, 2);
+  ctx.fillRect(cx - 1, cy - L, 2, L * 2);
+  ctx.fillStyle = '#bfe8ff';
+  const d = Math.round(L * 0.7 / 2) * 2;
+  for (const [ox, oy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) ctx.fillRect(cx + ox * d - 1, cy + oy * d - 1, 3, 3);
+  ctx.restore();
+  ctx.globalAlpha = 1;
 }
 
 // 픽셀 폭발 무늬 (스플래시 아이템 표시)
@@ -2687,12 +3061,13 @@ function drawHowTo() {
     const bones = [['normal', T().blocks[0]], ['strong', T().blocks[1]], ['steel', T().blocks[2]], ['rainbow', T().blocks[3]]];
     bones.forEach((it, i) => {
       const y = py + 790 + i * 62;
-      const im = IMG[it[0]];
       const SLOT_W = 120;
       const x = px + 110;
-      if (im && im.naturalWidth) {
-        const h = SLOT_W * im.naturalHeight / im.naturalWidth;
-        ctx.drawImage(im, x, y - h / 2, SLOT_W, h);
+      const im = [PIX.normal[0], PIX.wood[0], PIX.steel[0], PIX.bonus][i];
+      if (im) {
+        const h = SLOT_W * PXH / PXW;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(im, 0, 0, PXW, PXH, x, y - h / 2, SLOT_W, h);
       }
       ctx.font = 'bold 28px "Noto Sans CJK KR", sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a3a1e';
       ctx.textAlign = 'left';
@@ -3270,7 +3645,12 @@ function drawParts() {
   for (const p of S.parts) {
     ctx.globalAlpha = Math.max(0, 1 - p.t / p.life);
     ctx.fillStyle = p.col;
-    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s); ctx.restore();
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    if (p.splinter) ctx.fillRect(-p.s * 1.6, -p.s / 3, p.s * 3.2, Math.max(2, p.s * 0.66));
+    else if (p.spark) { ctx.fillRect(-p.s * 1.2, -0.8, p.s * 2.4, 1.6); }
+    else if (p.star) { const q = Math.max(2, p.s * 0.45); ctx.fillRect(-p.s / 2, -q / 2, p.s, q); ctx.fillRect(-q / 2, -p.s / 2, q, p.s); }
+    else ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s);
+    ctx.restore();
   }
   ctx.globalAlpha = 1;
   ctx.textAlign = 'center'; ctx.font = 'bold 22px "Noto Sans CJK KR", sans-serif';
@@ -3302,6 +3682,7 @@ function render() {
   drawDog();
   drawCrowSmoke();   // 머리띠 까마귀 담배 연기
   drawCrowChat();
+  drawAimGuide();
   drawBall();
   drawRocketFlight();
   drawParts();
@@ -3324,7 +3705,7 @@ function loop(now) {
 function start() { last = performance.now(); requestAnimationFrame(loop); }
 
 // test hook (no visible UI)
-window.__wawa = { brickAt, startRocket, fireRocket, cancelRocket, rocketAiming, ROCKET_FROM_STAGE, FIRE_DMG, HOWTO_PREV_BTN, HOWTO_NEXT_BTN, itemPool, fireActive, FIRE_TIME, FIRE_FROM_STAGE, bgmInfo, hitBlock, collideBlocks, applyItem, dropItem, clearPowers, updateItems, SPLASH_CHARGES, PROG, hasSaveRecord, currentStageNo, TITLE_BTN, HOWTO_CLOSE_BTN, LANG_PILL, STAGE_BACK_BTN, stageCellRect, bgThemeIndex, BG_THEMES, ITEM_ORDER, dogFrame, DOG_ANIM, GAME_VERSION, S, TYPES, ITEM_KINDS, launch, newGame, loadStage, nextStage, stageClear, BW, BH, BALL_R, FLOOR_Y, DOG_TOP_OFF, STAGES, W, H, stageSpeed };
+window.__wawa = { brickAt, startRocket, fireRocket, cancelRocket, rocketAiming, ROCKET_FROM_STAGE, FIRE_DMG, HOWTO_PREV_BTN, HOWTO_NEXT_BTN, itemPool, fireActive, FIRE_TIME, FIRE_FROM_STAGE, bgmInfo, hitBlock, collideBlocks, applyItem, dropItem, clearPowers, updateItems, SPLASH_CHARGES, PROG, hasSaveRecord, currentStageNo, TITLE_BTN, HOWTO_CLOSE_BTN, LANG_PILL, STAGE_BACK_BTN, stageCellRect, bgThemeIndex, BG_THEMES, ITEM_ORDER, dogFrame, DOG_ANIM, GAME_VERSION, S, TYPES, ITEM_KINDS, launch, newGame, loadStage, nextStage, stageClear, BW, BH, BALL_R, FLOOR_Y, DOG_TOP_OFF, STAGES, W, H, stageSpeed, PIX, BRICK_PAL, blockSprite, aimTheta, aimDir, sfxBlock, sfxBrickCrack, sfxWoodKnock, sfxSteelClang, sfxBonusChime, brickPalIndex };
 })();
 </script>
 <script src="../../assets/wawa_fullscreen.js" data-orientation="portrait"></script>
