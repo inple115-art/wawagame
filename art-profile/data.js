@@ -1019,6 +1019,15 @@ window.WAWA_ART_PROFILE = {
      "pixel": false
     },
     {
+     "src": "assets/crow_gang_bosozoku_ride.jpg",
+     "cap": {
+      "ko": "쇼 & 기무라 · 스즈란 특공복 폭주족 바이크 질주 컷",
+      "en": "Sho & Kimura · Suzuran tokkō-fuku bōsōzoku bike ride cut",
+      "ja": "ショウ＆キムラ · 鈴蘭特攻服 暴走族バイク疾走カット"
+     },
+     "pixel": false
+    },
+    {
      "src": "assets/bg_stage4.jpg",
      "cap": {
       "ko": "벽돌깨기 스테이지 4 밤 공원 배경 전체",
@@ -1112,7 +1121,23 @@ window.WAWA_ART_PROFILE = {
       },
       "pixel": false
      }
-    ]
+    ],
+    "action": {
+     "title": {
+      "ko": "액션 컷 · 폭주족 바이크 질주",
+      "en": "Action cut · Bōsōzoku bike ride",
+      "ja": "アクションカット · 暴走族バイク疾走"
+     },
+     "image": {
+      "src": "assets/crow_gang_bosozoku_ride.jpg",
+      "cap": {
+       "ko": "쇼 & 기무라 · 스즈란 특공복 폭주족 바이크 질주 컷",
+       "en": "Sho & Kimura · Suzuran tokkō-fuku bōsōzoku bike ride cut",
+       "ja": "ショウ＆キムラ · 鈴蘭特攻服 暴走族バイク疾走カット"
+      },
+      "pixel": false
+     }
+    }
    }
   },
   {

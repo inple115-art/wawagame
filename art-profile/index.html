@@ -332,7 +332,7 @@
       }
       if (c.vehicles){
         h += '<div class="panel"><h3>' + esc(t(c.vehicles.title)) + '</h3>' + (c.vehicles.note ? '<p class="muted" style="margin:0 0 10px">' + esc(t(c.vehicles.note)) + '</p>' : '') +
-          '<div class="grid wide vehicles">' + (c.vehicles.images || []).map(function(im, i){ return cardHtml(im, i === 0); }).join('') + '</div></div>';
+          '<div class="grid wide vehicles">' + (c.vehicles.images || []).map(function(im, i){ return cardHtml(im, i === 0); }).join('') + '</div>' + (c.vehicles.action ? '<h3 style="margin-top:16px">' + esc(t(c.vehicles.action.title)) + '</h3><div class="grid wide vehicles">' + cardHtml(c.vehicles.action.image, true) + '</div>' : '') + '</div>';
       }
       h += '<div class="cols"><div class="panel"><h3>' + esc(U.traits) + '</h3>' + listHtml(c.traits) +
         '<h3 style="margin-top:14px">' + esc(U.games) + '</h3><div class="chips">' + (c.games || []).map(function(g){ return '<span class="chip">' + esc(t(g)) + '</span>'; }).join('') + '</div></div>' +
