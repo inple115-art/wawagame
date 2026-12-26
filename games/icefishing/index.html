@@ -1284,11 +1284,11 @@ function drawLangRow(x, y, center = true) {
 
 /* ==================== Title ==================== */
 const TB = {
-  start: { x: 150, y: 880, w: 420, h: 80 },
-  cont: { x: 150, y: 880, w: 250, h: 80 },
-  reset: { x: 414, y: 880, w: 156, h: 80 },
-  howto: { x: 150, y: 978, w: 420, h: 74 },
-  settings: { x: 150, y: 1070, w: 420, h: 74 },
+  start: { x: 150, y: 1004, w: 420, h: 72 },
+  cont: { x: 150, y: 1004, w: 250, h: 72 },
+  reset: { x: 414, y: 1004, w: 156, h: 72 },
+  howto: { x: 150, y: 1086, w: 420, h: 64 },
+  settings: { x: 150, y: 1158, w: 420, h: 64 },
   hub: { x: 540, y: 22, w: 160, h: 46 },
   yes: { x: 130, y: 690, w: 220, h: 80 },
   no: { x: 370, y: 690, w: 220, h: 80 }
@@ -1433,7 +1433,13 @@ function drawPlay() {
   drawWawa(236, 392, pose, S.time);
   ctx.restore();
   // bucket
-  ctx.fillStyle = '#4dabf7'; rr(120, 420, 50, 44, 6); ctx.fill(); ctx.strokeStyle = '#1c5d99'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.save();
+  ctx.strokeStyle = '#1c5d99'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(145, 424, 22, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = '#4dabf7'; ctx.beginPath(); ctx.moveTo(122, 424); ctx.lineTo(168, 424); ctx.lineTo(162, 466); ctx.lineTo(128, 466); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#74c0fc'; ctx.beginPath(); ctx.ellipse(145, 424, 25, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#1d4f78'; ctx.beginPath(); ctx.ellipse(145, 424, 18, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
   drawSnow(SURF);
   drawBiteMark();
   for (const p of S.particles) { ctx.globalAlpha = 1 - p.t / p.life; circle(p.x, p.y, p.r, p.c); } ctx.globalAlpha = 1;
@@ -2624,7 +2630,7 @@ const _drawFishSprite = drawFishSprite;
 drawFishSprite = function (sp, x, y, dir, size, t, opt = {}) {
   if (opt.shiny) { ctx.save(); ctx.shadowColor = '#ffe066'; ctx.shadowBlur = 26; }
   else if (opt.boss) { ctx.save(); ctx.shadowColor = '#ff6b6b'; ctx.shadowBlur = 24; }
-  _drawFishSprite(sp, x, y, dir, size, t, opt);
+  artFishSprite(sp, x, y, dir, size, t, opt);
   if (opt.shiny || opt.boss) ctx.restore();
   if (opt.shiny) {
     ctx.save();
@@ -2700,7 +2706,7 @@ const _drawPlay = drawPlay;
 drawPlay = function () {
   _drawPlay();
   // hooked struggle overlay already drawn by original; add bubbles near hooked
-  if (S.phase === 'reel' && S.hooked) {
+  if (S.phase === 'reel' && S.hooked && !S.modal && !S.paused && !S.mapOpen) {
     const f = S.hooked;
     const wob = Math.sin(S.time * (S.holding ? 16 : 10)) * (S.holding ? 16 : 26);
     drawFishSprite(f.sp, HOLE_X + wob, S.hookY + 28, wob > 0 ? 1 : -1, f.size * (f.sp.boss ? 1.7 : 1.05), S.time * 2.2, { bite: true, shiny: f.shiny, struggle: true });
@@ -2732,7 +2738,7 @@ drawShop = function () {
   rr(168, 142, 430, 52, 16); ctx.fillStyle = 'rgba(255,252,245,0.96)'; ctx.fill();
   ctx.strokeStyle = '#c48a4a'; ctx.lineWidth = 3; ctx.stroke();
   fitTxt(T().uncleName + ' · ' + line, 383, 168, 18, 400, '#3a2416');
-  drawUncle(108, 168, 0.62, 'talk', S.time);
+  drawUncle(72, 198, 0.46, 'talk', S.time);
 };
 
 // catch shiny/boss labels
@@ -2851,6 +2857,228 @@ window.__ICE_DEBUG = {
   addRP(n) { save.rp += n; },
   text: () => JSON.stringify(T())
 };
+
+/* ==================== Illustrated art (v2) ==================== */
+const ART = {};
+const ART_FILES = {
+  title_hero: 'assets/title_hero.webp',
+  bg_reservoir: 'assets/bg_reservoir.webp', bg_valley: 'assets/bg_valley.webp', bg_glacier: 'assets/bg_glacier.webp', bg_aurora: 'assets/bg_aurora.webp',
+  wawa_idle: 'assets/wawa_idle.png', wawa_reel: 'assets/wawa_reel.png', wawa_happy: 'assets/wawa_happy.png', uncle: 'assets/uncle.png'
+};
+for (const sp of SPECIES) ART_FILES[(sp.type === 'fish' ? 'fish_' : 'item_') + sp.id] = 'assets/' + (sp.type === 'fish' ? 'fish_' : 'item_') + sp.id + '.png';
+for (const k in ART_FILES) { const im = new Image(); im.decoding = 'async'; im.src = ART_FILES[k]; ART[k] = im; }
+function artOk(k) { const im = ART[k]; return !!(im && im.complete && im.naturalWidth > 0); }
+const BG_ART = ['bg_reservoir', 'bg_valley', 'bg_glacier', 'bg_aurora'];
+
+function drawRegionArt() {
+  const k = BG_ART[save.region] || BG_ART[0];
+  if (!artOk(k)) return false;
+  const im = ART[k];
+  const destH = WATER_TOP;
+  const sc = Math.max(W / im.naturalWidth, destH / im.naturalHeight);
+  const dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+  ctx.drawImage(im, (W - dw) / 2, destH - dh, dw, dh);
+  return true;
+}
+const _artSky = drawSky;
+drawSky = function (h = SURF) {
+  if (drawRegionArt()) return;
+  _artSky(h);
+};
+const _artFar = drawFarScene;
+drawFarScene = function () {
+  const k = BG_ART[save.region] || BG_ART[0];
+  if (!artOk(k)) { _artFar(); return; }
+  // small region sign kept from the original scene
+  ctx.fillStyle = '#7a4a25'; ctx.fillRect(36, 300, 8, 70);
+  rr(8, 262, 110, 46, 8); ctx.fillStyle = 'rgba(120,72,36,0.92)'; ctx.fill(); ctx.strokeStyle = '#5a3418'; ctx.lineWidth = 3; ctx.stroke();
+  fitTxt(X().regions[save.region], 63, 285, 16, 100, '#fff4d6', 'center', '#3a200c', 3);
+};
+const _artIce = drawIceSurfaceTop;
+drawIceSurfaceTop = function () {
+  const k = BG_ART[save.region] || BG_ART[0];
+  if (!artOk(k)) { _artIce(); return; }
+  // blend painted ice into the underwater ice band
+  const g = ctx.createLinearGradient(0, SURF - 26, 0, SURF);
+  g.addColorStop(0, 'rgba(223,242,255,0)'); g.addColorStop(1, 'rgba(223,242,255,0.55)');
+  ctx.fillStyle = g; ctx.fillRect(0, SURF - 26, W, 26);
+  ell(HOLE_X, SURF - 6, HOLE_W / 2 + 14, 26, '#e6f4ff', '#9fc6e0', 3);
+  ell(HOLE_X, SURF - 4, HOLE_W / 2, 19, '#1d4f78');
+  ell(HOLE_X, SURF - 6, HOLE_W / 2 - 10, 13, '#2f6f9e');
+};
+
+/* ---- fish & items ---- */
+function artSpriteKey(sp) { return (sp.type === 'fish' ? 'fish_' : 'item_') + sp.id; }
+function artTargetW(sp, size) {
+  if (sp.type === 'chest') return 84 * size;
+  if (sp.type === 'junk') return (sp.id === 'sock' ? 60 : 80) * size;
+  if (sp.id === 'eel' || sp.id === 'snakehead') return 128 * size;
+  if (sp.boss || sp.id === 'iceking') return 124 * size;
+  return 108 * size;
+}
+const _artFish = _drawFishSprite;
+function artFishSprite(sp, x, y, dir, size, t, opt = {}) {
+  const k = artSpriteKey(sp);
+  if (!artOk(k)) { _artFish(sp, x, y, dir, size, t, opt); return; }
+  const im = ART[k];
+  ctx.save();
+  ctx.translate(x, y);
+  const face = dir < 0 ? -1 : 1;
+  ctx.scale(face, 1);
+  if (opt.alpha !== undefined) ctx.globalAlpha *= opt.alpha;
+  const still = sp.type !== 'fish';
+  ctx.rotate(still ? Math.sin(t * 2) * 0.04 : Math.sin(t * 7) * 0.05);
+  if (sp.glow) { ctx.shadowColor = sp.body; ctx.shadowBlur = 18; }
+  const dw = artTargetW(sp, size);
+  const dh = dw * im.naturalHeight / im.naturalWidth;
+  ctx.drawImage(im, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
+};
+const _artJunk = drawJunk;
+drawJunk = function (sp, t) {
+  const k = 'item_' + sp.id;
+  if (!artOk(k)) { _artJunk(sp, t); return; }
+  const im = ART[k];
+  const dw = sp.id === 'sock' ? 50 : (sp.type === 'chest' ? 76 : 68);
+  const dh = dw * im.naturalHeight / im.naturalWidth;
+  ctx.drawImage(im, -dw / 2, -dh / 2 + (sp.type === 'chest' ? 4 : 0), dw, dh);
+  if (sp.type === 'chest') { ctx.fillStyle = '#fff9db'; sparkle(30 + Math.sin(t * 3) * 3, -30, 6); }
+};
+
+/* ---- Wawa ---- */
+// sprite anchors: ax, ay = point placed at (cx, cy+78); gx, gy = rod grip in sprite pixels
+const WAWA_ART = {
+  idle: { key: 'wawa_idle', h: 262, ax: 150, ay: 418, gx: 204, gy: 252 },
+  reel: { key: 'wawa_reel', h: 262, ax: 205, ay: 414, gx: 234, gy: 146 },
+  happy: { key: 'wawa_happy', h: 250, ax: 236, ay: 418, gx: 0, gy: 0 }
+};
+function wawaArtPose(pose) {
+  if (pose === 'reel') return 'reel';
+  if (pose === 'win') return 'happy';
+  return 'idle';
+}
+function wawaLayout(pose, cx, cy, scale, t) {
+  const spec = WAWA_ART[wawaArtPose(pose)];
+  const im = ART[spec.key];
+  const s = spec.h * scale / im.naturalHeight;
+  let bob = Math.sin(t * 2) * 2 * scale;
+  if (pose === 'bite') bob -= 10 * scale;
+  if (pose === 'win') bob -= Math.abs(Math.sin(t * 6)) * 14 * scale;
+  const feetY = cy + 78 * scale;
+  return { spec, im, s, dx: cx - spec.ax * s, dy: feetY - spec.ay * s + bob, bob };
+}
+function artRodTipLocal(pose) {
+  let tx = 150, ty = -70;
+  if (pose === 'reel') { const bd = clamp((S.tension || 0) / 100, 0, 1); tx = 130 + bd * 16; ty = -130 + bd * 78; }
+  if (pose === 'win') { tx = 160; ty = -110; }
+  if (pose === 'fail') { tx = 120; ty = 10; }
+  if (pose === 'cast') { tx += 20; ty += 30; }
+  if (pose === 'jig') { ty -= 24; }
+  return { tx, ty };
+}
+function drawArtRod(gx, gy, tx, ty, pose, scale) {
+  const bd = pose === 'reel' ? clamp((S.tension || 0) / 100, 0, 1) : 0;
+  const cx1 = gx + (tx - gx) * 0.45, cy1 = gy + (ty - gy) * 0.25 + (pose === 'reel' ? 10 + bd * 50 : 0) * scale;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#5a3418'; ctx.lineWidth = 8 * scale;
+  ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(cx1, cy1, tx, ty); ctx.stroke();
+  ctx.strokeStyle = '#c98a45'; ctx.lineWidth = 4.5 * scale;
+  ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(cx1, cy1, tx, ty); ctx.stroke();
+  // handle grip
+  ctx.strokeStyle = '#2f2a28'; ctx.lineWidth = 9 * scale;
+  ctx.beginPath(); ctx.moveTo(gx - 10 * scale, gy + 8 * scale); ctx.lineTo(gx + 4 * scale, gy - 3 * scale); ctx.stroke();
+  // reel
+  circle(gx + 8 * scale, gy + 12 * scale, 8 * scale, '#adb5bd', '#495057', 2 * scale);
+  circle(gx + 8 * scale, gy + 12 * scale, 3 * scale, '#495057');
+  // guides
+  ctx.fillStyle = '#3a3a3a';
+  for (const u of [0.45, 0.75]) {
+    const x = (1 - u) * (1 - u) * gx + 2 * (1 - u) * u * cx1 + u * u * tx;
+    const y = (1 - u) * (1 - u) * gy + 2 * (1 - u) * u * cy1 + u * u * ty;
+    ctx.beginPath(); ctx.arc(x, y + 3 * scale, 3 * scale, 0, Math.PI * 2); ctx.fill();
+  }
+}
+const _artWawa = drawWawa;
+drawWawa = function (cx, cy, pose, t, scale = 1) {
+  const ap = wawaArtPose(pose);
+  if (!artOk(WAWA_ART[ap].key)) return _artWawa(cx, cy, pose, t, scale);
+  const L = wawaLayout(pose, cx, cy, scale, t);
+  if (ap !== 'happy') {
+    const g = { x: L.dx + L.spec.gx * L.s, y: L.dy + L.spec.gy * L.s };
+    const tipL = artRodTipLocal(pose);
+    const tip = { x: cx + tipL.tx * scale, y: cy + tipL.ty * scale + L.bob };
+    drawArtRod(g.x, g.y, tip.x, tip.y, pose, scale);
+  }
+  ctx.save();
+  if (pose === 'fail' || pose === 'sad') { ctx.translate(cx, cy); ctx.rotate(0.12); ctx.translate(-cx, -cy); }
+  ctx.drawImage(L.im, L.dx, L.dy, L.im.naturalWidth * L.s, L.im.naturalHeight * L.s);
+  if (pose === 'bite') {
+    txt('!', cx + 70 * scale, L.dy + 20 * scale, 44 * scale, '#ff3b30', 'center', 'middle', '#fff', 6);
+  }
+  if (pose === 'idle' && Math.sin(t * 0.9) > 0.6) {
+    txt('z', cx + 60 * scale, L.dy + 30 * scale, 22 * scale, '#ffffff', 'center', 'middle', '#1c3d5a', 3);
+  }
+  ctx.restore();
+  return { tipX: cx, tipY: cy };
+};
+rodTip = function (pose) {
+  const cx = 236, cy = 392;
+  const ap = wawaArtPose(pose);
+  if (!artOk(WAWA_ART[ap].key) && !artOk('wawa_idle')) return _rodTip(pose === 'cast' || pose === 'jig' || pose === 'snap' || pose === 'junk' ? 'idle' : pose);
+  const tipL = artRodTipLocal(pose);
+  let bob = Math.sin(S.time * 2) * 2;
+  if (pose === 'bite') bob -= 10;
+  return { x: cx + tipL.tx, y: cy + tipL.ty + bob };
+};
+
+/* ---- Uncle ---- */
+const _artUncle = drawUncle;
+drawUncle = function (cx, cy, scale, mood, t) {
+  if (!artOk('uncle')) return _artUncle(cx, cy, scale, mood, t);
+  const im = ART.uncle;
+  const h = 250 * scale;
+  const s = h / im.naturalHeight;
+  const w = im.naturalWidth * s;
+  const bob = Math.sin(t * 2.2) * 2 * scale;
+  const feetY = cy + 122 * scale;
+  ctx.save();
+  if (mood === 'laugh') ctx.translate(0, -Math.abs(Math.sin(t * 5)) * 3 * scale);
+  ctx.drawImage(im, cx - w * 0.52, feetY - h + bob, w, h);
+  ctx.restore();
+};
+
+/* ---- Title hero ---- */
+const _artTitle = drawTitle;
+drawTitle = function () {
+  if (!artOk('title_hero')) { _artTitle(); return; }
+  ctx.drawImage(ART.title_hero, 0, 0, W, H);
+  const vg = ctx.createLinearGradient(0, 820, 0, H);
+  vg.addColorStop(0, 'rgba(6,20,40,0)'); vg.addColorStop(1, 'rgba(6,20,40,0.45)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 820, W, H - 820);
+  drawSnow(SURF);
+
+  drawLangRow(20, 22, false);
+  button(TB.hub, T().hubBtn, 'rgba(15,35,60,0.85)', '#cfe9ff', 20, '#ffe082');
+
+  ctx.save();
+  txt(T().title1, W / 2, 104, 56, '#ffffff', 'center', 'middle', '#123a63', 12);
+  txt(T().title2, W / 2, 180, 80, '#ffe066', 'center', 'middle', '#123a63', 14);
+  { const sw = Math.min(660, textW(T().sub, 24) + 44); rr(W / 2 - sw / 2, 214, sw, 40, 20); ctx.fillStyle = 'rgba(12,40,70,0.55)'; ctx.fill(); fitTxt(T().sub, W / 2, 234, 23, sw - 24, '#fff6d6', 'center', '#0b2540', 4); }
+  ctx.restore();
+
+  if (hasSave) {
+    button(TB.cont, T().continueBtn, C.accent, C.accentEdge, 32);
+    button(TB.reset, T().resetBtn, '#3b5a7a', '#9fc6e0', 24);
+  } else button(TB.start, T().startGame, C.accent, C.accentEdge, 32);
+  button(TB.howto, '📖 ' + T().howToBtn, C.btn, C.btnEdge, 28);
+  button(TB.settings, '⚙ ' + T().settingsBtn, C.btn, C.btnEdge, 28);
+  txt('WAWA GAMES', W / 2, 1250, 18, 'rgba(220,240,255,0.85)', 'center', 'middle', '#0b1a2e', 4);
+
+  if (S.modal === 'howto') drawHowto();
+  if (S.modal === 'settings') drawSettings();
+  if (S.resetAsk) drawResetAsk();
+};
+
 })();
 </script>
 </body>
