@@ -640,7 +640,7 @@
   function openLogin(m) {
     pin = ''; revealIdx = -1; setMsg('');
     $('waId').value = '';
-    setMode(m || (Object.keys(db().accounts).length ? 'login' : 'signup'));
+    setMode(m || 'login');
     loginEl.classList.add('open');
     renderPin();
   }
