@@ -190,6 +190,13 @@ const I18N = {
     maxLv: '최고 레벨',
     vipTag: 'VIP',
     wrongOrder: '주문이 달라요! -3초',
+    layerWhy: {
+      cheAdjacent: '치즈 2장은 붙이지 말고 패티 위아래에 쌓아요!',
+      patAdjacent: '패티 2장은 붙이지 말고 사이에 치즈나 야채를 넣어요!',
+      cheeseCover: '치즈 2장은 패티 아래와 위에 한 장씩 쌓아요!',
+      patSepCheese: '패티 사이는 치즈로 나눠 주세요!',
+      patSepVeg: '치즈가 없으면 패티 사이를 토마토나 양파로 나눠 주세요!'
+    },
     wrongOrderShield: '주문이 달라요! 하트 방어 (-3초 면제)',
     custLeftShield: '손님이 떠났어요! 하트 방어 (-3초 면제)',
     timePenalty: '-3초',
@@ -232,9 +239,9 @@ const I18N = {
       },
       "s3": {
         "introTitle": "치즈 등장!",
-        "introBody": "스테이지 3부터 치즈가 풀려요!\n말풍선 버거에 치즈가 보이면\n아래 재료판에서 같이 쌓아 주세요.",
+        "introBody": "스테이지 3부터 치즈가 풀려요!\n말풍선 버거에 치즈가 보이면\n아래 재료판에서 같이 쌓아 주세요.\n치즈가 2장 들어간 더블 치즈버거도 나와요!\n치즈 2장은 패티 아래와 위에 한 장씩,\n말풍선 순서대로 쌓아 주세요.",
         "tipTitle": "치즈 주문 완료!",
-        "tipBody": "잘했어요! 치즈가 들어간 주문도\n말풍선 모양대로 똑같이 쌓으면 돼요!"
+        "tipBody": "잘했어요! 치즈가 들어간 주문도\n말풍선 모양대로 똑같이 쌓으면 돼요!\n치즈 2장은 서로 붙이지 말고\n패티 위아래를 덮게 쌓아야 해요!"
       },
       "s5": {
         "introTitle": "토마토 등장!",
@@ -256,9 +263,10 @@ const I18N = {
       },
       "s10": {
         "introTitle": "더블버거 등장!",
-        "introBody": "스테이지 10부터 패티가 2장 들어간\n더블버거를 주문하는 손님이 와요!\n말풍선에 패티가 2장 보이면\n같은 패티를 두 번 올려 주세요.",
+        "introBody": "스테이지 10부터 패티가 2장 들어간\n더블버거를 주문하는 손님이 와요!\n패티 2장은 바로 붙이지 않고,\n사이에 치즈나 야채를 넣어 나눠요!\n치즈가 있으면 치즈로, 없으면\n토마토나 양파로 나눠 주세요.",
+        "sep": "패티 사이에 치즈를 넣어 나눠 주세요!",
         "tipTitle": "더블버거 주문 완료!",
-        "tipBody": "잘했어요! 더블버거는 패티 개수까지\n말풍선과 똑같아야 해요!"
+        "tipBody": "잘했어요! 더블버거는 패티 개수까지\n말풍선과 똑같아야 해요!\n패티끼리는 절대 붙이지 말고,\n말풍선처럼 사이에 치즈나 야채를 넣어 주세요!"
       },
       "s13": {
         "introTitle": "음료 머신 등장!",
@@ -346,6 +354,13 @@ const I18N = {
     maxLv: 'MAX',
     vipTag: 'VIP',
     wrongOrder: 'Wrong order! -3s',
+    layerWhy: {
+      cheAdjacent: 'Don\'t stack 2 cheese together. Put them above and below the patty!',
+      patAdjacent: 'Don\'t stack 2 patties together. Put cheese or veggies between them!',
+      cheeseCover: 'With 2 cheese, put one below and one above the patty!',
+      patSepCheese: 'Separate the patties with cheese!',
+      patSepVeg: 'No cheese? Separate the patties with tomato or onion!'
+    },
     wrongOrderShield: 'Wrong order! Heart blocked -3s',
     custLeftShield: 'Customer left! Heart blocked -3s',
     timePenalty: '-3s',
@@ -388,9 +403,9 @@ const I18N = {
       },
       "s3": {
         "introTitle": "New! Cheese",
-        "introBody": "From Stage 3, Cheese is unlocked!\nIf the bubble burger shows cheese,\nadd it from the ingredient tray too.",
+        "introBody": "From Stage 3, Cheese is unlocked!\nIf the bubble burger shows cheese,\nadd it from the ingredient tray too.\nDouble Cheese Burgers with 2 cheese appear too!\nPut one cheese below and one above the patty,\nin the same order as the bubble.",
         "tipTitle": "Cheese Order Done!",
-        "tipBody": "Nice! Orders with cheese work the same:\nstack them just like the bubble shows!"
+        "tipBody": "Nice! Orders with cheese work the same:\nstack them just like the bubble shows!\nNever stack 2 cheese together;\nthey should cover the patty above and below!"
       },
       "s5": {
         "introTitle": "New! Tomato",
@@ -412,9 +427,10 @@ const I18N = {
       },
       "s10": {
         "introTitle": "New! Double Burger",
-        "introBody": "From Stage 10, some customers order\na Double Burger with 2 patties!\nIf the bubble shows 2 patties,\nadd the same patty twice.",
+        "introBody": "From Stage 10, some customers order\na Double Burger with 2 patties!\nNever stack the 2 patties together;\nseparate them with cheese or veggies!\nUse cheese if the order has it,\notherwise tomato or onion.",
+        "sep": "Put cheese between the patties to separate them!",
         "tipTitle": "Double Burger Done!",
-        "tipBody": "Nice! For a double burger, the patty\ncount must match the bubble too!"
+        "tipBody": "Nice! For a double burger, the patty\ncount must match the bubble too!\nNever let the patties touch; put cheese\nor veggies between them like the bubble!"
       },
       "s13": {
         "introTitle": "New! Drink Machine",
@@ -502,6 +518,13 @@ const I18N = {
     maxLv: '最大',
     vipTag: 'VIP',
     wrongOrder: '注文が違うよ！ -3秒',
+    layerWhy: {
+      cheAdjacent: 'チーズ2枚は重ねずに、パティの上下に積んでね！',
+      patAdjacent: 'パティ2枚は重ねずに、間にチーズか野菜を入れてね！',
+      cheeseCover: 'チーズ2枚はパティの下と上に1枚ずつ積んでね！',
+      patSepCheese: 'パティの間はチーズで分けてね！',
+      patSepVeg: 'チーズがないときは、パティの間をトマトかオニオンで分けてね！'
+    },
     wrongOrderShield: '注文が違うよ！ハートで-3秒防御',
     custLeftShield: 'お客さんが帰ったよ！ハートで-3秒防御',
     timePenalty: '-3秒',
@@ -544,9 +567,9 @@ const I18N = {
       },
       "s3": {
         "introTitle": "チーズ登場！",
-        "introBody": "ステージ3からチーズが使えるよ！\n吹き出しのバーガーにチーズが見えたら\n下の具材トレイから一緒に積んでね。",
+        "introBody": "ステージ3からチーズが使えるよ！\n吹き出しのバーガーにチーズが見えたら\n下の具材トレイから一緒に積んでね。\nチーズ2枚のダブルチーズバーガーも出るよ！\nチーズ2枚はパティの下と上に1枚ずつ、\n吹き出しと同じ順番で積んでね。",
         "tipTitle": "チーズ注文クリア！",
-        "tipBody": "よくできた！チーズ入りの注文も\n吹き出しのとおりに積めばOK！"
+        "tipBody": "よくできた！チーズ入りの注文も\n吹き出しのとおりに積めばOK！\nチーズ2枚は重ねずに、\nパティの上下をはさむように積んでね！"
       },
       "s5": {
         "introTitle": "トマト登場！",
@@ -568,9 +591,10 @@ const I18N = {
       },
       "s10": {
         "introTitle": "ダブルバーガー登場！",
-        "introBody": "ステージ10からパティ2枚の\nダブルバーガーを注文するお客さんが来るよ！\n吹き出しにパティが2枚見えたら\n同じパティを2回のせてね。",
+        "introBody": "ステージ10からパティ2枚の\nダブルバーガーを注文するお客さんが来るよ！\nパティ2枚は重ねずに、\n間にチーズか野菜を入れて分けよう！\nチーズがあればチーズで、なければ\nトマトかオニオンで分けてね。",
+        "sep": "パティの間にチーズを入れて分けてね！",
         "tipTitle": "ダブルバーガー注文クリア！",
-        "tipBody": "よくできた！ダブルバーガーはパティの数も\n吹き出しと同じでないとダメだよ！"
+        "tipBody": "よくできた！ダブルバーガーはパティの数も\n吹き出しと同じでないとダメだよ！\nパティどうしは絶対に重ねず、吹き出しのように\n間にチーズか野菜を入れてね！"
       },
       "s13": {
         "introTitle": "ドリンクマシン登場！",
@@ -990,6 +1014,15 @@ function priceMult() { return 1 + UP_PRICE_BONUS[Math.min(5, save.up[0] || 0)]; 
 function patienceMult() { return 1 + 0.12 * save.up[1]; }
 function setVipMult() { return 1 + UP_SET_BONUS[Math.min(5, save.up[3] || 0)]; }
 
+const isPattyKey = k => PATTIES.includes(k);
+function pattyCountOf(c) { return PATTIES.reduce((n, k) => n + (c[k] || 0), 0); }
+
+// Layer rules (2026-12-27):
+// - 1 patty + 2 cheese: cheese covers the patty on both sides  bot > che > pat > che > (oni) > (tom) > (let) > top
+// - 2 patties + cheese: cheese separates the patties           bot > pat > che > pat > (che) > (oni) > (tom) > (let) > top
+// - 2 patties + no cheese: tomato/onion separates the patties  bot > pat > (tom|oni) > pat > (rest) > (let) > top
+//   (lettuce only goes between the patties if nothing else can separate them)
+// - everything else keeps the old ING.rank order. Lettuce always ends up just under the top bun when possible.
 function buildCanonicalLayers(order) {
   const mids = [];
   for (const k in order) {
@@ -997,7 +1030,54 @@ function buildCanonicalLayers(order) {
     for (let i = 0; i < order[k]; i++) mids.push(k);
   }
   mids.sort((a, b) => (ING[a].rank || 30) - (ING[b].rank || 30));
+  const patN = pattyCountOf(order), cheN = order.che || 0;
+  const pats = mids.filter(isPattyKey);
+  const vegs = mids.filter(k => !isPattyKey(k) && k !== 'che');
+  if (patN === 1 && cheN >= 2) {
+    return ['bot', 'che', pats[0], ...Array(cheN - 1).fill('che'), ...vegs, 'top'];
+  }
+  if (patN >= 2) {
+    const out = [];
+    if (cheN >= 1) {
+      // pat che pat (che ...) : first cheese between the patties, any extra cheese on the upper patty
+      out.push(pats[0], 'che', ...pats.slice(1), ...Array(cheN - 1).fill('che'));
+    } else {
+      const sepIdx = vegs.findIndex(k => k !== 'let');
+      const useIdx = sepIdx >= 0 ? sepIdx : (vegs.length ? 0 : -1);
+      const sep = useIdx >= 0 ? vegs[useIdx] : null;
+      const rest = vegs.filter((_, i) => i !== useIdx);
+      out.push(pats[0]);
+      if (sep) out.push(sep);
+      out.push(...pats.slice(1), ...rest);
+      return ['bot', ...out, 'top'];
+    }
+    out.push(...vegs);
+    return ['bot', ...out, 'top'];
+  }
   return ['bot', ...mids, 'top'];
+}
+
+// Structure check for orders with 2+ cheese or 2+ patties. Returns null when OK, else a reason key.
+function layerRuleProblem(stack, burger) {
+  const patN = pattyCountOf(burger), cheN = burger.che || 0;
+  if (patN < 2 && cheN < 2) return null;
+  for (let i = 1; i < stack.length; i++) {
+    if (stack[i] === 'che' && stack[i - 1] === 'che') return 'cheAdjacent';
+    if (isPattyKey(stack[i]) && isPattyKey(stack[i - 1])) return 'patAdjacent';
+  }
+  const idx = [];
+  stack.forEach((k, i) => { if (isPattyKey(k)) idx.push(i); });
+  if (patN === 1 && cheN >= 2 && idx.length === 1) {
+    const below = stack.slice(0, idx[0]).includes('che');
+    const above = stack.slice(idx[0] + 1).includes('che');
+    if (!below || !above) return 'cheeseCover';
+  }
+  if (patN >= 2 && idx.length >= 2) {
+    const between = stack.slice(idx[0] + 1, idx[idx.length - 1]);
+    if (cheN >= 1) { if (!between.includes('che')) return 'patSepCheese'; }
+    else if (!between.some(k => VEGS.includes(k))) return 'patSepVeg';
+  }
+  return null;
 }
 
 /* ==================== Diverse Burger Order Generation ==================== */
@@ -1008,6 +1088,7 @@ function orderCategories(st) {
   const unl = unlockedAt(st);
   const cats = ['plain', 'plain'];
   if (unl.has('che')) cats.push('cheese', 'cheese');
+  if (unl.has('che')) cats.push('doubleCheese'); // Stage 3+: 1 patty + 2 cheese, cheese on both sides of the patty
   if (unl.has('let')) cats.push('lettuce');
   if (unl.has('che') && unl.has('let')) cats.push('cheeseLettuce');
   if (VEGS.filter(v => unl.has(v)).length >= 2) cats.push('fullveg', 'fullveg');
@@ -1061,11 +1142,35 @@ function makeOrder(st) {
     // all unlocked veggies (lettuce included only once it is unlocked, Stage 2+)
     for (const v of vegs) order[v] = 1;
     if (unl.has('che') && Math.random() < 0.5) order.che = 1;
+  } else if (cat === 'doubleCheese') {
+    order.che = 2;
+    if (unl.has('let') && Math.random() < 0.45) order.let = 1;
+    const others = vegs.filter(v => v !== 'let');
+    if (others.length) {
+      if (Math.random() < 0.45) order[pickOne(others)] = 1;
+      if (others.length >= 2 && Math.random() < 0.25) for (const v of others) order[v] = 1;
+    }
   } else if (cat === 'double') {
     order[pat] = 2;
-    if (unl.has('che')) order.che = Math.random() < 0.5 ? 2 : 1;
-    const dv = vegs.length ? pickOne(vegs) : null;
-    if (dv && Math.random() < 0.6) order[dv] = 1;
+    // cheese count 0 / 1 / 2 at about 28% / 37% / 35%
+    const rc = Math.random();
+    const cheN = !unl.has('che') ? 0 : (rc < 0.28 ? 0 : (rc < 0.65 ? 1 : 2));
+    if (cheN) order.che = cheN;
+    if (cheN === 0) {
+      // no cheese: tomato or onion must separate the two patties
+      const seps = ['tom', 'oni'].filter(v => unl.has(v));
+      if (seps.length) {
+        const sep = pickOne(seps);
+        order[sep] = 1;
+        const other = seps.find(v => v !== sep);
+        if (other && Math.random() < 0.35) order[other] = 1;
+      } else if (unl.has('let')) order.let = 1; // fallback only: lettuce separates instead
+      if (unl.has('let') && Math.random() < 0.45) order.let = 1;
+    } else {
+      const dv = vegs.length ? pickOne(vegs) : null;
+      if (dv && Math.random() < 0.6) order[dv] = 1;
+      if (vegs.length >= 2 && Math.random() < 0.25) order[pickOne(vegs.filter(v => v !== dv))] = 1;
+    }
   }
   // Safety: never lettuce before it is unlocked
   if (!unl.has('let')) delete order.let;
@@ -1100,6 +1205,8 @@ function checkOrder(stack, hasFries, drink, ord, hasNugget = false) {
   const sc = stackCounts(stack);
   const keys = new Set([...Object.keys(sc), ...Object.keys(ord.burger)]);
   for (const k of keys) if ((sc[k] || 0) !== (ord.burger[k] || 0)) return false;
+  // 2+ cheese or 2+ patties: the stacking structure must follow the rules too
+  if (layerRuleProblem(stack, ord.burger)) return false;
   return true;
 }
 
@@ -1729,6 +1836,14 @@ function serveCustomer(c) {
   if (!burgerReadyToServe()) { sfx.blocked(); return; }
   if (!c) { sfx.blocked(); floatText(T().noCust, W / 2, 540, '#ffd43b', 26); return; }
   const ok = checkOrder(S.stack, S.hasFries, S.drink, c.ord, S.hasNugget);
+  // counts right but layers wrong (double cheese / double patty rules): say why
+  let layerWhy = null;
+  if (!ok && S.stack.length >= 3 && S.stack[0] === 'bot' && S.stack[S.stack.length - 1] === 'top'
+      && S.hasFries === !!c.ord.fries && S.hasNugget === !!c.ord.nugget && (S.drink || null) === (c.ord.drink || null)) {
+    const sc0 = stackCounts(S.stack);
+    const ks0 = new Set([...Object.keys(sc0), ...Object.keys(c.ord.burger)]);
+    if ([...ks0].every(k => (sc0[k] || 0) === (c.ord.burger[k] || 0))) layerWhy = layerRuleProblem(S.stack, c.ord.burger);
+  }
   S.stack = []; S.hasFries = false; S.hasNugget = false; S.drink = null;
 
   if (!ok) {
@@ -1739,6 +1854,7 @@ function serveCustomer(c) {
     burst(c.x, 380, '#ff595e', 14);
     const shielded = applyTimePenalty();
     floatText(shielded ? T().wrongOrderShield : T().wrongOrder, W / 2, 545, shielded ? '#ff8fb0' : '#ff6b6b', shielded ? 26 : 29, false);
+    if (layerWhy && T().layerWhy && T().layerWhy[layerWhy]) floatText(T().layerWhy[layerWhy], W / 2, 585, '#ffd8a8', 22, false);
     if (S.time <= 0 && S.screen === 'play') endStage('time');
     return;
   }
@@ -2915,7 +3031,7 @@ const ITUT_ORDERS = {
   s5:  { burger: { beef: 1, tom: 1 } },
   s7:  { burger: { chic: 1 } },
   s8:  { burger: { beef: 1, oni: 1 } },
-  s10: { burger: { beef: 2 } },
+  s10: { burger: { beef: 2, che: 1 } },
   s13: { burger: { beef: 1 }, drink: 'cola' },
   s16: { burger: { beef: 1 }, fries: true, drink: 'cola' }
 };
@@ -2977,6 +3093,7 @@ const ITUT_STEPS = {
     { kind: 'card', title: 'introTitle', body: 'introBody', spot: 'bubble' },
     { kind: 'tap', k: 'bot' },
     { kind: 'tap', k: 'beef', text: 'add' },
+    { kind: 'tap', k: 'che', text: 'sep' },
     { kind: 'tap', k: 'beef', text: 'add2' },
     { kind: 'tap', k: 'top' },
     { kind: 'serve' },
