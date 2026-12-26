@@ -1020,6 +1020,8 @@ window.ICE_ENGINE = (function () {
     const box = document.getElementById('modalBody');
     ov.hidden = false;
     A().sfx('click');
+    box.classList.toggle('skills-modal', type === 'skills');
+    if (type !== 'skills') hideSkillTip();
 
     if (type === 'map') renderMapModal(box);
     else if (type === 'shop') renderShopModal(box);
@@ -1038,6 +1040,7 @@ window.ICE_ENGINE = (function () {
 
   function closeModal() {
     modalOpen = null;
+    hideSkillTip();
     document.getElementById('modalOverlay').hidden = true;
     updateHud();
   }
@@ -1194,30 +1197,330 @@ window.ICE_ENGINE = (function () {
     `;
   }
 
-  // --- 스킬 트리 (60 SP: 20+20+20, 1/5 pass-through) ---
+  // --- 스킬 트리 (60 SP: 20+20+20, 1/5 pass-through) · RPG 노드 그래프 + 설명 툴팁 ---
+  let skillBranchTab = 1;
+  let skillSelId = null;
+  let skillLastPointer = 'mouse';
+  let skillResizeBound = false;
+  const SK_POS = { // 계통 안 노드 배치 (보드 기준 %)
+    0: { x: 50, y: 13 }, 1: { x: 50, y: 38 }, 2: { x: 25, y: 63 }, 3: { x: 75, y: 63 }, 4: { x: 75, y: 88 }
+  };
+  const SK_STAT_PCT = new Set(['crit','hung','cold','warm','pull','grog','ten','ang','sell','disc','rare','exp','fast','lp']);
+
+  function skTier(s) {
+    let t = 1, cur = s;
+    while (cur && cur.req) { cur = SK().find(x => x.id === cur.req); t++; }
+    return t;
+  }
+  function skSpent(branch) {
+    return SK().filter(s => !branch || s.branch === branch).reduce((a, s) => a + skLv(s.id), 0);
+  }
+  function skState(s) {
+    const lv = skLv(s.id);
+    const reqOk = !s.req || skLv(s.req) >= 1;
+    if (lv >= s.maxLv) return 'maxed';
+    if (!reqOk) return 'locked';
+    if (lv > 0) return 'learned';
+    return 'available';
+  }
+  function skCanUp(s) {
+    const lv = skLv(s.id);
+    return st.sp > 0 && (!s.req || skLv(s.req) >= 1) && lv < s.maxLv;
+  }
+  function skFmtVals(s, idx) {
+    const v = s.vals[idx];
+    if (!v) return '';
+    return Object.entries(v).map(([k, val]) => {
+      const label = I().t('skStat_' + k);
+      let txt;
+      if (SK_STAT_PCT.has(k) && !(k === 'grog' && s.kind === 'active')) txt = '+' + Math.round(val * 100) + '%';
+      else if (k === 'mult') txt = '×' + val;
+      else if (k === 'win' || k === 'gdur' || k === 'freeze' || k === 'dur' || k === 'grog') txt = val + I().t('skSec');
+      else if (k === 'drop' || k === 'temp') txt = (k === 'temp' ? '+' : '-') + val + '%';
+      else txt = '+' + val;
+      // 감소 계열은 -로 표기
+      if (['hung','cold','ten','ang','disc'].includes(k)) txt = '-' + Math.round(val * 100) + '%';
+      return label + ' ' + txt;
+    }).join(' · ');
+  }
+  function skIconSvg(s) {
+    const emo = window.ICE_ASSETS.SKILL_EMOJI[s.icon] || '★';
+    return '<span class="sk-emblem' + (s.kind === 'active' ? ' act' : '') + '"><span class="sk-emo">' + emo + '</span></span>';
+  }
+  function skShortName(s) { return I().nameOf(s.name).replace(/^★\s*/, ''); }
+
+  function skDetailHtml(s, withBtn) {
+    const lv = skLv(s.id);
+    const state = skState(s);
+    const brName = I().t('skBranch' + s.branch);
+    const req = s.req ? SK().find(x => x.id === s.req) : null;
+    const reqOk = !req || skLv(req.id) >= 1;
+    let reqTxt;
+    if (!req) reqTxt = I().t('skReqNone');
+    else if (reqOk) reqTxt = '✔ ' + I().t('skReqOk') + ' (' + skShortName(req) + ' Lv.' + skLv(req.id) + ')';
+    else reqTxt = '🔒 ' + I().t('skReqNeed').replace('{name}', skShortName(req));
+    const cur = lv > 0 ? skFmtVals(s, lv - 1) : I().t('skNotLearned');
+    const next = lv < s.maxLv ? skFmtVals(s, lv) : '—';
+    const canUp = skCanUp(s);
+    let status = '';
+    if (lv >= s.maxLv) status = I().t('skMaxed');
+    else if (!reqOk) status = I().t('skLocked');
+    else if (st.sp <= 0) status = I().t('skNoSp');
+    else status = I().t('skClickHint');
+    const meta = [];
+    if (s.kind === 'active') {
+      meta.push(I().t('skActive') + ' · ' + I().t('skFatigue') + ' ' + s.fatCost + ' · ' + I().t('skCooldown') + ' ' + s.cdSec + I().t('skSec'));
+    } else meta.push(I().t('skPassive'));
+    return '<div class="sk-tip-head br' + s.branch + '">' + skIconSvg(s) +
+        '<div class="sk-tip-title"><strong>' + skShortName(s) + '</strong>' +
+        '<small>' + brName + ' · ' + I().t('skTier') + ' ' + skTier(s) + ' · ' + (lv >= s.maxLv ? 'MAX' : 'Lv.' + lv + '/' + s.maxLv) + '</small></div>' +
+        '<span class="sk-tip-lv ' + state + '">' + (lv >= s.maxLv ? 'MAX' : lv + '/' + s.maxLv) + '</span></div>' +
+      '<p class="sk-tip-desc">' + I().nameOf(s.desc) + '</p>' +
+      '<div class="sk-tip-meta">' + meta.join('') + '</div>' +
+      '<div class="sk-tip-eff"><span>' + I().t('skCurrent') + '</span><b>' + cur + '</b></div>' +
+      '<div class="sk-tip-eff next"><span>' + I().t('skNext') + '</span><b>' + next + '</b></div>' +
+      '<div class="sk-tip-req ' + (reqOk ? 'ok' : 'no') + '">' + reqTxt + '</div>' +
+      '<div class="sk-tip-foot"><span class="sk-tip-status ' + (canUp ? 'can' : '') + '">' + status + '</span>' +
+        (withBtn ? '<button type="button" class="px-btn sm ' + (canUp ? 'primary' : '') + '" data-mact="up_skill" data-id="' + s.id + '" ' + (canUp ? '' : 'disabled') + '>' + I().t('skLearnBtn') + '</button>' : '') +
+      '</div>';
+  }
+
   function renderSkillsModal(box) {
-    const branches = [
-      { id: 1, title: '1) 파쇄·생존 (20 SP)' },
-      { id: 2, title: '2) 릴·힘싸움 (20 SP)' },
-      { id: 3, title: '3) 행운·성장 (20 SP)' }
-    ];
-    const html = branches.map(br => {
-      const nodes = SK().filter(s => s.branch === br.id).map(s => {
-        const lv = skLv(s.id);
-        const reqOk = !s.req || skLv(s.req) >= 1; // 1/5 pass-through!
-        const canUp = st.sp > 0 && reqOk && lv < s.maxLv;
-        return `<div class="skill-card ${s.kind === 'active' ? 'act' : ''} ${!reqOk ? 'lk' : ''}">
-          <div class="sk-ico">${window.ICE_ASSETS.SKILL_EMOJI[s.icon] || '★'}</div>
-          <div class="sk-info">
-            <strong>${I().nameOf(s.name)} <span class="lv-tag">${lv}/${s.maxLv}</span></strong>
-            <small>${I().nameOf(s.desc)}</small>
-          </div>
-          <button class="px-btn sm ${canUp ? 'primary' : ''}" data-mact="up_skill" data-id="${s.id}" ${canUp ? '' : 'disabled'}>+1</button>
-        </div>`;
-      }).join('');
-      return `<div class="sk-branch"><h4>${br.title}</h4>${nodes}</div>`;
+    const branches = [1, 2, 3];
+    const spentAll = skSpent(0);
+    const tabs = branches.map(b =>
+      '<button type="button" class="sk-tab br' + b + (skillBranchTab === b ? ' on' : '') + '" data-mact="skill_branch" data-id="' + b + '">' +
+      '<span class="sk-tab-name">' + I().t('skBranch' + b) + '</span><span class="sk-tab-sp">' + skSpent(b) + ' / 20</span></button>'
+    ).join('');
+
+    const nodes = SK().filter(s => s.branch === skillBranchTab);
+    const idxOf = new Map(nodes.map((s, i) => [s.id, i]));
+    const edges = nodes.filter(s => s.req && idxOf.has(s.req)).map(s => {
+      const a = SK_POS[idxOf.get(s.req)], b = SK_POS[idxOf.get(s.id)];
+      const unlocked = skLv(s.req) >= 1;
+      const lit = unlocked && skLv(s.id) > 0;
+      const my = (a.y + b.y) / 2;
+      const d = Math.abs(a.x - b.x) < 0.1
+        ? 'M' + a.x + ' ' + a.y + ' L' + b.x + ' ' + b.y
+        : 'M' + a.x + ' ' + a.y + ' L' + a.x + ' ' + my + ' L' + b.x + ' ' + my + ' L' + b.x + ' ' + b.y;
+      return '<path class="sk-edge br' + s.branch + (unlocked ? ' on' : ' off') + (lit ? ' lit' : '') + '" data-edge="' + s.req + '>' + s.id + '" d="' + d + '" vector-effect="non-scaling-stroke"></path>';
     }).join('');
-    box.innerHTML = modalHeader(`⭐ ${I().t('skills')} · ${I().t('sp')} ${st.sp}`) + `<div class="m-scroll">${html}</div>`;
+
+    const nodeHtml = nodes.map((s, i) => {
+      const p = SK_POS[i] || { x: 50, y: 50 };
+      const lv = skLv(s.id);
+      const state = skState(s);
+      const canUp = skCanUp(s);
+      const badge = lv >= s.maxLv ? 'MAX' : lv + '/' + s.maxLv;
+      return '<button type="button" class="sk-node br' + s.branch + ' ' + state + (canUp ? ' can' : '') + (s.kind === 'active' ? ' act' : '') + (skillSelId === s.id ? ' sel' : '') + '"' +
+        ' data-skill="' + s.id + '" style="left:' + p.x + '%;top:' + p.y + '%" aria-label="' + skShortName(s) + ' ' + badge + '">' +
+        (state === 'locked' ? '<span class="sk-lock">🔒</span>' : '') +
+        (s.kind === 'active' ? '<span class="sk-act-mark">★</span>' : '') +
+        skIconSvg(s) +
+        '<span class="sk-name">' + skShortName(s) + '</span>' +
+        '<span class="sk-lv ' + state + '">' + badge + '</span>' +
+      '</button>';
+    }).join('');
+
+    const sel = skillSelId ? SK().find(s => s.id === skillSelId && s.branch === skillBranchTab) : null;
+    const detail = sel
+      ? skDetailHtml(sel, true)
+      : '<div class="sk-detail-hint">' + I().t('skSelectHint') + '</div>';
+
+    box.classList.add('skills-modal');
+    box.innerHTML = modalHeader('⭐ ' + I().t('skills')) +
+      '<div class="sk-sp-bar">' +
+        '<span class="sk-sp-have">' + I().t('skHaveSp') + ' <b>' + st.sp + '</b></span>' +
+        '<span class="sk-sp-used">' + I().t('skSpent') + ' <b>' + spentAll + '</b> / 60 SP</span>' +
+      '</div>' +
+      '<div class="sk-tabs">' + tabs + '</div>' +
+      '<div class="m-scroll sk-scroll">' +
+        '<div class="sk-tree br' + skillBranchTab + '" id="skTree">' +
+          '<svg class="sk-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + edges + '</svg>' +
+          nodeHtml +
+        '</div>' +
+      '</div>' +
+      '<div class="sk-detail br' + skillBranchTab + '" id="skDetail">' + detail + '</div>';
+    hideSkillTip();
+    layoutSkillEdges(box);
+    bindSkillTree(box);
+  }
+
+  // 연결선: 부모 노드 아래 가장자리 → 자식 노드 위 가장자리 (노드에 가려지지 않게 실측 좌표로 그림)
+  function layoutSkillEdges(box) {
+    const tree = box.querySelector('#skTree');
+    const svg = tree && tree.querySelector('.sk-edges');
+    if (!tree || !svg) return;
+    const tr = tree.getBoundingClientRect();
+    if (!tr.width || !tr.height) return;
+    svg.setAttribute('viewBox', '0 0 ' + tr.width + ' ' + tr.height);
+    svg.querySelectorAll('.sk-edge').forEach(path => {
+      const [from, to] = (path.dataset.edge || '').split('>');
+      const pn = tree.querySelector('.sk-node[data-skill="' + from + '"]');
+      const cn = tree.querySelector('.sk-node[data-skill="' + to + '"]');
+      if (!pn || !cn) return;
+      const a = pn.getBoundingClientRect(), b = cn.getBoundingClientRect();
+      const ax = a.left + a.width / 2 - tr.left, ay = a.bottom - tr.top - 1;
+      const bx = b.left + b.width / 2 - tr.left, by = b.top - tr.top + 1;
+      let d;
+      if (Math.abs(ax - bx) < 2) d = 'M' + ax + ' ' + ay + ' L' + bx + ' ' + by;
+      else {
+        const my = Math.max(ay + 6, Math.min(by - 6, (ay + by) / 2));
+        d = 'M' + ax + ' ' + ay + ' L' + ax + ' ' + my + ' L' + bx + ' ' + my + ' L' + bx + ' ' + by;
+      }
+      path.setAttribute('d', d);
+    });
+  }
+
+  function skillTipEl() {
+    let tip = document.getElementById('skillTip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'skillTip';
+      tip.className = 'sk-tip';
+      tip.hidden = true;
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function hideSkillTip() {
+    const tip = document.getElementById('skillTip');
+    if (tip) tip.hidden = true;
+  }
+  function placeSkillTip(tip, rect) {
+    // 툴팁은 스킬 모달(없으면 뷰포트) 안에 항상 들어오도록 배치하고, 가리킨 노드는 가리지 않게 빈 쪽을 고른다
+    const pad = 6;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let bx1 = pad, by1 = pad, bx2 = vw - pad, by2 = vh - pad;
+    const modal = document.getElementById('modalBody');
+    if (modal && modal.classList.contains('skills-modal')) {
+      const m = modal.getBoundingClientRect();
+      bx1 = Math.max(bx1, m.left + pad); by1 = Math.max(by1, m.top + pad);
+      bx2 = Math.min(bx2, m.right - pad); by2 = Math.min(by2, m.bottom - pad);
+    }
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    // 데스크톱처럼 게임 화면(캐비닛) 옆에 빈 공간이 있으면 그 바깥쪽에 띄워 노드를 전혀 가리지 않는다
+    const cab = document.getElementById('cabinet');
+    if (cab) {
+      const c = cab.getBoundingClientRect();
+      const cy = Math.max(pad, Math.min(rect.top, vh - pad - th));
+      if (c.right + 10 + tw <= vw - pad) {
+        tip.style.left = Math.round(c.right + 10) + 'px';
+        tip.style.top = Math.round(cy) + 'px';
+        return;
+      }
+      if (c.left - 10 - tw >= pad) {
+        tip.style.left = Math.round(c.left - 10 - tw) + 'px';
+        tip.style.top = Math.round(cy) + 'px';
+        return;
+      }
+    }
+    const clampX = x => Math.max(bx1, Math.min(x, bx2 - tw));
+    const clampY = y => Math.max(by1, Math.min(y, by2 - th));
+    const cands = [
+      { x: rect.right + 8, y: rect.top },
+      { x: rect.left - tw - 8, y: rect.top },
+      { x: rect.left + rect.width / 2 - tw / 2, y: rect.bottom + 8 },
+      { x: rect.left + rect.width / 2 - tw / 2, y: rect.top - th - 8 }
+    ];
+    let best = null;
+    for (const c of cands) {
+      const x = clampX(c.x), y = clampY(c.y);
+      const fits = Math.abs(x - c.x) < 0.5 && Math.abs(y - c.y) < 0.5;
+      const ow = Math.max(0, Math.min(x + tw, rect.right) - Math.max(x, rect.left));
+      const oh = Math.max(0, Math.min(y + th, rect.bottom) - Math.max(y, rect.top));
+      const score = ow * oh; // 가리킨 노드와 겹치는 면적이 가장 작은 자리
+      if (!best || score < best.score) best = { x, y, score };
+      if (score === 0) break;
+    }
+    tip.style.left = Math.round(best.x) + 'px';
+    tip.style.top = Math.round(best.y) + 'px';
+  }
+  function showSkillTip(node, px, py) {
+    const s = SK().find(x => x.id === node.dataset.skill);
+    if (!s) return;
+    const tip = skillTipEl();
+    tip.className = 'sk-tip br' + s.branch;
+    tip.innerHTML = skDetailHtml(s, false);
+    tip.hidden = false;
+    placeSkillTip(tip, node.getBoundingClientRect(), px, py);
+  }
+
+  function bindSkillTree(box) {
+    // 입력 종류는 pointerType으로만 판단 (헤드리스·하이브리드 기기에서 hover 미디어쿼리가 틀릴 수 있음)
+    let lastHoverPt = null;
+    box.querySelectorAll('.sk-node').forEach(node => {
+      node.addEventListener('pointerdown', (e) => { skillLastPointer = e.pointerType || 'mouse'; });
+      node.addEventListener('pointerenter', (e) => {
+        if ((e.pointerType || 'mouse') !== 'mouse') return;
+        showSkillTip(node, e.clientX, e.clientY);
+      });
+      node.addEventListener('pointermove', (e) => {
+        if ((e.pointerType || 'mouse') !== 'mouse') return;
+        const tip = document.getElementById('skillTip');
+        if (tip && !tip.hidden) placeSkillTip(tip, node.getBoundingClientRect(), e.clientX, e.clientY);
+        else showSkillTip(node, e.clientX, e.clientY);
+      });
+      node.addEventListener('pointerleave', (e) => {
+        if ((e.pointerType || 'mouse') !== 'mouse') return;
+        hideSkillTip();
+      });
+      node.addEventListener('focus', () => { if (skillLastPointer !== 'touch' && skillLastPointer !== 'pen') showSkillTip(node); });
+      node.addEventListener('blur', () => hideSkillTip());
+      node.addEventListener('click', (e) => {
+        const id = node.dataset.skill;
+        const touch = skillLastPointer === 'touch' || skillLastPointer === 'pen';
+        skillSelId = id;
+        if (!touch) {
+          // 데스크톱: 노드 클릭으로 바로 투자
+          const s = SK().find(x => x.id === id);
+          if (s && skCanUp(s)) {
+            investSkill(id);
+            const again = document.querySelector('.sk-node[data-skill="' + id + '"]');
+            if (again) showSkillTip(again);
+            return;
+          }
+        }
+        // 터치/선택: 설명만 갱신 (SP 소모 없음)
+        refreshSkillSelection();
+        if (!touch) showSkillTip(node, e.clientX || undefined, e.clientY || undefined);
+      });
+    });
+    const scroll = box.querySelector('.sk-scroll');
+    if (scroll) scroll.addEventListener('scroll', hideSkillTip, { passive: true });
+    if (!skillResizeBound) {
+      skillResizeBound = true;
+      window.addEventListener('resize', () => {
+        if (modalOpen === 'skills') layoutSkillEdges(document.getElementById('modalBody'));
+      });
+    }
+  }
+
+  function refreshSkillSelection() {
+    const box = document.getElementById('modalBody');
+    box.querySelectorAll('.sk-node').forEach(n => n.classList.toggle('sel', n.dataset.skill === skillSelId));
+    const detail = document.getElementById('skDetail');
+    const sel = skillSelId ? SK().find(s => s.id === skillSelId) : null;
+    if (detail) detail.innerHTML = sel ? skDetailHtml(sel, true) : '<div class="sk-detail-hint">' + I().t('skSelectHint') + '</div>';
+  }
+
+  function investSkill(id) {
+    const sk = SK().find(x => x.id === id);
+    if (!sk) return false;
+    const lv = skLv(id);
+    const reqOk = !sk.req || skLv(sk.req) >= 1;
+    if (st.sp > 0 && reqOk && lv < sk.maxLv) {
+      st.sp--;
+      st.skills[id] = lv + 1;
+      skillSelId = id;
+      skillBranchTab = sk.branch;
+      A().sfx('skill');
+      ST().save(st);
+      renderSkillsModal(document.getElementById('modalBody'));
+      updateHud();
+      return true;
+    }
+    return false;
   }
 
   // --- 도감 (52종 어종 + 장비/소모품) ---
@@ -1605,17 +1908,11 @@ window.ICE_ENGINE = (function () {
     }
 
     // 스킬 투자
-    if (act === 'up_skill') {
-      const sk = SK().find(x => x.id === id);
-      const lv = skLv(id);
-      const reqOk = !sk.req || skLv(sk.req) >= 1;
-      if (sk && st.sp > 0 && reqOk && lv < sk.maxLv) {
-        st.sp--;
-        st.skills[id] = lv + 1;
-        A().sfx('skill');
-        ST().save(st);
-        renderSkillsModal(document.getElementById('modalBody'));
-      }
+    if (act === 'up_skill') { investSkill(id); return; }
+    if (act === 'skill_branch') {
+      skillBranchTab = Number(id) || 1;
+      skillSelId = null;
+      renderSkillsModal(document.getElementById('modalBody'));
       return;
     }
 
