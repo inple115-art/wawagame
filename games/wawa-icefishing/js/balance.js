@@ -65,7 +65,30 @@ window.ICE_BALANCE = {
       BAD:     { groggySec: 0,   tensionAdd: 18, pushBack: 7 }
     },
     ESCAPE_DISTANCE: 100,       // 거리 100 도달 시 도주
-    SNAP_TENSION: 100           // 텐션 100 도달 시 줄 끊김
+    SNAP_TENSION: 100,          // 텐션 100 도달 시 줄 끊김
+
+    // 빼기(좌/우 째기) 반격 판정 — 빼기가 뜬 순간부터 커맨드 입력까지의 경과 시간(초)
+    // 입력 전까지 빼기는 계속 유지되고, 3초를 넘겨 입력하거나 방향이 틀리면 BAD
+    PULL_GRADES: {
+      PERFECT_SEC: 1.0,         // dt <= 1.0s  PERFECT
+      NICE_SEC: 2.0,            // dt <= 2.0s  NICE
+      GOOD_SEC: 3.0             // dt <= 3.0s  GOOD / dt > 3.0s BAD
+    },
+    PULL_SLIP_PER_SEC: 6.5,     // 빼기 지속 중 초당 거리 밀림(기본)
+    PULL_TENSION_PER_SEC: 3.0   // 빼기 지속 중 초당 텐션 상승(기본)
+  },
+
+  // 4-1. 수중 줄 내리기 (꾹 누르는 동안 내려가고, 떼면 그 수심에서 입질 대기)
+  DEPTH: {
+    HOOK_TOP_Y: 194,            // 얼음 구멍 바로 아래 (수심 0m) 캔버스 y
+    HOOK_BOTTOM_Y: 492,         // 바닥 근처 (최대 수심) 캔버스 y
+    MAX_DEPTH_M: 12,            // 표시용 최대 수심(m)
+    DROP_SPEED: 96,             // 줄 내리기 속도 (px/초) — 바닥까지 약 3.1초
+    RAISE_SPEED: 120,           // 줄 올리기 속도 (px/초)
+    NEAR_RANGE: 34,             // 이 거리(px) 안 수심의 물고기는 적극적으로 접근·입질
+    MID_RANGE: 70,              // 이 거리까지는 가끔 입질
+    FAR_RANGE: 110,             // 이 거리 밖은 거의 관심 없음
+    APPROACH_SPEED: 16          // 같은 수심대 물고기가 미끼 쪽으로 다가오는 속도(px/초)
   },
 
   // 5. 크기 & 3단계 왕관 공식 (52종 전 어종 공통 — 보스·히든 포함!)

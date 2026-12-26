@@ -20,7 +20,10 @@ window.ICE_ENGINE = (function () {
 
   // 일시 플레이 상태
   let ib = { step: 1, posX: 0, dirX: 1, posY: 0, dirY: 1, remMm: 10, critWidth: 0.18, lockedX: 0.5, smashActive: false };
-  let uw = { hookY: 330, silhouettes: [], biting: false, biteFish: null, biteTimer: 0, spawnTimer: 0 };
+  // linePhase: 'ready'(구멍 바로 아래 대기) | 'dropping'(꾹 눌러 내리는 중) | 'raising'(올리는 중) | 'waiting'(멈춘 수심에서 입질 대기)
+  let uw = { hookY: 194, linePhase: 'ready', silhouettes: [], biting: false, biteFish: null, biteTimer: 0, spawnTimer: 0 };
+  let dropHeld = false;   // 줄 내리기 버튼/키 누르고 있는 중
+  let raiseHeld = false;  // 줄 올리기 버튼 누르고 있는 중
   let fight = null;
   let pendingCatch = null;
   let activeRankTab = 'total';
@@ -195,6 +198,7 @@ window.ICE_ENGINE = (function () {
   // ===== 병원 리타이어 =====
   function triggerHospitalRetire() {
     fight = null;
+    stopReelLoops();
     screen = 'above';
     const bill = Math.min(
       B().SURVIVAL.RETIRE_BILL_MAX,
@@ -364,6 +368,60 @@ window.ICE_ENGINE = (function () {
     });
   }
 
+  // ===== 수심 계산 & 줄 내리기/올리기 =====
+  function depthCfg() { return B().DEPTH; }
+  function hookDepthM(y = uw.hookY) {
+    const D = depthCfg();
+    const r = (y - D.HOOK_TOP_Y) / (D.HOOK_BOTTOM_Y - D.HOOK_TOP_Y);
+    return Math.max(0, Math.min(1, r)) * D.MAX_DEPTH_M;
+  }
+  function stopReelLoops() {
+    if (A().stopLoop) A().stopLoop();
+  }
+  function beginDrop() {
+    if (screen !== 'underwater' || fight || modalOpen) return;
+    if (uw.linePhase === 'dropping') return;
+    if (uw.hookY >= depthCfg().HOOK_BOTTOM_Y - 0.5) return; // 이미 바닥
+    A().ensure();
+    uw.linePhase = 'dropping';
+    uw.biting = false; uw.biteFish = null;
+    A().startLoop('unspool');
+    updateActionBar();
+  }
+  function endDrop() {
+    dropHeld = false;
+    if (uw.linePhase !== 'dropping') { A().stopLoop('unspool'); return; }
+    A().stopLoop('unspool');
+    // 멈춘 자리에서 바로 입질 대기 시작
+    uw.linePhase = 'waiting';
+    updateActionBar();
+  }
+  function beginRaise() {
+    if (screen !== 'underwater' || fight || modalOpen) return;
+    if (uw.hookY <= depthCfg().HOOK_TOP_Y + 0.5) return;
+    A().ensure();
+    uw.linePhase = 'raising';
+    uw.biting = false; uw.biteFish = null;
+    A().startLoop('wind');
+    updateActionBar();
+  }
+  function endRaise() {
+    raiseHeld = false;
+    if (uw.linePhase !== 'raising') { return; }
+    A().stopLoop('wind');
+    uw.linePhase = uw.hookY <= depthCfg().HOOK_TOP_Y + 0.5 ? 'ready' : 'waiting';
+    updateActionBar();
+  }
+  function startReelWind() {
+    if (!fight) return;
+    fight.reeling = true;
+    A().startLoop('wind');
+  }
+  function stopReelWind() {
+    if (fight) fight.reeling = false;
+    A().stopLoop('wind');
+  }
+
   function enterUnderwater() {
     const mx = maxStats();
     if ((st.fullness / mx.full) * 100 < B().SURVIVAL.HUNGRY_BLOCK_PCT) {
@@ -374,7 +432,10 @@ window.ICE_ENGINE = (function () {
     }
     screen = 'underwater';
     fight = null;
-    uw = { hookY: 330, silhouettes: [], biting: false, biteFish: null, biteTimer: 0, spawnTimer: 0.4 };
+    stopReelLoops();
+    dropHeld = false; raiseHeld = false;
+    // 바늘은 구멍 바로 아래(수심 0m)에서 대기 — 꾹 눌러야 내려간다
+    uw = { hookY: depthCfg().HOOK_TOP_Y, linePhase: 'ready', silhouettes: [], biting: false, biteFish: null, biteTimer: 0, spawnTimer: 0.4 };
     for (let i = 0; i < 4; i++) {
       spawnSilhouette();
       uw.silhouettes[i].x = 60 + Math.random() * 240;
@@ -407,6 +468,8 @@ window.ICE_ENGINE = (function () {
       feedbackTimer: 0
     };
     uw.biting = false;
+    stopReelLoops();
+    dropHeld = false; raiseHeld = false;
     A().playBgm('fight');
     A().sfx('bite');
     R().triggerShake(4, 0.16);
@@ -416,53 +479,64 @@ window.ICE_ENGINE = (function () {
   function handleHookTap() {
     if (screen !== 'underwater' || fight || modalOpen) return;
     A().ensure();
-    if (uw.biting && uw.biteFish) {
+    if (uw.biting && uw.biteFish && uw.linePhase === 'waiting') {
       startFight(uw.biteFish);
-    } else {
-      // 입질 전이라도 가까이 있는 실루엣 살짝 유인
-      A().sfx('click');
-      uw.hookY = Math.max(230, Math.min(460, uw.hookY + (Math.random() < 0.5 ? -18 : 18)));
     }
+  }
+
+  function isPullAway() {
+    return !!fight && (fight.state === 'dart_l' || fight.state === 'dart_r');
+  }
+
+  function applyBadCounter() {
+    const GRS = B().FIGHT.COUNTER_GRADES;
+    fight.tension = Math.min(100, fight.tension + GRS.BAD.tensionAdd);
+    fight.distance = Math.min(100, fight.distance + GRS.BAD.pushBack);
+    fight.state = 'fierce';
+    fight.stateTimer = 1.2;
+    fight.feedbackText = 'BAD!';
+    fight.feedbackColor = '#ef4444';
+    fight.feedbackTimer = 0.9;
+    A().sfx('counter_bad');
+    R().triggerShake(4, 0.18);
   }
 
   function handleCounter(dir) {
     if (!fight || modalOpen) return;
-    const expected = fight.state === 'dart_l' ? 'left' : fight.state === 'dart_r' ? 'right' : null;
-    if (!expected) return;
+    if (!isPullAway()) return;
     A().ensure();
+    const expected = fight.state === 'dart_l' ? 'left' : 'right';
+    const PG = B().FIGHT.PULL_GRADES;
     const GRS = B().FIGHT.COUNTER_GRADES;
     const extraGrog = skVal('sk_counter', 'gdur', 0);
-    if (dir === expected && fight.counterTimer > 0) {
-      const elapsedRatio = 1 - (fight.counterTimer / fight.counterWindow);
-      let grade = 'GOOD', cfg = GRS.GOOD;
-      if (elapsedRatio <= GRS.PERFECT.maxRatio) { grade = 'PERFECT!'; cfg = GRS.PERFECT; st.stats.perfectCounters = (st.stats.perfectCounters || 0) + 1; }
-      else if (elapsedRatio <= GRS.NICE.maxRatio) { grade = 'NICE!'; cfg = GRS.NICE; }
+    // 빼기가 뜬 순간부터 입력까지의 경과 시간
+    const elapsed = Math.max(0, fight.pullElapsed || 0);
+    fight.lastPullElapsed = elapsed;
+    if (dir === expected && elapsed <= PG.GOOD_SEC) {
+      let grade = 'GOOD!', cfg = GRS.GOOD;
+      if (elapsed <= PG.PERFECT_SEC) { grade = 'PERFECT!'; cfg = GRS.PERFECT; st.stats.perfectCounters = (st.stats.perfectCounters || 0) + 1; }
+      else if (elapsed <= PG.NICE_SEC) { grade = 'NICE!'; cfg = GRS.NICE; }
       fight.state = 'groggy';
       fight.stateTimer = cfg.groggySec + extraGrog;
       fight.tension = Math.max(0, fight.tension - cfg.tensionDrop);
       fight.distance = Math.max(0, fight.distance - cfg.bonusPull);
       fight.feedbackText = grade;
-      fight.feedbackColor = grade === 'PERFECT!' ? '#fde047' : '#38bdf8';
+      fight.feedbackColor = grade === 'PERFECT!' ? '#fde047' : grade === 'NICE!' ? '#7dd3fc' : '#86efac';
       fight.feedbackTimer = 1.0;
       A().sfx(grade === 'PERFECT!' ? 'counter_perfect' : 'counter_good');
       R().triggerShake(grade === 'PERFECT!' ? 6 : 3, 0.18);
-      R().spawnParticles(180, 320, '#fde047', 16, 120);
+      R().spawnParticles(180, 320, grade === 'GOOD!' ? '#86efac' : '#fde047', 16, 120);
     } else {
-      fight.tension = Math.min(100, fight.tension + GRS.BAD.tensionAdd);
-      fight.distance = Math.min(100, fight.distance + GRS.BAD.pushBack);
-      fight.state = 'fierce';
-      fight.stateTimer = 1.2;
-      fight.feedbackText = 'BAD!';
-      fight.feedbackColor = '#ef4444';
-      fight.feedbackTimer = 0.9;
-      A().sfx('counter_bad');
-      R().triggerShake(4, 0.18);
+      // 방향이 틀렸거나 3초를 넘겨 입력 -> BAD
+      applyBadCounter();
     }
+    updateActionBar();
     updateHud();
   }
 
   function finishCatch(fish) {
     fight = null;
+    stopReelLoops();
     if (st.recoveryTurns > 0) st.recoveryTurns--;
     const bonusCrown = (st.lp >= 100 ? 0.18 : 0) + skVal('sk_hunter', 'rare', 0) * 0.08;
     const roll = F().rollSizeAndCrown(fish, bonusCrown);
@@ -605,36 +679,63 @@ window.ICE_ENGINE = (function () {
       }
     }
 
-    // 5. 수중 대기 & 입질
+    // 5. 수중: 줄 내리기/올리기 & 멈춘 수심에서 입질 대기
     if (screen === 'underwater' && !fight) {
+      const D = depthCfg();
       const fastMult = (st.chumBuffSec > 0 ? st.chumBiteMult : 1) * (st.lureBuffSec > 0 ? (1 + st.lureFast) : 1);
       uw.spawnTimer -= dt * fastMult;
       if (uw.spawnTimer <= 0 && uw.silhouettes.length < 5) {
         spawnSilhouette();
         uw.spawnTimer = 2.0 + Math.random() * 1.8;
       }
+
+      if (uw.linePhase === 'dropping') {
+        uw.hookY = Math.min(D.HOOK_BOTTOM_Y, uw.hookY + D.DROP_SPEED * dt);
+        if (uw.hookY >= D.HOOK_BOTTOM_Y) {
+          // 바닥 도달 -> 그 자리에서 멈춤
+          A().stopLoop('unspool');
+          uw.linePhase = 'waiting';
+          updateActionBar();
+        }
+      } else if (uw.linePhase === 'raising') {
+        uw.hookY = Math.max(D.HOOK_TOP_Y, uw.hookY - D.RAISE_SPEED * dt);
+        if (uw.hookY <= D.HOOK_TOP_Y) {
+          A().stopLoop('wind');
+          uw.linePhase = 'ready';
+          updateActionBar();
+        }
+      }
+      const waiting = uw.linePhase === 'waiting';
+
       if (uw.biting) {
         uw.biteTimer -= dt;
-        if (uw.biteTimer <= 0) {
+        if (uw.biteTimer <= 0 || !waiting) {
           uw.biting = false;
           uw.biteFish = null;
+          updateActionBar();
         }
       }
       for (let i = uw.silhouettes.length - 1; i >= 0; i--) {
-        const s = uw.silhouettes[i];
-        s.x += s.dir * s.speed * dt;
-        // 미끼 근처 조심조심 접근 -> 입질!
-        if (!uw.biting && s.interest && Math.abs(s.x - 180) < 28 && Math.abs(s.y - uw.hookY) < 70) {
+        const sh = uw.silhouettes[i];
+        sh.x += sh.dir * sh.speed * dt;
+        const dy = Math.abs(sh.y - uw.hookY);
+        // 멈춘 바늘과 같은 수심대의 물고기는 미끼 쪽으로 슬쩍 다가온다
+        if (waiting && sh.interest && dy < D.MID_RANGE && dy > 2) {
+          sh.y += Math.sign(uw.hookY - sh.y) * Math.min(dy, D.APPROACH_SPEED * dt);
+        }
+        // 미끼 근처 조심조심 접근 -> 입질! (수심이 맞을수록 적극적)
+        if (waiting && !uw.biting && sh.interest && Math.abs(sh.x - 180) < 28 && dy < D.FAR_RANGE) {
           const bait = G().BAITS.find(b => b.id === st.baitId) || G().BAITS[0];
-          if (Math.random() < (0.04 + bait.biteBonus * 0.08) * fastMult) {
+          const depthMult = dy < D.NEAR_RANGE ? 1.7 : dy < D.MID_RANGE ? 0.8 : 0.12;
+          if (Math.random() < (0.04 + bait.biteBonus * 0.08) * fastMult * depthMult) {
             uw.biting = true;
-            uw.biteFish = s.fish;
+            uw.biteFish = sh.fish;
             uw.biteTimer = 1.65;
             A().sfx('bite');
             updateActionBar();
           }
         }
-        if (s.x < -70 || s.x > R().W + 70) uw.silhouettes.splice(i, 1);
+        if (sh.x < -70 || sh.x > R().W + 70) uw.silhouettes.splice(i, 1);
       }
     }
 
@@ -644,28 +745,24 @@ window.ICE_ENGINE = (function () {
       if (fight.tensionFreeze > 0) fight.tensionFreeze = Math.max(0, fight.tensionFreeze - dt);
 
       fight.stateTimer -= dt;
-      if (fight.state === 'dart_l' || fight.state === 'dart_r') {
-        fight.counterTimer -= dt;
-        if (fight.counterTimer <= 0) {
-          // 반격 놓침 -> BAD
-          fight.tension = Math.min(100, fight.tension + 12);
-          fight.distance = Math.min(100, fight.distance + 6);
-          fight.state = 'fierce';
-          fight.stateTimer = 1.4;
-          updateActionBar();
-        }
+      if (isPullAway()) {
+        // 빼기: 커맨드를 입력하기 전까지 계속 빼기 동작 유지 (자동 종료 없음)
+        fight.pullElapsed = (fight.pullElapsed || 0) + dt;
+        const slip = B().FIGHT.PULL_SLIP_PER_SEC * fight.diffScale;
+        fight.distance += slip * dt;
+        if (fight.tensionFreeze <= 0) fight.tension += B().FIGHT.PULL_TENSION_PER_SEC * fight.diffScale * dt;
       } else if (fight.stateTimer <= 0) {
-        // 다음 행동 패턴 선택 (화난 버티기 / 좌·우 째기 / 기세등등)
+        // 다음 행동 패턴 선택 (화난 버티기 / 좌·우 빼기 / 기세등등)
         const r = Math.random();
         if (r < 0.34) {
           fight.state = 'angry';
           fight.stateTimer = 1.5 + Math.random() * 0.9;
         } else if (r < 0.76) {
           fight.state = Math.random() < 0.5 ? 'dart_l' : 'dart_r';
-          const win = Math.max(0.55, B().FIGHT.COUNTER_BASE_WINDOW + skVal('sk_counter', 'win', 0) - (fight.fish.lv / 220));
-          fight.counterWindow = win;
-          fight.counterTimer = win;
-          fight.stateTimer = win + 0.1;
+          fight.pullElapsed = 0;
+          fight.counterWindow = B().FIGHT.PULL_GRADES.GOOD_SEC;
+          fight.counterTimer = fight.counterWindow;
+          fight.stateTimer = 999;
         } else {
           fight.state = 'fierce';
           fight.stateTimer = 1.3 + Math.random() * 0.8;
@@ -677,8 +774,6 @@ window.ICE_ENGINE = (function () {
       const lineRes = curLine().resist * (1 + skVal('sk_tension', 'ten', 0));
 
       if (fight.reeling) {
-        reelSfxCd -= dt;
-        if (reelSfxCd <= 0) { A().sfx('reel'); reelSfxCd = 0.11; }
 
         if (fight.state === 'angry') {
           // 화난 버티기 중 릴 감기 -> 거리 0, 텐션 폭증!
@@ -703,6 +798,7 @@ window.ICE_ENGINE = (function () {
       // 승패 판정
       if (fight.tension >= B().FIGHT.SNAP_TENSION) {
         fight = null;
+        stopReelLoops();
         A().playBgm('calm');
         A().sfx('fail');
         R().triggerShake(6, 0.25);
@@ -710,6 +806,7 @@ window.ICE_ENGINE = (function () {
         updateHud();
       } else if (fight.distance >= B().FIGHT.ESCAPE_DISTANCE) {
         fight = null;
+        stopReelLoops();
         A().playBgm('calm');
         A().sfx('fail');
         showToast(I().t('fishEscaped'), 2200);
@@ -742,6 +839,12 @@ window.ICE_ENGINE = (function () {
 
     const clk = document.getElementById('hudClock');
     if (clk) clk.textContent = `D${st.day} ${formatClock()} ${I().t('dayPhase.' + getClockPhase())}`;
+
+    // 줄 내리는 동안 실시간 수심 표시
+    if (screen === 'underwater' && !fight) {
+      const tag = document.querySelector('#actionBar .depth-tag');
+      if (tag) tag.textContent = ' · ' + I().t('depthLabel') + ' ' + hookDepthM().toFixed(1) + I().t('depthUnit');
+    }
 
     const fBars = document.getElementById('fightBars');
     if (fBars) {
@@ -857,14 +960,31 @@ window.ICE_ENGINE = (function () {
         </div>
       `;
     } else if (screen === 'underwater' && !fight) {
-      bar.innerHTML = `
-        <div class="action-hint">${uw.biting ? I().t('biteNow') : I().t('waitingBite')}</div>
-        <div class="action-row">
-          <button class="px-btn ${uw.biting ? 'danger pulse' : 'primary'} big" data-act="hook_tap">🎣 ${I().t('hookBtn')}</button>
-          <button class="px-btn" data-act="stop_fish">${I().t('stopFishing')}</button>
-          ${activeSkillsHtml}
-        </div>
-      `;
+      const D = depthCfg();
+      const phase = uw.linePhase || 'ready';
+      const canBite = uw.biting && phase === 'waiting';
+      const dm = hookDepthM().toFixed(1);
+      let hint;
+      if (canBite) hint = I().t('biteNow');
+      else if (phase === 'ready') hint = I().t('dropReady');
+      else if (phase === 'dropping') hint = I().t('droppingLine');
+      else hint = I().t('waitingBite');
+      const depthTag = ' · ' + I().t('depthLabel') + ' ' + dm + I().t('depthUnit');
+      let mainBtn;
+      if (canBite) {
+        mainBtn = '<button class="px-btn danger pulse big hold-btn" data-act="hook_tap">🎣 ' + I().t('hookBtn') + '</button>';
+      } else {
+        const atBottom = uw.hookY >= D.HOOK_BOTTOM_Y - 0.5;
+        mainBtn = '<button class="px-btn ' + (phase === 'dropping' ? 'warn' : 'primary') + ' big hold-btn" id="btnDropHold" data-hold="drop"' + (atBottom ? ' disabled' : '') + '>🎣 ' + I().t('dropLineBtn') + '</button>';
+      }
+      const canRaise = !canBite && uw.hookY > D.HOOK_TOP_Y + 0.5;
+      const raiseBtn = canRaise ? '<button class="px-btn hold-btn" id="btnRaiseHold" data-hold="raise">⬆ ' + I().t('raiseLineBtn') + '</button>' : '';
+      bar.innerHTML =
+        '<div class="action-hint' + (phase === 'dropping' ? ' dropping' : '') + '">' + hint + '<span class="depth-tag">' + depthTag + '</span></div>' +
+        '<div class="action-row">' + mainBtn + raiseBtn +
+          '<button class="px-btn" data-act="stop_fish">' + I().t('stopFishing') + '</button>' +
+          activeSkillsHtml +
+        '</div>';
     } else if (screen === 'underwater' && fight) {
       const isL = fight.state === 'dart_l';
       const isR = fight.state === 'dart_r';
@@ -878,8 +998,8 @@ window.ICE_ENGINE = (function () {
       `;
       const reelBtn = document.getElementById('btnReelHold');
       if (reelBtn) {
-        const down = (e) => { e.preventDefault(); A().ensure(); if (fight) fight.reeling = true; };
-        const up = () => { if (fight) fight.reeling = false; };
+        const down = (e) => { e.preventDefault(); A().ensure(); startReelWind(); };
+        const up = () => { stopReelWind(); };
         reelBtn.addEventListener('pointerdown', down);
         reelBtn.addEventListener('pointerup', up);
         reelBtn.addEventListener('pointerleave', up);
@@ -891,6 +1011,11 @@ window.ICE_ENGINE = (function () {
   // ===== 모달 렌더링 =====
   function openModal(type, extra = {}) {
     modalOpen = type;
+    stopReelLoops();
+    if (fight) fight.reeling = false;
+    if (uw.linePhase === 'dropping') uw.linePhase = 'waiting';
+    if (uw.linePhase === 'raising') uw.linePhase = uw.hookY <= depthCfg().HOOK_TOP_Y + 0.5 ? 'ready' : 'waiting';
+    dropHeld = false; raiseHeld = false;
     const ov = document.getElementById('modalOverlay');
     const box = document.getElementById('modalBody');
     ov.hidden = false;
@@ -1633,6 +1758,44 @@ window.ICE_ENGINE = (function () {
     document.getElementById('btnNavRank').addEventListener('click', () => openModal('ranking'));
     document.getElementById('btnNavBox').addEventListener('click', () => openModal('icebox'));
 
+    // 줄 내리기 / 줄 올리기 꾹 누르기 (포인터 위임 — 액션 바가 다시 그려져도 유지)
+    const abar = document.getElementById('actionBar');
+    let dropPointerId = null;
+    let raisePointerId = null;
+    const holdKind = (e) => {
+      const btn = e.target.closest && e.target.closest('[data-hold]');
+      return btn && !btn.disabled ? btn.dataset.hold : null;
+    };
+    abar.addEventListener('pointerdown', (e) => {
+      const kind = holdKind(e);
+      if (!kind) return;
+      e.preventDefault();
+      A().ensure();
+      try { e.target.closest('[data-hold]').setPointerCapture(e.pointerId); } catch {}
+      if (kind === 'drop') { dropPointerId = e.pointerId; dropHeld = true; beginDrop(); }
+      else if (kind === 'raise') { raisePointerId = e.pointerId; raiseHeld = true; beginRaise(); }
+    });
+    const releasePointer = (e) => {
+      if (dropPointerId !== null && e.pointerId === dropPointerId) { dropPointerId = null; endDrop(); }
+      if (raisePointerId !== null && e.pointerId === raisePointerId) { raisePointerId = null; endRaise(); }
+    };
+    window.addEventListener('pointerup', releasePointer);
+    window.addEventListener('pointercancel', releasePointer);
+    abar.addEventListener('pointerleave', (e) => {
+      // 캡처가 안 된 경우에만 leave로 해제 (캡처 중엔 버튼 밖으로 나가도 유지)
+      const btn = e.target.closest && e.target.closest('[data-hold]');
+      if (!btn) return;
+      let captured = false;
+      try { captured = btn.hasPointerCapture(e.pointerId); } catch {}
+      if (!captured) releasePointer(e);
+    });
+    abar.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.hold-btn, #btnReelHold')) e.preventDefault(); });
+    window.addEventListener('blur', () => {
+      if (dropHeld) endDrop();
+      if (raiseHeld) endRaise();
+      stopReelWind();
+    });
+
     // 액션 바 이벤트
     document.getElementById('actionBar').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-act]');
@@ -1646,6 +1809,8 @@ window.ICE_ENGINE = (function () {
         if (st.holeOpen) enterUnderwater(); else startIceBreak();
       } else if (act === 'stop_fish') {
         fight = null;
+        stopReelLoops();
+        dropHeld = false; raiseHeld = false;
         screen = 'above';
         A().playBgm('calm');
         updateHud();
@@ -1681,19 +1846,30 @@ window.ICE_ENGINE = (function () {
         return;
       }
       if (modalOpen || screen === 'title') return;
-      if (e.code === 'Space') {
+      if (e.code === 'Space' || e.code === 'ArrowDown') {
         e.preventDefault();
-        if (screen === 'ice_break') handleIceBreakTap();
-        else if (screen === 'underwater' && !fight) handleHookTap();
-        else if (fight) fight.reeling = true;
+        if (e.repeat) return;
+        if (e.code === 'Space' && screen === 'ice_break') handleIceBreakTap();
+        else if (screen === 'underwater' && !fight) {
+          if (uw.biting && uw.linePhase === 'waiting' && e.code === 'Space') handleHookTap();
+          else { dropHeld = true; beginDrop(); }
+        }
+        else if (fight) startReelWind();
       } else if (fight && (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A')) {
         handleCounter('left');
       } else if (fight && (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D')) {
         handleCounter('right');
+      } else if (screen === 'underwater' && !fight && e.code === 'ArrowUp') {
+        e.preventDefault();
+        if (!e.repeat) { raiseHeld = true; beginRaise(); }
       }
     });
     window.addEventListener('keyup', (e) => {
-      if (e.code === 'Space' && fight) fight.reeling = false;
+      if (e.code === 'Space' || e.code === 'ArrowDown') {
+        if (fight) stopReelWind();
+        if (dropHeld) endDrop();
+      }
+      if (e.code === 'ArrowUp' && raiseHeld) endRaise();
     });
 
     document.documentElement.lang = I().getLang();
@@ -1701,7 +1877,15 @@ window.ICE_ENGINE = (function () {
     requestAnimationFrame(loop);
   }
 
-  return { init, getState: () => st };
+  return {
+    init,
+    getState: () => st,
+    // 검증용 디버그 뷰
+    debug: () => ({ screen, modalOpen, uw, fight, dropHeld, raiseHeld, depthM: uw ? hookDepthM() : 0, loop: A().getLoop ? A().getLoop() : null }),
+    debugForcePull: (dir) => { if (fight) { fight.state = dir === 'left' ? 'dart_l' : 'dart_r'; fight.pullElapsed = 0; fight.stateTimer = 999; updateActionBar(); } },
+    debugForceBite: () => { if (screen === 'underwater' && !fight) { uw.linePhase = 'waiting'; uw.biting = true; uw.biteFish = (uw.silhouettes[0] && uw.silhouettes[0].fish) || F().LIST[0]; uw.biteTimer = 6; updateActionBar(); } },
+    debugStartFight: () => { const f = (uw.silhouettes[0] && uw.silhouettes[0].fish) || F().LIST[0]; uw.linePhase = 'waiting'; startFight(f); }
+  };
 })();
 
 window.addEventListener('DOMContentLoaded', () => window.ICE_ENGINE.init());

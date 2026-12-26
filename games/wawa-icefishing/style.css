@@ -14,11 +14,13 @@
   --outline: #1b120c;
 }
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 [hidden] { display: none !important; }
 
 html, body {
   margin: 0; padding: 0; width: 100%; height: 100%;
+  height: 100vh;
+  height: 100dvh;
   background: radial-gradient(circle at 50% 20%, #173456 0%, #091423 100%);
   color: var(--cream);
   font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
@@ -31,7 +33,10 @@ html, body {
   width: 100%;
   max-width: 460px;
   height: 100vh;
+  height: 100dvh;
   max-height: 900px;
+  padding-top: env(safe-area-inset-top, 0px);
+  box-sizing: border-box;
   background: var(--wood-dark);
   border: 4px solid var(--outline);
   box-shadow: 0 0 0 3px var(--wood-mid), 0 18px 48px rgba(0, 0, 0, 0.65);
@@ -42,7 +47,7 @@ html, body {
 
 .stage-wrap {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
   background: #102a46;
   overflow: hidden;
@@ -156,9 +161,18 @@ html, body {
 .bottom-dock {
   background: var(--wood-dark);
   border-top: 4px solid var(--outline);
-  padding: 8px 8px 10px;
+  padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px));
   display: flex; flex-direction: column; gap: 7px;
+  flex: 0 0 auto;
 }
+.hold-btn, #btnReelHold {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.action-hint .depth-tag { color: #7dd3fc; margin-left: 2px; white-space: nowrap; }
+.action-hint.dropping { color: #fde047; }
 .action-bar { display: flex; flex-direction: column; gap: 5px; }
 .action-hint { font-size: 12px; font-weight: 800; color: #fde047; text-align: center; }
 .action-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
@@ -300,3 +314,29 @@ html, body {
 .lang-pills { display: flex; gap: 5px; }
 .mini-line { font-size: 11px; padding: 3px 0; border-bottom: 1px dashed #4a3020; }
 .empty { text-align: center; color: #a8957e; font-size: 12px; padding: 16px 0; }
+
+/* 모바일 세로 화면: 상단 지점명·하단 2줄 메뉴가 잘리지 않도록 압축 */
+@media (max-width: 520px), (max-height: 760px) {
+  .cabinet { border-width: 3px; max-height: none; }
+  .play-hud { padding: 5px 8px 4px; }
+  .hud-spot { font-size: 12px; }
+  .hud-meta-row { margin-top: 3px; }
+  .gauges-grid { margin-top: 3px; }
+  .fight-bars { margin-top: 4px; padding: 3px 6px; }
+  .bottom-dock { padding: 5px 6px calc(6px + env(safe-area-inset-bottom, 0px)); gap: 4px; border-top-width: 3px; }
+  .action-bar { gap: 3px; }
+  .action-hint { font-size: 11px; line-height: 1.25; }
+  .px-btn.big { padding: 9px 12px; font-size: 14px; }
+  .nav-grid { gap: 4px; }
+  .nav-btn { padding: 6px 2px; font-size: 10.5px; }
+}
+@media (max-height: 680px) {
+  .bottom-dock { padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)); gap: 3px; }
+  .px-btn { padding: 6px 8px; }
+  .px-btn.big { padding: 7px 10px; font-size: 13px; }
+  .nav-btn { padding: 4px 2px; font-size: 10px; }
+  .g-track { height: 6px; }
+}
+
+/* 힘겨루기 버튼: 일본어 등 긴 라벨도 칸 안에서 줄바꿈 */
+.fight-ctrls .px-btn { min-width: 0; padding-left: 4px; padding-right: 4px; line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }

@@ -484,10 +484,14 @@ window.ICE_RENDERER = (function () {
     }
 
     // 낚싯줄 & 바늘/미끼
-    const hookX = 180 + (fight ? Math.sin(animTime * 14) * 6 : 0);
+    const pulling = fight && (fight.state === 'dart_l' || fight.state === 'dart_r');
+    const pullT = pulling ? (fight.pullElapsed || 0) : 0;
+    // 빼기 중엔 줄이 좌우로 크게 출렁이며 계속 끌려가는 느낌
+    const hookX = 180 + (fight ? Math.sin(animTime * (pulling ? 22 : 14)) * (pulling ? 11 : 6) : 0)
+      + (pulling ? (fight.state === 'dart_l' ? -1 : 1) * 6 : 0);
     const hookY = fight ? Math.round(splitY + 24 + (fight.distance / 100) * 280) : uw.hookY;
-    ctx.strokeStyle = fight && fight.tension > 75 ? '#ef4444' : '#e2f2ff';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = fight && fight.tension > 75 ? '#ef4444' : pulling ? '#fde047' : '#e2f2ff';
+    ctx.lineWidth = pulling ? 3 : 2;
     ctx.beginPath();
     ctx.moveTo(176, 128 + bend * 22);
     ctx.lineTo(180, splitY);
@@ -509,16 +513,35 @@ window.ICE_RENDERER = (function () {
       ctx.fillStyle = '#f87171';
       ctx.fillRect(Math.round(hookX - 3), Math.round(hookY - 3), 6, 6);
       if (uw.biting) {
-        ctx.fillStyle = '#fde047';
-        ctx.font = 'bold 20px monospace';
+        // 수중 화면 중앙 상단: 큼직하고 선명한 HIT ! (KO/EN/JA 공통)
+        const pulse = 1 + Math.sin(animTime * 16) * 0.06;
+        const flash = Math.floor(animTime * 10) % 2 === 0;
+        ctx.save();
+        ctx.translate(180, splitY + 78);
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = '#1b120c';
+        ctx.fillRect(-92, -36, 184, 66);
+        ctx.fillStyle = flash ? '#fde047' : '#fb923c';
+        ctx.fillRect(-86, -30, 172, 54);
+        ctx.fillStyle = '#1b120c';
+        ctx.fillRect(-80, -24, 160, 42);
+        ctx.font = 'bold 40px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('! BITE !', hookX, hookY - 22);
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#1b120c';
+        ctx.strokeText('HIT !', 3, 12);
+        ctx.fillStyle = flash ? '#fff7ae' : '#fde047';
+        ctx.fillText('HIT !', 0, 10);
+        ctx.restore();
       }
+      drawDepthGauge(uw);
     } else {
       // 힘겨루기: 걸린 물고기 + 4종 코믹 표정 말풍선!
       const fish = fight.fish;
-      const fx = Math.round(hookX + (fight.state === 'dart_l' ? -42 : fight.state === 'dart_r' ? 42 : 0));
-      const fy = Math.round(hookY + 12);
+      const pullDir = fight.state === 'dart_l' ? -1 : fight.state === 'dart_r' ? 1 : 0;
+      const thrash = pulling ? Math.sin(animTime * 18) : 0;
+      const fx = Math.round(hookX + pullDir * (42 + (pulling ? 8 + thrash * 7 : 0)));
+      const fy = Math.round(hookY + 12 + (pulling ? Math.cos(animTime * 15) * 5 + 4 : 0));
       const spr = window.ICE_ASSETS.getFishCanvas(fish);
       const sz = fish.sil === 'large' ? 88 : fish.sil === 'small' ? 56 : 72;
       ctx.save();
@@ -537,17 +560,44 @@ window.ICE_RENDERER = (function () {
         drawPixelBadge(fx - 22, fy + sz / 2 + 4, '✨', '#eab308', '#1e1610');
       }
 
-      // 반격 방향 화살표 [◀] / [▶] + 유예 타이머 바
-      if ((fight.state === 'dart_l' || fight.state === 'dart_r') && fight.counterWindow > 0) {
-        const pct = Math.max(0, fight.counterTimer / fight.counterWindow);
+      // 빼기 반격 방향 [◀] / [▶] + 반응 시간 바 (1초 / 2초 / 3초 구간, 입력 전까지 계속 깜빡임)
+      if (pulling) {
+        const PG = (window.ICE_BALANCE && window.ICE_BALANCE.FIGHT.PULL_GRADES) || { PERFECT_SEC: 1, NICE_SEC: 2, GOOD_SEC: 3 };
+        const flash = Math.floor(animTime * 8) % 2 === 0;
+        const late = pullT > PG.GOOD_SEC;
         ctx.fillStyle = '#1e1610';
-        ctx.fillRect(92, splitY + 16, 176, 36);
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(94, splitY + 18, Math.round(172 * pct), 8);
+        ctx.fillRect(72, splitY + 12, 216, 50);
+        ctx.fillStyle = late ? '#7f1d1d' : flash ? '#facc15' : '#b45309';
+        ctx.fillRect(74, splitY + 14, 212, 46);
+        // 시간 바: 0~3초+ 를 채우고, 1초/2초 눈금 표시
+        const bx = 82, bw = 196, by = splitY + 40;
+        ctx.fillStyle = '#1e1610';
+        ctx.fillRect(bx, by, bw, 10);
+        const shown = Math.min(pullT, PG.GOOD_SEC + 1.0);
+        const segs = [
+          [0, PG.PERFECT_SEC, '#fde047'],
+          [PG.PERFECT_SEC, PG.NICE_SEC, '#7dd3fc'],
+          [PG.NICE_SEC, PG.GOOD_SEC, '#86efac'],
+          [PG.GOOD_SEC, PG.GOOD_SEC + 1.0, '#ef4444']
+        ];
+        const scale = bw / (PG.GOOD_SEC + 1.0);
+        for (const [s0, s1, col] of segs) {
+          if (shown <= s0) break;
+          ctx.fillStyle = col;
+          ctx.fillRect(bx + Math.round(s0 * scale), by + 1, Math.max(1, Math.round((Math.min(shown, s1) - s0) * scale)), 8);
+        }
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 16px monospace';
+        for (const m of [PG.PERFECT_SEC, PG.NICE_SEC, PG.GOOD_SEC]) ctx.fillRect(bx + Math.round(m * scale), by, 1, 10);
+        ctx.fillStyle = late ? '#fecaca' : '#1b120c';
+        ctx.font = 'bold 15px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(fight.state === 'dart_l' ? '◀◀ COUNTER [L]!' : 'COUNTER [R]! ▶▶', 180, splitY + 46);
+        const isL = fight.state === 'dart_l';
+        const cTxt = window.ICE_I18N ? window.ICE_I18N.t(isL ? 'counterLeft' : 'counterRight') : (isL ? '◀ COUNTER L' : 'COUNTER R ▶');
+        ctx.fillText((isL ? '◀ ' : '') + cTxt + (isL ? '' : ' ▶'), 180, splitY + 34);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(pullT.toFixed(1) + 's', bx + bw + 0, splitY + 24);
       }
 
       // 판정 플로팅 텍스트
@@ -560,6 +610,43 @@ window.ICE_RENDERER = (function () {
     }
 
     drawSnowAndParticles(dt, splitY);
+  }
+
+  // 수심 게이지 (오른쪽): 멈춘 바늘 수심(m)과 현재 깊이 표시
+  function drawDepthGauge(uw) {
+    const D = (window.ICE_BALANCE && window.ICE_BALANCE.DEPTH) || { HOOK_TOP_Y: 194, HOOK_BOTTOM_Y: 492, MAX_DEPTH_M: 12 };
+    const I = window.ICE_I18N;
+    const gx = W - 26, gy0 = D.HOOK_TOP_Y, gy1 = D.HOOK_BOTTOM_Y;
+    const ratio = Math.max(0, Math.min(1, (uw.hookY - gy0) / (gy1 - gy0)));
+    ctx.fillStyle = 'rgba(8, 18, 34, 0.72)';
+    ctx.fillRect(gx - 4, gy0 - 4, 14, gy1 - gy0 + 8);
+    ctx.fillStyle = '#1e3a5f';
+    ctx.fillRect(gx, gy0, 6, gy1 - gy0);
+    ctx.fillStyle = uw.linePhase === 'dropping' ? '#fde047' : '#38bdf8';
+    ctx.fillRect(gx, gy0, 6, Math.round((gy1 - gy0) * ratio));
+    // 눈금 (0 / 중간 / 최대)
+    ctx.fillStyle = '#bae6fd';
+    for (let k = 0; k <= 4; k++) ctx.fillRect(gx - 3, Math.round(gy0 + (gy1 - gy0) * k / 4), 3, 1);
+    // 바늘 위치 마커
+    const my = Math.round(gy0 + (gy1 - gy0) * ratio);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(gx - 6, my - 1, 16, 3);
+    // 수심 숫자
+    const m = (ratio * D.MAX_DEPTH_M).toFixed(1);
+    const label = (I ? I.t('depthLabel') + ' ' : '') + m + (I ? I.t('depthUnit') : 'm');
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'right';
+    const tw = Math.ceil(ctx.measureText(label).width) + 8;
+    const ly = Math.max(gy0 + 12, Math.min(gy1 - 2, my + 4));
+    ctx.fillStyle = 'rgba(8, 18, 34, 0.82)';
+    ctx.fillRect(gx - 8 - tw, ly - 12, tw, 15);
+    ctx.fillStyle = uw.linePhase === 'dropping' ? '#fde047' : '#e0f2fe';
+    ctx.fillText(label, gx - 12, ly);
+    // 멈춘 수심 가로 가이드선 (대기 중)
+    if (uw.linePhase === 'waiting') {
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
+      for (let x = 8; x < gx - 12 - tw; x += 10) ctx.fillRect(x, Math.round(uw.hookY), 5, 1);
+    }
   }
 
   function drawSilhouette(s) {

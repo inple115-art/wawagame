@@ -186,10 +186,111 @@ window.ICE_AUDIO = (function () {
     }
   }
 
+  // ===== 연속 릴 소리 루프 =====
+  // 'unspool' : 릴 푸는 소리 (줄 내리는 동안) — 낮고 부드러운 드르륵 + 가벼운 스르륵
+  // 'wind'    : 릴 감는 소리 (힘겨루기 중 당기는 동안) — 높고 팽팽한 끼릭끼릭
+  let loopKind = null;
+  let loopTimer = null;
+  let loopStep = 0;
+  let loopWhir = null;
+
+  function clickAt(when, freq, dur, type, vol, slideTo) {
+    const c = ctx;
+    if (!c || vol <= 0.001) return;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, when);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), when + dur);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.linearRampToValueAtTime(vol, when + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(when); o.stop(when + dur + 0.02);
+  }
+
+  function startWhir(kind, v) {
+    const c = ctx;
+    if (!c) return;
+    stopWhir();
+    const len = Math.floor(c.sampleRate * 0.5);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const flt = c.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.value = kind === 'wind' ? 2600 : 1300;
+    flt.Q.value = kind === 'wind' ? 1.4 : 0.9;
+    const g = c.createGain();
+    const target = (kind === 'wind' ? 0.05 : 0.035) * v;
+    g.gain.setValueAtTime(0.0001, c.currentTime);
+    g.gain.linearRampToValueAtTime(Math.max(0.0001, target), c.currentTime + 0.05);
+    src.connect(flt); flt.connect(g); g.connect(c.destination);
+    src.start();
+    loopWhir = { src, g };
+  }
+
+  function stopWhir() {
+    if (!loopWhir || !ctx) { loopWhir = null; return; }
+    const { src, g } = loopWhir;
+    loopWhir = null;
+    try {
+      g.gain.cancelScheduledValues(ctx.currentTime);
+      g.gain.setValueAtTime(g.gain.value, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.04);
+      src.stop(ctx.currentTime + 0.06);
+    } catch {}
+  }
+
+  function loopTick() {
+    if (!loopKind) return;
+    const c = ensure();
+    const v = sfxVol;
+    if (c && v > 0.01 && c.state === 'running') {
+      const now = c.currentTime + 0.005;
+      if (loopKind === 'unspool') {
+        // 릴 푸는 소리: 낮은 딸깍 + 살짝 내려가는 꼬리, 두 박자 리듬
+        const alt = loopStep % 2 === 0;
+        clickAt(now, alt ? 520 : 430, 0.03, 'triangle', 0.16 * v, alt ? 300 : 250);
+        if (loopStep % 4 === 3) clickAt(now + 0.02, 180, 0.05, 'sine', 0.10 * v, 120);
+      } else {
+        // 릴 감는 소리: 높고 단단한 끼릭 + 짧은 금속성 틱
+        const alt = loopStep % 2 === 0;
+        clickAt(now, alt ? 1480 : 1240, 0.022, 'square', 0.11 * v, alt ? 1900 : 1600);
+        clickAt(now + 0.012, 2400, 0.012, 'triangle', 0.06 * v);
+      }
+    }
+    loopStep++;
+    loopTimer = setTimeout(loopTick, loopKind === 'unspool' ? 72 : 48);
+  }
+
+  function startLoop(kind) {
+    if (kind !== 'unspool' && kind !== 'wind') return;
+    if (loopKind === kind) return;
+    stopLoop();
+    const c = ensure();
+    if (!c) return;
+    loopKind = kind;
+    loopStep = 0;
+    if (sfxVol > 0.01) startWhir(kind, sfxVol);
+    loopTick();
+  }
+
+  function stopLoop(kind) {
+    if (kind && loopKind !== kind) return;
+    loopKind = null;
+    if (loopTimer) { clearTimeout(loopTimer); loopTimer = null; }
+    stopWhir();
+  }
+
+  function getLoop() { return loopKind; }
+
   function setBgmVol(v) { bgmVol = Math.max(0, Math.min(1, v)); try { localStorage.setItem('wawa_ice_bgm', bgmVol); } catch {} }
   function setSfxVol(v) { sfxVol = Math.max(0, Math.min(1, v)); try { localStorage.setItem('wawa_ice_sfx', sfxVol); } catch {} }
   function getBgmVol() { return bgmVol; }
   function getSfxVol() { return sfxVol; }
 
-  return { ensure, playBgm, stopBgm, sfx, setBgmVol, setSfxVol, getBgmVol, getSfxVol };
+  return { ensure, playBgm, stopBgm, sfx, startLoop, stopLoop, getLoop, setBgmVol, setSfxVol, getBgmVol, getSfxVol };
 })();
