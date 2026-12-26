@@ -10,7 +10,7 @@
   #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
   canvas{display:block;touch-action:none;cursor:default;image-rendering:auto;box-shadow:0 0 40px rgba(0,0,0,.6);}
 </style>
-<script src="../../common/wawa-account.js?v=3"></script>
+<script src="../../common/wawa-account.js?v=4"></script>
 <script src="../../common/wawa-backguard.js?v=1"></script>
 <script src="../../common/wawa-dev.js?v=2"></script>
 </head>
@@ -185,7 +185,7 @@ const I18N = {
     legendLocked: '잠김',
     backBtn: '돌아가기',
     titleSub: '와와와 함께 벽돌 50스테이지 대모험!',
-    howToBtn: '게임 방법',
+    howToBtn: '게임 방법', rankBtn: '🏆 랭킹 보기',
     closeBtn: '닫기',
     howBlocks: '벽돌',
     howItems: '아이템 안내',
@@ -256,7 +256,7 @@ const I18N = {
     legendLocked: 'Locked',
     backBtn: 'Back',
     titleSub: 'Smash 50 stages of bricks with Wawa!',
-    howToBtn: 'How to Play',
+    howToBtn: 'How to Play', rankBtn: '🏆 Rankings',
     closeBtn: 'Close',
     howBlocks: 'Bricks',
     howItems: 'Item Guide',
@@ -327,7 +327,7 @@ const I18N = {
     legendLocked: 'ロック',
     backBtn: 'もどる',
     titleSub: 'ワワと一緒にブロック50ステージ大冒険！',
-    howToBtn: 'あそびかた',
+    howToBtn: 'あそびかた', rankBtn: '🏆 ランキング',
     closeBtn: 'とじる',
     howBlocks: 'ブロック',
     howItems: 'アイテム案内',
@@ -1417,11 +1417,12 @@ function drawPauseMenu() {
 
 // ---------- 타이틀 버튼 · 스테이지 선택 · 초기화 확인 ----------
 const TITLE_BTN = {
-  reset:    { x: 110, y: 916,  w: 500, h: 70 },
-  cont:     { x: 110, y: 998,  w: 500, h: 70 },
-  start:    { x: 110, y: 998,  w: 500, h: 70 },   // (예전 '게임 시작' 자리 = 이어하기 자리)
-  howto:    { x: 110, y: 1080, w: 500, h: 70 },
-  hub:      { x: 110, y: 1162, w: 500, h: 70 },
+  reset:    { x: 110, y: 872,  w: 500, h: 64 },
+  cont:     { x: 110, y: 946,  w: 500, h: 64 },
+  start:    { x: 110, y: 946,  w: 500, h: 64 },   // (예전 '게임 시작' 자리 = 이어하기 자리)
+  howto:    { x: 110, y: 1020, w: 500, h: 64 },
+  hub:      { x: 110, y: 1094, w: 500, h: 64 },
+  rank:     { x: 110, y: 1168, w: 500, h: 64 },
   yes:      { x: 116, y: 672, w: 230, h: 70 },
   no:       { x: 374, y: 672, w: 230, h: 70 },
 };
@@ -1476,6 +1477,8 @@ function menuPointer(x, y) {
       if (hasSaveRecord()) S.confirmReset = true; else startFromStage(0);
     } else if (inRect(x, y, TITLE_BTN.howto)) {
       sfxButton(); S.howTo = true; S.howPage = 0;
+    } else if (inRect(x, y, TITLE_BTN.rank)) {
+      sfxButton(); if (window.WawaAccount && window.WawaAccount.openRanking) window.WawaAccount.openRanking('brick');
     } else if (inRect(x, y, TITLE_BTN.hub)) {
       sfxButton(); goHub();
     }
@@ -3002,6 +3005,7 @@ function drawTitleButtons() {
   drawTitleBtn(TITLE_BTN.cont, T().continueBtn, saved ? 'primary' : 'warm');
   drawTitleBtn(TITLE_BTN.howto, '📖 ' + T().howToBtn, 'dark');
   drawTitleBtn(TITLE_BTN.hub, '🏠 ' + T().goList, 'dark');
+  drawTitleBtn(TITLE_BTN.rank, T().rankBtn, 'warm');
 }
 function drawTitleScreen() {
   ctx.save();

@@ -12,7 +12,7 @@
   html, body { width: 100%; height: 100%; overflow: hidden; background: #140c08; display: flex; align-items: center; justify-content: center; font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans JP', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
   canvas { display: block; image-rendering: auto; touch-action: none; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,0.7); }
 </style>
-<script src="../../common/wawa-account.js?v=3"></script>
+<script src="../../common/wawa-account.js?v=4"></script>
 <script src="../../common/wawa-backguard.js?v=1"></script>
 <script src="../../common/wawa-dev.js?v=2"></script>
 </head>
@@ -145,7 +145,7 @@ const I18N = {
     cancelBtn: '취소',
     stageSelect: '스테이지 고르기',
     shopBtn: '가게 업그레이드',
-    howToBtn: '게임 방법',
+    howToBtn: '게임 방법', rankBtn: '🏆 랭킹 보기',
     stageWord: '스테이지',
     timeWord: '남은 시간',
     hurryBadge: '마감 임박!',
@@ -254,7 +254,7 @@ const I18N = {
     cancelBtn: 'Cancel',
     stageSelect: 'Stage Select',
     shopBtn: 'Shop Upgrades',
-    howToBtn: 'How to Play',
+    howToBtn: 'How to Play', rankBtn: '🏆 Rankings',
     stageWord: 'Stage',
     timeWord: 'Time Left',
     hurryBadge: 'HURRY!',
@@ -363,7 +363,7 @@ const I18N = {
     cancelBtn: 'キャンセル',
     stageSelect: 'ステージ選択',
     shopBtn: '屋台アップグレード',
-    howToBtn: 'あそびかた',
+    howToBtn: 'あそびかた', rankBtn: '🏆 ランキング',
     stageWord: 'ステージ',
     timeWord: 'のこり時間',
     hurryBadge: 'まもなく終了!',
@@ -2928,6 +2928,7 @@ const T_BTN_PLAY   = { x: 110, y: 904, w: 500, h: 76 };
 const T_BTN_STAGES = { x: 110, y: 890, w: 500, h: 74 };
 const T_BTN_SHOP   = { x: 110, y: 996, w: 500, h: 76 };
 const T_BTN_HOWTO  = { x: 110, y: 1088, w: 500, h: 76 };
+const T_BTN_RANK   = { x: 110, y: 1176, w: 500, h: 62 };
 
 const T_BTN_CONT  = { x: 110, y: 904, w: 242, h: 76 };
 const T_BTN_RESET = { x: 368, y: 904, w: 242, h: 76 };
@@ -3017,8 +3018,9 @@ function drawTitle() {
     drawMoney(save.coins, left + lw + 16, cy, sz, '#ffe066', 'left', '', '#2e1205', 4);
   }
   drawBtn(T_BTN_HOWTO, '📖 ' + T().howToBtn, '#3c2518', '#d9a066');
+  drawBtn(T_BTN_RANK, T().rankBtn, '#7a4a12', '#ffd43b');
 
-  txt(T().tip, W / 2, 1210, 20, '#ffe082', 'center', 'middle', '#1a0c05', 4);
+  txt(T().tip, W / 2, 1258, 18, '#ffe082', 'center', 'middle', '#1a0c05', 4);
 }
 
 const STAGE_COLS = 5;
@@ -3260,6 +3262,7 @@ function onTap(x, y) {
     } else if (hit(T_BTN_PLAY, x, y)) { sfx.click(); startStage(1); return; }
     if (hit(T_BTN_SHOP, x, y)) { sfx.click(); S.shopReturn = 'title'; S.screen = 'shop'; return; }
     if (hit(T_BTN_HOWTO, x, y)) { sfx.click(); openTutorial('title', false); return; }
+    if (hit(T_BTN_RANK, x, y)) { sfx.click(); if (window.WawaAccount && window.WawaAccount.openRanking) window.WawaAccount.openRanking('bungeoppang'); return; }
     return;
   }
   if (S.screen === 'stages') {

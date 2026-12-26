@@ -22,8 +22,12 @@
     { id: 'brick', keys: ['wawa_brick_progress', 'wawa_brick_best'], ko: '와와 벽돌깨기', en: 'Wawa Breakout', ja: 'ワワのブロック崩し' },
     { id: 'sacheonseong', keys: ['wawa_sacheonseong_save_v1'], ko: '와와 사천성', en: 'Wawa Sacheonseong', ja: 'ワワ四川省' },
     { id: 'solitaire', keys: ['wawa_solitaire_stats'], ko: '와와 솔리테어', en: 'Wawa Solitaire', ja: 'ワワ ソリティア' },
-    { id: 'sokoban', keys: ['wawa_sokoban_v2'], ko: '소코반 - 상자옮기기', en: 'Sokoban - Box Push', ja: '倉庫番 - 箱運び' }
+    { id: 'sokoban', keys: ['wawa_sokoban_v2'], ko: '소코반 - 상자옮기기', en: 'Sokoban - Box Push', ja: '倉庫番 - 箱運び' },
+    { id: 'adventure', keys: ['wawa_adventure_best_bones_v1'], ko: '와와의 모험', en: "Wawa's Adventure", ja: 'ワワの冒険' }
   ];
+  // 클라우드 랭킹 점수(floors)는 서버가 0~100000 정수만 받고, 계정별 최고값만 유지한다.
+  var CLOUD_SCORE_GAMES = { brick: true, adventure: true };
+  var CLOUD_SCORE_MAX = 100000;
   var KEY2GAME = {};
   GAMES.forEach(function (g) { g.keys.forEach(function (k) { KEY2GAME[k] = g.id; }); });
 
@@ -50,7 +54,7 @@
       guestLogNote: '비로그인 상태예요. 로그인하면 계정별로 저장되고 저장 기록이 남아요.',
       noSave: '저장 없음', devMobile: '📱 모바일', devDesktop: '🖥 PC', logoutToast: '로그아웃했어요.', close: '닫기',
       stage: function (n) { return '스테이지 ' + n; }, coins: function (n) { return '🪙 ' + n.toLocaleString(); }, stars: function (n) { return '★ ' + n; },
-      best: function (n) { return '최고 ' + n.toLocaleString(); }, wins: function (n) { return n + '승'; }, cleared: function (n) { return '클리어 ' + n; },
+      best: function (n) { return '최고 ' + n.toLocaleString(); }, wins: function (n) { return n + '승'; }, cleared: function (n) { return '클리어 ' + n; }, bones: function (n) { return '뼈다귀 ' + n.toLocaleString() + '개'; },
       rankTitle: '랭킹', rankLocal: '이 기기에 저장된 계정들의 기록이에요.', rankCloud: '☁ 클라우드 랭킹', rankEmpty: '아직 기록이 없어요. 로그인하고 플레이하면 랭킹에 올라가요.',
       me: '나', rankCol: '순위', idCol: '아이디', recCol: '기록', myRank: function (r) { return '내 순위: ' + r + '위'; }, myNoRec: '내 기록: 아직 없음',
       scoreLabel: '점수'
@@ -77,7 +81,7 @@
       guestLogNote: 'You are not logged in. Log in to save per account and keep a save history.',
       noSave: 'No save', devMobile: '📱 Mobile', devDesktop: '🖥 PC', logoutToast: 'Logged out.', close: 'Close',
       stage: function (n) { return 'Stage ' + n; }, coins: function (n) { return '🪙 ' + n.toLocaleString(); }, stars: function (n) { return '★ ' + n; },
-      best: function (n) { return 'Best ' + n.toLocaleString(); }, wins: function (n) { return n + ' wins'; }, cleared: function (n) { return 'Cleared ' + n; },
+      best: function (n) { return 'Best ' + n.toLocaleString(); }, wins: function (n) { return n + ' wins'; }, cleared: function (n) { return 'Cleared ' + n; }, bones: function (n) { return n.toLocaleString() + (n === 1 ? ' bone' : ' bones'); },
       rankTitle: 'Ranking', rankLocal: 'Records of accounts saved on this device.', rankCloud: '☁ Cloud ranking', rankEmpty: 'No records yet. Log in and play to join the ranking.',
       me: 'ME', rankCol: 'Rank', idCol: 'ID', recCol: 'Record', myRank: function (r) { return 'My rank: #' + r; }, myNoRec: 'My record: none yet',
       scoreLabel: 'Score'
@@ -104,7 +108,7 @@
       guestLogNote: 'ログインしていません。ログインするとアカウントごとに保存され、保存履歴が残ります。',
       noSave: '保存なし', devMobile: '📱 モバイル', devDesktop: '🖥 PC', logoutToast: 'ログアウトしました。', close: '閉じる',
       stage: function (n) { return 'ステージ' + n; }, coins: function (n) { return '🪙 ' + n.toLocaleString(); }, stars: function (n) { return '★ ' + n; },
-      best: function (n) { return 'ベスト' + n.toLocaleString(); }, wins: function (n) { return n + '勝'; }, cleared: function (n) { return 'クリア' + n; },
+      best: function (n) { return 'ベスト' + n.toLocaleString(); }, wins: function (n) { return n + '勝'; }, cleared: function (n) { return 'クリア' + n; }, bones: function (n) { return 'ホネ ' + n.toLocaleString() + '個'; },
       rankTitle: 'ランキング', rankLocal: 'この端末に保存されたアカウントの記録です。', rankCloud: '☁ クラウドランキング', rankEmpty: 'まだ記録がありません。ログインしてプレイするとランキングに載ります。',
       me: '自分', rankCol: '順位', idCol: 'ID', recCol: '記録', myRank: function (r) { return '自分の順位：' + r + '位'; }, myNoRec: '自分の記録：まだなし',
       scoreLabel: 'スコア'
@@ -266,9 +270,11 @@
       if (p || bb) {
         has = true;
         var cl = p && Array.isArray(p.cleared) ? p.cleared.length : 0;
-        if (p) parts.push(L.stage(Math.max(1, num(p.unlocked) || 1)), L.cleared(cl));
+        var un = p ? Math.max(1, num(p.unlocked) || 1) : 1;
+        if (p) parts.push(L.stage(un), L.cleared(cl));
         if (bb) parts.push(L.best(bb));
-        rank = bb * 1000 + cl;
+        // 가장 높이 간 사람 1위: 도달 최고 스테이지 -> 클리어 수 -> 최고 점수
+        rank = un * 1000000 + cl * 10000 + Math.min(9999, Math.floor(bb / 10));
       }
     } else if (gid === 'sacheonseong') {
       var sd = pj(saves['wawa_sacheonseong_save_v1']);
@@ -282,6 +288,16 @@
     } else if (gid === 'solitaire') {
       var ss = pj(saves['wawa_solitaire_stats']);
       if (ss) { has = true; parts.push(L.wins(num(ss.wins)), L.best(num(ss.best))); rank = num(ss.best) * 1000 + num(ss.wins); }
+    } else if (gid === 'adventure') {
+      var rawB = saves['wawa_adventure_best_bones_v1'];
+      var bo = pj(rawB);
+      if (bo && typeof bo === 'object') bo = bo.bones != null ? bo.bones : bo.best;
+      var bones = Math.max(0, Math.floor(num(bo != null ? bo : rawB)));
+      if (rawB != null && rawB !== '' && bones > 0) {
+        has = true;
+        parts.push(L.bones(bones));
+        rank = bones;
+      }
     } else if (gid === 'sokoban') {
       var sk = pj(saves['wawa_sokoban_v2']);
       if (sk) {
@@ -438,6 +454,35 @@
       saveDb(d);
     } catch (e) {}
   }
+  function cloudScoreOf(gid, saves) {
+    var s = summarize(gid, saves || {});
+    if (!s.has) return null;
+    var v;
+    if (gid === 'brick') {
+      var p = pj((saves || {})['wawa_brick_progress']); var bb = num((saves || {})['wawa_brick_best']);
+      var cl = p && Array.isArray(p.cleared) ? p.cleared.length : 0;
+      var un = p ? Math.max(1, num(p.unlocked) || 1) : 1;
+      v = Math.min(99, un) * 1000 + Math.min(99, cl) * 10 + Math.min(9, Math.floor(bb / 1000));
+    } else v = s.rank;
+    v = Math.max(0, Math.floor(num(v)));
+    return Math.min(CLOUD_SCORE_MAX, v);
+  }
+  function cloudPostScore(id, gid, acc) {
+    if (!cloudUrl() || !id || !CLOUD_SCORE_GAMES[gid]) return;
+    var tok = tokenFor(id); if (!tok) return;
+    var v = cloudScoreOf(gid, (acc && acc.saves) || {});
+    if (v == null) return;
+    cloudReq('/api/scores', 'POST', { game: gid, floors: v, timeSec: 0 }, { token: tok }).catch(function () {});
+  }
+  function cloudTextFromScore(gid, v) {
+    var L = t(); v = Math.max(0, Math.floor(num(v)));
+    if (gid === 'adventure') return L.bones(v);
+    if (gid === 'brick') {
+      if (v < 1000) return L.scoreLabel + ' ' + v.toLocaleString();
+      return L.stage(Math.floor(v / 1000)) + ' · ' + L.cleared(Math.floor((v % 1000) / 10));
+    }
+    return L.scoreLabel + ' ' + v.toLocaleString();
+  }
   function pushAllSaves(id) {
     try {
       var d = db(); var acc = d.accounts[id]; if (!acc) return;
@@ -482,11 +527,12 @@
       if (typeof raw === 'string') { try { payload = JSON.parse(raw); } catch (e) { payload = raw; } }
       cloudReq('/api/save', 'PUT', { gameId: gid, saveKey: k, payload: payload, summary: sum.text, device: device() }, { token: tok }).catch(function () {});
     });
+    cloudPostScore(id, gid, acc);
   }
   function extractRows(data) {
     if (Array.isArray(data)) return data;
     if (!data || typeof data !== 'object') return null;
-    var c = [data.rows, data.scores, data.ranking, data.items, data.entries, data.data];
+    var c = [data.list, data.rows, data.scores, data.ranking, data.items, data.entries, data.data];
     for (var i = 0; i < c.length; i++) if (Array.isArray(c[i])) return c[i];
     return null;
   }
@@ -499,7 +545,9 @@
       if (!rows) { delete cloudRank[gid]; return null; }
       cloudRank[gid] = rows.map(function (r) {
         r = r || {};
-        return { id: String(r.id != null ? r.id : (r.username != null ? r.username : (r.name != null ? r.name : (r.maskedId || r.masked || '')))), score: num(r.score != null ? r.score : r.rankScore), summary: r.summary || '' };
+        var nm = String(r.id != null ? r.id : (r.username != null ? r.username : (r.name != null ? r.name : (r.maskedId || r.masked || ''))));
+        var sc = num(r.score != null ? r.score : (r.rankScore != null ? r.rankScore : r.floors));
+        return { id: nm, score: sc, summary: r.summary || '', isMe: !!r.isMe, masked: nm.indexOf('*') >= 0, cloudScore: r.floors != null };
       });
       return cloudRank[gid];
     }).catch(function () { delete cloudRank[gid]; return null; });
@@ -728,7 +776,14 @@
     } else if (cloudData && hashPin(p, acc.salt) !== acc.pinHash) {
       var salt2 = newSalt(); acc.salt = salt2; acc.pinHash = hashPin(p, salt2);
     }
-    if (prevId === id) { if (cloudData) applyCloudState(id, cloudData); closeLogin(); renderAll(); return; }
+    if (prevId === id) {
+      if (cloudData) {
+        applyCloudState(id, cloudData);
+        var cs0 = normalizeSaves(cloudData.saves);
+        if (!cs0 || !Object.keys(cs0).length) pushAllSaves(id);
+      }
+      closeLogin(); renderAll(); return;
+    }
     switchToAccount(d, id);
     if (cloudData) {
       applyCloudState(id, cloudData);
@@ -741,6 +796,27 @@
     reloadForAccountChange();
   }
 
+  function localAcc(id) { var d = db(); return Object.prototype.hasOwnProperty.call(d.accounts, id) ? d.accounts[id] : null; }
+  function localPinOk(id, p) { var a = localAcc(id); return !!a && hashPin(p, a.salt) === a.pinHash; }
+  // 서버가 비공개였을 때 이 브라우저에만 만들어진(클라우드 토큰 없는) 계정을 서버에 올리고 기록을 밀어 올린다
+  function claimLocalAccount(id, p) {
+    return cloudAuth('signup', id, p).then(function (r) {
+      if (r && r.ok) return { ok: true, data: r.data || {} };
+      if (r && r.authError === 409) {
+        return cloudAuth('login', id, p).then(function (lr) {
+          if (lr && lr.ok) return { ok: true, data: lr.data || {} };
+          return { dup: true };
+        });
+      }
+      return { offline: true };
+    }).then(function (res) {
+      authBusy = false; renderPin();
+      if (res && res.dup) { setMsg(t().errDup, 'err'); return; }
+      finishLogin(id, p, res && res.ok ? res.data : null);
+      if (res && res.ok) pushAllSaves(id);
+    }).catch(function () { authBusy = false; renderPin(); finishLogin(id, p, null); });
+  }
+
   function submitAuth() {
     if (authBusy) return;
     var L = t();
@@ -749,7 +825,16 @@
     if (pin.length !== 4) { setMsg(L.errPin4, 'err'); return; }
     var p = pin;
     var kind = mode === 'signup' ? 'signup' : 'login';
-    if (kind === 'signup' && Object.prototype.hasOwnProperty.call(db().accounts, id)) { setMsg(L.errDup, 'err'); return; }
+    var localExists = !!localAcc(id);
+    var localOnly = localExists && !tokenFor(id);
+    if (kind === 'signup' && localExists) {
+      if (localOnly && localPinOk(id, p)) {
+        authBusy = true; $('waSubmit').disabled = true;
+        claimLocalAccount(id, p);
+        return;
+      }
+      setMsg(L.errDup, 'err'); return;
+    }
     authBusy = true;
     $('waSubmit').disabled = true;
     cloudAuth(kind, id, p).then(function (r) {
@@ -757,7 +842,10 @@
       renderPin();
       if (r && r.authError) {
         if (kind === 'signup') { setMsg(L.errDup, 'err'); return; }
-        if (r.authError === 404 && Object.prototype.hasOwnProperty.call(db().accounts, id)) { finishLogin(id, p, null); return; }
+        if (r.authError === 404 && localExists) {
+          if (localOnly && localPinOk(id, p)) { authBusy = true; claimLocalAccount(id, p); return; }
+          finishLogin(id, p, null); return;
+        }
         setMsg(r.authError === 404 ? L.errNoAccount : L.errWrongPin, 'err');
         if (r.authError !== 404) { pinClear(); shakePins(); }
         return;
@@ -853,23 +941,31 @@
     rows.sort(function (a, b) { return b.rank - a.rank || (a.id < b.id ? -1 : 1); });
     return rows;
   }
-  function openRank() { renderRank(); rankEl.classList.add('open'); if (cloudUrl()) cloudScores(rankGame).then(function () { renderRank(); renderTexts(); }); }
+  function openRank(gameId) {
+    // 게임 슬러그를 주면 그 게임 탭, 없으면(허브 계정 바 랭킹) 전체 랭킹의 첫 탭
+    if (typeof gameId === 'string' && GAMES.some(function (g) { return g.id === gameId; })) rankGame = gameId;
+    else rankGame = GAMES[0].id;
+    renderRank(); rankEl.classList.add('open');
+    try { var on = rankEl.querySelector('.wa-rtab.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+    if (cloudUrl()) cloudScores(rankGame).then(function () { renderRank(); renderTexts(); });
+  }
   function closeRank() { rankEl.classList.remove('open'); }
   function renderRank() {
     var L = t(); var me = sessionId();
     $('waRankTitle').textContent = '🏆 ' + L.rankTitle;
     $('waRankTabs').innerHTML = GAMES.map(function (g) { return '<button type="button" class="wa-rtab' + (g.id === rankGame ? ' on' : '') + '" data-rgame="' + g.id + '" role="tab">' + esc(gname(g.id)) + '</button>'; }).join('');
     var rows;
-    if (cloudRank[rankGame]) {
-      rows = cloudRank[rankGame].map(function (r) { return { id: String(r.id), rank: num(r.score), text: r.summary || (L.scoreLabel + ' ' + num(r.score).toLocaleString()) }; });
+    if (cloudRank[rankGame] && cloudRank[rankGame].length && CLOUD_SCORE_GAMES[rankGame]) {
+      rows = cloudRank[rankGame].map(function (r) { return { id: String(r.id), rank: num(r.score), text: r.summary || (r.cloudScore ? cloudTextFromScore(rankGame, r.score) : (L.scoreLabel + ' ' + num(r.score).toLocaleString())), isMe: r.isMe, masked: r.masked }; });
+      rows.sort(function (a, b) { return b.rank - a.rank; });
       $('waRankNote').textContent = L.rankCloud;
     } else { rows = localRanking(rankGame); $('waRankNote').textContent = L.rankLocal; }
     var myIdx = -1;
-    rows.forEach(function (r, i) { if (me && r.id === me) myIdx = i; });
+    rows.forEach(function (r, i) { if (r.isMe || (me && r.id === me)) myIdx = i; });
     $('waMyRank').textContent = me ? (myIdx >= 0 ? L.myRank(myIdx + 1) : L.myNoRec) : '';
     $('waRankList').innerHTML = rows.length ? rows.map(function (r, i) {
-      var mine = !!me && r.id === me;
-      var shown = mine ? r.id : maskId(r.id);
+      var mine = !!r.isMe || (!!me && r.id === me);
+      var shown = (mine || r.masked) ? r.id : maskId(r.id);
       return '<li class="wa-rrow' + (mine ? ' me' : '') + '" data-me="' + (mine ? '1' : '0') + '"><span class="rk">' + (i + 1) + '</span><span class="rid"><span class="ridtxt">' + esc(shown) + '</span>' + (mine ? '<span class="wa-me">' + L.me + '</span>' : '') + '</span><span class="rr">' + esc(r.text) + '</span></li>';
     }).join('') : '<li class="wa-empty">' + L.rankEmpty + '</li>';
   }
@@ -940,7 +1036,7 @@
     });
     if (barEl) {
       $('waBarLog').addEventListener('click', openDrawer);
-      $('waBarRank').addEventListener('click', openRank);
+      $('waBarRank').addEventListener('click', function () { openRank(); });
       $('waBarAuth').addEventListener('click', function () { if (isLoggedIn()) logout(); else openLogin('login'); });
     }
     // 물리 키보드: 숫자 0-9, Backspace, Enter
@@ -990,7 +1086,7 @@
     isGuest: function () { return !isLoggedIn(); },
     openLogin: openLogin,
     openLog: function () { openDrawer(); },
-    openRanking: function () { openRank(); },
+    openRanking: function (gameId) { openRank(gameId); },
     maskId: maskId,
     logout: logout,
     games: GAMES.map(function (g) { return g.id; })

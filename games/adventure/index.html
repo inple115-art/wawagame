@@ -772,6 +772,7 @@ body.lang-en .logo-img.logo-en{ display:block; }
           </div>
           <div class="title-foot">
             <button id="btnStart" class="btn" type="button" data-i18n="start">▶ 모험 시작</button>
+            <button id="btnAdvRank" class="btn secondary" type="button">🏆 랭킹 보기</button>
             <div class="controls-hint" data-i18n-html="hint">클릭 / 터치 / SPACE · ↑ : 점프 &amp; 이단 점프 &nbsp;|&nbsp; ESC : 일시정지</div>
           </div>
         </div>
@@ -4186,6 +4187,81 @@ window.__S1_SPRITES = EMBEDDED.sprites;
     get charCount() { return CHARS.length; },
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+})();
+</script>
+<style id="wawaAdvRankCss">
+#title .title-foot #btnAdvRank{
+  box-sizing:border-box; width:calc(var(--u)*250); min-width:calc(var(--u)*250); height:calc(var(--u)*50);
+  padding:0 calc(var(--u)*16); margin:0; display:inline-flex; align-items:center; justify-content:center; gap:calc(var(--u)*8);
+  font-size:calc(var(--u)*19) !important; font-weight:800; line-height:1; white-space:nowrap;
+  border:calc(var(--u)*3) solid #2a1a12; border-radius:calc(var(--u)*10);
+  box-shadow:0 calc(var(--u)*5) 0 #2a1a12, inset 0 calc(var(--u)*2) 0 rgba(255,255,255,.5);
+  background:linear-gradient(180deg,#ffe08a,#e0a12e); color:#2a1a12;
+}
+#title .title-foot #btnAdvRank:active{ transform:translateY(calc(var(--u)*3)); box-shadow:0 calc(var(--u)*2) 0 #2a1a12, inset 0 calc(var(--u)*2) 0 rgba(255,255,255,.5); }
+</style>
+<script src="../../common/wawa-account.js?v=4"></script>
+<script>
+/* 와와의 모험 뼈다귀 최고 기록 + 타이틀 랭킹 보기 (랭킹 기준: 뼈다귀 최다 획득) */
+(function () {
+  'use strict';
+  var KEY = 'wawa_adventure_best_bones_v1';
+  var LABEL = { ko: '🏆 랭킹 보기', en: '🏆 Rankings', ja: '🏆 ランキング' };
+  function lang() {
+    var l = '';
+    try { l = (new URLSearchParams(location.search).get('lang') || '').toLowerCase(); } catch (e) {}
+    if (l === 'jp') l = 'ja'; if (l === 'kr') l = 'ko';
+    if (!LABEL[l]) { try { l = (localStorage.getItem('wawa_lang') || '').toLowerCase(); } catch (e) {} }
+    if (!LABEL[l]) { try { l = String((window.S1 && window.S1.lang) || '').toLowerCase(); } catch (e) {} }
+    return LABEL[l] ? l : 'ko';
+  }
+  function readBest() { try { return Math.max(0, Math.floor(Number(localStorage.getItem(KEY)) || 0)); } catch (e) { return 0; } }
+  function saveBest(n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    if (n > readBest()) { try { localStorage.setItem(KEY, String(n)); } catch (e) {} }
+  }
+  function n(v) { v = Number(v); return isFinite(v) && v > 0 ? v : 0; }
+  // 이번 판에서 먹은 뼈다귀: 스테이지1 totalBones + 스테이지2 totalBones + 스테이지3 bones (아직 안 간 스테이지는 0)
+  function runBones() {
+    try {
+      var S1 = window.S1, S2 = window.S2, S3 = window.S3, F = window.WawaFlow;
+      var active = window.__wawaActive || 1;
+      var st = F && F.state;
+      var b1 = S1 && S1.G ? n(S1.G.totalBones) : 0;
+      if (active === 1) return b1;
+      var b2 = S2 && S2.G ? n(S2.G.totalBones) : 0;
+      if (active === 2 || st === 'inter2') return b1 + b2;
+      var b3 = S3 && S3.G ? n(S3.G.bones) : 0;
+      return b1 + b2 + b3;
+    } catch (e) { return 0; }
+  }
+  setInterval(function () { var b = runBones(); if (b > 0) saveBest(b); }, 400);
+  window.WawaAdventureBones = { best: readBest, run: runBones, key: KEY };
+
+  function place() {
+    var foot = document.querySelector('#title .title-foot');
+    if (!foot) return;
+    var btn = document.getElementById('btnAdvRank');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'btnAdvRank'; btn.className = 'btn secondary'; btn.type = 'button';
+    }
+    if (!btn.__rankWired) {
+      btn.__rankWired = true;
+      btn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (window.WawaAccount && window.WawaAccount.openRanking) window.WawaAccount.openRanking('adventure');
+      });
+    }
+    var hint = foot.querySelector('.controls-hint');
+    if (btn.parentNode !== foot || (hint && btn.nextSibling !== hint)) {
+      if (hint) foot.insertBefore(btn, hint); else foot.appendChild(btn);
+    }
+    var txt = LABEL[lang()];
+    if (btn.textContent !== txt) btn.textContent = txt;
+  }
+  function boot() { place(); setInterval(place, 500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));}</script>

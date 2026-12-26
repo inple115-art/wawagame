@@ -12,7 +12,7 @@
   html, body { width: 100%; height: 100%; overflow: hidden; background: #140c08; display: flex; align-items: center; justify-content: center; font-family: 'Pretendard', 'Noto Sans KR', 'Noto Sans JP', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
   canvas { display: block; touch-action: none; image-rendering: auto; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,0.7); }
 </style>
-<script src="../../common/wawa-account.js?v=3"></script>
+<script src="../../common/wawa-account.js?v=4"></script>
 <script src="../../common/wawa-backguard.js?v=1"></script>
 <script src="../../common/wawa-dev.js?v=2"></script>
 </head>
@@ -145,7 +145,7 @@ const I18N = {
     stageSelect: '스테이지 고르기',
     shopBtn: '트럭 업그레이드',
     shopShort: '상점',
-    howToBtn: '게임 방법',
+    howToBtn: '게임 방법', rankBtn: '🏆 랭킹 보기',
     challengeBtn: '🏆 챌린지 모드', challengeLocked: '🔒 챌린지 모드 (스테이지 20 클리어)', challengeWord: '챌린지',
     challengeBanner: '챌린지 모드 — 3분 러시!', challengeEnd: '챌린지 종료!', challengeScore: '챌린지 점수', challengeBest: '최고 점수', challengeNewBest: '신기록!',
     challengeUnlockedMsg: '🏆 챌린지 모드 해금!',
@@ -301,7 +301,7 @@ const I18N = {
     stageSelect: 'Stage Select',
     shopBtn: 'Truck Upgrades',
     shopShort: 'Shop',
-    howToBtn: 'How to Play',
+    howToBtn: 'How to Play', rankBtn: '🏆 Rankings',
     challengeBtn: '🏆 Challenge Mode', challengeLocked: '🔒 Challenge Mode (Clear Stage 20)', challengeWord: 'Challenge',
     challengeBanner: 'Challenge Mode — 3-minute rush!', challengeEnd: 'Challenge Over!', challengeScore: 'Challenge Score', challengeBest: 'Best Score', challengeNewBest: 'New Best!',
     challengeUnlockedMsg: '🏆 Challenge Mode Unlocked!',
@@ -457,7 +457,7 @@ const I18N = {
     stageSelect: 'ステージ選択',
     shopBtn: 'トラック強化',
     shopShort: 'ショップ',
-    howToBtn: 'あそびかた',
+    howToBtn: 'あそびかた', rankBtn: '🏆 ランキング',
     challengeBtn: '🏆 チャレンジモード', challengeLocked: '🔒 チャレンジモード (ステージ20クリア)', challengeWord: 'チャレンジ',
     challengeBanner: 'チャレンジモード — 3分ラッシュ！', challengeEnd: 'チャレンジ終了！', challengeScore: 'チャレンジスコア', challengeBest: 'ベストスコア', challengeNewBest: '新記録！',
     challengeUnlockedMsg: '🏆 チャレンジモード解放！',
@@ -3524,6 +3524,7 @@ const T_BTN_PLAY   = { x: 110, y: 790, w: 500, h: 84 };
 const T_BTN_SHOP   = { x: 110, y: 894, w: 500, h: 74 };
 const T_BTN_HOWTO  = { x: 110, y: 988, w: 500, h: 70 };
 const T_BTN_CHALLENGE = { x: 110, y: 1074, w: 500, h: 66 };
+const T_BTN_RANK = { x: 110, y: 1152, w: 500, h: 60 };
 // Hidden developer menu: tap the title logo 5 times within 2.5s (title) or the PAUSED heading 5 times (pause)
 const DEV_LOGO_ZONE = { x: 120, y: 110, w: 480, h: 150 };
 const DEV_PAUSE_ZONE = { x: 200, y: 290, w: 320, h: 56 };
@@ -3692,7 +3693,8 @@ function drawTitle() {
       txt(T().challengeBest, r.x + r.w - 150, r.y + r.h / 2, 14, '#ffe8cc', 'right');
     }
   }
-  txt(T().tip, W / 2, 1216, 19, '#ffe082', 'center', 'middle', '#1a0c05', 4);
+  drawB(T_BTN_RANK, T().rankBtn, '#7a4a12', '#ffd43b');
+  txt(T().tip, W / 2, 1236, 17, '#ffe082', 'center', 'middle', '#1a0c05', 4);
 }
 
 function drawStages() {
@@ -3880,6 +3882,7 @@ function onTap(x, y) {
     } else if (hit(T_BTN_PLAY, x, y)) { sfx.click(); startStage(save.unlocked); return; }
     if (hit(T_BTN_SHOP, x, y)) { sfx.click(); S.shopFrom = 'title'; S.screen = 'shop'; return; }
     if (hit(T_BTN_HOWTO, x, y)) { sfx.click(); openTutorial('title'); return; }
+    if (hit(T_BTN_RANK, x, y)) { sfx.click(); if (window.WawaAccount && window.WawaAccount.openRanking) window.WawaAccount.openRanking('burger'); return; }
     return;
   }
   if (S.screen === 'stages') {

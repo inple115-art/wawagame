@@ -179,7 +179,7 @@
   .bk-start.soft{border-color:#c8925a;background:linear-gradient(180deg,#784c2d,#4c2d19);color:#fbe7bf}
   .bk-hint{position:absolute;left:40px;top:20px;color:rgba(251,231,191,.75);font-size:15px;font-weight:700}
 </style>
-<script src="../../common/wawa-account.js?v=3"></script>
+<script src="../../common/wawa-account.js?v=4"></script>
 <script src="../../common/wawa-backguard.js?v=1"></script>
 </head>
 <body>
@@ -297,7 +297,7 @@ function wawaLangHit(rects, x, y) {
       title: '와와 솔리테어',
       sub: '클론다이크 일러스트 에디션',
       start: '▶ 게임 시작',
-      list: '게임 목록',
+      list: '게임 목록', rankBtn: '🏆 랭킹 보기',
       time: '시간',
       moves: '이동',
       score: '점수',
@@ -325,7 +325,7 @@ function wawaLangHit(rects, x, y) {
       title: 'Wawa Solitaire',
       sub: 'Klondike Illustrated Edition',
       start: '▶ Play',
-      list: 'Game List',
+      list: 'Game List', rankBtn: '🏆 Rankings',
       time: 'TIME',
       moves: 'MOVES',
       score: 'SCORE',
@@ -353,7 +353,7 @@ function wawaLangHit(rects, x, y) {
       title: 'ワワ ソリティア',
       sub: 'クロンダイク イラスト版',
       start: '▶ スタート',
-      list: 'ゲーム一覧',
+      list: 'ゲーム一覧', rankBtn: '🏆 ランキング',
       time: '時間',
       moves: '手数',
       score: 'スコア',
@@ -1466,6 +1466,7 @@ function wawaLangHit(rects, x, y) {
   const TITLE_START_BTN = { x: 115, y: 382, w: 360, h: 78 };
   const TITLE_LIST_BTN  = { x: 66,  y: 480, w: 222, h: 58 };
   const TITLE_BOOK_BTN  = { x: 302, y: 480, w: 222, h: 58 };
+  const TITLE_RANK_BTN  = { x: 115, y: 550, w: 360, h: 54 };
   const BOOK_BTN        = { x: W - 158, y: 9, w: 44, h: 40 };
   const WIN_AGAIN_BTN   = { x: W / 2 - 225, y: 494, w: 215, h: 62 };
   const WIN_LIST_BTN    = { x: W / 2 + 10,  y: 494, w: 215, h: 62 };
@@ -1593,6 +1594,7 @@ function wawaLangHit(rects, x, y) {
         return;
       }
       if (inRect(x, y, TITLE_BOOK_BTN)) { openBooklet('title'); return; }
+      if (inRect(x, y, TITLE_RANK_BTN)) { SFX.btn(); if (window.WawaAccount && window.WawaAccount.openRanking) window.WawaAccount.openRanking('solitaire'); return; }
       if (inRect(x, y, TITLE_LIST_BTN)) { exitToHub(); return; }
       return;
     }
@@ -1909,16 +1911,17 @@ function wawaLangHit(rects, x, y) {
     drawWoodButton(TITLE_START_BTN, T().start, '', true, false, 26);
     drawWoodButton(TITLE_LIST_BTN, T().list, '🏠', false, false, 21);
     drawWoodButton(TITLE_BOOK_BTN, T().howto, '📖', false, false, LANG === 'en' ? 19 : 21);
+    drawWoodButton(TITLE_RANK_BTN, T().rankBtn, '', false, false, 21);
 
     ctx.save();
     ctx.fillStyle = 'rgba(251, 231, 191, 0.85)';
     ctx.font = '700 18px "Gothic A1","Noto Sans CJK KR",sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(T().tip, 295, 582);
+    ctx.fillText(T().tip, 295, 630);
     if (STATS.wins > 0 || STATS.best > 0) {
       ctx.fillStyle = '#ffd866';
       ctx.font = '700 17px "Gothic A1","Noto Sans CJK KR",sans-serif';
-      ctx.fillText(T().wins(STATS.wins) + '  ·  ' + T().best(STATS.best), 296, 618);
+      ctx.fillText(T().wins(STATS.wins) + '  ·  ' + T().best(STATS.best), 296, 662);
     }
     ctx.restore();
 

@@ -24,7 +24,7 @@
     transition: box-shadow 0.45s ease;
   }
 </style>
-<script src="../../common/wawa-account.js?v=3"></script>
+<script src="../../common/wawa-account.js?v=4"></script>
 <script src="../../common/wawa-backguard.js?v=1"></script>
 <script src="../../common/wawa-dev.js?v=2"></script>
 </head>
@@ -139,7 +139,7 @@ document.documentElement.lang = LANG;
 const I18N = {
   ko: {
     docTitle: '와와 사천성', titleMain: '와와 사천성', titleSub: 'WAWAGAMES ALL-STAR MATCH',
-    startBtn: '처음하기', continueBtn: '이어하기', stageSelectBtn: '스테이지 선택', howToBtn: '게임 방법', toHubBtn: '게임 목록으로',
+    startBtn: '처음하기', continueBtn: '이어하기', stageSelectBtn: '스테이지 선택', howToBtn: '게임 방법', toHubBtn: '게임 목록으로', rankBtn: '🏆 랭킹 보기',
     stageShort: n => 'ST.' + n, stageFull: n => '스테이지 ' + n, layerBadge: n => '1층',
     scoreWord: '점수', leftWord: '남은 패', hintBtn: '힌트', shuffleBtn: '섞기', hammerBtn: '망치', noHammer: '망치가 없어요!', hammerPicking: '선택중', hammerBanner: '🔨 망치! 제거할 패를 선택하세요', stagesBtn: '스테이지',
     comboText: n => n + ' COMBO!', autoShuffle: '자동 섞기!', noHint: '힌트가 없어요!', noShuffle: '섞기가 없어요!',
@@ -191,7 +191,7 @@ const I18N = {
   },
   en: {
     docTitle: 'Wawa Sacheonseong', titleMain: 'WAWA MATCH', titleSub: 'SACHEONSEONG ALL-STAR',
-    startBtn: 'NEW GAME', continueBtn: 'CONTINUE', stageSelectBtn: 'STAGE SELECT', howToBtn: 'HOW TO PLAY', toHubBtn: 'BACK TO HUB',
+    startBtn: 'NEW GAME', continueBtn: 'CONTINUE', stageSelectBtn: 'STAGE SELECT', howToBtn: 'HOW TO PLAY', toHubBtn: 'BACK TO HUB', rankBtn: '🏆 Rankings',
     stageShort: n => 'ST.' + n, stageFull: n => 'STAGE ' + n, layerBadge: n => '1F',
     scoreWord: 'SCORE', leftWord: 'TILES', hintBtn: 'HINT', shuffleBtn: 'SHUFFLE', hammerBtn: 'HAMMER', noHammer: 'No hammers left!', hammerPicking: 'PICKING', hammerBanner: '🔨 HAMMER! Tap any tile to clear pair', stagesBtn: 'STAGES',
     comboText: n => n + ' COMBO!', autoShuffle: 'AUTO SHUFFLE!', noHint: 'No hints left!', noShuffle: 'No shuffles left!',
@@ -243,7 +243,7 @@ const I18N = {
   },
   ja: {
     docTitle: 'ワワ四川省', titleMain: 'ワワ四川省', titleSub: 'WAWAGAMES ALL-STAR',
-    startBtn: 'はじめから', continueBtn: 'つづきから', stageSelectBtn: 'ステージ選択', howToBtn: 'あそびかた', toHubBtn: 'ゲーム一覧へ',
+    startBtn: 'はじめから', continueBtn: 'つづきから', stageSelectBtn: 'ステージ選択', howToBtn: 'あそびかた', toHubBtn: 'ゲーム一覧へ', rankBtn: '🏆 ランキング',
     stageShort: n => 'ST.' + n, stageFull: n => 'ステージ ' + n, layerBadge: n => '1層',
     scoreWord: 'スコア', leftWord: '残り牌', hintBtn: 'ヒント', shuffleBtn: 'シャッフル', hammerBtn: 'ハンマー', noHammer: 'ハンマーがありません!', hammerPicking: '選択中', hammerBanner: '🔨 ハンマー！消す牌を選択', stagesBtn: 'ステージ',
     comboText: n => n + ' COMBO!', autoShuffle: '自動シャッフル!', noHint: 'ヒントがありません!', noShuffle: 'シャッフルがありません!',
@@ -3003,6 +3003,10 @@ function renderTitle() {
       }
       try { location.href = '../../index.html?lang=' + LANG; } catch {}
     }
+  });
+  drawButton(bx, 1174, bw, 62, T('rankBtn'), {
+    bgTop: '#b7791f', bgBot: '#8a5a12', border: '#fde68a', shadow: '#4a2c08', fontSize: 26, radius: 16, hitId: 'btn_rank',
+    onClick: () => { SFX.btn(); if (window.WawaAccount && window.WawaAccount.openRanking) window.WawaAccount.openRanking('sacheonseong'); }
   });
 }
 

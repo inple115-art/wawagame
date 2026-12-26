@@ -16,7 +16,7 @@
     image-rendering:auto;
   }
 </style>
-<script src="../../common/wawa-account.js?v=3"></script>
+<script src="../../common/wawa-account.js?v=4"></script>
 <script src="../../common/wawa-backguard.js?v=1"></script>
 <script src="../../common/wawa-dev.js?v=2"></script>
 </head>
@@ -153,7 +153,7 @@ const LANGS = {
     how2: '민 상자는 당길 수 없고, 되돌리기는 판당 3회까지!',
     ctl: '방향키 · 스와이프 · 방향 버튼',
     start: '▶ 처음부터 시작',
-    stages: '스테이지 고르기',
+    stages: '스테이지 고르기', rankBtn: '🏆 랭킹 보기',
     hubList: '← 게임 목록',
     stage: '스테이지',
     moves: '이동',
@@ -222,7 +222,7 @@ const LANGS = {
     how2: "Crates can't be pulled. Undo up to 3 times per stage!",
     ctl: 'Arrow keys · Swipe · D-pad',
     start: '▶ Start from Stage 1',
-    stages: 'Select Stage',
+    stages: 'Select Stage', rankBtn: '🏆 Rankings',
     hubList: '← Game List',
     stage: 'Stage',
     moves: 'Moves',
@@ -291,7 +291,7 @@ const LANGS = {
     how2: '箱は引けないよ。戻すは1ステージ3回まで！',
     ctl: '矢印キー · スワイプ · 方向ボタン',
     start: '▶ 最初から始める',
-    stages: 'ステージを選ぶ',
+    stages: 'ステージを選ぶ', rankBtn: '🏆 ランキング',
     hubList: '← ゲーム一覧',
     stage: 'ステージ',
     moves: '移動',
@@ -1920,6 +1920,7 @@ function drawTitle(){
   // Two clear buttons: Start from Stage 1 / Select Stage
   button('start',  110, 644, 500, 100, T('start'),  { fill: '#d8662f', size: lang === 'en' ? 34 : 38 });
   button('stages', 140, 770, 440, 86,  T('stages'), { fill: '#7f5539', size: 32 });
+  button('rank', 170, 872, 380, 68, T('rankBtn'), { fill: '#a8742a', size: 28 });
 
   // Bottom pixel warehouse diorama: Wawa pushing crate toward paw goal!
   const wallY = 954;
@@ -2191,6 +2192,7 @@ function press(id){
   if (id === 'hub')   { exitToHub(); return; }
   if (id === 'start') { SFX.btn(); loadLevel(0); return; }
   if (id === 'stages' || id === 'menu') { SFX.btn(); S.screen = 'select'; return; }
+  if (id === 'rank') { SFX.btn(); if (window.WawaAccount && window.WawaAccount.openRanking) window.WawaAccount.openRanking('sokoban'); return; }
   if (id === 'back' || id === 'title')  { SFX.btn(); S.screen = 'title'; return; }
   if (id.startsWith('lv_')) { SFX.btn(); loadLevel(parseInt(id.slice(3), 10)); return; }
   if (id === 'U' || id === 'D' || id === 'L' || id === 'R') { requestMove(id); return; }
