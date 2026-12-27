@@ -140,9 +140,10 @@ window.ICE_ENGINE = (function () {
   }
   // DEV: 장소 잠금 및 장비 레벨 제한 해제 (실제 레벨은 올리지 않음)
   function spotLocked(sp) {
+    // 장소별 레벨 제한 제거. 맵 잠금은 텐트 단계(너구리 관문)만 본다.
     if (!sp) return false;
     if (isDevMode()) return false;
-    return st.lv < sp.reqLv;
+    return (sp.reqTent || 1) >= 3 && (st.tentTier || 1) < sp.reqTent;
   }
   function gearLvLocked(reqLv) {
     if (isDevMode()) return false;
@@ -2044,7 +2045,7 @@ window.ICE_ENGINE = (function () {
     }).join('');
     box.innerHTML = modalHeader('ℹ ' + sel.order + '. ' + I().nameOf(sel.name)) + `
       <div class="spot-preview">
-        <div class="sp-title"><strong>${sel.order}. ${I().nameOf(sel.name)}</strong> <span class="badge">Lv.${sel.reqLv}</span> <span class="badge">${sel.tempC}°C</span> <span class="badge">${sel.mm}mm (DEF ${sel.def})</span>${sel.order >= (B().SURVIVAL.HIGH_SPOT_START_ORDER || 7) ? ` <span class="badge cold-warn-badge">${I().t('warmthPackNeedBadge')}</span>` : ''}</div>
+        <div class="sp-title"><strong>${sel.order}. ${I().nameOf(sel.name)}</strong> <span class="badge">${sel.tempC}°C</span> <span class="badge">${sel.mm}mm (DEF ${sel.def})</span>${sel.order >= (B().SURVIVAL.HIGH_SPOT_START_ORDER || 7) ? ` <span class="badge cold-warn-badge">${I().t('warmthPackNeedBadge')}</span>` : ''}</div>
         <p class="sp-desc">${I().nameOf(sel.desc)}</p>
         <div class="sp-sub">${I().t('spotAllFish')}:</div>
         <div class="fish-pills">${tags}</div>
@@ -2065,10 +2066,9 @@ window.ICE_ENGINE = (function () {
       const isCur = s.id === st.spotId;
       const isSel = s.id === sel.id;
       const isLk = spotLocked(s);
-      const hasQ = spotHasQuestMarker(s.id);
-      return `<button class="map-pin ${isCur ? 'cur' : ''} ${isSel ? 'sel' : ''} ${isLk ? 'lk' : ''}" style="left:${s.mapX}%;top:${s.mapY}%" data-mact="sel_spot" data-id="${s.id}">
+      const hasQ = !isLk && spotHasQuestMarker(s.id);
+      return `<button class="map-pin ${isCur ? 'cur' : ''} ${isSel ? 'sel' : ''} ${isLk ? 'lk' : ''}" style="left:${s.mapX}%;top:${s.mapY}%" data-mact="sel_spot" data-id="${s.id}" aria-label="${s.order}">
         ${hasQ ? '<span class="q-bang">!</span>' : ''}
-        <span>${s.order}</span>
       </button>`;
     }).join('');
 
@@ -2083,7 +2083,7 @@ window.ICE_ENGINE = (function () {
         <div class="sp-head-row">
           <img src="${window.ICE_ASSETS.getSpotBgUrl(sel.id)}" alt="" class="sp-thumb px-img">
           <div class="sp-head-info">
-            <div class="sp-title"><strong>${sel.order}. ${I().nameOf(sel.name)}</strong> <span class="badge">Lv.${sel.reqLv}</span> <span class="badge">${sel.tempC}°C</span> <span class="badge">${sel.mm}mm (DEF ${sel.def})</span>${sel.order >= (B().SURVIVAL.HIGH_SPOT_START_ORDER || 7) ? ` <span class="badge cold-warn-badge">${I().t('warmthPackNeedBadge')}</span>` : ''}</div>
+            <div class="sp-title"><strong>${sel.order}. ${I().nameOf(sel.name)}</strong> <span class="badge">${sel.tempC}°C</span> <span class="badge">${sel.mm}mm (DEF ${sel.def})</span>${sel.order >= (B().SURVIVAL.HIGH_SPOT_START_ORDER || 7) ? ` <span class="badge cold-warn-badge">${I().t('warmthPackNeedBadge')}</span>` : ''}</div>
             <p class="sp-desc">${I().nameOf(sel.desc)}</p>
           </div>
         </div>
@@ -2091,8 +2091,8 @@ window.ICE_ENGINE = (function () {
         <div class="fish-pills">${fishTags}</div>
         <div class="m-actions">
           <button class="px-btn" data-mact="spot_info" data-id="${sel.id}">ℹ ${I().t('spotInfo')}</button>
-          <button class="px-btn primary" data-mact="enter_spot" data-id="${sel.id}" ${locked ? 'disabled' : ''}>
-            ${locked ? I().t('lockedSpot', { lv: sel.reqLv }) : (!isDevMode() && sel.reqTent >= 3 && (st.tentTier || 1) < sel.reqTent ? I().t('gateDeniedBadge', { tier: sel.reqTent }) : '❄ ' + I().t('enterSpot'))}
+          <button class="px-btn primary" data-mact="enter_spot" data-id="${sel.id}">
+            ${locked ? I().t('gateDeniedBadge', { tier: sel.reqTent }) : '❄ ' + I().t('enterSpot')}
           </button>
         </div>
       </div>
@@ -2243,8 +2243,8 @@ window.ICE_ENGINE = (function () {
     const kind = shopDetail.kind;
     const id = shopDetail.id;
     const gearIco = (kind, id) => {
-      if (kind === 'rod') return `<img class="shop-gear-ico" src="assets/shop/rod_${id}.png?v=0.3.14" alt="">`;
-      if (kind === 'reel') return `<img class="shop-gear-ico" src="assets/shop/reel_${id}.png?v=0.3.14" alt="">`;
+      if (kind === 'rod') return `<img class="shop-gear-ico" src="assets/shop/rod_${id}.png?v=0.3.15" alt="">`;
+      if (kind === 'reel') return `<img class="shop-gear-ico" src="assets/shop/reel_${id}.png?v=0.3.15" alt="">`;
       return null;
     };
     let ico = gearIco(kind, id) || '🎣', name = '', info = '', action = '';
@@ -2338,7 +2338,7 @@ window.ICE_ENGINE = (function () {
         const eq = st.rodId === r.id;
         const locked = gearLvLocked(r.reqLv);
         const price = eq ? I().t('equipped') : owned ? I().t('equip') : r.price.toLocaleString() + 'G';
-        return slot('rod', r.id, `<img class="shop-gear-ico" src="assets/shop/rod_${r.id}.png?v=0.3.14" alt="">`, I().nameOf(r.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
+        return slot('rod', r.id, `<img class="shop-gear-ico" src="assets/shop/rod_${r.id}.png?v=0.3.15" alt="">`, I().nameOf(r.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
       }).join(''));
 
       body += '<h4>🎣 ' + I().t('reelsTitle') + '</h4>' + grid(G().REELS.map(l => {
@@ -2346,7 +2346,7 @@ window.ICE_ENGINE = (function () {
         const eq = st.reelId === l.id;
         const locked = gearLvLocked(l.reqLv);
         const price = eq ? I().t('equipped') : owned ? I().t('equip') : l.price.toLocaleString() + 'G';
-        return slot('reel', l.id, `<img class="shop-gear-ico" src="assets/shop/reel_${l.id}.png?v=0.3.14" alt="">`, I().nameOf(l.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
+        return slot('reel', l.id, `<img class="shop-gear-ico" src="assets/shop/reel_${l.id}.png?v=0.3.15" alt="">`, I().nameOf(l.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
       }).join(''));
 
       body += '<h4>🪱 ' + I().t('baitsTitle') + '</h4>' + grid(G().BAITS.map(b => {
@@ -3118,8 +3118,8 @@ window.ICE_ENGINE = (function () {
     if (act === 'spot_info_back') { openModal('map'); return; }
     if (act === 'enter_spot') {
       const sp = S().find(x => x.id === id);
-      if (sp && !spotLocked(sp)) {
-        // 5·7·9·11지역(reqTent >= 3): 너구리가 막고 입장 거부 (해당 텐트 업그레이드 전 입장 불가)
+      if (sp) {
+        // reqTent >= 3 지역: 너구리가 막고 입장 거부 (해당 텐트 업그레이드 전 입장 불가)
         if (!isDevMode() && sp.reqTent >= 3 && (st.tentTier || 1) < sp.reqTent) {
           openRaccoonTentDialogue(sp, true);
           return;

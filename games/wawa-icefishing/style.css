@@ -234,23 +234,23 @@ html, body {
 /* 2D 월드맵 */
 .world-map-board {
   position: relative; width: 100%; height: auto; aspect-ratio: 4 / 3;
-  background: #1b3d64 url('assets/bg_worldmap.png?v=0.3.14') center / 100% 100% no-repeat;
+  background: #1b3d64 url('assets/bg_worldmap.png?v=0.3.15') center / 100% 100% no-repeat;
   image-rendering: pixelated;
   border: 3px solid var(--outline); overflow: hidden;
 }
 .map-pin {
   position: absolute; transform: translate(-50%, -50%);
-  width: 28px; height: 28px; font-size: 12px; font-weight: 900;
-  background: var(--wood-mid); color: #fff; border: 2px solid var(--outline); cursor: pointer;
+  width: 34px; height: 34px; padding: 0;
+  background: transparent; color: transparent; border: 0; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
 }
-.map-pin.cur { background: #16a34a; }
-.map-pin.sel { outline: 3px solid #fde047; z-index: 2; }
-.map-pin.lk { background: #475569; opacity: 0.72; }
+.map-pin.cur { background: transparent; }
+.map-pin.sel { outline: none; z-index: 2; }
+.map-pin.lk { background: transparent; opacity: 1; }
 .q-bang {
-  position: absolute; top: -11px; right: -6px;
-  background: #facc15; color: #1b120c; font-size: 10px; font-weight: 900;
-  padding: 0 4px; border: 2px solid #1b120c;
+  position: absolute; top: -9px; right: -5px;
+  background: #facc15; color: #1b120c; font-size: 9px; font-weight: 900;
+  padding: 0 3px; border: 2px solid #1b120c;
 }
 .spot-preview { background: #1f150f; border: 2px solid var(--wood-mid); padding: 8px; }
 .sp-title { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 13px; }
@@ -734,13 +734,21 @@ html, body {
 }
 .map-pin {
   border-radius: 50%;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
-  transition: transform 0.12s ease;
+  box-shadow: none;
+  transition: none;
 }
 .map-pin.sel {
-  transform: translate(-50%, -50%) scale(1.14);
-  outline: 3px solid #fde047;
-  box-shadow: 0 0 10px rgba(250, 204, 21, 0.75);
+  transform: translate(-50%, -50%);
+  outline: none;
+  box-shadow: none;
+}
+.map-pin.sel::after {
+  content: "";
+  position: absolute; inset: 1px;
+  border: 2px solid #fde047;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.7);
+  pointer-events: none;
 }
 .sp-head-row {
   display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px;
