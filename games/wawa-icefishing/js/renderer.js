@@ -914,9 +914,9 @@ window.ICE_RENDERER = (function () {
     const twitchX = (!fight && uw.hookTwitch > 0) ? Math.sin(animTime * 46) * 4 * (uw.hookTwitch / 0.22) : 0;
     const chompX = (!fight && uw.biting) ? (uw.hookPullX || 0) + Math.sin(animTime * 34) * 5 : 0;
     const chompY = (!fight && uw.biting) ? (uw.hookPullY || 10) + Math.abs(Math.sin(animTime * 24)) * 5 : 0;
+    // 째기 시작 때 줄이 옆으로 6px 튀거나 흔들림 폭이 갑자기 커지지 않게, 같은 흔들림을 이어 쓴다.
     const hookX = 180 + twitchX + chompX
-      + (fight ? Math.sin(animTime * (pulling ? 22 : 14)) * (pulling ? 11 : 6) : 0)
-      + (pulling ? (fight.state === 'dart_l' ? -1 : 1) * 6 : 0);
+      + (fight ? Math.sin(animTime * 14) * 6 : 0);
     const hookY = fight
       ? Math.round(splitY + 24 + (fight.distance / 100) * 280)
       : Math.min(H - 28, Math.round(uw.hookY + chompY + (uw.hookTwitch > 0 ? 3 : 0)));
@@ -1441,8 +1441,7 @@ window.ICE_RENDERER = (function () {
     let bg = '#334155', fg = '#e2e8f0', txt = '😤 FIGHT';
     if (fight.state === 'angry') { bg = '#b91c1c'; fg = '#fef08a'; txt = '💢 BRACE!'; }
     else if (fight.state === 'groggy') { bg = '#0284c7'; fg = '#fef08a'; txt = '@_@ GROGGY'; }
-    else if (fight.state === 'dart_l') { bg = '#d97706'; fg = '#ffffff'; txt = '⚡ ◀ DART'; }
-    else if (fight.state === 'dart_r') { bg = '#d97706'; fg = '#ffffff'; txt = '⚡ DART ▶'; }
+    else if (fight.state === 'dart_l' || fight.state === 'dart_r') { bg = '#334155'; fg = '#e2e8f0'; txt = '😤 FIGHT'; }
     drawPixelBadge(Math.max(16, Math.min(W - 108, x - 44)), Math.max(184, y - 10), txt, bg, fg, 92);
   }
 
