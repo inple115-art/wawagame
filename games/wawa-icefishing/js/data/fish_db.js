@@ -132,6 +132,21 @@ window.ICE_FISH_DB = (function () {
       {ko:"【최종 보스】 수백 년을 살아온 심연 얼음 동굴의 절대 지배자! (평균 440cm)", en:"[FINAL BOSS] Centuries-old apex ruler of the Abyssal Ice Cave! (Avg 440cm)", ja:"【最終ボス】数百年を生きる深淵氷洞の絶対支配者！(平均440cm)"}],
 
     // --- 스테이지별 진지한 희귀 12종 (맵당 1종 · ✨ 별빛 마크) ---
+    ["boss_s2_gold_mirror", 8, ["s2"], "normal", "all", 62, 180, 80, "large", "boss_s2_gold_mirror", ["#c4963a","#e8c878","#8a5a22"],
+      {ko:"금빛 향어", en:"Golden Mirror Carp", ja:"金色カガミゴイ"},
+      {ko:"햇살 호수가의 보스. 큰 거울비늘이 햇빛을 받아 번쩍인다. (평균 62cm)", en:"Boss of the Sunlit Lakeshore. Large mirror scales flash in the sunlight. (Avg 62cm)", ja:"日差し湖畔のボス。大きな鏡鱗が日差しを受けて輝く。(平均62cm)"}],
+    ["boss_s4_silver_carp", 17, ["s4"], "normal", "all", 78, 420, 180, "large", "boss_s4_silver_carp", ["#b8bcc0","#ece6d4","#7a7e84"],
+      {ko:"은빛 대두어", en:"Silver Bighead Carp", ja:"銀色ハクレン"},
+      {ko:"저수지 중앙의 보스. 넓은 은빛 몸으로 깊은 물을 가른다. (평균 78cm)", en:"Boss of the Reservoir Center. A broad silver body cuts through deep water. (Avg 78cm)", ja:"貯水池中央のボス。広い銀色の体で深い水を裂く。(平均78cm)"}],
+    ["boss_s6_rock_catfish", 25, ["s6"], "normal", "all", 96, 1100, 360, "large", "boss_s6_rock_catfish", ["#4a4a28","#8a8450","#2e2c18"],
+      {ko:"바위메기", en:"Rock Catfish", ja:"イワナマズ"},
+      {ko:"북쪽 바위 계곡의 보스. 긴 수염으로 바위 틈을 더듬는다. (평균 96cm)", en:"Boss of the Northern Rocky Valley. Long whiskers feel along the rocks. (Avg 96cm)", ja:"北の岩渓谷のボス。長いひげで岩の隙間を探る。(平均96cm)"}],
+    ["boss_s8_mandarin", 33, ["s8"], "normal", "all", 72, 1600, 620, "large", "boss_s8_mandarin", ["#b88828","#e0b84a","#6a4814"],
+      {ko:"하류 쏘가리", en:"Lower River Mandarin", ja:"下流のケツギョ"},
+      {ko:"산맥 강 하류의 보스. 굵은 검은 줄무늬를 두른 큰 쏘가리. (평균 72cm)", en:"Boss of the Mountain River Lower. A large mandarin with bold dark bands. (Avg 72cm)", ja:"山脈川・下流のボス。太い黒い縞をまとった大きなケツギョ。(平均72cm)"}],
+    ["boss_s10_glacier_char", 47, ["s10"], "normal", "all", 88, 2600, 1200, "large", "boss_s10_glacier_char", ["#5a7c98","#e07038","#d06030"],
+      {ko:"빙하 곤들매기", en:"Glacier Char", ja:"氷河イワナ"},
+      {ko:"빙하 협곡의 보스. 푸른 등과 주황 지느러미가 얼음빛 물에서 드러난다. (평균 88cm)", en:"Boss of the Glacier Canyon. A blue back and orange fins show in icy water. (Avg 88cm)", ja:"氷河峡谷のボス。青い背と橙色のひれが氷の水に浮かぶ。(平均88cm)"}],
     ["h_white_smelt", 5, ["s1"], "hidden", "all", 16, 180, 75, "small", "h_white_smelt", ["#e8f6ff","#ffffff","#98d4f0"],
       {ko:"백빙어", en:"Albino Ice Smelt", ja:"白ワカサギ"},
       {ko:"【1번 희귀】 눈처럼 순백으로 빛나는 희귀 빙어. (평균 16cm)", en:"[Spot 1 Rare] Pure snow-white rare smelt. (Avg 16cm)", ja:"【1番レア】雪のように純白に輝く希少ワカサギ。(平均16cm)"}],
@@ -207,11 +222,11 @@ window.ICE_FISH_DB = (function () {
   }
 
   const STAGE_BOSSES = {
-    s2: "catfish",
-    s4: "cherry_salmon",
-    s6: "snow_rabbit",
-    s8: "frozen_bungeo",
-    s10: "salmon",
+    s2: "boss_s2_gold_mirror",
+    s4: "boss_s4_silver_carp",
+    s6: "boss_s6_rock_catfish",
+    s8: "boss_s8_mandarin",
+    s10: "boss_s10_glacier_char",
     s12: "greenland_shark"
   };
   for (const [stId, fid] of Object.entries(STAGE_BOSSES)) {

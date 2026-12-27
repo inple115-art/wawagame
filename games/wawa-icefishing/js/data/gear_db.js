@@ -95,9 +95,10 @@ window.ICE_GEAR_DB = {
 
   // 시간제 보온품 (즉시 체온 + 추위 감소 버프)
   WARMTH: [
-    { id:"w1", price:50,  temp:35, durSec:120, coldCut:0.35, name:{ko:"손난로 핫팩 (2분)", en:"Hand Warmer (2m)", ja:"使い捨てカイロ (2分)"} },
-    { id:"w2", price:160, temp:55, durSec:180, coldCut:0.55, name:{ko:"모닥불 장작 (3분)", en:"Campfire Logs (3m)", ja:"焚き火の薪 (3分)"} },
-    { id:"w3", price:420, temp:75, durSec:240, coldCut:0.72, name:{ko:"숯불 화로 (4분)", en:"Charcoal Brazier (4m)", ja:"炭火コンロ (4分)"} },
-    { id:"w4", price:1050,temp:100,durSec:300, coldCut:0.88, name:{ko:"등유 난로 (5분)", en:"Kerosene Heater (5m)", ja:"石油ストーブ (5分)"} }
+    { id:"w1", price:50,   temp:35,  durSec:120, coldCut:0.35, rareBonus:0,    name:{ko:"잔가지 장작", en:"Twig Firewood", ja:"小枝の薪"} },
+    { id:"w2", price:160,  temp:55,  durSec:180, coldCut:0.55, rareBonus:0,    name:{ko:"마른 장작", en:"Dry Firewood", ja:"乾いた薪"} },
+    { id:"w3", price:420,  temp:75,  durSec:240, coldCut:0.72, rareBonus:0,    name:{ko:"참나무 장작", en:"Oak Firewood", ja:"ナラの薪"} },
+    { id:"w4", price:1050, temp:100, durSec:300, coldCut:0.88, rareBonus:0.20, name:{ko:"행운의 장작", en:"Lucky Firewood", ja:"幸運の薪"} },
+    { id:"w5", price:2200, temp:120, durSec:360, coldCut:0.95, rareBonus:0.40, name:{ko:"황금 행운 장작", en:"Golden Lucky Firewood", ja:"黄金の幸運の薪"} }
   ]
 };

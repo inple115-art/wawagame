@@ -60,6 +60,17 @@ window.ICE_RENDERER = (function () {
   const KIMURA_RECT = { x: 252, y: 266, w: 94, h: 112 };
   // 1~10지역 NPC는 가까이 세우지 않고 먼 호숫가/오두막 쪽 원경에 작게 배치
   const NPC_RECT = { x: 276, y: 206, w: 42, h: 54 };
+  // 5·6·9·10은 같은 자리가 절벽 벽이라, 절벽 아래 눈턱·빙판으로 내린다.
+  const NPC_POS = {
+    s5: { x: 198, y: 284 },
+    s6: { x: 228, y: 286 },
+    s9: { x: 248, y: 258 },
+    s10: { x: 236, y: 256 }
+  };
+  function npcRectFor(spot) {
+    const p = (spot && NPC_POS[spot.id]) || NPC_RECT;
+    return { x: p.x, y: p.y, w: NPC_RECT.w, h: NPC_RECT.h };
+  }
   // 1번 나루터 뒤쪽 오른쪽 오두막 (곰아저씨가 빙어 3마리 뒤 들어가는 곳)
   const HUT_RECT = { x: 292, y: 214, w: 68, h: 76 };
   let npcView = null;
@@ -100,7 +111,7 @@ window.ICE_RENDERER = (function () {
     return (id && A.getScene('bg_above_' + id)) || A.getScene('bg_above_spot1');
   }
 
-  function paintViewPads(screen, spot) {
+  function paintViewPads(screen, spot, clockSec) {
     if (topPad <= 0 && botPad <= 0) return;
     const img = sceneBgFor(screen, spot);
     ctx.imageSmoothingEnabled = false;
@@ -112,8 +123,138 @@ window.ICE_RENDERER = (function () {
     }
     const iw = img.naturalWidth || img.width;
     const ih = img.naturalHeight || img.height;
-    if (topPad > 0) ctx.drawImage(img, 0, 0, iw, 5, 0, 0, W, topPad + 1);
-    if (botPad > 0) ctx.drawImage(img, 0, Math.max(0, ih - 5), iw, 5, 0, topPad + BASE_H - 1, W, botPad + 2);
+    const timed = screen !== 'title';
+    const clock = clockSec || 0;
+    const keySpot = screen === 'underwater' ? { id: 'underwater' } : spot;
+    const drawPad = (sx, sy, sw, sh, dx, dy, dw, dh) => {
+      if (!timed) { ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); return; }
+      const pack = timeVariants(keySpot, img);
+      if (!pack) { ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); return; }
+      const bl = timeBlend(clock);
+      ctx.drawImage(pack[bl.a], sx, sy, sw, sh, dx, dy, dw, dh);
+      if (bl.t > 0.001 && bl.a !== bl.b) {
+        ctx.save();
+        ctx.globalAlpha = bl.t;
+        ctx.drawImage(pack[bl.b], sx, sy, sw, sh, dx, dy, dw, dh);
+        ctx.restore();
+      }
+    };
+    // 위·아래 여백은 얇은 줄을 늘리지 않고, 배경 가장자리 띠를 원래 배율(장면과 같은 배율)로 세로 반전해 이어 붙인다.
+    // 여백이 띠보다 길면 반전/정방향을 번갈아 거울처럼 이어 붙여 이음새가 튀지 않게 한다.
+    const kx = W / iw;
+    const ky = BASE_H / ih;
+    const drawPiece = (sy, sh, dy, dh, flip) => {
+      if (sh <= 0 || dh <= 0) return;
+      ctx.save();
+      if (flip) {
+        ctx.translate(0, dy + dh);
+        ctx.scale(1, -1);
+        dy = 0;
+      }
+      drawPad(0, sy, iw, sh, 0, dy, W, dh);
+      ctx.restore();
+    };
+    const extendEdge = (pad, edge) => {
+      if (pad <= 0) return;
+      // 가장자리 띠: 위는 하늘 쪽 18줄, 아래는 빙판 쪽 170줄 (원본 픽셀 기준)
+      const bandSrc = Math.min(ih, Math.round((edge === 'top' ? 18 : 170) * ih / BASE_H));
+      const bandDst = bandSrc * ky;
+      let filled = 0;
+      let seg = 0;
+      while (filled < pad - 0.001) {
+        const len = Math.min(bandDst, pad - filled);
+        const srcLen = len / ky;
+        const flip = seg % 2 === 0;
+        let sy;
+        if (edge === 'bottom') {
+          // 첫 구간(반전): 배경 맨 아래 줄이 장면 아래 끝에 붙는다. 다음 구간(정방향)은 띠 위쪽에서 다시 내려온다.
+          sy = flip ? ih - srcLen : ih - bandSrc;
+          const dy = topPad + BASE_H + filled - (seg === 0 ? 0 : 1);
+          drawPiece(sy, srcLen, dy, len + (seg === 0 ? 0 : 1), flip);
+        } else {
+          sy = flip ? 0 : bandSrc - srcLen;
+          const dyEnd = topPad - filled + (seg === 0 ? 0 : 1);
+          drawPiece(sy, srcLen, dyEnd - len - (seg === 0 ? 0 : 1), len + (seg === 0 ? 0 : 1), flip);
+        }
+        filled += len;
+        seg++;
+      }
+    };
+    // 위 여백은 가장자리 띠를 거울처럼 반복하지 않는다. 맨 윗줄의 하늘색을 위로 이어, 구름·산이 반복되거나 뒤집히지 않게 한다.
+    if (topPad > 0) paintTopSky(screen, spot, clock, img, timed, keySpot);
+    extendEdge(botPad, 'bottom');
+  }
+
+  const topSkyCache = new Map();
+  function medianOf(arr) {
+    const a = arr.slice().sort((x, y) => x - y);
+    return a[Math.floor(a.length / 2)];
+  }
+  function cleanedTopRow(srcCanvas) {
+    const w = srcCanvas.width;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = 1;
+    const cctx = c.getContext('2d');
+    cctx.drawImage(srcCanvas, 0, 0, w, 1, 0, 0, w, 1);
+    let data;
+    try { data = cctx.getImageData(0, 0, w, 1); } catch (e) { return c; }
+    const px = data.data;
+    const rs = [], gs = [], bs = [];
+    for (let x = 0; x < w; x++) {
+      rs.push(px[x * 4]); gs.push(px[x * 4 + 1]); bs.push(px[x * 4 + 2]);
+    }
+    const mr = medianOf(rs), mg = medianOf(gs), mb = medianOf(bs);
+    const dist = [];
+    let close = 0;
+    for (let x = 0; x < w; x++) {
+      const d = Math.abs(px[x * 4] - mr) + Math.abs(px[x * 4 + 1] - mg) + Math.abs(px[x * 4 + 2] - mb);
+      dist.push(d);
+      if (d < 42) close++;
+    }
+    // 구름·천장 무늬가 세로 줄무늬로 늘어나지 않게, 윗줄은 가장자리 대표색 하나로 맞춘다.
+    for (let x = 0; x < w; x++) {
+      px[x * 4] = mr; px[x * 4 + 1] = mg; px[x * 4 + 2] = mb;
+    }
+    cctx.putImageData(data, 0, 0);
+    return c;
+  }
+  function topSkyStrip(keySpot, img, timed, variant) {
+    const key = (timed ? spotKeyOf(keySpot) : 'raw') + ':' + variant;
+    const hit = topSkyCache.get(key);
+    if (hit && hit.src === img) return hit.canvas;
+    let src = img;
+    if (timed) {
+      const pack = timeVariants(keySpot, img);
+      if (pack && pack[variant]) src = pack[variant];
+    }
+    const canvasStrip = cleanedTopRow(src);
+    topSkyCache.set(key, { src: img, canvas: canvasStrip });
+    return canvasStrip;
+  }
+  function paintTopSky(screen, spot, clock, img, timed, keySpot) {
+    ctx.imageSmoothingEnabled = false;
+    if (!timed) {
+      const strip = topSkyStrip(keySpot, img, false, 'raw');
+      ctx.drawImage(strip, 0, 0, strip.width, 1, 0, 0, W, topPad);
+      return;
+    }
+    const pack = timeVariants(keySpot, img);
+    if (!pack) {
+      const strip = topSkyStrip(keySpot, img, false, 'raw');
+      ctx.drawImage(strip, 0, 0, strip.width, 1, 0, 0, W, topPad);
+      return;
+    }
+    const bl = timeBlend(clock);
+    const a = topSkyStrip(keySpot, img, true, bl.a);
+    ctx.drawImage(a, 0, 0, a.width, 1, 0, 0, W, topPad);
+    if (bl.t > 0.001 && bl.a !== bl.b) {
+      const b = topSkyStrip(keySpot, img, true, bl.b);
+      ctx.save();
+      ctx.globalAlpha = bl.t;
+      ctx.drawImage(b, 0, 0, b.width, 1, 0, 0, W, topPad);
+      ctx.restore();
+    }
   }
 
   function triggerShake(amp = 4, sec = 0.22) {
@@ -507,6 +648,38 @@ window.ICE_RENDERER = (function () {
       ctx.restore();
     }
 
+    // 비어 있고 안 타고 있으면 살짝 테두리를 남겨 클릭을 유도
+    if (!hasWarmBuff) {
+      ctx.save();
+      const pulse = 0.62 + Math.sin(animTime * 3.2) * 0.18;
+      ctx.strokeStyle = `rgba(255, 244, 196, ${pulse.toFixed(2)})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(Math.round(x) + 1, Math.round(y) + 1, Math.round(w) - 2, Math.round(h) - 2);
+      ctx.setLineDash([]);
+      ctx.restore();
+    } else {
+      // 타고 있으면 그릇 안에 불
+      const flick = Math.sin(animTime * 9);
+      ctx.save();
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, y + h * 0.42);
+      ctx.lineTo(cx - 4, y + h * 0.22 + flick * 2);
+      ctx.lineTo(cx, y + h * 0.34);
+      ctx.lineTo(cx + 5, y + h * 0.18 - flick * 2);
+      ctx.lineTo(cx + 11, y + h * 0.42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, y + h * 0.42);
+      ctx.lineTo(cx, y + h * 0.28);
+      ctx.lineTo(cx + 5, y + h * 0.42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   // ===== 빙판 위 얼음 구멍 & 도구별(찍기 / 드릴 / 레이저) 실시간 깨기 연출 =====
@@ -797,24 +970,167 @@ window.ICE_RENDERER = (function () {
     }
   }
 
-  function drawTimeTint(clockSec, maxH) {
-    const daySec = (window.ICE_BALANCE && window.ICE_BALANCE.CLOCK.DAY_TOTAL_SEC) || 450;
-    const t = ((clockSec % daySec) + daySec) % daySec / daySec;
-    ctx.save();
-    if (t >= 0.36 && t < 0.56) {
-      const k = 1 - Math.abs((t - 0.46) / 0.10);
-      ctx.fillStyle = `rgba(235, 118, 68, ${(0.24 * k).toFixed(3)})`;
-      ctx.fillRect(0, 0, W, maxH);
-    } else if (t >= 0.56 && t < 0.90) {
-      const edge = t < 0.64 ? (t - 0.56) / 0.08 : t > 0.82 ? (0.90 - t) / 0.08 : 1;
-      ctx.fillStyle = `rgba(12, 26, 62, ${(0.46 * edge).toFixed(3)})`;
-      ctx.fillRect(0, 0, W, maxH);
-    } else if (t >= 0.90) {
-      const k = 1 - (t - 0.90) / 0.10;
-      ctx.fillStyle = `rgba(56, 46, 102, ${(0.26 * k).toFixed(3)})`;
-      ctx.fillRect(0, 0, W, maxH);
+  // 시간대 4버전: 낮 → 노을 → 밤(유지) → 새벽 → 낮. 경계에서 두 버전을 섞어 끊기지 않게 한다.
+  const todCache = new Map();
+
+  function spotKeyOf(spot) {
+    return (spot && spot.id) || 's1';
+  }
+
+  function dayifySunsetBase(data, w, h) {
+    // 2지역 원본은 노을이다. 낮만 시안 s2_day_try12처럼 푸른 하늘로 돌리고, 얼음 위 노을 반사는 걷어 낸다.
+    const clamp = (v) => Math.max(0, Math.min(255, v));
+    const sy = h / 540;
+    for (let y = 0; y < h; y++) {
+      const yy = y / sy;
+      const wsky = Math.max(0, Math.min(1, (300 - yy) / 70));
+      const wice = Math.max(0, Math.min(1, (yy - 230) / 30)) * Math.max(0, Math.min(1, (430 - yy) / 40));
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        let rr = r, gg = g, bb = b;
+        if (wice > 0) {
+          const ir = 1.763 * r - 2.347 * g + 2.104 * b - 117.1;
+          const ig = 0.404 * r - 0.164 * g + 0.871 * b - 24.049;
+          const ib = -0.314 * r + 0.900 * g + 0.325 * b + 19.158;
+          rr = r * (1 - wice) + ir * wice;
+          gg = g * (1 - wice) + ig * wice;
+          bb = b * (1 - wice) + ib * wice;
+        }
+        if (wsky > 0) {
+          const sr = -0.273 * r + 1.926 * g - 0.621 * b + 0.247 * yy - 152.109;
+          const sg = 0.092 * r + 1.395 * g - 0.210 * b + 0.164 * yy - 146.517;
+          const sb = 0.070 * r + 0.340 * g + 0.061 * b + 0.104 * yy + 112.673;
+          rr = rr * (1 - wsky) + sr * wsky;
+          gg = gg * (1 - wsky) + sg * wsky;
+          bb = bb * (1 - wsky) + sb * wsky;
+        }
+        data[i] = clamp(rr);
+        data[i + 1] = clamp(gg);
+        data[i + 2] = clamp(bb);
+      }
     }
-    ctx.restore();
+  }
+
+  function gradePixels(src, mode, gentle) {
+    const out = new Uint8ClampedArray(src.length);
+    for (let i = 0; i < src.length; i += 4) {
+      let r = src[i] / 255, g = src[i + 1] / 255, b = src[i + 2] / 255;
+      if (mode === 'sunset') {
+        const mr = gentle ? 1.04 : 1.08, mg = gentle ? 0.90 : 0.78, mb = gentle ? 0.80 : 0.62;
+        r = r * mr + 0.10 * Math.pow(r, 1.4);
+        g = g * mg + 0.03 * Math.pow(g, 1.4);
+        b = b * mb - 0.02 * Math.pow(b, 1.4);
+      } else if (mode === 'night') {
+        const mr = gentle ? 0.62 : 0.42, mg = gentle ? 0.68 : 0.50, mb = gentle ? 0.88 : 0.78;
+        r = r * mr + 0.01 * (1 - r);
+        g = g * mg + 0.02 * (1 - g);
+        b = b * mb + 0.06 * (1 - b);
+      } else if (mode === 'dawn') {
+        const mr = gentle ? 0.92 : 0.86, mg = gentle ? 0.88 : 0.78, mb = gentle ? 1.0 : 0.98;
+        r = r * mr + 0.06;
+        g = g * mg + 0.03;
+        b = b * mb + 0.08;
+      }
+      out[i] = Math.max(0, Math.min(255, r * 255));
+      out[i + 1] = Math.max(0, Math.min(255, g * 255));
+      out[i + 2] = Math.max(0, Math.min(255, b * 255));
+      out[i + 3] = src[i + 3];
+    }
+    return out;
+  }
+
+  function canvasFromPixels(pixels, w, h) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const cctx = c.getContext('2d');
+    const img = cctx.createImageData(w, h);
+    img.data.set(pixels);
+    cctx.putImageData(img, 0, 0);
+    return c;
+  }
+
+  function timeVariants(spot, img) {
+    const key = spotKeyOf(spot);
+    const hit = todCache.get(key);
+    if (hit && hit.src === img) return hit;
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const cctx = c.getContext('2d');
+    cctx.drawImage(img, 0, 0);
+    let data;
+    try {
+      data = cctx.getImageData(0, 0, w, h);
+    } catch (e) {
+      return null;
+    }
+    const base = new Uint8ClampedArray(data.data);
+    const dayBase = new Uint8ClampedArray(base);
+    if (key === 's2') dayifySunsetBase(dayBase, w, h);
+    const gentle = key === 's11' || key === 's12';
+    const pack = {
+      src: img,
+      day: canvasFromPixels(dayBase, w, h),
+      sunset: canvasFromPixels(gradePixels(base, 'sunset', gentle), w, h),
+      night: canvasFromPixels(gradePixels(base, 'night', gentle), w, h),
+      dawn: canvasFromPixels(gradePixels(base, 'dawn', gentle), w, h)
+    };
+    todCache.set(key, pack);
+    return pack;
+  }
+
+  function timeBlend(clockSec) {
+    const C = (window.ICE_BALANCE && window.ICE_BALANCE.CLOCK) || {};
+    const daySec = C.DAY_TOTAL_SEC || 450;
+    const dayEnd = C.PHASE_DAY_END || 210;
+    const sunEnd = C.PHASE_SUNSET_END || 255;
+    const nightEnd = C.PHASE_NIGHT_END || 420;
+    const s = ((clockSec % daySec) + daySec) % daySec;
+    const smooth = (t) => t * t * (3 - 2 * t);
+    // 낮 유지 → 낮 끝에서 노을로 → 노을에서 밤으로 → 밤 유지 → 밤 끝에서 새벽 → 새벽에서 낮
+    if (s < dayEnd - 36) return { a: 'day', b: 'day', t: 0 };
+    if (s < dayEnd + 8) {
+      const t = smooth((s - (dayEnd - 36)) / 44);
+      return { a: 'day', b: 'sunset', t };
+    }
+    if (s < sunEnd - 16) return { a: 'sunset', b: 'sunset', t: 0 };
+    if (s < sunEnd) {
+      const t = smooth((s - (sunEnd - 16)) / 16);
+      return { a: 'sunset', b: 'night', t };
+    }
+    if (s < nightEnd - 14) return { a: 'night', b: 'night', t: 0 };
+    if (s < nightEnd + 8) {
+      const t = smooth((s - (nightEnd - 14)) / 22);
+      return { a: 'night', b: 'dawn', t };
+    }
+    if (s < daySec - 12 && s >= 16) return { a: 'dawn', b: 'dawn', t: 0 };
+    const span = 28;
+    const dist = s >= daySec - 12 ? (s - (daySec - 12)) : (s + 12);
+    const t = smooth(Math.max(0, Math.min(1, dist / span)));
+    return { a: 'dawn', b: 'day', t };
+  }
+
+  function drawTimedBackground(img, spot, clockSec, dx, dy, dw, dh) {
+    const pack = timeVariants(spot, img);
+    if (!pack) {
+      ctx.drawImage(img, dx, dy, dw, dh);
+      return;
+    }
+    const bl = timeBlend(clockSec);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(pack[bl.a], dx, dy, dw, dh);
+    if (bl.t > 0.001 && bl.a !== bl.b) {
+      ctx.save();
+      ctx.globalAlpha = bl.t;
+      ctx.drawImage(pack[bl.b], dx, dy, dw, dh);
+      ctx.restore();
+    }
+  }
+
+  function drawTimeTint(clockSec, maxH) {
+    // 배경 자체를 시간대 버전으로 바꿔 그리므로, 예전 색 덮개는 쓰지 않는다.
   }
 
   // ===== 1. A급 도트 타이틀 화면 =====
@@ -849,9 +1165,8 @@ window.ICE_RENDERER = (function () {
     const bg = window.ICE_ASSETS.getScene('bg_above_' + spot.id) || window.ICE_ASSETS.getScene('bg_above_spot1');
     if (bg) {
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(bg, 0, 0, W, BASE_H);
+      drawTimedBackground(bg, spot, st.clockSec, 0, 0, W, BASE_H);
       drawSpotAtmosphere(spot, H, false);
-      drawTimeTint(st.clockSec, H);
       drawStars(pal.nightAmt, 200);
     } else {
       drawPixelBands(0, 270, pal.top, pal.bot, 7);
@@ -874,7 +1189,7 @@ window.ICE_RENDERER = (function () {
     if (spot.hasKimura) {
       drawKimura(KIMURA_RECT.x, KIMURA_RECT.y);
     } else {
-      drawSpotNpc(spot, NPC_RECT.x, NPC_RECT.y);
+      drawSpotNpc(spot, npcRectFor(spot).x, npcRectFor(spot).y);
       if (spot && spot.id === 's1') drawHutBubble();
     }
 
@@ -945,9 +1260,8 @@ window.ICE_RENDERER = (function () {
     const bgU = window.ICE_ASSETS.getScene('bg_underwater_spot1');
     if (bgU) {
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(bgU, 0, 0, W, BASE_H);
+      drawTimedBackground(bgU, { id: 'underwater' }, st.clockSec, 0, 0, W, BASE_H);
       drawSpotAtmosphere(spot, H, true);
-      drawTimeTint(st.clockSec, 132);
       drawStars(pal.nightAmt, 108);
     } else {
       drawPixelBands(0, 128, pal.top, pal.bot, 5);
@@ -1748,9 +2062,8 @@ window.ICE_RENDERER = (function () {
 
     if (bg) {
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(bg, 0, 0, W, BASE_H);
+      drawTimedBackground(bg, spot, st.clockSec, 0, 0, W, BASE_H);
       drawSpotAtmosphere(spot, H, false);
-      drawTimeTint(st.clockSec, H);
       drawStars(pal.nightAmt, 200);
     } else {
       drawPixelBands(0, 270, pal.top, pal.bot, 7);
@@ -1763,7 +2076,7 @@ window.ICE_RENDERER = (function () {
     drawSideWarmth(spotTier, st.warmthBuffSec > 0, pal.nightAmt, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h);
     if (spot.hasKimura) drawKimura(KIMURA_RECT.x, KIMURA_RECT.y);
     else {
-      drawSpotNpc(spot, NPC_RECT.x, NPC_RECT.y);
+      drawSpotNpc(spot, npcRectFor(spot).x, npcRectFor(spot).y);
       if (spot && spot.id === 's1') drawHutBubble();
     }
 
@@ -2080,7 +2393,7 @@ window.ICE_RENDERER = (function () {
     if (!ctx) return;
     animTime += dt;
     ctx.save();
-    paintViewPads(engineState.screen, engineState.spot);
+    paintViewPads(engineState.screen, engineState.spot, (engineState.st && typeof engineState.st.clockSec === "number") ? engineState.st.clockSec : (engineState.clockSec || 0));
     ctx.translate(0, topPad);
     if (shakeTime > 0) {
       shakeTime = Math.max(0, shakeTime - dt);
@@ -2103,7 +2416,7 @@ window.ICE_RENDERER = (function () {
 
   return {
     init, render, triggerShake, spawnParticles, spawnFloatText, triggerSkillBanner, setViewHeight,
-    TENT_RECT, tentRectFor, holeRectFor, KIMURA_RECT, NPC_RECT, HOLE_RECT, HUT_RECT, W,
+    TENT_RECT, tentRectFor, holeRectFor, KIMURA_RECT, NPC_RECT, npcRectFor, HOLE_RECT, HUT_RECT, WARMTH_RECT, W,
     get H() { return H; },
     get topPad() { return topPad; },
     get botPad() { return botPad; },
