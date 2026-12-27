@@ -1630,3 +1630,16 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
 
 .shop-gear-ico { width: 36px; height: 36px; image-rendering: pixelated; image-rendering: crisp-edges; display: block; margin: 0 auto; }
 .shop-detail-ico .shop-gear-ico { width: 56px; height: 56px; }
+
+.dex-medal {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 50%;
+  font-size: 11px; font-weight: 900; line-height: 1;
+  box-sizing: border-box;
+}
+.dex-medal.gold {
+  color: #5a3200;
+  background: #f6c945;
+  border: 2px solid #ffe9a0;
+  box-shadow: inset 0 -2px 0 #c49212, 0 0 0 1px #8a5a10;
+}

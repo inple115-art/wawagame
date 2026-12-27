@@ -2828,6 +2828,9 @@ window.ICE_ENGINE = (function () {
                 ${[0, 1, 2].map(i => {
                   const r = top3[i];
                   const cr = r ? (r.crown === 'gold' ? '👑' : r.crown === 'silver' ? '🥈' : '') : '';
+                  if (i === 0) {
+                    return `<div class="dex-top3-row"><span class="dex-medal gold" aria-label="#1">1</span><strong>${r ? `${r.cm} cm` : '—'}</strong></div>`;
+                  }
                   return `<div class="dex-top3-row"><span>#${i + 1}</span><strong>${r ? `${r.cm} cm ${cr}` : '—'}</strong></div>`;
                 }).join('')}
                 <div class="dex-top3-row" style="margin-top:4px;border-top:1px solid #6a4327;padding-top:5px;">
