@@ -656,7 +656,17 @@ window.ICE_I18N = (function () {
     gateReadyText: "너구리: '잠깐! {spot}에 들어가려면 T{tier} 쉼터가 필수야. 마침 {prevSpot} 보스({boss}) 증표랑 {gold}G가 있네? 지금 바로 업그레이드하고 들어갈래?'",
     upgradeNowBtn: "⛺ 지금 T{tier} 업그레이드 ({gold}G + 증표)",
     openTentShopBtn: "🏪 너구리 텐트 강화 보러 가기",
-    gateDeniedBadge: "🔒 T{tier} 텐트 필요"
+    gateDeniedBadge: "🔒 T{tier} 텐트 필요",
+    toolsTitle: "얼음 깨는 도구",
+    reelGear: "릴",
+    gearReplace: "교체",
+    gearOwned: "가진 장비",
+    devSettings: "DEV 설정",
+    devLevel50: "레벨 50",
+    devAllRegions: "모든 지역 개방",
+    devQuestReset: "퀘스트 리셋",
+    devQuestResetDone: "퀘스트를 리셋했어",
+    devOn: "적용됨"
   });
   Object.assign(DICT.en, {
     spotAllFish: "Fish that appear",
@@ -735,7 +745,17 @@ window.ICE_I18N = (function () {
     gateReadyText: "Raccoon: 'Hold on! {spot} requires a T{tier} shelter. Looks like you have the {prevSpot} Boss ({boss}) Token and {gold}G—upgrade now?'",
     upgradeNowBtn: "⛺ Upgrade to T{tier} Now ({gold}G + Token)",
     openTentShopBtn: "🏪 Open Tent Upgrade Shop",
-    gateDeniedBadge: "🔒 Needs T{tier} Tent"
+    gateDeniedBadge: "🔒 Needs T{tier} Tent",
+    toolsTitle: "Ice-breaking Tools",
+    reelGear: "Reel",
+    gearReplace: "Replace",
+    gearOwned: "Owned gear",
+    devSettings: "DEV Settings",
+    devLevel50: "Level 50",
+    devAllRegions: "All regions open",
+    devQuestReset: "Reset quests",
+    devQuestResetDone: "Quests reset",
+    devOn: "On"
   });
   Object.assign(DICT.ja, {
     spotAllFish: "出現する魚",
@@ -814,7 +834,17 @@ window.ICE_I18N = (function () {
     gateReadyText: "タヌキ：「待て！{spot}に入るにはT{tier}シェルターが必須だ。ちょうど{prevSpot}ボス({boss})の証と{gold}Gがあるな？今すぐ強化して入るか？」",
     upgradeNowBtn: "⛺ 今すぐT{tier}強化 ({gold}G + 証)",
     openTentShopBtn: "🏪 タヌキのテント強化を見る",
-    gateDeniedBadge: "🔒 T{tier}テント必要"
+    gateDeniedBadge: "🔒 T{tier}テント必要",
+    toolsTitle: "氷割り道具",
+    reelGear: "リール",
+    gearReplace: "交換",
+    gearOwned: "所持装備",
+    devSettings: "DEV設定",
+    devLevel50: "レベル50",
+    devAllRegions: "全地域解放",
+    devQuestReset: "クエストリセット",
+    devQuestResetDone: "クエストをリセットした",
+    devOn: "適用中"
   });
 
   return { getLang, setLang, t, nameOf, SUPPORTED };

@@ -42,11 +42,11 @@ window.ICE_GEAR_DB = {
   // 6단계 텐트 베이스캠프 (너구리 대장장이 업그레이드: 골드 + 2/4/6/8/10 스테이지 보스 증표)
   TENTS: [
     { id:"tn1", tier:1, spots:"1~2",   price:0,     reqToken:null,  name:{ko:"낡은 천막", en:"Worn Tarp Tent", ja:"ボロ天幕"} },
-    { id:"tn2", tier:2, spots:"3~4",   price:1200,  reqToken:"s2",  name:{ko:"방풍 텐트", en:"Windproof Tent", ja:"防風テント"} },
-    { id:"tn3", tier:3, spots:"5~6",   price:4200,  reqToken:"s4",  name:{ko:"단열 돔 텐트", en:"Insulated Dome Tent", ja:"断熱ドームテント"} },
-    { id:"tn4", tier:4, spots:"7~8",   price:11000, reqToken:"s6",  name:{ko:"단단한 이글루", en:"Sturdy Igloo", ja:"頑丈イグルー"} },
-    { id:"tn5", tier:5, spots:"9~10",  price:26000, reqToken:"s8",  name:{ko:"호화 극지 쉼터", en:"Luxury Polar Lodge", ja:"豪華極地ロッジ"} },
-    { id:"tn6", tier:6, spots:"11~12", price:58000, reqToken:"s10", name:{ko:"빙하 요새 베이스캠프", en:"Glacier Fortress Basecamp", ja:"氷河要塞ベースキャンプ"} }
+    { id:"tn2", tier:2, spots:"3~4",   price:240,   reqToken:"s2",  name:{ko:"방풍 텐트", en:"Windproof Tent", ja:"防風テント"} },
+    { id:"tn3", tier:3, spots:"5~6",   price:840,   reqToken:"s4",  name:{ko:"단열 돔 텐트", en:"Insulated Dome Tent", ja:"断熱ドームテント"} },
+    { id:"tn4", tier:4, spots:"7~8",   price:2200,  reqToken:"s6",  name:{ko:"단단한 이글루", en:"Sturdy Igloo", ja:"頑丈イグルー"} },
+    { id:"tn5", tier:5, spots:"9~10",  price:5200,  reqToken:"s8",  name:{ko:"호화 극지 쉼터", en:"Luxury Polar Lodge", ja:"豪華極地ロッジ"} },
+    { id:"tn6", tier:6, spots:"11~12", price:11600, reqToken:"s10", name:{ko:"빙하 요새 베이스캠프", en:"Glacier Fortress Basecamp", ja:"氷河要塞ベースキャンプ"} }
   ],
 
   // 6단계 지역별 옆 화로 (야외 보온은 텐트가 아니라 그 지역 옆 화로가 담당 · T5~T6 외형은 미확정이라 T4 난로 유지)

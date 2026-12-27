@@ -409,13 +409,14 @@ window.ICE_AUDIO = (function () {
         tone(420 + Math.random() * 140, 0.04, 'triangle', 0.07 * v, 0, 560);
         break;
       case 'counter_perfect':
-        tone(784, 0.08, 'square', 0.20 * v);
-        tone(1046, 0.09, 'square', 0.22 * v, 0.06);
-        tone(1568, 0.16, 'square', 0.22 * v, 0.12);
-        break;
       case 'counter_good':
-        tone(659, 0.08, 'square', 0.16 * v);
-        tone(880, 0.12, 'square', 0.18 * v, 0.07);
+        // 빼기 성공: 둔탁한 퍽 + 스턴 삐약삐약
+        noise(0.07, 0.28 * v, 180);
+        tone(150, 0.11, 'triangle', 0.26 * v, 0, 62);
+        tone(92, 0.14, 'sine', 0.22 * v, 0.01, 48);
+        tone(1480, 0.07, 'square', 0.13 * v, 0.10, 1960);
+        tone(1320, 0.06, 'square', 0.11 * v, 0.18, 1760);
+        tone(1540, 0.08, 'square', 0.12 * v, 0.26, 2050);
         break;
       case 'counter_bad':
         tone(240, 0.16, 'sawtooth', 0.20 * v, 0, 120);

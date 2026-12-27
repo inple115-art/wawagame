@@ -34,6 +34,7 @@ window.ICE_ENGINE = (function () {
   let shopQtyOpen = false;
   let shopQty = 1;
   let itemDetail = null;
+  let charGearPick = null;
   let activeDexTab = 'all';
   let dexDetailId = null;
   let hotbarPickItem = null;
@@ -140,6 +141,8 @@ window.ICE_ENGINE = (function () {
     st.groundbaits = fill(st.groundbaits, G().GROUNDBAITS);
     st.bossTokens = { ...(st.bossTokens || {}), s2: 99, s4: 99, s6: 99, s8: 99, s10: 99, s12: 99 };
     if (!st.baits[st.baitId]) st.baitId = G().BAITS[0].id;
+    // DEV: 테스트용으로 레벨 50
+    st.lv = 50;
   }
   // DEV: 장소 잠금 및 장비 레벨 제한 해제 (실제 레벨은 올리지 않음)
   function spotLocked(sp) {
@@ -1968,6 +1971,7 @@ window.ICE_ENGINE = (function () {
   function openModal(type, extra = {}) {
     if (hbEditing) { hbEditing = false; hbEditIdx = -1; }
     modalOpen = type;
+    if (type !== 'char') charGearPick = null;
     stopReelLoops();
     if (fight) fight.reeling = false;
     if (uw.linePhase === 'dropping') uw.linePhase = 'waiting';
@@ -1998,6 +2002,7 @@ window.ICE_ENGINE = (function () {
     else if (type === 'icebox') renderIceboxModal(box);
     else if (type === 'settings') renderSettingsModal(box);
     else if (type === 'pause') renderPauseModal(box);
+    else if (type === 'dev') renderDevModal(box);
     else if (type === 'catch') renderCatchModal(box);
     else if (type === 'hospital') renderHospitalModal(box, extra);
     else if (type === 'dialogue') renderDialogueModal(box, extra);
@@ -2123,27 +2128,24 @@ window.ICE_ENGINE = (function () {
       return `<span class="token-pill">🏆 ${stId.toUpperCase()} ${I().nameOf(f.name)} x${cnt}</span>`;
     }).filter(Boolean).join('');
 
-    const toolsHtml = G().TOOLS.filter(t => st.ownedTools.includes(t.id)).map(t => {
-      const eq = st.toolId === t.id;
-      const curD = eq ? Math.ceil(st.toolDur) : t.dur;
-      return `<div class="shop-row"><div><strong>T${t.tier} ${I().nameOf(t.name)}</strong><small>ATK ${t.atk} · ${I().t('dur')} ${curD}/${t.dur}</small></div>
-        ${eq ? `<span class="eq-tag">${I().t('equipped')}</span>` : `<button class="px-btn sm" data-mact="equip_tool" data-id="${t.id}">${I().t('equip')}</button>`}
-      </div>`;
-    }).join('');
-
-    const rodsHtml = G().RODS.filter(r => st.ownedRods.includes(r.id)).map(r => {
-      const eq = st.rodId === r.id;
-      return `<div class="shop-row"><div><strong>${I().nameOf(r.name)}</strong><small>${I().t('rodDurLabel')} ${Math.ceil(rodDurOf(r.id))}/${rodMaxDur(r)} · PWR x${r.power.toFixed(2)}</small></div>
-        ${eq ? `<span class="eq-tag">${I().t('equipped')}</span>` : `<button class="px-btn sm" data-mact="equip_rod" data-id="${r.id}">${I().t('equip')}</button>`}
-      </div>`;
-    }).join('');
-
-    const linesHtml = G().REELS.filter(l => st.ownedReels.includes(l.id)).map(l => {
-      const eq = st.reelId === l.id;
-      return `<div class="shop-row"><div><strong>${I().nameOf(l.name)}</strong><small>${I().t('tensileLabel')} x${l.tensile.toFixed(2)}</small></div>
-        ${eq ? `<span class="eq-tag">${I().t('equipped')}</span>` : `<button class="px-btn sm" data-mact="equip_reel" data-id="${l.id}">${I().t('equip')}</button>`}
-      </div>`;
-    }).join('');
+    const gearIcon = (kind, id) => {
+      if (kind === 'tool') return `<img class="shop-gear-ico" src="assets/shop/tool_${id}.png?v=0.3.23" alt="">`;
+      if (kind === 'rod') return `<img class="shop-gear-ico" src="assets/shop/rod_${id}.png?v=0.3.15" alt="">`;
+      return `<img class="shop-gear-ico" src="assets/shop/reel_${id}.png?v=0.3.15" alt="">`;
+    };
+    const equippedSlot = (kind, id, name, note) => `<button type="button" class="shop-slot inv-slot owned" data-mact="char_gear" data-kind="${kind}" data-id="${id}">
+        ${gearIcon(kind, id)}
+        <span class="shop-slot-name">${name}</span>
+        <span class="shop-slot-price">${note}</span>
+      </button>`;
+    const tool = curTool();
+    const rod = curRod();
+    const reel = curReel();
+    const gearHtml = `<div class="shop-slot-grid inv-grid char-gear-grid">
+      ${equippedSlot('tool', tool.id, I().nameOf(tool.name), 'ATK ' + tool.atk)}
+      ${equippedSlot('rod', rod.id, I().nameOf(rod.name), 'PWR x' + rod.power.toFixed(2))}
+      ${equippedSlot('reel', reel.id, I().nameOf(reel.name), I().t('reelGear'))}
+    </div>`;
 
     const coldWarn = sp.reqTent && (st.tentTier || 1) < sp.reqTent
       ? `<div class="warn-txt">❄️ ${I().t('reqTentWarn').replace('{n}', String(sp.reqTent))}</div>` : '';
@@ -2162,14 +2164,57 @@ window.ICE_ENGINE = (function () {
         ${coldWarn}
         <h4>🏆 ${I().t('bossTokensTitle')}</h4>
         <div class="token-pills">${bossEntries || `<small style="color:#a8957e">${I().t('noBossTokens')}</small>`}</div>
-        <h4>⛏ ${I().t('toolDurLabel')}</h4>
-        ${toolsHtml}
-        <h4>🎣 ${I().t('equipTab')} — ROD</h4>
-        ${rodsHtml}
-        <h4>🧵 ${I().t('equipTab')} — LINE</h4>
-        ${linesHtml}
+        <h4>🎒 ${I().t('equipTab')}</h4>
+        ${gearHtml}
       </div>
+      ${charGearHtml()}
     `;
+  }
+
+  function charGearHtml() {
+    if (!charGearPick) return '';
+    const kind = charGearPick.kind;
+    const list = kind === 'tool' ? G().TOOLS.filter(t => st.ownedTools.includes(t.id))
+      : kind === 'rod' ? G().RODS.filter(r => st.ownedRods.includes(r.id))
+      : G().REELS.filter(l => st.ownedReels.includes(l.id));
+    const equippedId = kind === 'tool' ? st.toolId : kind === 'rod' ? st.rodId : st.reelId;
+    const gearIcon = (id) => {
+      if (kind === 'tool') return `<img class="shop-gear-ico" src="assets/shop/tool_${id}.png?v=0.3.23" alt="">`;
+      if (kind === 'rod') return `<img class="shop-gear-ico" src="assets/shop/rod_${id}.png?v=0.3.15" alt="">`;
+      return `<img class="shop-gear-ico" src="assets/shop/reel_${id}.png?v=0.3.15" alt="">`;
+    };
+    const infoOf = (it) => {
+      if (kind === 'tool') return `ATK ${it.atk} · ${I().t('dur')} ${it.id === st.toolId ? Math.ceil(st.toolDur) : it.dur}/${it.dur}`;
+      if (kind === 'rod') return `${I().t('rodDurLabel')} ${Math.ceil(rodDurOf(it.id))}/${rodMaxDur(it)} · PWR x${it.power.toFixed(2)}`;
+      return `${I().t('tensileLabel')} x${it.tensile.toFixed(2)}`;
+    };
+    if (charGearPick.mode !== 'replace') {
+      const it = list.find(x => x.id === equippedId) || list[0];
+      if (!it) return '';
+      return `<div class="shop-detail-pop" data-mact="char_gear_close">
+        <div class="shop-detail-card">
+          <div class="shop-detail-ico">${gearIcon(it.id)}</div>
+          <strong>${I().nameOf(it.name)}</strong>
+          <p>${infoOf(it)}</p>
+          <div class="m-actions">
+            <button class="px-btn primary sm" data-mact="char_gear_replace">${I().t('gearReplace')}</button>
+            <button class="px-btn sm" data-mact="char_gear_close">${I().t('close')}</button>
+          </div>
+        </div>
+      </div>`;
+    }
+    const slots = list.map(it => `<button type="button" class="shop-slot inv-slot ${it.id === equippedId ? 'owned' : ''}" data-mact="char_gear_equip" data-kind="${kind}" data-id="${it.id}">
+        ${gearIcon(it.id)}
+        <span class="shop-slot-name">${I().nameOf(it.name)}</span>
+        <span class="shop-slot-price">${it.id === equippedId ? I().t('equipped') : I().t('equip')}</span>
+      </button>`).join('');
+    return `<div class="shop-detail-pop" data-mact="char_gear_close">
+      <div class="shop-detail-card char-gear-replace">
+        <strong>${I().t('gearOwned')}</strong>
+        <div class="shop-slot-grid inv-grid">${slots}</div>
+        <div class="m-actions"><button class="px-btn sm" data-mact="char_gear_close">${I().t('close')}</button></div>
+      </div>
+    </div>`;
   }
 
   // --- 아이템창 (소모품: 미끼 / 집어제 / 음식 / 보온품 + 단축바 등록) ---
@@ -2323,6 +2368,17 @@ window.ICE_ENGINE = (function () {
       action = eq ? `<span class="eq-tag">${I().t('equipped')}</span>`
         : owned ? `<button class="px-btn sm" data-mact="equip_reel" data-id="${l.id}">${I().t('equip')}</button>`
         : `<button class="px-btn primary sm" data-mact="buy_reel" data-id="${l.id}" ${locked ? 'disabled' : ''}>${I().t('buy')} · ${l.price.toLocaleString()}G</button>`;
+    } else if (kind === 'tool') {
+      const tl = G().TOOLS.find(x => x.id === id);
+      if (!tl) return '';
+      ico = `<img class="shop-gear-ico" src="assets/shop/tool_${tl.id}.png?v=0.3.23" alt="">`;
+      name = I().nameOf(tl.name);
+      const owned = st.ownedTools.includes(tl.id);
+      const eq = st.toolId === tl.id;
+      info = `ATK ${tl.atk} · ${I().t('dur')} ${eq ? Math.ceil(st.toolDur) : tl.dur}/${tl.dur}`;
+      action = eq ? `<span class="eq-tag">${I().t('equipped')}</span>`
+        : owned ? `<button class="px-btn sm" data-mact="equip_tool" data-id="${tl.id}">${I().t('equip')}</button>`
+        : `<button class="px-btn primary sm" data-mact="buy_tool" data-id="${tl.id}">${I().t('buy')} · ${tl.price.toLocaleString()}G</button>`;
     } else if (kind === 'bait') {
       const b = G().BAITS.find(x => x.id === id);
       if (!b) return '';
@@ -2400,6 +2456,13 @@ window.ICE_ENGINE = (function () {
         const locked = gearLvLocked(l.reqLv);
         const price = eq ? I().t('equipped') : owned ? I().t('equip') : l.price.toLocaleString() + 'G';
         return slot('reel', l.id, `<img class="shop-gear-ico" src="assets/shop/reel_${l.id}.png?v=0.3.15" alt="">`, I().nameOf(l.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
+      }).join(''));
+
+      body += '<h4>⛏ ' + I().t('toolsTitle') + '</h4>' + grid(G().TOOLS.map(tl => {
+        const owned = st.ownedTools.includes(tl.id);
+        const eq = st.toolId === tl.id;
+        const price = eq ? I().t('equipped') : owned ? I().t('equip') : tl.price.toLocaleString() + 'G';
+        return slot('tool', tl.id, `<img class="shop-gear-ico" src="assets/shop/tool_${tl.id}.png?v=0.3.23" alt="">`, I().nameOf(tl.name), price, owned ? 'owned' : '');
       }).join(''));
 
       body += '<h4>🪱 ' + I().t('baitsTitle') + '</h4>' + grid(G().BAITS.map(b => {
@@ -3139,11 +3202,25 @@ window.ICE_ENGINE = (function () {
     });
   }
 
+
+  function renderDevModal(box) {
+    if (!isDevMode()) { renderPauseModal(box); return; }
+    box.innerHTML = modalHeader('🛠 ' + I().t('devSettings')) + `
+      <div class="m-actions col">
+        <div class="shop-row"><div><strong>${I().t('devLevel50')}</strong><small>Lv.${st.lv}</small></div><span class="eq-tag">${I().t('devOn')}</span></div>
+        <div class="shop-row"><div><strong>${I().t('devAllRegions')}</strong></div><span class="eq-tag">${I().t('devOn')}</span></div>
+        <button class="px-btn warn" data-mact="dev_quest_reset">${I().t('devQuestReset')}</button>
+        <button class="px-btn" data-mact="open_pause">${I().t('close')}</button>
+      </div>
+    `;
+  }
+
   function renderPauseModal(box) {
     box.innerHTML = modalHeader('⏸ ' + I().t('pause')) + `
       <div class="m-actions col">
         <button class="px-btn primary" data-mact="close">${I().t('resume')}</button>
         <button class="px-btn" data-mact="open_settings">⚙ ${I().t('settings')}</button>
+        ${isDevMode() ? `<button class="px-btn" data-mact="open_dev">🛠 ${I().t('devSettings')}</button>` : ''}
         <button class="px-btn" data-mact="go_title">${I().t('toTitle')}</button>
         <button class="px-btn" data-mact="go_hub">${I().t('backToHub')}</button>
       </div>
@@ -3162,6 +3239,37 @@ window.ICE_ENGINE = (function () {
     if (act === 'go_hub') { location.href = '../../index.html?lang=' + I().getLang(); return; }
     if (act === 'go_title') { closeModal(); screen = 'title'; A().playBgm('title'); updateHud(); return; }
     if (act === 'open_settings') { openModal('settings'); return; }
+    if (act === 'open_dev') { if (isDevMode()) openModal('dev'); return; }
+    if (act === 'open_pause') { openModal('pause'); return; }
+    if (act === 'dev_quest_reset') {
+      if (!isDevMode()) return;
+      st.claimedQuests = {};
+      st.claimedChallenges = {};
+      ST().save(st);
+      showToast(I().t('devQuestResetDone'));
+      renderDevModal(document.getElementById('modalBody'));
+      return;
+    }
+    if (act === 'char_gear') { charGearPick = { kind: btn.dataset.kind, mode: 'detail' }; renderCharModal(document.getElementById('modalBody')); return; }
+    if (act === 'char_gear_replace') { if (charGearPick) charGearPick.mode = 'replace'; renderCharModal(document.getElementById('modalBody')); return; }
+    if (act === 'char_gear_close') {
+      if (e.target.closest('.shop-detail-card') && btn.classList.contains('shop-detail-pop')) return;
+      charGearPick = null;
+      renderCharModal(document.getElementById('modalBody'));
+      return;
+    }
+    if (act === 'char_gear_equip') {
+      const kind = btn.dataset.kind;
+      if (kind === 'tool' && st.ownedTools.includes(id)) { const t = G().TOOLS.find(x => x.id === id); st.toolId = id; if (t) st.toolDur = t.dur; }
+      else if (kind === 'rod' && st.ownedRods.includes(id)) { st.rodId = id; }
+      else if (kind === 'reel' && st.ownedReels.includes(id)) { st.reelId = id; }
+      ST().save(st);
+      charGearPick = null;
+      renderCharModal(document.getElementById('modalBody'));
+      updateHud();
+      return;
+    }
+
     if (act === 'set_lang') { I().setLang(id); openModal('settings'); updateHud(); return; }
 
     // 지도
@@ -3274,7 +3382,12 @@ window.ICE_ENGINE = (function () {
     }
     if (act === 'buy_tool') {
       const t = G().TOOLS.find(x => x.id === id);
-      if (t && st.gold >= t.price) { st.gold -= t.price; st.ownedTools.push(t.id); st.toolId = t.id; st.toolDur = t.dur; A().sfx('catch'); ST().save(st); renderShopModal(document.getElementById('modalBody')); }
+      if (!t) return;
+      if (st.ownedTools.includes(t.id)) { st.toolId = t.id; ST().save(st); renderShopModal(document.getElementById('modalBody')); return; }
+      if (st.gold < t.price) { showToast(I().t('notEnoughGold')); return; }
+      st.gold -= t.price; st.ownedTools.push(t.id); st.toolId = t.id; st.toolDur = t.dur; A().sfx('catch'); ST().save(st);
+      shopDetail = null;
+      renderShopModal(document.getElementById('modalBody'));
       return;
     }
     const refreshCurModal = () => {

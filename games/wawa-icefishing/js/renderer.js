@@ -1045,15 +1045,49 @@ window.ICE_RENDERER = (function () {
       ctx.fillStyle = '#f8fafc';
       ctx.fillRect(Math.round(hookX - 2), Math.round(hookY - 2), 4, 4);
 
-      // 그로기 @_@ 회전 별 3개!
+      // 그로기: 아주 작은 별이 옆으로 튕기고, 머리 위에 스프링 스턴
       if (fight.state === 'groggy') {
-        for (let k = 0; k < 3; k++) {
-          const ang = animTime * 6 + k * (Math.PI * 2 / 3);
-          const sx = Math.round(fx + Math.cos(ang) * 28);
-          const sy = Math.round(fy - sz * 0.42 + Math.sin(ang) * 7);
-          ctx.fillStyle = '#1b120c'; ctx.fillRect(sx - 3, sy - 3, 6, 6);
-          ctx.fillStyle = '#fde047'; ctx.fillRect(sx - 2, sy - 2, 4, 4);
+        const headY = fy - sz * 0.55;
+        for (let k = 0; k < 4; k++) {
+          const dir = k % 2 === 0 ? -1 : 1;
+          const phase = (animTime * 2.8 + k * 0.31) % 1;
+          const sx = Math.round(fx + dir * (8 + phase * 26));
+          const bounce = Math.abs(Math.sin(phase * Math.PI * 2));
+          const sy = Math.round(headY + 6 - bounce * 8);
+          ctx.fillStyle = '#1b120c';
+          ctx.fillRect(sx - 2, sy - 1, 5, 3);
+          ctx.fillRect(sx - 1, sy - 2, 3, 5);
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(sx - 1, sy, 3, 1);
+          ctx.fillRect(sx, sy - 1, 1, 3);
         }
+        // 참고 나선 느낌만 살린 새 그림. 위가 넓고 아래로 좁아지는 느슨한 스프링.
+        const turns = 2.45;
+        const steps = 56;
+        const spin = animTime * 2.4;
+        const squash = 1 + Math.sin(animTime * 9) * 0.16;
+        const topY = headY - 24;
+        const drop = 20 * squash;
+        const strokeSpiral = (color, width) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const u = i / steps;
+            const ang = spin + u * turns * Math.PI * 2 - 0.4;
+            const rx = 14 - u * 9.5;
+            const ry = 4.6 - u * 2.6;
+            const x = fx + Math.cos(ang) * rx + Math.sin(u * 5.5) * 0.6;
+            const y = topY + u * drop + Math.sin(ang) * ry;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        };
+        strokeSpiral('#1b120c', 3.2);
+        strokeSpiral('#fde047', 1.5);
       }
 
       // 째기 중: DART 배지 대신 물고기 바로 위에 빨간 방향 삼각형 (흰 테두리 없음)
@@ -1476,7 +1510,7 @@ window.ICE_RENDERER = (function () {
   function drawFightExpression(x, y, fight) {
     let bg = '#334155', fg = '#e2e8f0', txt = '😤 FIGHT';
     if (fight.state === 'angry') { bg = '#b91c1c'; fg = '#fef08a'; txt = '💢 BRACE!'; }
-    else if (fight.state === 'groggy') { bg = '#0284c7'; fg = '#fef08a'; txt = '@_@ GROGGY'; }
+    else if (fight.state === 'groggy') { return; }
     else if (fight.state === 'dart_l' || fight.state === 'dart_r') { bg = '#334155'; fg = '#e2e8f0'; txt = '😤 FIGHT'; }
     drawPixelBadge(Math.max(16, Math.min(W - 108, x - 44)), Math.max(184, y - 10), txt, bg, fg, 92);
   }
