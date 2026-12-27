@@ -1031,11 +1031,12 @@ window.ICE_RENDERER = (function () {
         ctx.restore();
       }
 
+      const mouthOff = fishMouthOffset(spr, sz);
       ctx.save();
       ctx.translate(hookX, hookY);
       ctx.rotate(tow.ang);
       ctx.scale(tow.face, 1);
-      ctx.translate(-sz * 0.46, 0);
+      ctx.translate(-mouthOff, 0);
       const swimSpr = isBossFish ? getBossRedOutlinedFish(spr) : spr;
       drawSwimFish(swimSpr, sz, fight.state);
       ctx.restore();
@@ -1342,9 +1343,38 @@ window.ICE_RENDERER = (function () {
 
 
   // 줄 끝(바늘)에 입이 걸린 물고기. 바늘을 따라 올라오고, 방향과 흔들림은 스프링으로 이어진다.
+
+  // 스프라이트는 오른쪽이 머리. 투명 여백을 뺀 오른쪽 끝(입)을 줄 끝 바늘에 맞춘다.
+  const mouthFracCache = new Map();
+  function fishMouthOffset(spr, sz) {
+    if (!spr || !spr.width) return sz * 0.42;
+    const key = spr.src || spr;
+    let frac = mouthFracCache.get(key);
+    if (frac == null) {
+      frac = 0.92;
+      try {
+        const c = document.createElement('canvas');
+        c.width = spr.width; c.height = spr.height;
+        const g = c.getContext('2d');
+        g.drawImage(spr, 0, 0);
+        const data = g.getImageData(0, 0, c.width, c.height).data;
+        let right = -1;
+        for (let x = c.width - 1; x >= 0 && right < 0; x--) {
+          for (let y = 0; y < c.height; y++) {
+            if (data[(y * c.width + x) * 4 + 3] > 20) { right = x; break; }
+          }
+        }
+        if (right >= 0) frac = (right + 1) / c.width;
+      } catch (e) { frac = 0.92; }
+      mouthFracCache.set(key, frac);
+    }
+    return (frac - 0.5) * sz;
+  }
+
   function stepHookedFish(fight, dt, hookX, hookY, pullDir, fish) {
     const sz = fish.sil === 'large' ? 76 : fish.sil === 'small' ? 48 : 62;
-    const mouth = sz * 0.46;
+    const sprNow = window.ICE_ASSETS && window.ICE_ASSETS.getFishCanvas ? window.ICE_ASSETS.getFishCanvas(fish) : null;
+    const mouth = fishMouthOffset(sprNow, sz);
     let p = fight.tow;
     if (!p) p = fight.tow = { face: 1, ang: 0.12, vel: 0, prevHookY: hookY, prevHookX: hookX };
     const step = Math.min(0.05, Math.max(0.001, dt || 0.016));
