@@ -74,7 +74,8 @@ window.ICE_GEAR_DB = {
     { id:"b2", price:65,  pack:10, biteBonus:0.15, rareBonus:0.04, name:{ko:"구더기 떡밥 (10개)", en:"Maggot Paste (x10)", ja:"サシ練り餌 (10個)"} },
     { id:"b3", price:180, pack:10, biteBonus:0.25, rareBonus:0.10, name:{ko:"민물 새우 (10개)", en:"Freshwater Shrimp (x10)", ja:"川エビ (10個)"} },
     { id:"b4", price:450, pack:10, biteBonus:0.35, rareBonus:0.18, name:{ko:"특제 빙어 루어 (10개)", en:"Special Smelt Lure (x10)", ja:"特製ワカサギルアー (10個)"} },
-    { id:"b5", price:1100,pack:10, biteBonus:0.45, rareBonus:0.30, name:{ko:"황금 크릴 미끼 (10개)", en:"Golden Krill Bait (x10)", ja:"黄金オキアミ (10個)"} }
+    { id:"b5", price:1100,pack:10, biteBonus:0.45, rareBonus:0.30, name:{ko:"황금 크릴 미끼 (10개)", en:"Golden Krill Bait (x10)", ja:"黄金オキアミ (10個)"} },
+    { id:"b6", price:2200,pack:10, biteBonus:0.55, rareBonus:0.40, name:{ko:"극지 발광 미끼 (10개)", en:"Polar Glow Bait (x10)", ja:"極地発光エサ (10個)"} }
   ],
 
   // 시간제 집어제 (밑밥 2~4분: 출현/입질 빈도 UP)
