@@ -206,5 +206,16 @@ window.ICE_FISH_DB = (function () {
     };
   }
 
-  return { LIST, BY_ID, rollSizeAndCrown };
+  const STAGE_BOSSES = {
+    s2: "catfish",
+    s4: "cherry_salmon",
+    s6: "snow_rabbit",
+    s8: "frozen_bungeo",
+    s10: "salmon",
+    s12: "greenland_shark"
+  };
+  for (const [stId, fid] of Object.entries(STAGE_BOSSES)) {
+    if (BY_ID[fid]) BY_ID[fid].bossStage = stId;
+  }
+  return { LIST, BY_ID, STAGE_BOSSES, rollSizeAndCrown };
 })();

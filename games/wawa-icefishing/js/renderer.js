@@ -221,7 +221,7 @@ window.ICE_RENDERER = (function () {
   // ===== 픽셀 텐트 오브젝트 (obj_tent.png + 등급 배지/야간 랜턴 글로우) =====
   function drawTent(tier, nightAmt, x, y) {
     const im = window.ICE_ASSETS.getObj('tent');
-    const t = Math.min(5, Math.max(1, tier || 1));
+    const t = Math.min(6, Math.max(1, tier || 1));
     const drawW = 112, drawH = 112;
     // 부드러운 바닥 접지 그림자
     ctx.fillStyle = 'rgba(14, 34, 62, 0.28)';
@@ -249,7 +249,7 @@ window.ICE_RENDERER = (function () {
       }
       // 업그레이드 텐트 등급 미니 배지 (T2~T5)
       if (t >= 2) {
-        const tierCols = ['#94a3b8', '#38bdf8', '#fb923c', '#a78bfa', '#facc15'];
+        const tierCols = ['#94a3b8', '#38bdf8', '#fb923c', '#a78bfa', '#facc15', '#f43f5e'];
         drawPixelBadge(x + 8, y + 12, 'T' + t, tierCols[t - 1], '#1b120c', 26);
       }
     } else {
@@ -610,7 +610,8 @@ window.ICE_RENDERER = (function () {
   }
 
   function drawTimeTint(clockSec, maxH) {
-    const t = ((clockSec % 900) + 900) % 900 / 900;
+    const daySec = (window.ICE_BALANCE && window.ICE_BALANCE.CLOCK.DAY_TOTAL_SEC) || 450;
+    const t = ((clockSec % daySec) + daySec) % daySec / daySec;
     ctx.save();
     if (t >= 0.36 && t < 0.56) {
       const k = 1 - Math.abs((t - 0.46) / 0.10);
@@ -751,6 +752,24 @@ window.ICE_RENDERER = (function () {
     ctx.lineTo(hookX, hookY);
     ctx.stroke();
 
+    // 풍덩 입수 연출 (낚시 시작 직후)
+    if (uw.plungeTimer && uw.plungeTimer > 0) {
+      const p = 1 - Math.min(1, uw.plungeTimer / 0.5);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - p);
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(180, splitY + 4, 14 + p * 38, 6 + p * 14, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let k = -3; k <= 3; k++) {
+        const dx = k * (8 + p * 12);
+        const dy = -Math.sin(p * Math.PI) * (24 - Math.abs(k) * 3);
+        ctx.fillStyle = k % 2 ? '#ffffff' : '#7dd3fc';
+        ctx.fillRect(Math.round(180 + dx), Math.round(splitY + dy), 4, 4);
+      }
+      ctx.restore();
+    }
     const bobDip = uw.biting ? 9 + Math.round(Math.sin(animTime * 28) * 2) : (uw.hookTwitch > 0 ? 3 : 0);
     ctx.fillStyle = uw.biting ? '#ef4444' : '#f97316';
     ctx.fillRect(176, splitY - 6 + bobDip, 8, 12);
@@ -799,7 +818,7 @@ window.ICE_RENDERER = (function () {
       const fx = Math.round(hookX + pullDir * (42 + (pulling ? 8 + thrash * 7 : 0)) + (fight.state === 'angry' ? thrash * 3 : 0));
       const fy = Math.round(hookY + 12 + (pulling ? Math.cos(animTime * 15) * 5 + 4 : 0));
       const spr = window.ICE_ASSETS.getFishCanvas(fish);
-      const sz = fish.sil === 'large' ? 88 : fish.sil === 'small' ? 56 : 72;
+      const sz = fish.sil === 'large' ? 76 : fish.sil === 'small' ? 48 : 62;
 
       // 상태별 시각 오라/스피드선
       if (fight.state === 'angry') {
@@ -871,9 +890,9 @@ window.ICE_RENDERER = (function () {
         for (const m of [PG.PERFECT_SEC, PG.NICE_SEC, PG.GOOD_SEC]) ctx.fillRect(bx + Math.round(m * scale), by, 1, 10);
         ctx.fillStyle = late ? '#fecaca' : '#1b120c';
         ctx.font = 'bold 15px monospace'; ctx.textAlign = 'center';
-        const isL = fight.state === 'dart_l';
-        const cTxt = window.ICE_I18N ? window.ICE_I18N.t(isL ? 'counterLeft' : 'counterRight') : (isL ? '◀ COUNTER L' : 'COUNTER R ▶');
-        ctx.fillText((isL ? '◀ ' : '') + cTxt + (isL ? '' : ' ▶'), 180, splitY + 34);
+        const needRight = fight.state === 'dart_l';
+        const cTxt = window.ICE_I18N ? window.ICE_I18N.t(needRight ? 'counterRight' : 'counterLeft') : (needRight ? 'COUNTER R ▶' : '◀ COUNTER L');
+        ctx.fillText(cTxt, 180, splitY + 34);
         ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'right';
         ctx.fillText(pullT.toFixed(1) + 's', bx + bw, splitY + 24);
       }
@@ -983,6 +1002,80 @@ window.ICE_RENDERER = (function () {
     ctx.fillText(text, x + w / 2, y + 10);
   }
 
+
+  // ===== 5. 포획 끌어올림 연출 (얼음 구멍에서 물보라와 함께 물고기 상승) =====
+  function renderHaul(dt, st, spot, haul) {
+    renderAbove(dt, st, spot, null);
+    if (!haul || !haul.fish) return;
+    const p = Math.min(1, Math.max(0, 1 - (haul.timer / haul.duration)));
+    const ease = 1 - Math.pow(1 - p, 3);
+    const holeCx = HOLE_RECT.x + HOLE_RECT.w / 2;
+    const holeCy = HOLE_RECT.y + HOLE_RECT.h / 2;
+
+    // 낚싯줄 (와와 -> 얼음 구멍 -> 올라오는 물고기)
+    const fishY = Math.round(holeCy - 6 - ease * 118 + Math.sin(p * Math.PI) * -18);
+    const fishX = Math.round(holeCx + Math.sin(p * 18) * 5 * (1 - p));
+    ctx.strokeStyle = '#e0f2fe';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(192, 304);
+    ctx.lineTo(fishX, fishY);
+    ctx.stroke();
+
+    // 물보라 링 & 픽셀 물방울 분출
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - p * 0.75);
+    ctx.strokeStyle = '#e0f2fe';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(holeCx, holeCy, 20 + ease * 42, 9 + ease * 16, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(holeCx, holeCy, 12 + ease * 28, 5 + ease * 10, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let k = 0; k < 12; k++) {
+      const ang = (k / 12) * Math.PI * 2 + p * 0.5;
+      const dist = 10 + ease * (26 + (k % 3) * 14);
+      const sx = Math.round(holeCx + Math.cos(ang) * dist);
+      const sy = Math.round(holeCy - Math.sin(p * Math.PI) * (36 + (k % 4) * 14) + Math.sin(ang) * 8);
+      ctx.fillStyle = k % 2 === 0 ? '#ffffff' : '#7dd3fc';
+      ctx.fillRect(sx, sy, 4, 4);
+    }
+    ctx.restore();
+
+    // 올라오는 물고기 (기존보다 약간 작게: 46~64px)
+    const fish = haul.fish;
+    const spr = window.ICE_ASSETS.getFishCanvas(fish);
+    const sz = fish.sil === 'large' ? 64 : fish.sil === 'small' ? 46 : 56;
+    if (haul.crown === 'gold' || fish.type === 'boss' || fish.type === 'hidden') {
+      ctx.save();
+      ctx.globalAlpha = 0.45 + Math.sin(animTime * 16) * 0.2;
+      ctx.fillStyle = fish.type === 'boss' ? '#ef4444' : '#facc15';
+      ctx.beginPath();
+      ctx.arc(fishX, fishY, sz * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(fishX, fishY);
+    ctx.rotate(-0.22 + Math.sin(p * 14) * 0.12);
+    ctx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
+    ctx.restore();
+
+    // 상단 외침 텍스트
+    const I = window.ICE_I18N;
+    const msg = I ? I.t('haulSuccess') : 'HAULING UP!!';
+    ctx.font = 'bold 20px monospace';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#1b120c';
+    ctx.strokeText(msg, W / 2, 168);
+    ctx.fillStyle = '#fde047';
+    ctx.fillText(msg, W / 2, 168);
+  }
+
   function render(dt, engineState) {
     if (!ctx) return;
     animTime += dt;
@@ -995,11 +1088,12 @@ window.ICE_RENDERER = (function () {
       if (shakeTime === 0) shakeAmp = 0;
     }
 
-    const { screen, st, spot, ib, uw, fight, iceFx } = engineState;
+    const { screen, st, spot, ib, uw, fight, iceFx, haul } = engineState;
     if (screen === 'title') renderTitle(dt);
     else if (screen === 'above') renderAbove(dt, st, spot, iceFx);
     else if (screen === 'ice_break') renderIceBreak(dt, st, spot, ib);
     else if (screen === 'underwater') renderUnderwater(dt, st, spot, uw, fight);
+    else if (screen === 'haul') renderHaul(dt, st, spot, haul);
 
     ctx.restore();
   }

@@ -179,7 +179,7 @@ html, body {
 .fight-ctrls { display: grid; grid-template-columns: 1fr 1.5fr 1fr; width: 100%; }
 .skill-mini { padding: 5px 8px; font-size: 11px; background: #4c2a85; border-color: #1b120c; }
 
-.nav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
 .nav-btn {
   padding: 7px 4px; font-size: 11px; font-weight: 800; color: var(--cream);
   background: #3e281a; border: 2px solid var(--outline);
@@ -568,3 +568,156 @@ html, body {
   background: rgba(120, 20, 20, 0.88); border: 2px solid #fca5a5; color: #fee2e2;
   pointer-events: none;
 }
+
+
+/* ===== v0.2 Menu (2x4), Stage Controls, Action Hotbar, Compact Skill Nodes, Dex Detail ===== */
+.nav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.nav-btn { padding: 6px 2px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.stage-ctrls {
+  position: absolute; inset: 0; pointer-events: none; z-index: 15;
+}
+.stage-hook-btn {
+  position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%);
+  pointer-events: auto; padding: 12px 26px; font-size: 18px; letter-spacing: 1px;
+  box-shadow: 0 0 0 3px #fde047, 0 6px 18px rgba(0,0,0,0.65);
+}
+.side-counter {
+  position: absolute; top: 56%; transform: translateY(-50%);
+  pointer-events: auto; width: 52px; height: 68px; font-size: 26px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+  background: rgba(30, 41, 59, 0.84); border: 3px solid var(--wood-light); color: #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+}
+.side-counter.left { left: 8px; }
+.side-counter.right { right: 8px; }
+.side-counter.warn {
+  background: #f59e0b; color: #1b120c; border-color: #fef08a;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.9);
+}
+
+.reel-overlay-wrap {
+  position: relative; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%;
+}
+.pull-overlay-btn {
+  min-width: 180px; padding: 13px 28px; font-size: 17px; letter-spacing: 1px;
+  background: #0284c7; border: 3px solid #bae6fd; color: #fff;
+  box-shadow: inset 0 2px 0 #7dd3fc, inset 0 -3px 0 #075985, 0 0 14px rgba(56,189,248,0.5);
+}
+
+/* 6칸 행동 단축바 */
+.hotbar-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%;
+}
+.hotbar-slot {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 44px; padding: 3px 2px;
+  background: #231710; border: 2px solid var(--wood-mid); color: var(--cream);
+  cursor: pointer; font-size: 10px; font-weight: 800; line-height: 1.1;
+}
+.hotbar-slot.filled { background: #332216; border-color: var(--honey); }
+.hotbar-slot.on-cd { opacity: 0.55; }
+.hotbar-slot .hb-num {
+  position: absolute; top: 1px; left: 3px; font-size: 8px; color: #a8957e; font-weight: 900;
+}
+.hotbar-slot .hb-ico { font-size: 16px; line-height: 1; }
+.hotbar-slot .hb-qty {
+  font-size: 9px; color: #fde047; margin-top: 1px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hotbar-slot.empty-slot { color: #786652; border-style: dashed; }
+
+/* 단축바 등록 선택 모드 (화면 흐리게 + 단축바 강조) */
+.hotbar-pick-overlay {
+  position: absolute; inset: 0; z-index: 65;
+  background: rgba(5, 11, 22, 0.78); backdrop-filter: blur(2px);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  padding: 16px 10px calc(18px + env(safe-area-inset-bottom, 0px)); gap: 12px;
+}
+.hotbar-pick-prompt {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; background: #1e140d; border: 3px solid #fde047;
+  color: #fef08a; font-size: 13px; font-weight: 900; text-align: center;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.65);
+}
+.hotbar-grid.pick-mode .hotbar-slot {
+  min-height: 54px; border-width: 3px; border-color: #fde047;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+  animation: pulseBtn 0.75s infinite alternate;
+}
+
+/* 스킬 노드 아이콘 크기 축소 (이름·레벨은 하단 선택 설명 영역에만) */
+.sk-node {
+  width: 48px !important; min-width: 48px !important; max-width: 48px !important; height: 48px !important; padding: 0 !important;
+  display: flex !important; align-items: center; justify-content: center;
+  border-radius: 6px;
+}
+.sk-node .sk-name, .sk-node .sk-lv { display: none !important; }
+.sk-node .sk-emblem { width: 34px; height: 34px; margin: 0; }
+.sk-node .sk-dot-lv {
+  position: absolute; bottom: -5px; right: -5px;
+  background: #0f172a; border: 1.5px solid #94a3b8; color: #f8fafc;
+  font-size: 9px; font-weight: 900; padding: 0 3px; line-height: 1.2;
+}
+.sk-node.maxed .sk-dot-lv { background: #facc15; color: #1b120c; border-color: #a16207; }
+
+/* 스킬/아이템 단축바 등록 컨트롤 (+ / - / 등록) */
+.hb-bind-ctrl {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.hb-pm-row { display: flex; gap: 3px; }
+.hb-pm-btn {
+  padding: 2px 7px !important; font-size: 12px !important; min-width: 24px;
+}
+
+/* 캐릭터 정보 & 장비창 */
+.char-summary-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+}
+.char-stat-box {
+  background: #1a120c; border: 2px solid var(--wood-mid); padding: 6px 8px; font-size: 11px;
+}
+.char-stat-box strong { display: block; color: #fde047; font-size: 13px; margin-top: 2px; }
+.token-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.token-pill {
+  font-size: 11px; font-weight: 800; padding: 3px 7px;
+  background: #3b2314; border: 1.5px solid #f59e0b; color: #fef08a;
+}
+
+/* 도감 상세 카드 */
+.dex-card { cursor: pointer; }
+.dex-detail-card {
+  background: #141e2c; border: 3px solid var(--honey); padding: 10px; text-align: center;
+}
+.dex-detail-img {
+  width: 112px; height: 112px; object-fit: contain; margin: 4px auto 8px; display: block;
+}
+.dex-info-table {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 5px; text-align: left; margin: 8px 0;
+}
+.dex-info-cell {
+  background: #1e293b; border: 1.5px solid #334155; padding: 5px 7px; font-size: 11px;
+}
+.dex-info-cell small { display: block; color: #94a3b8; font-size: 10px; }
+.dex-top3 {
+  background: #1a130d; border: 2px solid var(--wood-mid); padding: 8px; margin-top: 8px; text-align: left;
+}
+.dex-top3 h4 { margin: 0 0 5px; font-size: 12px; color: #fde047; }
+.dex-top3-row {
+  display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0;
+  border-bottom: 1px dashed #3f2b1d;
+}
+.dex-top3-row:last-child { border-bottom: none; }
+
+/* 너구리 대장장이 헤더 */
+.smith-banner {
+  display: flex; align-items: center; gap: 10px; padding: 8px;
+  background: #1e150f; border: 2px solid var(--honey); margin-bottom: 6px;
+}
+.smith-banner img { width: 52px; height: 52px; border: 2px solid var(--outline); background: #102030; }
+
+.stage-hook-btn.pulse { animation: hookPulse 0.55s infinite alternate; }
+@keyframes hookPulse {
+  from { transform: translate(-50%, -50%) scale(1); }
+  to { transform: translate(-50%, -50%) scale(1.06); }
+}
+.smith-banner small { display: block; color: #cbb69a; font-size: 11px; margin-top: 2px; }

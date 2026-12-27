@@ -174,6 +174,21 @@ window.ICE_AUDIO = (function () {
         noise(0.22, 0.24 * v, 1400, 0.10);
         tone(520, 0.12, 'triangle', 0.15 * v, 0.14, 780);
         break;
+      case 'splash': {
+        // 풍덩! 물속에 찌/미끼를 넣을 때 효과음
+        noise(0.22, 0.30 * v, 650);
+        tone(320, 0.14, 'sine', 0.20 * v, 0, 110);
+        tone(480, 0.10, 'triangle', 0.14 * v, 0.05, 680);
+        noise(0.16, 0.18 * v, 1500, 0.06);
+        break;
+      }
+      case 'haul': {
+        // 물보라와 함께 물고기 끌어올림!
+        noise(0.28, 0.34 * v, 900);
+        tone(260, 0.16, 'triangle', 0.18 * v, 0, 620);
+        tone(540, 0.14, 'sine', 0.16 * v, 0.08, 880);
+        break;
+      }
       case 'nibble':
         // 물고기 툭툭 입질: 가볍고 맑은 수중 톡! 소리
         tone(340, 0.045, 'triangle', 0.13 * v, 0, 520);

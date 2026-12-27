@@ -1,5 +1,5 @@
 /* ==========================================================================
-   《와와의 얼음낚시》 장비·공구·텐트·아이스박스·미끼·집어제·음식·보온품 DB
+   《와와의 얼음낚시》 장비·공구·텐트(6단계)·아이스박스·미끼·집어제·음식·보온품 DB (v0.2)
    ========================================================================== */
 window.ICE_GEAR_DB = {
   // 8단계 얼음 깨기 공구 (T1 포크 무료 지급 -> T8 빙하 브레이커)
@@ -32,13 +32,14 @@ window.ICE_GEAR_DB = {
     { id:"l5", tier:5, reqLv:40, resist:2.55, price:32000, name:{ko:"5호 빙하와이어", en:"No.5 Glacier Wire", ja:"5号氷河ワイヤー"} }
   ],
 
-  // 5단계 텐트 베이스캠프 (취침 피로/체온 회복 + 추위 방어)
+  // 6단계 텐트 베이스캠프 (너구리 대장장이 업그레이드: 골드 + 2/4/6/8/10 스테이지 보스 증표)
   TENTS: [
-    { id:"tn1", tier:1, coldResist:0.05, price:0,     name:{ko:"낡은 천막", en:"Worn Tarp Tent", ja:"ボロ天幕"} },
-    { id:"tn2", tier:2, coldResist:0.18, price:1400,  name:{ko:"방풍 텐트", en:"Windproof Tent", ja:"防風テント"} },
-    { id:"tn3", tier:3, coldResist:0.32, price:4800,  name:{ko:"단열 돔 텐트", en:"Insulated Dome Tent", ja:"断熱ドームテント"} },
-    { id:"tn4", tier:4, coldResist:0.48, price:13500, name:{ko:"단단한 이글루", en:"Sturdy Igloo", ja:"頑丈イグルー"} },
-    { id:"tn5", tier:5, coldResist:0.65, price:32000, name:{ko:"호화 극지 쉼터", en:"Luxury Polar Lodge", ja:"豪華極地ロッジ"} }
+    { id:"tn1", tier:1, coldResist:0.05, price:0,     reqToken:null,  name:{ko:"낡은 천막", en:"Worn Tarp Tent", ja:"ボロ天幕"} },
+    { id:"tn2", tier:2, coldResist:0.20, price:1200,  reqToken:"s2",  name:{ko:"방풍 텐트", en:"Windproof Tent", ja:"防風テント"} },
+    { id:"tn3", tier:3, coldResist:0.36, price:4200,  reqToken:"s4",  name:{ko:"단열 돔 텐트", en:"Insulated Dome Tent", ja:"断熱ドームテント"} },
+    { id:"tn4", tier:4, coldResist:0.52, price:11000, reqToken:"s6",  name:{ko:"단단한 이글루", en:"Sturdy Igloo", ja:"頑丈イグルー"} },
+    { id:"tn5", tier:5, coldResist:0.68, price:26000, reqToken:"s8",  name:{ko:"호화 극지 쉼터", en:"Luxury Polar Lodge", ja:"豪華極地ロッジ"} },
+    { id:"tn6", tier:6, coldResist:0.82, price:58000, reqToken:"s10", name:{ko:"빙하 요새 베이스캠프", en:"Glacier Fortress Basecamp", ja:"氷河要塞ベースキャンプ"} }
   ],
 
   // 5단계 아이스박스 (보관 칸수 확장)
