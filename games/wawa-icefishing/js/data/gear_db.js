@@ -70,12 +70,12 @@ window.ICE_GEAR_DB = {
 
   // 미끼 (입질 보너스 + 대물/희귀 확률)
   BAITS: [
-    { id:"b1", price:20,  pack:10, biteBonus:0.05, rareBonus:0.00, name:{ko:"구더기", en:"Maggots", ja:"ウジ"} },
-    { id:"b2", price:65,  pack:10, biteBonus:0.15, rareBonus:0.04, name:{ko:"지렁이", en:"Earthworms", ja:"ミミズ"} },
-    { id:"b3", price:180, pack:10, biteBonus:0.25, rareBonus:0.10, name:{ko:"민물새우", en:"Freshwater Shrimp", ja:"川エビ"} },
-    { id:"b4", price:450, pack:10, biteBonus:0.35, rareBonus:0.18, name:{ko:"특제빙어", en:"Special Smelt", ja:"特製ワカサギ"} },
-    { id:"b5", price:1100,pack:10, biteBonus:0.45, rareBonus:0.30, name:{ko:"특제 크릴 미끼", en:"Special Krill Bait", ja:"特製オキアミ"} },
-    { id:"b6", price:2200,pack:10, biteBonus:0.55, rareBonus:0.40, name:{ko:"극지 발광미끼", en:"Polar Glow Bait", ja:"極地発光エサ"} }
+    { id:"b1", price:20,  pack:1, biteBonus:0.05, rareBonus:0.00, name:{ko:"구더기", en:"Maggots", ja:"ウジ"} },
+    { id:"b2", price:65,  pack:1, biteBonus:0.15, rareBonus:0.04, name:{ko:"지렁이", en:"Earthworms", ja:"ミミズ"} },
+    { id:"b3", price:180, pack:1, biteBonus:0.25, rareBonus:0.10, name:{ko:"민물새우", en:"Freshwater Shrimp", ja:"川エビ"} },
+    { id:"b4", price:450, pack:1, biteBonus:0.35, rareBonus:0.18, name:{ko:"특제빙어", en:"Special Smelt", ja:"特製ワカサギ"} },
+    { id:"b5", price:1100,pack:1, biteBonus:0.45, rareBonus:0.30, name:{ko:"특제 크릴 미끼", en:"Special Krill Bait", ja:"特製オキアミ"} },
+    { id:"b6", price:2200,pack:1, biteBonus:0.55, rareBonus:0.40, name:{ko:"극지 발광미끼", en:"Polar Glow Bait", ja:"極地発光エサ"} }
   ],
 
   // 시간제 집어제 (밑밥 2~4분: 출현/입질 빈도 UP)

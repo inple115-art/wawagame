@@ -2273,9 +2273,7 @@ window.ICE_ENGINE = (function () {
     const total = unit * shopQty;
     const pack = kind === 'bait' ? (G().BAITS.find(x => x.id === id)?.pack || 1) : 1;
     const got = shopQty * pack;
-    const note = kind === 'bait'
-      ? I().t('shopQtyPack').replace('{pack}', String(pack)).replace('{got}', String(got))
-      : I().t('shopQtyGot').replace('{got}', String(got));
+    const note = I().t('shopQtyGot').replace('{got}', String(got));
     return `<div class="shop-qty">
       <div class="shop-qty-note">${note}</div>
       <div class="shop-qty-row">
