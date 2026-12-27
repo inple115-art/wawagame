@@ -522,8 +522,9 @@ window.ICE_ENGINE = (function () {
     const mode = getToolMode(tool.id);
     const atk = tool.atk + skVal('sk_ice_pow', 'atk', 0);
     const baseDmg = atk - spot.def;
-    const hcx = R().HOLE_RECT.x + R().HOLE_RECT.w / 2;
-    const hcy = R().HOLE_RECT.y + R().HOLE_RECT.h / 2;
+    const HR = R().holeRectFor ? R().holeRectFor(spot) : R().HOLE_RECT;
+    const hcx = HR.x + HR.w / 2;
+    const hcy = HR.y + HR.h / 2;
 
     st.hp = Math.max(0, st.hp - B().SURVIVAL.FATIGUE_DRAIN_PER_HIT);
 
@@ -759,7 +760,7 @@ window.ICE_ENGINE = (function () {
       x: dir > 0 ? -40 : R().W + 40,
       y: 230 + Math.random() * 240,
       dir,
-      speed: (26 + Math.random() * 28) * (chosen.sil === 'small' ? 1.25 : 0.9),
+      speed: (26 + Math.random() * 28) * (chosen.sil === 'small' ? 1.25 : 0.9) * 0.7, // v0.3.8 수중 이동 약 30% 느리게
       interest: Math.random() < 0.72,
       aiState: 'swim',
       nibblesLeft: 0,
@@ -1238,7 +1239,7 @@ window.ICE_ENGINE = (function () {
             if (uw.activeBiter === sh) uw.activeBiter = null;
           } else {
             sh.aiTimer += dt;
-            const cycle = 0.52;
+            const cycle = 0.52 / 0.7; // v0.3.8 입질 톡톡 약 30% 느리게
             const p = Math.min(1, sh.aiTimer / cycle);
             const standX = 180 - sh.dir * (fishHalf + 14);
             const lunge = p < 0.35 ? (p / 0.35) : p < 0.65 ? 1 - ((p - 0.35) / 0.30) : 0;
@@ -1685,10 +1686,8 @@ window.ICE_ENGINE = (function () {
     const cL = document.getElementById('btnCounterLeft');
     const cR = document.getElementById('btnCounterRight');
     const showHook = (screen === 'underwater' && !fight && !modalOpen && uw.biting && uw.linePhase === 'waiting');
-    if (hookBtn) {
-      hookBtn.hidden = !showHook;
-      hookBtn.textContent = I().t('hookingBtn');
-    }
+    // v0.3.8 HOOKING ! 버튼은 띄우지 않는다. 입질 중 화면 아무 데나 터치하면 후킹되는 동작은 유지.
+    if (hookBtn) hookBtn.hidden = true;
     // 반격 화살표 버튼은 째기(dart) 발동 중에만 보이고, 발동이 꺼지면 사라진다
     const showFight = (screen === 'underwater' && !!fight && !modalOpen && isPullAway());
     const rigEl = document.getElementById('reelRig');
@@ -1822,9 +1821,18 @@ window.ICE_ENGINE = (function () {
     updateActionBar();
   }
 
+  function syncStartIceBtn() {
+    const btn = document.getElementById('btnStartIce');
+    if (!btn) return;
+    const show = screen === 'above' && st && st.holeOpen && !modalOpen;
+    btn.hidden = !show;
+    if (show) btn.textContent = '🎣 ' + I().t('startFishing');
+  }
+
   function updateActionBar() {
     const bar = document.getElementById('actionBar');
     updateStageOverlays();
+    syncStartIceBtn();
     updateReelRig();
     if (!bar || !st) return;
 
@@ -1834,13 +1842,15 @@ window.ICE_ENGINE = (function () {
       const tMode = getToolMode(st.toolId);
       const breakIcon = tMode === 'drill' ? '🌀' : tMode === 'laser' ? '⚡' : '⛏';
       const breakLabel = tMode === 'drill' ? I().t('drillIceBtn') : tMode === 'laser' ? I().t('laserIceBtn') : I().t('breakIceBtn');
+      // 낚시 시작 버튼은 하단에서 빼서 얼음 위 스테이지 버튼(#btnStartIce)으로 옮김. 얼음 깨기 버튼은 하단 유지.
       const mainBtn = st.holeOpen
-        ? `<button class="px-btn primary big" data-act="start_fish">🎣 ${I().t('startFishing')}</button>`
+        ? ''
         : `<button class="px-btn warn big pulse" data-act="break_ice">${breakIcon} ${breakLabel} (${rem}mm)</button>`;
       bar.innerHTML = `
         <div class="action-row">${mainBtn}</div>
         ${renderHotbarHtml(false)}
       `;
+      syncStartIceBtn();
     } else if (screen === 'haul') {
       bar.innerHTML = `<div class="action-hint">🎣 ${I().t('haulSuccess')}</div>`;
     } else if (screen === 'ice_break') {
@@ -2882,7 +2892,7 @@ window.ICE_ENGINE = (function () {
       <div class="set-body">
         <label>${I().t('bgmVol')} (<span id="bvLbl">${bv}%</span>)<input type="range" id="rngBgm" min="0" max="100" value="${bv}"></label>
         <label>${I().t('sfxVol')} (<span id="svLbl">${sv}%</span>)<input type="range" id="rngSfx" min="0" max="100" value="${sv}"></label>
-        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.3.7</span></div>
+        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.3.8</span></div>
         <div class="set-credit"><small>${I().t('creditsTitle')}: ${I().t('creditReel')}</small></div>
         <div class="set-lang">
           <span>${I().t('language')}</span>
@@ -3267,7 +3277,7 @@ window.ICE_ENGINE = (function () {
       const lx = ((e.clientX - rect.left) / rect.width) * R().W;
       const ly = ((e.clientY - rect.top) / rect.height) * R().H;
       if (screen === 'above') {
-        const t = R().TENT_RECT;
+        const t = R().tentRectFor ? R().tentRectFor(curSpot()) : R().TENT_RECT;
         if (lx >= t.x && lx <= t.x + t.w && ly >= t.y && ly <= t.y + t.h) {
           openModal('tent');
           return;
@@ -3305,7 +3315,7 @@ window.ICE_ENGINE = (function () {
             return;
           }
         }
-        const h = R().HOLE_RECT;
+        const h = R().holeRectFor ? R().holeRectFor(curSpot()) : R().HOLE_RECT;
         if (lx >= h.x - 16 && lx <= h.x + h.w + 16 && ly >= h.y - 24 && ly <= h.y + h.h + 18) {
           if (st.holeOpen) {
             const mx = maxStats();
@@ -3452,6 +3462,18 @@ window.ICE_ENGINE = (function () {
     });
 
     // 액션 바 이벤트
+    const startIce = document.getElementById('btnStartIce');
+    if (startIce) startIce.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (screen !== 'above' || !st || !st.holeOpen) return;
+      if (boxIsFull()) { showToast(I().t('boxFullBlock'), 2800); return; }
+      const mx = maxStats();
+      if ((st.fullness / mx.full) * 100 < B().SURVIVAL.HUNGRY_BLOCK_PCT) {
+        showToast(I().t('hungryBlock'), 2800); return;
+      }
+      enterUnderwater();
+    });
+
     document.getElementById('actionBar').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-act]');
       if (!btn) return;

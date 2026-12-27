@@ -57,7 +57,7 @@ html, body {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
+  object-fit: fill; /* v0.3.8 낚시 화면: 확대·잘림 없이 스테이지(단축창 위)를 꽉 채움 */
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
@@ -1308,4 +1308,22 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .catch-swing { animation-duration: 3.6s; }
+}
+
+
+/* v0.3.8 싸움 화면 좌우 반격 버튼을 조금 위로 (132 -> 156). 뒤 노란 후광도 같이. */
+.counter-btn { bottom: 156px; }
+.dart-glow { bottom: 142px; }
+
+/* v0.3.8 대기 화면 낚시 시작 버튼: 얼음 위쪽, 텐트·와와·구멍을 가리지 않게 */
+.stage-start-btn {
+  position: absolute;
+  left: 62%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  z-index: 16;
+  padding: 8px 14px;
+  font-size: 14px;
+  white-space: nowrap;
 }
