@@ -1563,12 +1563,13 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
 /* 구멍 위 둥둥 뜨는 화살표 + Touch 안내 (낚시 시작 버튼 대체) */
 .hole-touch-cue {
   position: absolute;
-  transform: translate(-18px, -100%);
+  transform: translate(-50%, -100%);
   z-index: 6;
   pointer-events: auto;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 0;
   padding: 6px 10px;
   background: transparent;
   border: 0;
@@ -1599,8 +1600,8 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
     0 0 8px rgba(253, 224, 71, 0.75);
 }
 @keyframes holeCueFloat {
-  0%, 100% { transform: translate(-18px, -100%) translateY(0px); }
-  50% { transform: translate(-18px, -100%) translateY(-7px); }
+  0%, 100% { transform: translate(-50%, -100%) translateY(0px); }
+  50% { transform: translate(-50%, -100%) translateY(-7px); }
 }
 
 /* 상급 지역 보온품 필요 안내 & 혹한 경고 */
