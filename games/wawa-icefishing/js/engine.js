@@ -2629,6 +2629,27 @@ window.ICE_ENGINE = (function () {
     `;
   }
 
+  // --- 포획 성공 창: 줄에 세로로 매달린 물고기 (소/중/대) + 줄·물고기 한 덩어리 흔들림 ---
+  function catchHangSize(fish) {
+    const sil = fish && fish.sil;
+    if (sil === 'small' || sil === 'mid' || sil === 'large') return sil;
+    const cm = (fish && fish.avgCm) || 30;
+    if (cm < 25) return 'small';
+    if (cm >= 100) return 'large';
+    return 'mid';
+  }
+  function catchHangHtml(fish, fallbackUrl) {
+    const key = (fish && (fish.spriteKey || fish.id)) || 'smelt';
+    const size = catchHangSize(fish);
+    const src = `assets/fish_hang/${key}.png?v=0.3.6`;
+    return `<div class="catch-hang hang-${size}" data-size="${size}">
+          <div class="catch-swing">
+            <span class="catch-line" aria-hidden="true"></span>
+            <img src="${src}" alt="" class="catch-hang-fish px-img" draggable="false" onerror="this.onerror=null;this.src='${fallbackUrl}'">
+          </div>
+        </div>`;
+  }
+
   // --- 포획 결과 모달 ---
   function renderCatchModal(box) {
     if (!pendingCatch) { closeModal(); return; }
@@ -2644,7 +2665,7 @@ window.ICE_ENGINE = (function () {
       <div class="catch-card ${crown} ${fish.type === 'boss' ? 'is-boss' : fish.type === 'hidden' ? 'is-hidden' : ''}">
         <h3>${I().t('caughtTitle')} ${isNew ? `<span class="new-tag">${I().t('newSpecies')}</span>` : ''}</h3>
         <div class="catch-badges-row">${crownHtml}${typeBadge}</div>
-        <div class="catch-stage ${crown}"><img src="${url}" alt="" class="catch-img px-img"></div>
+        <div class="catch-stage ${crown}">${catchHangHtml(fish, url)}</div>
         <div class="catch-name">${I().nameOf(fish.name)}</div>
         ${gotToken ? `<div class="crown-banner gold">${I().t('bossTokenGot').replace('{name}', I().nameOf(fish.name))}</div>` : ''}
         <div class="catch-meta">📏 <strong>${cm} cm</strong> · 🪙 ${gold.toLocaleString()}G · ✨ +${exp} EXP</div>

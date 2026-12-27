@@ -1271,3 +1271,41 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
   0% { background-position: 0% 0; }
   100% { background-position: 200% 0; }
 }
+
+
+/* 포획 성공 창: 줄에 매달린 물고기 (v0.3.6) */
+.catch-hang {
+  position: relative; display: flex; justify-content: center; align-items: flex-start;
+  width: 100%; margin: 2px auto 4px; overflow: visible;
+}
+.catch-hang.hang-small { height: 150px; }
+.catch-hang.hang-mid { height: 190px; }
+.catch-hang.hang-large { height: 212px; }
+.catch-swing {
+  display: flex; flex-direction: column; align-items: center;
+  transform-origin: 50% 0;
+  animation: catchHangSwing 1.8s ease-in-out infinite;
+  will-change: transform;
+}
+.catch-line {
+  display: block; width: 2px; background: #e0f2fe;
+  box-shadow: 1px 0 0 rgba(15, 23, 42, 0.55);
+}
+.hang-small .catch-line { height: 52px; }
+.hang-mid .catch-line { height: 46px; }
+.hang-large .catch-line { height: 44px; }
+.catch-hang-fish {
+  display: block; width: auto; margin-top: -2px; /* 줄 끝이 입에 살짝 겹쳐 떨어지지 않게 */
+  image-rendering: pixelated; image-rendering: crisp-edges;
+}
+.hang-small .catch-hang-fish { height: 94px; }
+.hang-mid .catch-hang-fish { height: 136px; }
+.hang-large .catch-hang-fish { height: 152px; }
+@keyframes catchHangSwing {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(7deg); }
+  75% { transform: rotate(-7deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catch-swing { animation-duration: 3.6s; }
+}
