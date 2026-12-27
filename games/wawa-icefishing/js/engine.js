@@ -35,6 +35,11 @@ window.ICE_ENGINE = (function () {
   let shopQty = 1;
   let itemDetail = null;
   let charGearPick = null;
+  let iceboxPick = null;
+  let aquaPick = null;
+  let aquaListOpen = false;
+  let dexFrom = null;
+  let aquaRaf = 0;
   let activeDexTab = 'all';
   let dexDetailId = null;
   let hotbarPickItem = null;
@@ -102,6 +107,7 @@ window.ICE_ENGINE = (function () {
       skillCds: {},
       // 아이스박스 보관 물고기
       icebox: [],
+      aquarium: [],
       // 도감 { [fishId]: { count, maxCm, silver, gold } }
       dex: {},
       // 퀘스트 & 통계
@@ -141,8 +147,6 @@ window.ICE_ENGINE = (function () {
     st.groundbaits = fill(st.groundbaits, G().GROUNDBAITS);
     st.bossTokens = { ...(st.bossTokens || {}), s2: 99, s4: 99, s6: 99, s8: 99, s10: 99, s12: 99 };
     if (!st.baits[st.baitId]) st.baitId = G().BAITS[0].id;
-    // DEV: 테스트용으로 레벨 50
-    st.lv = 50;
   }
   // DEV: 장소 잠금 및 장비 레벨 제한 해제 (실제 레벨은 올리지 않음)
   function spotLocked(sp) {
@@ -158,6 +162,7 @@ window.ICE_ENGINE = (function () {
   // 세이브 마이그레이션: 삭제된 스킬 SP 환불, 액티브 1회 제한 환불, 도감 TOP3, 보스 증표, 단축바
   function migrateState(s) {
     if (!s.bossTokens) s.bossTokens = {};
+    if (!Array.isArray(s.aquarium)) s.aquarium = [];
     migrateGearV2(s);
     return migrateRest(s);
   }
@@ -515,8 +520,8 @@ window.ICE_ENGINE = (function () {
   }
 
   // ===== 빙판 위 직접 얼음 깨기 (찍기 도구: 위아래 푹푹 / 드릴 도구: 고속 회전 + 얼음가루 / 레이저) =====
-  function strikeIceAbove() {
-    if (screen !== 'above' || modalOpen || st.holeOpen) return;
+  function strikeIceAbove(mult = 1) {
+    if ((screen !== 'above' && screen !== 'ice_break') || modalOpen || st.holeOpen) return;
     A().ensure();
     const mx = maxStats();
     if ((st.fullness / mx.full) * 100 < B().SURVIVAL.HUNGRY_BLOCK_PCT) {
@@ -554,7 +559,7 @@ window.ICE_ENGINE = (function () {
       const effectiveBase = Math.max(2, baseDmg);
       const critChance = 0.22 + skVal('sk_ice_pow', 'crit', 0);
       const isCrit = st.smashReady || Math.random() < critChance;
-      let dmg = effectiveBase * (0.9 + Math.random() * 0.22);
+      let dmg = effectiveBase * (0.9 + Math.random() * 0.22) * (mult || 1);
       if (st.smashReady) {
         dmg = effectiveBase * skVal('sk_smash', 'mult', 1.5);
       } else if (isCrit) {
@@ -621,6 +626,12 @@ window.ICE_ENGINE = (function () {
 
   // ===== 얼음 깨기 시작 & 입력 =====
   function startIceBreak() {
+    if (screen !== 'above' || modalOpen || st.holeOpen) return;
+    const mx = maxStats();
+    if ((st.fullness / mx.full) * 100 < B().SURVIVAL.HUNGRY_BLOCK_PCT) {
+      showToast(I().t('hungryBlock'), 2800);
+      return;
+    }
     const spot = curSpot();
     ib = {
       step: 1,
@@ -638,6 +649,20 @@ window.ICE_ENGINE = (function () {
 
   function handleIceBreakTap() {
     if (screen !== 'ice_break' || modalOpen) return;
+    A().ensure();
+    const dist = Math.abs((ib.posX || 0) - 0.5);
+    const mult = dist <= 0.08 ? 1.2 : dist <= 0.22 ? 1 : 0.55;
+    strikeIceAbove(mult);
+    if (st.holeOpen) {
+      screen = 'above';
+      updateHud();
+      return;
+    }
+    ib.step = 1;
+    ib.posX = 0.08;
+    ib.dirX = 1;
+    updateHud();
+    return;
     A().ensure();
     if (ib.step === 1) {
       ib.lockedX = ib.posX;
@@ -779,7 +804,12 @@ window.ICE_ENGINE = (function () {
   }
 
   // ===== 수심 계산 & 줄 내리기/올리기 =====
-  function depthCfg() { return B().DEPTH; }
+  function depthCfg() {
+    const D = B().DEPTH;
+    const extra = (R() && R().botPad) || 0;
+    if (!extra) return D;
+    return Object.assign({}, D, { HOOK_BOTTOM_Y: D.HOOK_BOTTOM_Y + extra });
+  }
   function hookDepthM(y = uw.hookY) {
     const D = depthCfg();
     const r = (y - D.HOOK_TOP_Y) / (D.HOOK_BOTTOM_Y - D.HOOK_TOP_Y);
@@ -1541,7 +1571,7 @@ window.ICE_ENGINE = (function () {
       btnNavMap: '🗺 ' + I().t('worldMap'),
       btnNavQuests: '📜 ' + I().t('quests'),
       btnNavBox: '🧊 ' + I().t('icebox'),
-      btnNavDex: '📖 ' + I().t('dex')
+      btnNavDex: '🐟 ' + I().t('tank')
     };
     for (const [id, txt] of Object.entries(navMap)) {
       const el = document.getElementById(id);
@@ -1863,6 +1893,17 @@ window.ICE_ENGINE = (function () {
     const sw = stage.clientWidth;
     const sh = stage.clientHeight;
     if (!sw || !sh) return;
+    const tall = sh / sw > 540 / 360 + 0.002;
+    if (tall && R() && R().setViewHeight) {
+      const logicalH = Math.round(360 * sh / sw);
+      R().setViewHeight(logicalH);
+      stage.style.setProperty('--fit-w', sw + 'px');
+      stage.style.setProperty('--fit-h', sh + 'px');
+      stage.style.setProperty('--fit-ox', '0px');
+      stage.style.setProperty('--fit-bottom', '0px');
+      return;
+    }
+    if (R() && R().setViewHeight) R().setViewHeight(540);
     const scale = Math.min(sw / 360, sh / 540);
     const dw = 360 * scale;
     const dh = 540 * scale;
@@ -1870,6 +1911,21 @@ window.ICE_ENGINE = (function () {
     stage.style.setProperty('--fit-h', dh + 'px');
     stage.style.setProperty('--fit-ox', ((sw - dw) * 0.5) + 'px');
     stage.style.setProperty('--fit-bottom', ((sh - dh) * 0.5) + 'px');
+  }
+
+  function stageSceneMap(stage) {
+    const sw = stage.clientWidth;
+    const sh = stage.clientHeight;
+    const pad = (R() && R().topPad) || 0;
+    const logicalH = (R() && R().H) || 540;
+    if (logicalH > 540 && Math.abs(sw / sh - 360 / logicalH) < 0.02) {
+      const scale = sw / 360;
+      return { scale, ox: 0, oy: 0, pad };
+    }
+    const scale = Math.min(sw / 360, sh / 540);
+    const dw = 360 * scale;
+    const dh = 540 * scale;
+    return { scale, ox: (sw - dw) * 0.5, oy: (sh - dh) * 0.5, pad: 0 };
   }
 
   function placeIceStageBtn(btn) {
@@ -1882,13 +1938,9 @@ window.ICE_ENGINE = (function () {
     // 기준 그림(left 58%, top 41%)이 보이던 배치에서 그림 속 얼음 좌표로 고정. 그림 전체 맞춤(contain) 기준.
     const lx = 208.6;
     const ly = 227.0;
-    const scale = Math.min(sw / 360, sh / 540);
-    const dw = 360 * scale;
-    const dh = 540 * scale;
-    const ox = (sw - dw) * 0.5;
-    const oy = (sh - dh) * 0.5;
-    btn.style.left = (ox + lx * scale) + 'px';
-    btn.style.top = (oy + ly * scale) + 'px';
+    const m = stageSceneMap(stage);
+    btn.style.left = (m.ox + lx * m.scale) + 'px';
+    btn.style.top = (m.oy + (m.pad + ly) * m.scale) + 'px';
   }
 
   function placeHoleTouchCue(cue) {
@@ -1901,13 +1953,9 @@ window.ICE_ENGINE = (function () {
     const h = R().holeRectFor ? R().holeRectFor(curSpot()) : R().HOLE_RECT;
     const lx = h.x + h.w * 0.5;
     const ly = h.y - 4;
-    const scale = Math.min(sw / 360, sh / 540);
-    const dw = 360 * scale;
-    const dh = 540 * scale;
-    const ox = (sw - dw) * 0.5;
-    const oy = (sh - dh) * 0.5;
-    cue.style.left = (ox + lx * scale) + 'px';
-    cue.style.top = (oy + ly * scale) + 'px';
+    const m = stageSceneMap(stage);
+    cue.style.left = (m.ox + lx * m.scale) + 'px';
+    cue.style.top = (m.oy + (m.pad + ly) * m.scale) + 'px';
   }
 
   function syncStartIceBtn() {
@@ -1953,13 +2001,7 @@ window.ICE_ENGINE = (function () {
     } else if (screen === 'haul') {
       bar.innerHTML = `<div class="action-hint">🎣 ${I().t('haulSuccess')}</div>`;
     } else if (screen === 'ice_break') {
-      const prompt = ib.step === 1 ? I().t('icePromptX') : I().t('icePromptY');
-      bar.innerHTML = `
-        <div class="action-hint">${prompt}</div>
-        <div class="action-row">
-          <button class="px-btn primary big" data-act="ice_tap">⛏ ${I().t('iceBreakBtn')}</button>
-        </div>
-      `;
+      bar.innerHTML = renderHotbarHtml(false);
     } else if (screen === 'underwater') {
       // 수중: 단축칸 위 버튼 줄(줄 올리기/내리기/낚시 중지, 힘싸움 당기기)은 없애고 릴 조작으로 옮김
       bar.innerHTML = renderHotbarHtml(false);
@@ -1997,6 +2039,7 @@ window.ICE_ENGINE = (function () {
     else if (type === 'tent') renderTentModal(box);
     else if (type === 'skills') renderSkillsModal(box);
     else if (type === 'dex') renderDexModal(box);
+    else if (type === 'aqua') renderAquaModal(box);
     else if (type === 'quests') renderQuestsModal(box);
     else if (type === 'ranking') renderRankingModal(box);
     else if (type === 'icebox') renderIceboxModal(box);
@@ -2011,6 +2054,7 @@ window.ICE_ENGINE = (function () {
   function closeModal() {
     const was = modalOpen;
     modalOpen = null;
+    stopAquaSwim();
     hideSkillTip();
     const ov = document.getElementById('modalOverlay');
     ov.hidden = true;
@@ -2904,6 +2948,114 @@ window.ICE_ENGINE = (function () {
     return false;
   }
 
+
+  function stopAquaSwim() {
+    if (aquaRaf) cancelAnimationFrame(aquaRaf);
+    aquaRaf = 0;
+  }
+
+  function startAquaSwim() {
+    stopAquaSwim();
+    const canvas = document.getElementById('aquaCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const fish = (st.aquarium || []).map((item, i) => {
+      const f = F().BY_ID[item.fishId];
+      const img = new Image();
+      img.src = f ? window.ICE_ASSETS.getFishDataUrl(f) : '';
+      const dir = i % 2 === 0 ? 1 : -1;
+      return {
+        img,
+        x: 24 + (i * 47) % Math.max(40, canvas.width - 48),
+        y: 28 + (i * 31) % Math.max(40, canvas.height - 56),
+        vx: dir * (0.35 + (i % 5) * 0.08),
+        vy: ((i % 3) - 1) * 0.12,
+        dir,
+        phase: i * 0.7
+      };
+    });
+    const tick = (now) => {
+      if (modalOpen !== 'aqua' || !document.getElementById('aquaCanvas')) { aquaRaf = 0; return; }
+      const w = canvas.width, h = canvas.height;
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#1d6f9a');
+      g.addColorStop(1, '#0b3a58');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(180, 230, 255, 0.18)';
+      for (let i = 0; i < 8; i++) {
+        const bx = (i * 53 + now * 0.02) % w;
+        const by = h - ((now * 0.03 + i * 40) % h);
+        ctx.beginPath();
+        ctx.arc(bx, by, 2 + (i % 3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      fish.forEach((o) => {
+        o.x += o.vx;
+        o.y += o.vy + Math.sin(now / 420 + o.phase) * 0.18;
+        if (o.x < 18) { o.x = 18; o.vx = Math.abs(o.vx); o.dir = 1; }
+        if (o.x > w - 18) { o.x = w - 18; o.vx = -Math.abs(o.vx); o.dir = -1; }
+        if (o.y < 16) { o.y = 16; o.vy = Math.abs(o.vy); }
+        if (o.y > h - 18) { o.y = h - 18; o.vy = -Math.abs(o.vy); }
+        if (o.img.complete && o.img.naturalWidth) {
+          const iw = 42, ih = 42 * (o.img.naturalHeight / o.img.naturalWidth);
+          ctx.save();
+          ctx.translate(o.x, o.y);
+          ctx.scale(o.dir, 1);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(o.img, -iw / 2, -ih / 2, iw, ih);
+          ctx.restore();
+        }
+      });
+      aquaRaf = requestAnimationFrame(tick);
+    };
+    aquaRaf = requestAnimationFrame(tick);
+  }
+
+  function renderAquaModal(box) {
+    if (!Array.isArray(st.aquarium)) st.aquarium = [];
+    const list = st.aquarium.map((item, idx) => {
+      const f = F().BY_ID[item.fishId];
+      const cr = item.crown === 'gold' ? '👑' : item.crown === 'silver' ? '🥈' : '';
+      const url = f ? window.ICE_ASSETS.getFishDataUrl(f) : '';
+      return `<button type="button" class="shop-row icebox-pick" data-mact="aqua_pick" data-idx="${idx}">
+        <div class="icebox-pick-main">${url ? `<img class="icebox-fish-ico px-img" src="${url}" alt="">` : ''}<strong>${I().nameOf(f?.name)} ${cr}</strong> <small>${item.cm}cm · ${item.gold}G</small></div>
+      </button>`;
+    }).join('') || `<p class="empty">${I().t('tankEmpty')}</p>`;
+    const listPanel = aquaListOpen ? `<div class="aqua-list">
+        <strong>${I().t('tankList')} (${st.aquarium.length})</strong>
+        <div class="m-scroll">${list}</div>
+      </div>` : '';
+    let pick = '';
+    if (aquaPick != null && st.aquarium[aquaPick]) {
+      const item = st.aquarium[aquaPick];
+      const f = F().BY_ID[item.fishId];
+      pick = `<div class="shop-detail-pop" data-mact="aqua_pick_close">
+        <div class="shop-detail-card">
+          <strong>${I().nameOf(f?.name)}</strong>
+          <p>${item.cm}cm · ${item.gold}G</p>
+          <div class="m-actions">
+            <button class="px-btn primary sm" data-mact="aqua_remove" data-idx="${aquaPick}">${I().t('tankRemove')}</button>
+            <button class="px-btn warn sm" data-mact="aqua_sell" data-idx="${aquaPick}">${I().t('sell')}</button>
+          </div>
+          <div class="m-actions"><button class="px-btn sm" data-mact="aqua_pick_close">${I().t('close')}</button></div>
+        </div>
+      </div>`;
+    }
+    box.innerHTML = modalHeader(`🐟 ${I().t('tank')} (${st.aquarium.length})`) + `
+      <div class="aqua-layout">
+        <canvas id="aquaCanvas" class="aqua-canvas" width="280" height="320"></canvas>
+        <div class="aqua-side">
+          <button class="px-btn sm" data-mact="aqua_list">${I().t('tankList')}</button>
+          <button class="px-btn sm" data-mact="aqua_dex">📖 ${I().t('dex')}</button>
+        </div>
+        ${listPanel}
+      </div>
+      ${pick}
+    `;
+    startAquaSwim();
+  }
+
   // --- 도감 (모든 어종 / 희귀 어종 / 보스 + 상세 정보 & TOP 3) ---
   function renderDexModal(box) {
     if (!['all', 'rare', 'boss'].includes(activeDexTab)) activeDexTab = 'all';
@@ -2911,8 +3063,9 @@ window.ICE_ENGINE = (function () {
 
     if (dexDetailId) {
       const f = F().BY_ID[dexDetailId];
-      const rec = f ? st.dex[f.id] : null;
-      if (f && rec) {
+      let rec = f ? st.dex[f.id] : null;
+      if (f) {
+        rec = rec || { count: 0, maxCm: 0, silver: false, gold: false, top3: [], goldMaxCm: 0 };
         const url = window.ICE_ASSETS.getFishDataUrl(f);
         const minCm = (f.avgCm * B().CROWN.NORMAL_MIN).toFixed(1);
         const maxCm = (f.avgCm * B().CROWN.GOLD_MAX).toFixed(1);
@@ -2955,7 +3108,7 @@ window.ICE_ENGINE = (function () {
               </div>
             </div>
             <div class="m-actions">
-              <button class="px-btn primary" data-mact="dex_back">← ${I().t('dex')}</button>
+              <button class="px-btn primary" data-mact="dex_back">← ${dexFrom === 'box' ? I().t('icebox') : dexFrom === 'aqua' ? I().t('tank') : I().t('dex')}</button>
             </div>
           </div>
         `;
@@ -2988,6 +3141,7 @@ window.ICE_ENGINE = (function () {
         <button class="tab-btn ${activeDexTab === 'boss' ? 'on' : ''}" data-mact="dex_tab" data-id="boss">${I().t('dexBoss')}</button>
       </div>
       <div class="m-scroll">${body}</div>
+      ${dexFrom === 'aqua' ? `<div class="m-actions"><button class="px-btn" data-mact="dex_to_aqua">← ${I().t('tank')}</button></div>` : ''}
     `;
   }
 
@@ -3066,19 +3220,38 @@ window.ICE_ENGINE = (function () {
     const list = st.icebox.map((item, idx) => {
       const f = F().BY_ID[item.fishId];
       const cr = item.crown === 'gold' ? '👑' : item.crown === 'silver' ? '🥈' : '';
-      return `<div class="shop-row">
-        <div><strong>${I().nameOf(f?.name)} ${cr}</strong> <small>${item.cm}cm · ${item.gold}G</small></div>
-        <div class="row-btns">
-          <button class="px-btn sm" data-mact="rel_box" data-idx="${idx}">${I().t('release')}</button>
-          <button class="px-btn primary sm" data-mact="sell_box" data-idx="${idx}">${I().t('sell')}</button>
-        </div>
-      </div>`;
+      const url = f ? window.ICE_ASSETS.getFishDataUrl(f) : '';
+      return `<button type="button" class="shop-row icebox-pick" data-mact="icebox_pick" data-idx="${idx}">
+        <div class="icebox-pick-main">${url ? `<img class="icebox-fish-ico px-img" src="${url}" alt="">` : ''}<strong>${I().nameOf(f?.name)} ${cr}</strong> <small>${item.cm}cm · ${item.gold}G</small></div>
+      </button>`;
     }).join('') || `<p class="empty">${I().t('iceboxEmpty')}</p>`;
 
     box.innerHTML = modalHeader(`🐠 ${I().nameOf(curBox().name)} (${st.icebox.length}/${cap})`) + `
       ${st.icebox.length ? `<div class="sell-banner"><span>${I().t('totalSellLabel')} ${totalVal.toLocaleString()}G</span><button class="px-btn warn sm" data-mact="sell_all">${I().t('sellAll')}</button></div>` : ''}
       <div class="m-scroll">${list}</div>
+      ${iceboxPickHtml()}
     `;
+  }
+
+  function iceboxPickHtml() {
+    if (iceboxPick == null || !st.icebox[iceboxPick]) return '';
+    const item = st.icebox[iceboxPick];
+    const f = F().BY_ID[item.fishId];
+    const url = f ? window.ICE_ASSETS.getFishDataUrl(f) : '';
+    return `<div class="shop-detail-pop" data-mact="icebox_pick_close">
+      <div class="shop-detail-card">
+        ${url ? `<div class="shop-detail-ico"><img class="px-img" src="${url}" alt=""></div>` : ''}
+        <strong>${I().nameOf(f?.name)}</strong>
+        <p>${item.cm}cm · ${item.gold}G</p>
+        <div class="m-actions icebox-four">
+          <button class="px-btn primary sm" data-mact="icebox_to_tank" data-idx="${iceboxPick}">${I().t('tankPut')}</button>
+          <button class="px-btn sm" data-mact="icebox_info" data-idx="${iceboxPick}">${I().t('tankInfo')}</button>
+          <button class="px-btn warn sm" data-mact="sell_box" data-idx="${iceboxPick}">${I().t('sell')}</button>
+          <button class="px-btn sm" data-mact="rel_box" data-idx="${iceboxPick}">${I().t('release')}</button>
+        </div>
+        <div class="m-actions"><button class="px-btn sm" data-mact="icebox_pick_close">${I().t('close')}</button></div>
+      </div>
+    </div>`;
   }
 
   // --- 포획 성공 창: 줄에 세로로 매달린 물고기 (소/중/대) + 줄·물고기 한 덩어리 흔들림 ---
@@ -3134,6 +3307,7 @@ window.ICE_ENGINE = (function () {
           ${!full ? `<button class="px-btn primary" data-mact="catch_keep">🧊 ${I().t('keepFish')}</button>` : ''}
           <button class="px-btn warn" data-mact="catch_sell">🪙 ${I().t('sell')} (+${gold}G)</button>
           <button class="px-btn" data-mact="catch_release">🍀 ${I().t('release')}</button>
+          <button class="px-btn" data-mact="catch_aqua">🐟 ${I().t('tankPut')}</button>
         </div>
       </div>
     `;
@@ -3207,7 +3381,7 @@ window.ICE_ENGINE = (function () {
     if (!isDevMode()) { renderPauseModal(box); return; }
     box.innerHTML = modalHeader('🛠 ' + I().t('devSettings')) + `
       <div class="m-actions col">
-        <div class="shop-row"><div><strong>${I().t('devLevel50')}</strong><small>Lv.${st.lv}</small></div><span class="eq-tag">${I().t('devOn')}</span></div>
+        <div class="shop-row"><div><strong>${I().t('devAllTokens')}</strong></div><span class="eq-tag">${I().t('devOn')}</span></div>
         <div class="shop-row"><div><strong>${I().t('devAllRegions')}</strong></div><span class="eq-tag">${I().t('devOn')}</span></div>
         <button class="px-btn warn" data-mact="dev_quest_reset">${I().t('devQuestReset')}</button>
         <button class="px-btn" data-mact="open_pause">${I().t('close')}</button>
@@ -3545,7 +3719,68 @@ window.ICE_ENGINE = (function () {
     // 도감 / 퀘스트 / 랭킹 탭
     if (act === 'dex_tab') { activeDexTab = id; dexDetailId = null; renderDexModal(document.getElementById('modalBody')); return; }
     if (act === 'dex_detail') { dexDetailId = id; renderDexModal(document.getElementById('modalBody')); return; }
-    if (act === 'dex_back') { dexDetailId = null; renderDexModal(document.getElementById('modalBody')); return; }
+    if (act === 'dex_back') { dexDetailId = null; if (dexFrom === 'box') { openModal('icebox'); return; } renderDexModal(document.getElementById('modalBody')); return; }
+    if (act === 'icebox_pick') { iceboxPick = Number(btn.dataset.idx); renderIceboxModal(document.getElementById('modalBody')); return; }
+    if (act === 'icebox_pick_close') {
+      if (btn.classList.contains('shop-detail-pop') && e.target.closest('.shop-detail-card')) return;
+      iceboxPick = null;
+      renderIceboxModal(document.getElementById('modalBody'));
+      return;
+    }
+    if (act === 'icebox_to_tank') {
+      const idx = Number(btn.dataset.idx);
+      const [item] = st.icebox.splice(idx, 1);
+      if (item) {
+        if (!Array.isArray(st.aquarium)) st.aquarium = [];
+        st.aquarium.push(item);
+      }
+      iceboxPick = null;
+      ST().save(st);
+      renderIceboxModal(document.getElementById('modalBody'));
+      updateHud();
+      return;
+    }
+    if (act === 'icebox_info') {
+      const item = st.icebox[Number(btn.dataset.idx)];
+      if (!item) return;
+      dexFrom = 'box';
+      dexDetailId = item.fishId;
+      openModal('dex');
+      return;
+    }
+    if (act === 'aqua_list') { aquaListOpen = !aquaListOpen; aquaPick = null; renderAquaModal(document.getElementById('modalBody')); return; }
+    if (act === 'aqua_dex') { dexFrom = 'aqua'; dexDetailId = null; openModal('dex'); return; }
+    if (act === 'dex_to_aqua') { dexFrom = null; openModal('aqua'); return; }
+    if (act === 'aqua_pick') { aquaPick = Number(btn.dataset.idx); renderAquaModal(document.getElementById('modalBody')); return; }
+    if (act === 'aqua_pick_close') {
+      if (btn.classList.contains('shop-detail-pop') && e.target.closest('.shop-detail-card')) return;
+      aquaPick = null;
+      renderAquaModal(document.getElementById('modalBody'));
+      return;
+    }
+    if (act === 'aqua_remove') {
+      const idx = Number(btn.dataset.idx);
+      if (st.icebox.length >= curBox().cap) { showToast(I().t('boxFull')); return; }
+      const [item] = st.aquarium.splice(idx, 1);
+      if (item) st.icebox.push(item);
+      aquaPick = null;
+      ST().save(st);
+      renderAquaModal(document.getElementById('modalBody'));
+      updateHud();
+      return;
+    }
+    if (act === 'aqua_sell') {
+      const idx = Number(btn.dataset.idx);
+      const [item] = st.aquarium.splice(idx, 1);
+      if (item) st.gold += item.gold;
+      aquaPick = null;
+      A().sfx('click');
+      ST().save(st);
+      renderAquaModal(document.getElementById('modalBody'));
+      updateHud();
+      return;
+    }
+
     if (act === 'q_tab') { activeQuestTab = id; renderQuestsModal(document.getElementById('modalBody')); return; }
     if (act === 'rank_tab') { activeRankTab = id; renderRankingModal(document.getElementById('modalBody')); return; }
 
@@ -3583,7 +3818,7 @@ window.ICE_ENGINE = (function () {
     }
 
     // 포획 후 선택
-    if (act === 'catch_keep' || act === 'catch_sell' || act === 'catch_release') {
+    if (act === 'catch_keep' || act === 'catch_sell' || act === 'catch_release' || act === 'catch_aqua') {
       if (!pendingCatch) { closeModal(); return; }
       const pc = pendingCatch;
       pendingCatch = null;
@@ -3663,7 +3898,7 @@ window.ICE_ENGINE = (function () {
       A().ensure();
       const rect = cvs.getBoundingClientRect();
       const lx = ((e.clientX - rect.left) / rect.width) * R().W;
-      const ly = ((e.clientY - rect.top) / rect.height) * R().H;
+      const ly = ((e.clientY - rect.top) / rect.height) * R().H - ((R().topPad) || 0);
       if (screen === 'above') {
         const t = R().tentRectFor ? R().tentRectFor(curSpot()) : R().TENT_RECT;
         if (lx >= t.x && lx <= t.x + t.w && ly >= t.y && ly <= t.y + t.h) {
@@ -3713,7 +3948,7 @@ window.ICE_ENGINE = (function () {
             }
             enterUnderwater();
           } else {
-            strikeIceAbove();
+            startIceBreak();
           }
           return;
         }
@@ -3760,7 +3995,7 @@ window.ICE_ENGINE = (function () {
     document.getElementById('btnNavMap').addEventListener('click', () => { selectedMapSpotId = st.spotId; openModal('map'); });
     document.getElementById('btnNavQuests').addEventListener('click', () => openModal('quests'));
     document.getElementById('btnNavBox').addEventListener('click', () => openModal('icebox'));
-    document.getElementById('btnNavDex').addEventListener('click', () => { dexDetailId = null; openModal('dex'); });
+    document.getElementById('btnNavDex').addEventListener('click', () => { aquaPick = null; aquaListOpen = false; openModal('aqua'); });
 
     // 스테이지 위 HOOKING ! 및 좌우 화살표 반격 버튼
     document.getElementById('btnStageHook').addEventListener('click', handleHookTap);

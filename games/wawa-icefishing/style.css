@@ -1658,3 +1658,22 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
 .shop-qty-note, .shop-qty-total { font-size: 12px; color: #fde047; margin: 4px 0; font-weight: 800; }
 .shop-qty-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0; }
 .shop-qty-num { min-width: 36px; font-size: 18px; color: #fff7e6; }
+
+.icebox-pick { width: 100%; text-align: left; cursor: pointer; }
+.icebox-pick-main { display: flex; align-items: center; gap: 8px; }
+.icebox-fish-ico { width: 36px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.icebox-four { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.aqua-layout { display: grid; grid-template-columns: 1fr 72px; gap: 8px; min-height: 320px; position: relative; }
+.aqua-canvas { width: 100%; height: 340px; border: 3px solid #1b120c; background: #0b3a58; image-rendering: pixelated; }
+.aqua-side { display: flex; flex-direction: column; gap: 8px; }
+.aqua-side .px-btn { width: 100%; padding: 8px 4px; }
+.aqua-list { position: absolute; left: 8px; right: 80px; top: 8px; bottom: 8px; background: rgba(43, 29, 20, 0.94); border: 3px solid #1b120c; padding: 8px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+
+.shop-detail-ico img { width: 72px; height: 56px; object-fit: contain; image-rendering: pixelated; }
+
+
+/* 승인된 인트로 그림에 제목과 송어가 들어 있으므로 HTML 제목은 숨긴다 */
+.title-logo-wrap { display: none; }
+.title-overlay {
+  background: linear-gradient(180deg, rgba(10, 24, 46, 0.08) 0%, rgba(10, 24, 46, 0.18) 55%, rgba(10, 24, 46, 0.42) 100%);
+}

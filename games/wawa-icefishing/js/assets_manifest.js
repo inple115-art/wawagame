@@ -89,7 +89,8 @@ window.ICE_ASSETS = (function () {
     iceHole: "assets/obj_ice_hole.png?v=0.3.5",
     warmth_t2: "assets/obj_warmth_t2.png?v=0.3.5",
     warmth_t3: "assets/obj_warmth_t3.png?v=0.3.5",
-    warmth_t4: "assets/obj_warmth_t4.png?v=0.3.5"
+    warmth_t4: "assets/obj_warmth_t4.png?v=0.3.5",
+    brazier: "assets/obj_brazier.png?v=0.3.24"
   };
 
   const NPC_PNGS = {
@@ -123,7 +124,7 @@ window.ICE_ASSETS = (function () {
   };
 
   const SCENE_PNGS = {
-    bg_title: "assets/bg_title.png?v=0.3.5",
+    bg_title: "assets/bg_title.png?v=0.3.24",
     bg_above_spot1: "assets/bg_above_spot1.png?v=0.3.5",
     bg_above_s1: "assets/bg_above_spot1.png?v=0.3.5",
     bg_above_s2: "assets/bg_above_s2.png?v=0.3.5",
