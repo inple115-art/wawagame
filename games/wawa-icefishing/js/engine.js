@@ -145,6 +145,7 @@ window.ICE_ENGINE = (function () {
   // 세이브 마이그레이션: 삭제된 스킬 SP 환불, 액티브 1회 제한 환불, 도감 TOP3, 보스 증표, 단축바
   function migrateState(s) {
     if (!s.bossTokens) s.bossTokens = {};
+    s.recoveryTurns = 0;
     if (!s.groundbaits) s.groundbaits = {};
     if (!Array.isArray(s.hotbar) || s.hotbar.length !== 6) {
       const old = Array.isArray(s.hotbar) ? s.hotbar : [{ type: 'food', id: 'f1' }];
@@ -199,11 +200,9 @@ window.ICE_ENGINE = (function () {
   }
 
   function maxStats() {
-    const pen = st.recoveryTurns > 0 ? (1 - B().SURVIVAL.RECOVERY_PENALTY) : 1;
-    const hp = Math.round((B().SURVIVAL.BASE_MAX_HP + skVal('sk_vital', 'hp', 0)) * pen);
-    const full = Math.round(B().SURVIVAL.BASE_MAX_FULLNESS * pen);
-    const fat = Math.round(B().SURVIVAL.BASE_MAX_FATIGUE * pen);
-    return { hp, full, fat, temp: 100 };
+    const hp = Math.round(B().SURVIVAL.BASE_MAX_HP + skVal('sk_vital', 'hp', 0));
+    const full = Math.round(B().SURVIVAL.BASE_MAX_FULLNESS);
+    return { hp, full, temp: 100 };
   }
 
   function curSpot() { return S().find(s => s.id === st.spotId) || S()[0]; }
@@ -326,7 +325,7 @@ window.ICE_ENGINE = (function () {
     }
     if (leveled) {
       const mx = maxStats();
-      st.hp = mx.hp; st.fatigue = mx.fat;
+      st.hp = mx.hp;
       A().sfx('gold_crown');
       showToast(`🎉 LEVEL UP! Lv.${st.lv} (+1 SP)`, 2800);
     }
@@ -352,28 +351,22 @@ window.ICE_ENGINE = (function () {
     return Q().MAIN.some(q => q.spot === spotId && !st.claimedQuests[q.id]);
   }
 
-  // ===== 병원 리타이어 =====
+  // ===== 체력 0 시 빙판 복귀 (병원·치료비·회복 디버프 없음) =====
   function triggerHospitalRetire() {
     fight = null;
     stopReelLoops();
+    dropHeld = false;
+    raiseHeld = false;
     screen = 'above';
-    const bill = Math.min(
-      B().SURVIVAL.RETIRE_BILL_MAX,
-      Math.max(B().SURVIVAL.RETIRE_BILL_MIN, Math.round(st.gold * B().SURVIVAL.RETIRE_BILL_RATE))
-    );
-    const actualBill = Math.min(st.gold, bill);
-    st.gold -= actualBill;
-    st.recoveryTurns = B().SURVIVAL.RECOVERY_TURNS;
     const mx = maxStats();
     st.hp = mx.hp;
-    st.fullness = Math.max(50, Math.round(mx.full * 0.7));
-    st.fatigue = mx.fat;
     st.temp = 100;
-    resetHoleForSpot();
+    st.recoveryTurns = 0;
     A().playBgm('calm');
     A().sfx('fail');
     ST().save(st);
-    openModal('hospital', { bill: actualBill });
+    updateHud();
+    showToast(I().t('hpExhaustedToast'), 2600);
   }
 
   function getToolMode(toolId) {
@@ -406,7 +399,7 @@ window.ICE_ENGINE = (function () {
     const hcx = R().HOLE_RECT.x + R().HOLE_RECT.w / 2;
     const hcy = R().HOLE_RECT.y + R().HOLE_RECT.h / 2;
 
-    st.fatigue = Math.max(0, st.fatigue - B().SURVIVAL.FATIGUE_DRAIN_PER_HIT);
+    st.hp = Math.max(0, st.hp - B().SURVIVAL.FATIGUE_DRAIN_PER_HIT);
 
     iceFx = {
       mode,
@@ -529,7 +522,7 @@ window.ICE_ENGINE = (function () {
     const powerFactor = 0.55 + ib.posY * 0.55;
 
     // 피로도 소모
-    st.fatigue = Math.max(0, st.fatigue - B().SURVIVAL.FATIGUE_DRAIN_PER_HIT);
+    st.hp = Math.max(0, st.hp - B().SURVIVAL.FATIGUE_DRAIN_PER_HIT);
 
     if (baseDmg <= 0 && !ib.smashActive) {
       st.toolDur = Math.max(0, st.toolDur - B().ICE_BREAK.DEFLECT_DUR_COST);
@@ -746,7 +739,7 @@ window.ICE_ENGINE = (function () {
     if (st.baits[st.baitId] > 0) st.baits[st.baitId]--;
     const hungCut = 1 - skVal('sk_vital', 'hung', 0);
     st.fullness = Math.max(0, st.fullness - B().SURVIVAL.FULLNESS_DRAIN_PER_CAST * hungCut);
-    st.fatigue = Math.max(0, st.fatigue - B().SURVIVAL.FATIGUE_DRAIN_PER_FIGHT);
+    st.hp = Math.max(0, st.hp - B().SURVIVAL.FATIGUE_DRAIN_PER_FIGHT);
 
     const bonusCrown = (st.lp >= 100 ? 0.20 : 0) + skVal('sk_hunter', 'rare', 0) * 0.08;
     const preRoll = spawnedPreRoll || F().rollSizeAndCrown(fish, bonusCrown);
@@ -895,18 +888,23 @@ window.ICE_ENGINE = (function () {
     st.stats.spotCatches[st.spotId] = (st.stats.spotCatches[st.spotId] || 0) + 1;
 
     gainExp(roll.exp);
+    const landGrade = fish.type === 'boss'
+      ? 'boss'
+      : (roll.crown === 'gold' || fish.type === 'hidden' || fish.sil === 'large')
+        ? 'big'
+        : 'normal';
+    const landDur = landGrade === 'boss' ? 3.40 : landGrade === 'big' ? 2.50 : 1.80;
+
     A().playBgm('calm');
-    A().sfx('haul');
-    R().triggerShake(roll.crown === 'gold' || fish.type === 'boss' ? 8 : 5, 0.30);
-    R().spawnParticles(180, 340, '#e0f2fe', 22, 140);
-    R().spawnParticles(180, 340, roll.crown === 'gold' ? '#facc15' : '#38bdf8', 18, 130);
+    A().playLandingSfx(landGrade);
+    R().triggerShake(landGrade === 'boss' ? 6 : landGrade === 'big' ? 4 : 2, 0.25);
 
     pendingCatch = { fish, cm: roll.cm, crown: roll.crown, gold: goldVal, exp: roll.exp, isNew, gotToken };
     ST().save(st);
 
-    // 얼음 구멍에서 물보라와 함께 끌어올리는 연출 -> 완료 후 포획 성공창
+    // 등급별 랜딩 연출 (일반 / 월척·희귀 / 보스) -> 완료 후 포획 성공창
     screen = 'haul';
-    haul = { fish, crown: roll.crown, timer: 1.15, duration: 1.15 };
+    haul = { fish, crown: roll.crown, grade: landGrade, timer: landDur, duration: landDur };
     updateHud();
   }
 
@@ -916,12 +914,12 @@ window.ICE_ENGINE = (function () {
     const lv = skLv(skillId);
     if (!sk || lv <= 0) return;
     if ((st.skillCds[skillId] || 0) > 0) return;
-    if (st.fatigue < sk.fatCost) {
-      showToast(I().t('lowFatigueSkill'));
+    if (st.hp < sk.fatCost) {
+      showToast(I().t('lowHpSkill'));
       return;
     }
     A().ensure();
-    st.fatigue = Math.max(0, st.fatigue - sk.fatCost);
+    st.hp = Math.max(0, st.hp - sk.fatCost);
     st.skillCds[skillId] = sk.cdSec;
     A().sfx('skill');
     R().spawnParticles(180, 280, '#fde047', 24, 150);
@@ -1276,10 +1274,14 @@ window.ICE_ENGINE = (function () {
     if (!st || screen === 'title') return;
     const mx = maxStats();
     setBar('gHp', (st.hp / mx.hp) * 100);
-    setBar('gFull', (st.fullness / mx.full) * 100);
-    setBar('gFat', (st.fatigue / mx.fat) * 100);
     setBar('gTemp', st.temp);
+    setBar('gFull', (st.fullness / mx.full) * 100);
     setBar('gLp', st.lp);
+    const lpBox = document.getElementById('lpFeverBox');
+    const lpTag = document.getElementById('lpFeverTag');
+    const isFever = st.lp >= 100;
+    if (lpBox) lpBox.classList.toggle('fever-max', isFever);
+    if (lpTag) lpTag.textContent = isFever ? 'FEVER!' : Math.floor(st.lp) + '%';
 
     const clk = document.getElementById('hudClock');
     if (clk) clk.textContent = `D${st.day} ${formatClock()} ${I().t('dayPhase.' + getClockPhase())}`;
@@ -1338,14 +1340,14 @@ window.ICE_ENGINE = (function () {
     const spot = curSpot();
     document.getElementById('hudSpot').textContent = `${spot.order}. ${I().nameOf(spot.name)} (${spot.tempC}°C)`;
     document.getElementById('hudLvGold').textContent = `${I().t('lv')}${st.lv} · ${st.gold.toLocaleString()}${I().t('gold')} · ${I().t('sp')} ${st.sp}`;
-    const recEl = document.getElementById('hudRecover');
-    if (recEl) {
-      recEl.hidden = st.recoveryTurns <= 0;
-      recEl.textContent = I().t('recoveringTag', { n: st.recoveryTurns });
-    }
     const isFishing = (screen === 'underwater' || screen === 'haul' || screen === 'ice_break');
     const navGrid = document.getElementById('navGrid');
     if (navGrid) navGrid.hidden = isFishing;
+    const stopBtn = document.getElementById('btnStopFish');
+    if (stopBtn) {
+      stopBtn.hidden = !(screen === 'underwater' || screen === 'ice_break');
+      stopBtn.textContent = I().t('stopFishing');
+    }
 
     const tool = curTool();
     const hudGear = document.getElementById('hudGear');
@@ -1356,7 +1358,7 @@ window.ICE_ENGINE = (function () {
     }
 
     // 게이지 라벨
-    ['hp','full','fat','temp','lp'].forEach(k => {
+    ['hp','temp','full','lp'].forEach(k => {
       const el = document.getElementById('lbl_' + k);
       if (el) el.textContent = I().t('gauges.' + k);
     });
@@ -1707,7 +1709,6 @@ window.ICE_ENGINE = (function () {
         <div class="action-hint">${prompt}</div>
         <div class="action-row">
           <button class="px-btn primary big" data-act="ice_tap">⛏ ${I().t('iceBreakBtn')}</button>
-          <button class="px-btn" data-act="stop_fish">${I().t('stopFishing')}</button>
         </div>
       `;
     } else if (screen === 'underwater') {
@@ -2196,7 +2197,7 @@ window.ICE_ENGINE = (function () {
     else status = I().t('skClickHint');
     const meta = [];
     if (s.kind === 'active') {
-      meta.push(I().t('skActive') + ' · ' + I().t('skFatigue') + ' ' + s.fatCost + ' · ' + I().t('skCooldown') + ' ' + s.cdSec + I().t('skSec'));
+      meta.push(I().t('skActive') + ' · ' + I().t('gauges.hp') + ' ' + s.fatCost + ' · ' + I().t('skCooldown') + ' ' + s.cdSec + I().t('skSec'));
     } else meta.push(I().t('skPassive'));
     return '<div class="sk-tip-head br' + s.branch + '">' + skIconSvg(s) +
         '<div class="sk-tip-title"><strong>' + skShortName(s) + '</strong>' +
@@ -2925,13 +2926,8 @@ window.ICE_ENGINE = (function () {
       return;
     }
 
-    // 텐트 취침 (아침 07:00 / 밤 20:00 점프)
+    // 텐트 취침 (시간 바꾸기 전용: 아침 07:00 / 밤 20:00 점프, 스탯 변화 없음)
     if (act === 'sleep_morning' || act === 'sleep_night') {
-      const mx = maxStats();
-      st.fatigue = mx.fat;
-      st.temp = 100;
-      st.hp = Math.min(mx.hp, st.hp + 30);
-      st.fullness = Math.max(0, st.fullness - B().SURVIVAL.SLEEP_FULLNESS_COST);
       if (act === 'sleep_morning') { st.day++; st.clockSec = B().CLOCK.MORNING_JUMP_SEC; resetHoleForSpot(); }
       else { st.clockSec = B().CLOCK.NIGHT_JUMP_SEC; }
       A().sfx('sleep');
@@ -3049,6 +3045,22 @@ window.ICE_ENGINE = (function () {
     const cvs = document.getElementById('gameCanvas');
     R().init(cvs);
 
+    // HIT ! 상태에서는 설정·일시정지·하단 메뉴·단축창·모달을 제외한 게임 화면 어디를 눌러도 1회 후킹
+    const cabinetEl = document.getElementById('cabinet');
+    if (cabinetEl) {
+      cabinetEl.addEventListener('pointerdown', (e) => {
+        if (screen !== 'underwater' || fight || modalOpen || hbEditing) return;
+        if (!(uw.biting && uw.biteFish && uw.linePhase === 'waiting')) return;
+        const t = e.target;
+        if (t && t.closest && t.closest('#btnSettings, #btnPause, #btnStopFish, .bottom-dock, .nav-grid, .hotbar-wrap, #hbEditPop, #hbEditDim, #hotbarPicker, .modal, .modal-overlay, #titleOverlay')) {
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        handleHookTap();
+      }, true);
+    }
+
     // 캔버스 클릭 (텐트 / 기무라 / 얼음깨기 / 챔질)
     cvs.addEventListener('pointerdown', (e) => {
       if (screen === 'title' || modalOpen) return;
@@ -3124,6 +3136,18 @@ window.ICE_ENGINE = (function () {
     // 상단 메뉴 버튼
     document.getElementById('btnPause').addEventListener('click', () => openModal('pause'));
     document.getElementById('btnSettings').addEventListener('click', () => openModal('settings'));
+    const btnStopFish = document.getElementById('btnStopFish');
+    if (btnStopFish) {
+      btnStopFish.addEventListener('click', () => {
+        if (screen !== 'underwater' && screen !== 'ice_break') return;
+        fight = null;
+        stopReelLoops();
+        dropHeld = false; raiseHeld = false;
+        screen = 'above';
+        A().playBgm('calm');
+        updateHud();
+      });
+    }
 
     // 하단 2줄 4칸 도크 버튼
     document.getElementById('btnNavChar').addEventListener('click', () => openModal('char'));

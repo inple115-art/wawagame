@@ -1197,69 +1197,362 @@ window.ICE_RENDERER = (function () {
   }
 
 
-  // ===== 5. 포획 끌어올림 연출 (얼음 구멍에서 물보라와 함께 물고기 상승) =====
-  function renderHaul(dt, st, spot, haul) {
-    renderAbove(dt, st, spot, null);
-    if (!haul || !haul.fish) return;
-    const p = Math.min(1, Math.max(0, 1 - (haul.timer / haul.duration)));
-    const ease = 1 - Math.pow(1 - p, 3);
-    const holeCx = HOLE_RECT.x + HOLE_RECT.w / 2;
-    const holeCy = HOLE_RECT.y + HOLE_RECT.h / 2;
+  // ===== 5. 포획 랜딩 연출 (v3 기반 + 월척·보스 고정 길이 C자 휨·낮은 손·큰 구멍·보스 붉은 테두리/후광) =====
+  const LAND_GRIPS = {
+    idle:        [70, 77],
+    pull_mild:   [72, 69],
+    pull_hard:   [72, 74],
+    heave_up:    [82, 39],
+    catch_happy: [77, 68]
+  };
+  const LAND_CFG = {
+    normal: { total: 1.80, tPull: 0.25, tHard: 99.0, tEmerge: 0.65, snapDur: 0.22, tHappy: 0.95, bendMax: 0.28, apex: 102, wag: 2.2, shake: 0.0 },
+    big:    { total: 2.50, tPull: 0.25, tHard: 0.50, tEmerge: 1.15, snapDur: 0.30, tHappy: 1.55, bendMax: 1.00, apex: 112, wag: 3.4, shake: 1.0 },
+    boss:   { total: 3.40, tPull: 0.25, tHard: 0.50, tEmerge: 1.95, snapDur: 0.36, tHappy: 2.42, bendMax: 1.14, apex: 120, wag: 4.4, shake: 2.0 }
+  };
+  const bossOutlineCache = new WeakMap();
 
-    // 낚싯줄 (와와 -> 얼음 구멍 -> 올라오는 물고기)
-    const fishY = Math.round(holeCy - 6 - ease * 118 + Math.sin(p * Math.PI) * -18);
-    const fishX = Math.round(holeCx + Math.sin(p * 18) * 5 * (1 - p));
-    ctx.strokeStyle = '#e0f2fe';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(192, 304);
-    ctx.lineTo(fishX, fishY);
-    ctx.stroke();
-
-    // 물보라 링 & 픽셀 물방울 분출
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, 1 - p * 0.75);
-    ctx.strokeStyle = '#e0f2fe';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.ellipse(holeCx, holeCy, 20 + ease * 42, 9 + ease * 16, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(holeCx, holeCy, 12 + ease * 28, 5 + ease * 10, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    for (let k = 0; k < 12; k++) {
-      const ang = (k / 12) * Math.PI * 2 + p * 0.5;
-      const dist = 10 + ease * (26 + (k % 3) * 14);
-      const sx = Math.round(holeCx + Math.cos(ang) * dist);
-      const sy = Math.round(holeCy - Math.sin(p * Math.PI) * (36 + (k % 4) * 14) + Math.sin(ang) * 8);
-      ctx.fillStyle = k % 2 === 0 ? '#ffffff' : '#7dd3fc';
-      ctx.fillRect(sx, sy, 4, 4);
+  function getBossRedOutlinedFish(spr) {
+    if (!spr || !spr.width || !spr.height) return spr;
+    const cached = bossOutlineCache.get(spr);
+    if (cached) return cached;
+    const pad = 2;
+    const c = document.createElement('canvas');
+    c.width = spr.width + pad * 2;
+    c.height = spr.height + pad * 2;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    const mask = document.createElement('canvas');
+    mask.width = spr.width;
+    mask.height = spr.height;
+    const mg = mask.getContext('2d');
+    mg.imageSmoothingEnabled = false;
+    mg.drawImage(spr, 0, 0);
+    mg.globalCompositeOperation = 'source-in';
+    mg.fillStyle = '#dc2626';
+    mg.fillRect(0, 0, mask.width, mask.height);
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        if (Math.abs(dx) + Math.abs(dy) <= 3) {
+          g.drawImage(mask, pad + dx, pad + dy);
+        }
+      }
     }
-    ctx.restore();
+    g.drawImage(spr, pad, pad);
+    bossOutlineCache.set(spr, c);
+    return c;
+  }
 
-    // 올라오는 물고기 (기존보다 약간 작게: 46~64px)
-    const fish = haul.fish;
-    const spr = window.ICE_ASSETS.getFishCanvas(fish);
-    const sz = fish.sil === 'large' ? 64 : fish.sil === 'weird' ? 58 : fish.sil === 'small' ? 46 : 54;
-    if (haul.crown === 'gold' || fish.type === 'boss' || fish.type === 'hidden') {
-      ctx.save();
-      ctx.globalAlpha = 0.45 + Math.sin(animTime * 16) * 0.2;
-      ctx.fillStyle = fish.type === 'boss' ? '#ef4444' : '#facc15';
+  function computeLandingRodPts(gx, gy, bend, liftUp, vibDeg) {
+    const ROD_LEN = 76;
+    const N = 38;
+    const ds = ROD_LEN / N;
+    let theta0Deg, dthetaDeg, power;
+    if (bend >= 0) {
+      const u = Math.max(0, Math.min(1.2, bend));
+      const k = Math.min(1, u);
+      const baseAngle = -38 - 14 * Math.max(0, Math.min(1, liftUp));
+      theta0Deg = baseAngle + (-62 - baseAngle) * k + vibDeg * 0.25;
+      dthetaDeg = 116 * u + vibDeg * 1.1;
+      power = 1.12;
+    } else {
+      const k = -bend;
+      theta0Deg = -38 - 14 * Math.max(0, Math.min(1, liftUp)) - 5 * k;
+      dthetaDeg = -14 * k;
+      power = 1.25;
+    }
+    const th0 = (theta0Deg * Math.PI) / 180;
+    const dth = (dthetaDeg * Math.PI) / 180;
+    const pts = [[gx, gy]];
+    let x = gx, y = gy;
+    for (let i = 0; i < N; i++) {
+      const frac = (i + 0.5) / N;
+      const th = th0 + dth * Math.pow(frac, power);
+      x += ds * Math.cos(th);
+      y += ds * Math.sin(th);
+      pts.push([x, y]);
+    }
+    return pts;
+  }
+
+  function drawLandingRod(pts) {
+    if (pts.length < 2) return;
+    const dx0 = pts[1][0] - pts[0][0];
+    const dy0 = pts[1][1] - pts[0][1];
+    const d0 = Math.hypot(dx0, dy0) || 1;
+    const butt = [pts[0][0] - (dx0 / d0) * 7, pts[0][1] - (dy0 / d0) * 7];
+    const all = [butt, ...pts];
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#1b120c';
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    ctx.moveTo(all[0][0], all[0][1]);
+    for (let i = 1; i < all.length; i++) ctx.lineTo(all[i][0], all[i][1]);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#9c602a';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(all[0][0], all[0][1]);
+    for (let i = 1; i < all.length; i++) ctx.lineTo(all[i][0], all[i][1]);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#d69a4e';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(all[0][0], all[0][1] - 0.6);
+    for (let i = 1; i < all.length; i++) ctx.lineTo(all[i][0], all[i][1] - 0.6);
+    ctx.stroke();
+  }
+
+  function drawLandingSweat(x, y, ph) {
+    const sx = Math.round(x - ph * 10);
+    const sy = Math.round(y - 6 * Math.sin(ph * Math.PI) + ph * 8);
+    ctx.fillStyle = '#aae8ff';
+    ctx.fillRect(sx + 1, sy, 2, 2);
+    ctx.fillRect(sx, sy + 2, 4, 3);
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillRect(sx + 1, sy + 5, 2, 1);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(sx + 1, sy + 2, 1, 1);
+  }
+
+  function renderHaul(dt, st, spot, haul) {
+    if (!haul || !haul.fish) { renderAbove(dt, st, spot, null); return; }
+    const grade = haul.grade || (haul.fish.type === 'boss' ? 'boss' : (haul.crown === 'gold' || haul.fish.type === 'hidden') ? 'big' : 'normal');
+    const cfg = LAND_CFG[grade] || LAND_CFG.normal;
+    const isBoss = haul.fish.type === 'boss';
+    const isBigLike = grade === 'big' || grade === 'boss';
+    const t = Math.max(0, Math.min(cfg.total, cfg.total - haul.timer));
+
+    const pal = getSkyPalette(st.clockSec);
+    const bg = window.ICE_ASSETS.getScene('bg_above_' + spot.id) || window.ICE_ASSETS.getScene('bg_above_spot1');
+    const isDev = !!(window.ICE_STORAGE && typeof window.ICE_STORAGE.isDevMode === 'function' && window.ICE_STORAGE.isDevMode());
+    const reqTier = (spot && spot.reqTent) || 1;
+    const spotTier = isDev ? reqTier : Math.min(st.tentTier || 1, reqTier);
+
+    ctx.save();
+    const zoom = 1.32;
+    const camX = 48;
+    const camY = 122;
+    ctx.scale(zoom, zoom);
+    ctx.translate(-camX, -camY);
+
+    if (bg) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(bg, 0, 0, W, H);
+      drawSpotAtmosphere(spot, H, false);
+      drawTimeTint(st.clockSec, H);
+      drawStars(pal.nightAmt, 200);
+    } else {
+      drawPixelBands(0, 270, pal.top, pal.bot, 7);
+      drawStars(pal.nightAmt, 200);
+      drawMountains(270, pal.nightAmt, spot.theme);
+      drawPixelBands(270, 270, 'rgb(156,216,244)', 'rgb(96,164,214)', 6);
+    }
+
+    drawTent(spotTier, pal.nightAmt, TENT_RECT.x, TENT_RECT.y);
+    drawSideWarmth(spotTier, st.warmthBuffSec > 0, pal.nightAmt, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h);
+    if (spot.hasKimura) drawKimura(KIMURA_RECT.x, KIMURA_RECT.y);
+    else drawSpotNpc(spot, NPC_RECT.x, NPC_RECT.y);
+
+    // 기존보다 조금 더 큰 얼음 구멍 (112x76)
+    const holeCx = 236;
+    const holeCy = 412;
+    const holeW = 112;
+    const holeH = 76;
+    const holeIm = window.ICE_ASSETS.getObj('iceHole');
+    if (holeIm) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(holeIm, Math.round(holeCx - holeW / 2), Math.round(holeCy - holeH / 2), holeW, holeH);
+    } else {
+      ctx.fillStyle = '#0f2848';
       ctx.beginPath();
-      ctx.arc(fishX, fishY, sz * 0.62, 0, Math.PI * 2);
+      ctx.ellipse(holeCx, holeCy, 42, 22, 0, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // 와와 포즈·위치·휨 계산 (월척/희귀/보스는 구멍 쪽에 더 바짝 붙임)
+    const wawaBaseX = isBigLike ? 104 : 84;
+    const wawaBaseY = 306;
+    let pose = 'idle';
+    let bend = 0;
+    let liftUp = 0;
+    let wxOff = 0, wyOff = 0, vibX = 0, vibY = 0, vibDeg = 0;
+    let sweatOn = false;
+
+    const easeOut = (u) => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
+    const easeInOut = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
+
+    if (t < cfg.tPull) {
+      pose = 'idle';
+      bend = 0.04 * Math.sin(t * 8);
+    } else if (t < cfg.tEmerge) {
+      const tp = t - cfg.tPull;
+      const pullDur = cfg.tEmerge - cfg.tPull;
+      const u = tp / pullDur;
+      pose = t < cfg.tHard ? 'pull_mild' : 'pull_hard';
+      bend = cfg.bendMax * easeOut(Math.min(1, u * 1.18));
+      wxOff = -4 * easeOut(u);
+      if (isBigLike && t >= cfg.tHard) {
+        sweatOn = true;
+        const sh = cfg.shake * (0.55 + 0.45 * u);
+        vibX = Math.sin(t * 48) * sh;
+        vibY = Math.cos(t * 56) * sh * 0.55;
+        vibDeg = Math.sin(t * 42) * (grade === 'boss' ? 4.2 : 2.6);
+      }
+    } else if (t < cfg.tEmerge + cfg.snapDur) {
+      const u = (t - cfg.tEmerge) / cfg.snapDur;
+      // 일반은 손 들어 올림(heave_up), 월척/희귀/보스는 손 안 들고 낮은 자세 유지
+      pose = isBigLike ? 'pull_hard' : 'heave_up';
+      bend = cfg.bendMax * (1 - easeOut(u)) - 0.14 * Math.sin(u * Math.PI);
+      liftUp = easeOut(u);
+      wxOff = -4 * (1 - u);
+    } else if (t < cfg.tHappy) {
+      const u = (t - (cfg.tEmerge + cfg.snapDur)) / Math.max(0.01, cfg.tHappy - (cfg.tEmerge + cfg.snapDur));
+      pose = isBigLike ? 'catch_happy' : 'heave_up';
+      bend = -0.06 * Math.sin(u * Math.PI * 2) * (1 - u);
+      liftUp = 1.0 - 0.25 * u;
+    } else {
+      const th = t - cfg.tHappy;
+      pose = 'catch_happy';
+      bend = 0.03 * Math.sin(th * 6);
+      liftUp = 0.72;
+      wyOff = -Math.abs(Math.sin(th * 7.5)) * (grade === 'boss' ? 2.5 : 1.5);
+    }
+
+    const wx = Math.round(wawaBaseX + wxOff + vibX);
+    const wy = Math.round(wawaBaseY + wyOff + vibY);
+
+    ctx.fillStyle = 'rgba(14, 34, 62, 0.30)';
+    ctx.beginPath();
+    ctx.ellipse(wx + 56, wy + 106, 26, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const poseKeyMap = {
+      idle: 'wawaLandIdle',
+      pull_mild: 'wawaLandPullMild',
+      pull_hard: 'wawaLandPullHard',
+      heave_up: 'wawaLandHeaveUp',
+      catch_happy: 'wawaLandCatchHappy'
+    };
+    const wawaSpr = window.ICE_ASSETS.getChar(poseKeyMap[pose]) || window.ICE_ASSETS.getChar('wawaWinter');
+    if (wawaSpr) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(wawaSpr, wx, wy, 112, 112);
+    }
+
+    if (sweatOn) {
+      drawLandingSweat(wx + 38, wy + 26, (t * 2.2) % 1);
+      if (isBoss) drawLandingSweat(wx + 32, wy + 34, (t * 2.2 + 0.5) % 1);
+    }
+
+    const gripOff = LAND_GRIPS[pose] || LAND_GRIPS.idle;
+    const gx = wx + gripOff[0];
+    const gy = wy + gripOff[1];
+    const rodPts = computeLandingRodPts(gx, gy, bend, liftUp, vibDeg);
+    drawLandingRod(rodPts);
+    const tip = rodPts[rodPts.length - 1];
+
+    const fish = haul.fish;
+    const rawFishSpr = window.ICE_ASSETS.getFishCanvas(fish);
+    const fishSpr = isBoss ? getBossRedOutlinedFish(rawFishSpr) : rawFishSpr;
+    const fishLen = isBoss ? 84 : grade === 'big' ? 62 : 44;
+
+    if (t < cfg.tEmerge) {
+      ctx.strokeStyle = '#e8f6ff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(tip[0], tip[1]);
+      ctx.lineTo(holeCx, holeCy + 2);
+      ctx.stroke();
+
+      const rph = (t * (isBoss ? 3.2 : 2.2)) % 1;
+      ctx.save();
+      ctx.globalAlpha = 0.7 * (1 - rph);
+      ctx.strokeStyle = isBoss ? '#fca5a5' : '#bae6fd';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(holeCx, holeCy + 1, 10 + rph * 26, 4 + rph * 10, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      const te = t - cfg.tEmerge;
+      const riseU = easeOut(Math.min(1, te / (cfg.snapDur * 1.15)));
+      const sway = Math.sin(te * 6.5) * (isBigLike ? 3.5 : 2.2);
+      const targetX = Math.round(holeCx + 2 + sway);
+      const startY = holeCy + 8;
+      const hangMouthY = Math.max(tip[1] + 14, holeCy - cfg.apex - fishLen * 0.25);
+      const endY = hangMouthY + fishLen * 0.44 + Math.sin(te * 5) * 2.5;
+      const fishCy = startY + (endY - startY) * riseU;
+      const fishCx = holeCx + (targetX - holeCx) * easeInOut(Math.min(1, te / (cfg.snapDur * 1.3)));
+      const mouthY = fishCy - fishLen * 0.44;
+
+      if (te < 0.65) {
+        const sp = te / 0.65;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - sp);
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(holeCx, holeCy, 16 + sp * 38, 7 + sp * 15, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let k = 0; k < 10; k++) {
+          const ang = (k / 10) * Math.PI * 2 + sp * 0.4;
+          const dist = 10 + sp * (24 + (k % 3) * 12);
+          const dx = Math.round(holeCx + Math.cos(ang) * dist);
+          const dy = Math.round(holeCy - Math.sin(sp * Math.PI) * (30 + (k % 4) * 10) + Math.sin(ang) * 6);
+          ctx.fillStyle = (grade === 'big' && k % 3 === 0) ? '#fde047' : (k % 2 === 0 ? '#ffffff' : '#7dd3fc');
+          ctx.fillRect(dx, dy, 3, 3);
+        }
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = '#e8f6ff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(tip[0], tip[1]);
+      ctx.lineTo(fishCx, Math.min(holeCy, mouthY));
+      ctx.stroke();
+
+      if (isBoss) {
+        const pulse = 0.88 + 0.12 * Math.sin(t * 14);
+        const rad = 36 * pulse;
+        ctx.save();
+        [[1.0, 0.16], [0.72, 0.28], [0.46, 0.42]].forEach(([k, a]) => {
+          ctx.globalAlpha = a * riseU;
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.arc(fishCx, fishCy, rad * k, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(camX, camY, W / zoom, (holeCy + 10) - camY);
+      ctx.clip();
+      ctx.translate(fishCx, fishCy);
+      const wrig = Math.sin(te * 15) * (cfg.wag * 0.028);
+      ctx.rotate(-Math.PI / 2 + wrig);
+      ctx.scale(1, -1);
+      ctx.imageSmoothingEnabled = false;
+      const asp = (fishSpr.height || 1) / (fishSpr.width || 1);
+      const dw = fishLen;
+      const dh = Math.max(18, Math.round(fishLen * asp));
+      ctx.drawImage(fishSpr, -dw / 2, -dh / 2, dw, dh);
       ctx.restore();
     }
-    ctx.save();
-    ctx.translate(fishX, fishY);
-    ctx.rotate(-0.22 + Math.sin(p * 14) * 0.12);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
+
     ctx.restore();
 
-    // 상단 외침 텍스트
+    const windMult = (spot && spot.order >= 4 && spot.order <= 9) ? 2.1 : 1.0;
+    drawSnowAndParticles(dt, H, windMult);
+
     const I = window.ICE_I18N;
     const msg = I ? I.t('haulSuccess') : 'HAULING UP!!';
     ctx.font = 'bold 20px monospace';
@@ -1267,7 +1560,7 @@ window.ICE_RENDERER = (function () {
     ctx.lineWidth = 5;
     ctx.strokeStyle = '#1b120c';
     ctx.strokeText(msg, W / 2, 168);
-    ctx.fillStyle = '#fde047';
+    ctx.fillStyle = isBoss ? '#fca5a5' : '#fde047';
     ctx.fillText(msg, W / 2, 168);
   }
 

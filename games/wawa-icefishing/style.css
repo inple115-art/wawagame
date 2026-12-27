@@ -1184,3 +1184,90 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
   animation: titleCatchBob 1.6s steps(4) infinite alternate;
 }
 @keyframes titleCatchBob { from { translate: 0 0; } to { translate: 0 -4px; } }
+
+/* 릴 그림 30% 축소 (216x158 -> 151x111), 양옆 올리기/내리기 버튼 크기(46x124) 및 당기기 버튼 크기 유지, bottom 22px 유지 */
+.reel-rig, .reel-rig.fighting { bottom: 22px; }
+.reel-body, .reel-rig.fighting .reel-body { left: 50%; transform: translateX(-50%); width: 151px; height: 111px; }
+.reel-body img { width: 151px; height: 111px; }
+.reel-side-btn { width: 46px; height: 124px; bottom: 4px; }
+.reel-raise-btn { left: calc(50% - 76px - 10px - 46px); right: auto; }
+.reel-drop-btn { left: calc(50% + 76px + 10px); right: auto; }
+.reel-pull-btn { bottom: 76px; width: 180px; height: 48px; font-size: 19px; }
+.counter-btn { bottom: 132px; }
+.dart-glow { bottom: 118px; }
+
+/* 우측 상단 버튼 묶음 (일시정지 바로 아래 낚시 중지 버튼) */
+.hud-right { position: relative; display: flex; flex-direction: column; align-items: flex-end; }
+.hud-right-top { display: flex; gap: 4px; }
+.hud-stop-btn {
+  position: absolute; top: calc(100% + 4px); right: 0; z-index: 6;
+  padding: 3px 7px; font-size: 11px; font-weight: 900; white-space: nowrap;
+  background: #991b1b; color: #fff7e0; border-color: #1b120c;
+  box-shadow: inset 1px 1px 0 #f87171, inset -1px -1px 0 #450a0a;
+}
+.hud-stop-btn:active { transform: translateY(1px); }
+
+/* 3줄 세로 생존 바 (체력 녹색 / 체온 파란 / 배고픔 노란) + 별도 LP 피버 박스 */
+.hud-bars-row {
+  display: flex; align-items: stretch; gap: 6px; margin-top: 4px;
+}
+.survival-stack {
+  flex: 1.55; display: flex; flex-direction: column; gap: 3px;
+  background: rgba(15, 23, 42, 0.62); border: 2px solid rgba(27, 18, 12, 0.9);
+  padding: 3px 5px;
+}
+.g-row {
+  display: flex; align-items: center; gap: 6px;
+}
+.g-lbl {
+  width: 38px; flex-shrink: 0; font-size: 10px; font-weight: 900;
+  color: #fff7e0; text-shadow: 1px 1px 0 #000; white-space: nowrap;
+}
+.g-track.surv {
+  flex: 1; height: 11px; background: #1a120b; border: 2px solid #0f0a06;
+  overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,0.65);
+}
+.g-fill.hp { background: linear-gradient(180deg, #4ade80 0%, #22c55e 55%, #16a34a 100%); }
+.g-fill.temp { background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 55%, #0284c7 100%); }
+.g-fill.full { background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #ca8a04 100%); }
+
+/* 별도 LP 피버 게이지 */
+.lp-fever-box {
+  flex: 0.85; min-width: 92px; display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  background: rgba(30, 22, 16, 0.78); border: 2px solid #92400e;
+  padding: 4px 6px; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.lp-fever-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 900; text-shadow: 1px 1px 0 #000;
+}
+.lp-lbl { color: #fde68a; }
+.lp-fever-tag { color: #fbbf24; font-size: 10px; }
+.g-track.lp-track {
+  height: 12px; background: #1a120b; border: 2px solid #0f0a06; overflow: hidden;
+}
+.g-fill.lp {
+  background: linear-gradient(90deg, #f59e0b 0%, #fde047 60%, #fef9c3 100%);
+}
+.lp-fever-box.fever-max {
+  border-color: #fde047;
+  background: rgba(66, 32, 6, 0.9);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.85), inset 0 0 8px rgba(254, 240, 138, 0.45);
+  animation: lpFeverPulse 0.75s steps(3) infinite alternate;
+}
+.lp-fever-box.fever-max .lp-fever-tag {
+  color: #fef08a; text-shadow: 0 0 6px #f59e0b, 1px 1px 0 #000;
+}
+.lp-fever-box.fever-max .g-fill.lp {
+  background: linear-gradient(90deg, #f97316, #fde047, #ffffff, #facc15);
+  background-size: 200% 100%;
+  animation: lpFeverShimmer 0.9s linear infinite;
+}
+@keyframes lpFeverPulse {
+  0% { box-shadow: 0 0 6px rgba(250, 204, 21, 0.65), inset 0 0 4px rgba(254, 240, 138, 0.3); }
+  100% { box-shadow: 0 0 14px rgba(253, 224, 71, 1), inset 0 0 10px rgba(254, 249, 195, 0.65); }
+}
+@keyframes lpFeverShimmer {
+  0% { background-position: 0% 0; }
+  100% { background-position: 200% 0; }
+}

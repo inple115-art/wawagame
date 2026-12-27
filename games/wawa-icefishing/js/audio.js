@@ -505,5 +505,22 @@ window.ICE_AUDIO = (function () {
   function getBgmVol() { return bgmVol; }
   function getSfxVol() { return sfxVol; }
 
-  return { ensure, playBgm, stopBgm, sfx, startLoop, stopLoop, getLoop, setBgmVol, setSfxVol, getBgmVol, getSfxVol };
+
+  let landingAudio = null;
+  function playLandingSfx(grade) {
+    if (sfxVol <= 0.01) return;
+    const g = (grade === 'boss' || grade === 'big') ? grade : 'normal';
+    try {
+      if (landingAudio) { landingAudio.pause(); landingAudio.currentTime = 0; }
+      const a = new Audio('assets/sfx/landing_' + g + '.mp3?v=0.3.5');
+      a.volume = Math.max(0, Math.min(1, sfxVol * 0.92));
+      landingAudio = a;
+      const p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(() => sfx('haul'));
+    } catch {
+      sfx('haul');
+    }
+  }
+
+  return { ensure, playBgm, stopBgm, sfx, playLandingSfx, startLoop, stopLoop, getLoop, setBgmVol, setSfxVol, getBgmVol, getSfxVol };
 })();
