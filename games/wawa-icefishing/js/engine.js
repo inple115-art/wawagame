@@ -66,8 +66,10 @@ window.ICE_ENGINE = (function () {
       ownedTools: ['t1'],
       rodId: 'r1',
       ownedRods: ['r1'],
-      lineId: 'l1',
-      ownedLines: ['l1'],
+      rodDur: { r1: 30 },   // 낚싯대별 남은 내구도 (v0.3.7)
+      reelId: 'rl1',
+      ownedReels: ['rl1'],
+      gearV2: true,
       tentTier: 1,
       iceboxTier: 1,
       baitId: 'b1',
@@ -101,6 +103,9 @@ window.ICE_ENGINE = (function () {
       claimedQuests: {},
       claimedChallenges: {},
       stats: {
+        smeltCaught: 0,
+        bearMovedToHut: false,
+        bearHutTold: false,
         totalCatches: 0,
         spotCatches: {},
         releases: 0,
@@ -145,6 +150,50 @@ window.ICE_ENGINE = (function () {
   // 세이브 마이그레이션: 삭제된 스킬 SP 환불, 액티브 1회 제한 환불, 도감 TOP3, 보스 증표, 단축바
   function migrateState(s) {
     if (!s.bossTokens) s.bossTokens = {};
+    migrateGearV2(s);
+    return migrateRest(s);
+  }
+  // v0.3.7 낚싯대·릴 개편: 옛 낚싯대 5종 / 낚싯줄 5종 보유를 새 8단계로 옮긴다
+  function migrateGearV2(s) {
+    const rods = G().RODS;
+    const reels = G().REELS;
+    const oldRodMap = { r1: 'r1', r2: 'r3', r3: 'r4', r4: 'r6', r5: 'r5' }; // 대나무, 카본, 티타늄, 다이아, 미스릴
+    const oldLineMap = { l1: 'rl1', l2: 'rl3', l3: 'rl4', l4: 'rl6', l5: 'rl8' };
+    if (!s.gearV2) {
+      const owned = Array.isArray(s.ownedRods) ? s.ownedRods : ['r1'];
+      s.ownedRods = Array.from(new Set(owned.map(id => oldRodMap[id] || id)));
+      s.rodId = oldRodMap[s.rodId] || s.rodId || 'r1';
+      const ol = Array.isArray(s.ownedLines) ? s.ownedLines : ['l1'];
+      s.ownedReels = Array.from(new Set(ol.map(id => oldLineMap[id] || (String(id).startsWith('rl') ? id : 'rl1'))));
+      s.reelId = oldLineMap[s.lineId] || (String(s.lineId || '').startsWith('rl') ? s.lineId : 'rl1');
+      s.gearV2 = true;
+    }
+    if (!Array.isArray(s.ownedRods) || !s.ownedRods.length) s.ownedRods = ['r1'];
+    s.ownedRods = s.ownedRods.filter(id => rods.some(r => r.id === id));
+    if (!s.ownedRods.includes('r1')) s.ownedRods.unshift('r1');
+    if (!s.ownedRods.includes(s.rodId)) s.rodId = 'r1';
+    if (!Array.isArray(s.ownedReels) || !s.ownedReels.length) s.ownedReels = ['rl1'];
+    s.ownedReels = s.ownedReels.filter(id => reels.some(r => r.id === id));
+    if (!s.ownedReels.includes('rl1')) s.ownedReels.unshift('rl1');
+    if (!s.ownedReels.includes(s.reelId)) s.reelId = 'rl1';
+    if (!s.rodDur || typeof s.rodDur !== 'object') s.rodDur = {};
+    for (const id of s.ownedRods) {
+      const r = rods.find(x => x.id === id);
+      if (typeof s.rodDur[id] !== 'number') s.rodDur[id] = rodMaxDur(r);
+    }
+    if (!s.stats) s.stats = {};
+    if (typeof s.stats.smeltCaught !== 'number') {
+      const d1 = s.dex && s.dex.smelt ? (s.dex.smelt.count || 0) : 0;
+      const d2 = s.dex && s.dex.h_white_smelt ? (s.dex.h_white_smelt.count || 0) : 0;
+      s.stats.smeltCaught = d1 + d2;
+    }
+    // 곰아저씨 동선: 빙어 3마리를 이미 잡은 기존 세이브는 곰이 오두막으로 간 상태로 본다
+    if (typeof s.stats.bearMovedToHut !== 'boolean') {
+      s.stats.bearMovedToHut = s.stats.smeltCaught >= 3 || !!(s.claimedQuests && s.claimedQuests.q_s1);
+      s.stats.bearHutTold = s.stats.bearMovedToHut;
+    }
+  }
+  function migrateRest(s) {
     s.recoveryTurns = 0;
     if (!s.groundbaits) s.groundbaits = {};
     if (!Array.isArray(s.hotbar) || s.hotbar.length !== 6) {
@@ -208,7 +257,49 @@ window.ICE_ENGINE = (function () {
   function curSpot() { return S().find(s => s.id === st.spotId) || S()[0]; }
   function curTool() { return G().TOOLS.find(t => t.id === st.toolId) || G().TOOLS[0]; }
   function curRod()  { return G().RODS.find(r => r.id === st.rodId) || G().RODS[0]; }
-  function curLine() { return G().LINES.find(l => l.id === st.lineId) || G().LINES[0]; }
+  function curReel() { return (G().REELS || []).find(l => l.id === st.reelId) || G().REELS[0]; }
+  function rodMaxDur(r) { return (r && r.dur) || 30; }
+  function rodRepairCost(r) {
+    const missing = Math.max(0, rodMaxDur(r) - rodDurOf(r.id));
+    if (missing <= 0 || !r.repairCost) return 0;
+    return Math.max(10, Math.ceil(r.repairCost * missing / rodMaxDur(r)));
+  }
+  function rodDurOf(id) {
+    const r = G().RODS.find(x => x.id === id) || G().RODS[0];
+    if (!st.rodDur) st.rodDur = {};
+    if (typeof st.rodDur[r.id] !== 'number') st.rodDur[r.id] = rodMaxDur(r);
+    return st.rodDur[r.id];
+  }
+  // 부하 100: 낚싯대가 버티지 못함 → 내구도 감소, 0이면 부러짐 (대나무 낚싯대는 곰아저씨가 새로 줌)
+  function rodStrainFail() {
+    const rod = curRod();
+    const loss = B().FIGHT.ROD_STRAIN_DUR_LOSS || 6;
+    if (!st.rodDur) st.rodDur = {};
+    const left = Math.max(0, rodDurOf(rod.id) - loss);
+    st.rodDur[rod.id] = left;
+    let msg;
+    if (left > 0) {
+      msg = I().t('rodGaveWay').replace('{n}', String(Math.ceil(left))).replace('{m}', String(rodMaxDur(rod)));
+    } else if (rod.id === 'r1') {
+      st.rodDur.r1 = rodMaxDur(rod);
+      msg = I().t('rodBrokeFree');
+    } else {
+      st.ownedRods = st.ownedRods.filter(id => id !== rod.id);
+      delete st.rodDur[rod.id];
+      // 남아 있는 낚싯대 중 가장 좋은 것으로 교체
+      const best = G().RODS.filter(r => st.ownedRods.includes(r.id)).sort((a, b) => b.tier - a.tier)[0] || G().RODS[0];
+      st.rodId = best.id;
+      msg = I().t('rodBroke').replace('{rod}', I().nameOf(rod.name)).replace('{next}', I().nameOf(best.name));
+    }
+    ST().save(st);
+    return msg;
+  }
+
+  // 낚싯대 버팀 계수: 단계가 높을수록 부하가 천천히 오른다
+  function rodHold(r) {
+    const F0 = B().FIGHT;
+    return (F0.ROD_HOLD_BASE || 0.92) + (F0.ROD_HOLD_PER_TIER || 0.08) * ((r && r.tier) || 1);
+  }
   function curTent() { return G().TENTS[Math.min(G().TENTS.length - 1, Math.max(0, (st.tentTier || 1) - 1))]; }
   function spotShelterTier(spot) {
     const req = (spot && spot.reqTent) || 1;
@@ -345,6 +436,41 @@ window.ICE_ENGINE = (function () {
     if (g.type === 'hidden_count') return Math.min(g.target, Object.keys(st.dex).filter(id => F().BY_ID[id]?.type === 'hidden').length);
     if (g.type === 'perfect_counters') return Math.min(g.target, st.stats.perfectCounters || 0);
     return 0;
+  }
+
+  function npcView() {
+    const sp = curSpot();
+    return {
+      bubble: npcBubbleMark(sp.id),
+      hideNpc: sp.id === 's1' && bearInHut(),
+      hutBubble: (sp.id === 's1' && bearInHut()) ? npcBubbleMark('s1') : ''
+    };
+  }
+
+  function bearInHut() {
+    return !!(st && st.stats && st.stats.bearMovedToHut);
+  }
+
+  function openBearDialogue() {
+    const q = Q().MAIN.find(item => item.spot === 's1');
+    let text = q ? (q.dialogueKey ? I().t(q.dialogueKey) : I().nameOf(q.dialogue)) : '';
+    if (q && !st.claimedQuests[q.id] && questProgress(q) >= q.goal.target) text = I().t('bearReportReady');
+    else if (q && st.claimedQuests[q.id]) text = I().t('bearAfterQuest');
+    openModal('dialogue', {
+      npcId: 'bear',
+      speaker: '🐻 ' + I().nameOf({ ko: '곰아저씨', en: 'Bear Shopkeeper', ja: 'クマおじさん' }),
+      text
+    });
+  }
+
+  // 말풍선: ! 받을 수 있음 / ... 진행 중 / ? 완료 보고
+  function npcBubbleMark(spotId) {
+    const q = Q().MAIN.find(item => item.spot === spotId);
+    if (!q || st.claimedQuests[q.id]) return '';
+    const prog = questProgress(q);
+    if (prog >= q.goal.target) return '?';
+    if (prog > 0) return '...';
+    return '!';
   }
 
   function spotHasQuestMarker(spotId) {
@@ -790,17 +916,14 @@ window.ICE_ENGINE = (function () {
     return !!fight && (fight.state === 'dart_l' || fight.state === 'dart_r');
   }
 
+  // 그로기 찬스 실패: 스턴 없음, 별도 패널티 없음 (v0.3.7)
   function applyBadCounter() {
-    const GRS = B().FIGHT.COUNTER_GRADES;
-    fight.tension = Math.min(100, fight.tension + GRS.BAD.tensionAdd);
-    fight.distance = Math.min(100, fight.distance + GRS.BAD.pushBack);
     fight.state = 'fierce';
     fight.stateTimer = 1.2;
-    fight.feedbackText = 'BAD!';
-    fight.feedbackColor = '#ef4444';
+    fight.feedbackText = I().t('chanceMiss');
+    fight.feedbackColor = '#fca5a5';
     fight.feedbackTimer = 0.9;
     A().sfx('counter_bad');
-    R().triggerShake(4, 0.18);
   }
 
   function handleCounter(dir) {
@@ -808,28 +931,34 @@ window.ICE_ENGINE = (function () {
     if (!isPullAway()) return;
     A().ensure();
     const expected = fight.state === 'dart_l' ? 'right' : 'left';
-    const PG = B().FIGHT.PULL_GRADES;
-    const GRS = B().FIGHT.COUNTER_GRADES;
+    const CB = B().FIGHT.CHANCE_BAR || { GREEN_END: 0.5, YELLOW_END: 1.5, RED_END: 2.0, GREEN_STUN: 1.5, YELLOW_STUN: 1.0, RED_STUN: 0.5 };
     const extraGrog = skVal('sk_counter', 'gdur', 0);
     // 빼기가 뜬 순간부터 입력까지의 경과 시간
     const elapsed = Math.max(0, fight.pullElapsed || 0);
     fight.lastPullElapsed = elapsed;
-    if (dir === expected && elapsed <= PG.GOOD_SEC) {
-      let grade = 'GOOD!', cfg = GRS.GOOD;
-      if (elapsed <= PG.PERFECT_SEC) { grade = 'PERFECT!'; cfg = GRS.PERFECT; st.stats.perfectCounters = (st.stats.perfectCounters || 0) + 1; }
-      else if (elapsed <= PG.NICE_SEC) { grade = 'NICE!'; cfg = GRS.NICE; }
+    if (dir === expected && elapsed <= CB.RED_END) {
+      let grade, stun, col, drop;
+      if (elapsed <= CB.GREEN_END) {
+        grade = 'GREEN!'; stun = CB.GREEN_STUN; col = '#4ade80'; drop = 22;
+        st.stats.perfectCounters = (st.stats.perfectCounters || 0) + 1;
+      } else if (elapsed <= CB.YELLOW_END) {
+        grade = 'YELLOW!'; stun = CB.YELLOW_STUN; col = '#fde047'; drop = 15;
+      } else {
+        grade = 'RED!'; stun = CB.RED_STUN; col = '#fb7185'; drop = 9;
+      }
       fight.state = 'groggy';
-      fight.stateTimer = cfg.groggySec + extraGrog;
-      fight.tension = Math.max(0, fight.tension - cfg.tensionDrop);
-      fight.distance = Math.max(0, fight.distance - cfg.bonusPull);
+      fight.stateTimer = stun + extraGrog;
+      fight.tension = Math.max(0, fight.tension - drop);
+      fight.distance = Math.max(0, fight.distance - (stun >= 1.5 ? 4 : stun >= 1.0 ? 2.5 : 1));
+      fight.grogPhys = null;
       fight.feedbackText = grade;
-      fight.feedbackColor = grade === 'PERFECT!' ? '#fde047' : grade === 'NICE!' ? '#7dd3fc' : '#86efac';
+      fight.feedbackColor = col;
       fight.feedbackTimer = 1.0;
-      A().sfx(grade === 'PERFECT!' ? 'counter_perfect' : 'counter_good');
-      R().triggerShake(grade === 'PERFECT!' ? 6 : 3, 0.18);
-      R().spawnParticles(180, 320, grade === 'GOOD!' ? '#86efac' : '#fde047', 16, 120);
+      A().sfx(grade === 'GREEN!' ? 'counter_perfect' : 'counter_good');
+      R().triggerShake(grade === 'GREEN!' ? 6 : 3, 0.18);
+      R().spawnParticles(180, 320, col, 16, 120);
     } else {
-      // 방향이 틀렸거나 3초를 넘겨 입력 -> BAD
+      // 방향이 틀렸거나 2초 찬스 구간을 지나 입력 -> 그로기 찬스 실패 (패널티 없음)
       applyBadCounter();
     }
     updateActionBar();
@@ -884,16 +1013,21 @@ window.ICE_ENGINE = (function () {
     }
 
     st.stats.totalCatches = (st.stats.totalCatches || 0) + 1;
+    if (fish.id === 'smelt' || fish.id === 'h_white_smelt') {
+      st.stats.smeltCaught = (st.stats.smeltCaught || 0) + 1;
+      if (st.stats.smeltCaught >= 3 && !st.stats.bearMovedToHut) st.stats.bearHutPending = true;
+    }
     st.stats.spotCatches = st.stats.spotCatches || {};
     st.stats.spotCatches[st.spotId] = (st.stats.spotCatches[st.spotId] || 0) + 1;
 
     gainExp(roll.exp);
     const landGrade = fish.type === 'boss'
       ? 'boss'
-      : (roll.crown === 'gold' || fish.type === 'hidden' || fish.sil === 'large')
+      : (roll.crown === 'gold' || fish.type === 'hidden' || fish.type === 'jackpot' || fish.sil === 'large')
         ? 'big'
         : 'normal';
-    const landDur = landGrade === 'boss' ? 3.40 : landGrade === 'big' ? 2.50 : 1.80;
+    // 등급별 랜딩 길이: 일반 1.8초 / 희귀·월척·대물 1.5배(2.7초) / 보스 2배 이상(3.8초)
+    const landDur = landGrade === 'boss' ? 3.80 : landGrade === 'big' ? 2.70 : 1.80;
 
     A().playBgm('calm');
     A().playLandingSfx(landGrade);
@@ -968,13 +1102,13 @@ window.ICE_ENGINE = (function () {
   // ===== 메인 프레임 루프 =====
   function step(dt) {
     if (screen === 'title' || modalOpen) {
-      R().render(dt, { screen, st: st || defaultState(), spot: st ? curSpot() : S()[0], ib, uw, fight, iceFx, haul });
+      R().render(dt, { screen, st: st || defaultState(), spot: st ? curSpot() : S()[0], ib, uw, fight, iceFx, haul, npcView: st ? npcView() : null });
       return;
     }
 
     if (screen === 'haul' && haul) {
       haul.timer -= dt;
-      R().render(dt, { screen, st, spot: curSpot(), ib, uw, fight, iceFx, haul });
+      R().render(dt, { screen, st, spot: curSpot(), ib, uw, fight, iceFx, haul, npcView: st ? npcView() : null });
       if (haul.timer <= 0) {
         const wasGold = haul.crown === 'gold' || (haul.fish && haul.fish.type === 'boss');
         haul = null;
@@ -1185,13 +1319,20 @@ window.ICE_ENGINE = (function () {
       if (fight.feedbackTimer > 0) fight.feedbackTimer = Math.max(0, fight.feedbackTimer - dt);
       if (fight.tensionFreeze > 0) fight.tensionFreeze = Math.max(0, fight.tensionFreeze - dt);
 
+      const rodNow = curRod();
+      const rodPow = rodNow.power * (1 + skVal('sk_reel', 'pull', 0));
+      // 릴 인장강도 × 텐션 안정 스킬 × 낚싯대 버팀(내구 단계)
+      const lineRes = curReel().tensile * (1 + skVal('sk_tension', 'ten', 0)) * rodHold(rodNow);
+      // 낚싯대 힘: 힘이 센 낚싯대일수록 같은 물고기를 끌 때 부하가 덜 오른다
+      const rodEase = 1 / Math.sqrt(Math.max(0.5, rodNow.power));
+
       fight.stateTimer -= dt;
       if (isPullAway()) {
         // 빼기: 커맨드를 입력하기 전까지 계속 빼기 동작 유지 (자동 종료 없음)
         fight.pullElapsed = (fight.pullElapsed || 0) + dt;
         const slip = B().FIGHT.PULL_SLIP_PER_SEC * fight.diffScale;
         fight.distance += slip * dt;
-        if (fight.tensionFreeze <= 0) fight.tension += B().FIGHT.PULL_TENSION_PER_SEC * fight.diffScale * dt;
+        if (fight.tensionFreeze <= 0) fight.tension += B().FIGHT.PULL_TENSION_PER_SEC * fight.diffScale * rodEase * dt / Math.sqrt(lineRes);
       } else if (fight.stateTimer <= 0) {
         // 다음 행동 패턴 선택 (화난 버티기 / 좌·우 빼기 / 기세등등)
         const r = Math.random();
@@ -1211,28 +1352,26 @@ window.ICE_ENGINE = (function () {
         updateActionBar();
       }
 
-      const rodPow = curRod().power * (1 + skVal('sk_reel', 'pull', 0));
-      const lineRes = curLine().resist * (1 + skVal('sk_tension', 'ten', 0));
 
       if (fight.reeling) {
 
         if (fight.state === 'angry') {
           // 화난 버티기 중 릴 감기 -> 거리 0, 텐션 폭증!
           const angPen = 1 - skVal('sk_tension', 'ang', 0);
-          const up = (B().FIGHT.BASE_TENSION_UP * B().FIGHT.ANGRY_TENSION_MULT * fight.diffScale * angPen) / lineRes;
+          const up = (B().FIGHT.BASE_TENSION_UP * B().FIGHT.ANGRY_TENSION_MULT * fight.diffScale * angPen * rodEase) / lineRes;
           if (fight.tensionFreeze <= 0) fight.tension += up * dt;
         } else {
           const grogMult = fight.state === 'groggy' ? (B().FIGHT.GROGGY_PULL_MULT + skVal('sk_reel', 'grog', 0)) : 1.0;
           const gradeMult = fight.gradePullMult || 1.0;
           fight.distance -= (B().FIGHT.BASE_PULL_SPEED * rodPow * grogMult * gradeMult / Math.max(0.7, fight.diffScale * 0.85)) * dt;
           if (fight.tensionFreeze <= 0) {
-            const tenUp = (B().FIGHT.BASE_TENSION_UP * fight.diffScale * (fight.state === 'groggy' ? 0.35 : 1.0)) / lineRes;
+            const tenUp = (B().FIGHT.BASE_TENSION_UP * fight.diffScale * (fight.state === 'groggy' ? 0.35 : 1.0) * rodEase) / lineRes;
             fight.tension += tenUp * dt;
           }
         }
       } else {
         // 릴 놓으면 텐션 하락, 물고기는 조금씩 도망
-        fight.tension = Math.max(0, fight.tension - B().FIGHT.BASE_TENSION_DOWN * lineRes * dt);
+        fight.tension = Math.max(0, fight.tension - B().FIGHT.BASE_TENSION_DOWN * Math.sqrt(lineRes) * dt);
         const flee = fight.state === 'groggy' ? 1.5 : (5.5 * fight.diffScale);
         fight.distance += flee * dt;
       }
@@ -1244,7 +1383,7 @@ window.ICE_ENGINE = (function () {
         A().playBgm('calm');
         A().sfx('fail');
         R().triggerShake(6, 0.25);
-        showToast(I().t('lineSnap'), 2400);
+        showToast(rodStrainFail(), 2800);
         updateHud();
       } else if (fight.distance >= B().FIGHT.ESCAPE_DISTANCE) {
         fight = null;
@@ -1258,7 +1397,7 @@ window.ICE_ENGINE = (function () {
       }
     }
 
-    R().render(dt, { screen, st, spot, ib, uw, fight, iceFx, haul });
+    R().render(dt, { screen, st, spot, ib, uw, fight, iceFx, haul, npcView: st ? npcView() : null });
     updateLiveBars();
   }
 
@@ -1294,7 +1433,8 @@ window.ICE_ENGINE = (function () {
 
     const fBars = document.getElementById('fightBars');
     if (fBars) {
-      fBars.hidden = !fight;
+      // 째기 중에는 위쪽 싸움 패널을 숨긴다 (v0.3.7)
+      fBars.hidden = !fight || isPullAway();
       if (fight) {
         setBar('fDistBar', Math.max(0, 100 - fight.distance));
         setBar('fTenBar', fight.tension);
@@ -1757,6 +1897,7 @@ window.ICE_ENGINE = (function () {
   }
 
   function closeModal() {
+    const was = modalOpen;
     modalOpen = null;
     hideSkillTip();
     const ov = document.getElementById('modalOverlay');
@@ -1765,6 +1906,21 @@ window.ICE_ENGINE = (function () {
     const mb = document.getElementById('modalBody');
     if (mb) mb.classList.remove('vn-box');
     updateHud();
+    if (was === 'catch') maybeBearLeaves();
+  }
+
+  // 빙어 3마리: 곰아저씨가 뒤 오두막으로 가라고 하고 빙판에서 빠진다
+  function maybeBearLeaves() {
+    if (!st || !st.stats || !st.stats.bearHutPending || st.stats.bearMovedToHut) return;
+    st.stats.bearHutPending = false;
+    st.stats.bearMovedToHut = true;
+    st.stats.bearHutTold = true;
+    ST().save(st);
+    openModal('dialogue', {
+      npcId: 'bear',
+      speaker: '🐻 ' + I().nameOf({ ko: '곰아저씨', en: 'Bear Shopkeeper', ja: 'クマおじさん' }),
+      text: I().t('bearGoHut')
+    });
   }
 
   function modalHeader(title) {
@@ -1850,15 +2006,15 @@ window.ICE_ENGINE = (function () {
 
     const rodsHtml = G().RODS.filter(r => st.ownedRods.includes(r.id)).map(r => {
       const eq = st.rodId === r.id;
-      return `<div class="shop-row"><div><strong>${I().nameOf(r.name)}</strong><small>PWR x${r.power}</small></div>
+      return `<div class="shop-row"><div><strong>${I().nameOf(r.name)}</strong><small>${I().t('rodDurLabel')} ${Math.ceil(rodDurOf(r.id))}/${rodMaxDur(r)} · PWR x${r.power.toFixed(2)}</small></div>
         ${eq ? `<span class="eq-tag">${I().t('equipped')}</span>` : `<button class="px-btn sm" data-mact="equip_rod" data-id="${r.id}">${I().t('equip')}</button>`}
       </div>`;
     }).join('');
 
-    const linesHtml = G().LINES.filter(l => st.ownedLines.includes(l.id)).map(l => {
-      const eq = st.lineId === l.id;
-      return `<div class="shop-row"><div><strong>${I().nameOf(l.name)}</strong><small>RES x${l.resist}</small></div>
-        ${eq ? `<span class="eq-tag">${I().t('equipped')}</span>` : `<button class="px-btn sm" data-mact="equip_line" data-id="${l.id}">${I().t('equip')}</button>`}
+    const linesHtml = G().REELS.filter(l => st.ownedReels.includes(l.id)).map(l => {
+      const eq = st.reelId === l.id;
+      return `<div class="shop-row"><div><strong>${I().nameOf(l.name)}</strong><small>${I().t('tensileLabel')} x${l.tensile.toFixed(2)}</small></div>
+        ${eq ? `<span class="eq-tag">${I().t('equipped')}</span>` : `<button class="px-btn sm" data-mact="equip_reel" data-id="${l.id}">${I().t('equip')}</button>`}
       </div>`;
     }).join('');
 
@@ -1975,25 +2131,25 @@ window.ICE_ENGINE = (function () {
         </div>`;
       }).join('');
 
-      body += '<h4>🎣 낚싯대 / Rods' + devNote + '</h4>' + G().RODS.map(r => {
+      body += '<h4>🎣 ' + I().t('rodsTitle') + devNote + '</h4>' + G().RODS.map(r => {
         const owned = st.ownedRods.includes(r.id);
         const eq = st.rodId === r.id;
         const locked = gearLvLocked(r.reqLv);
-        return `<div class="shop-row"><div><strong>${I().nameOf(r.name)}</strong><small>Lv.${r.reqLv} · PWR x${r.power}</small></div>
+        return `<div class="shop-row"><div><strong>${I().nameOf(r.name)}</strong><small>Lv.${r.reqLv} · ${I().t('rodDurLabel')} ${owned ? Math.ceil(rodDurOf(r.id)) + '/' : ''}${rodMaxDur(r)} · PWR x${r.power.toFixed(2)}</small></div>
           ${eq ? `<span class="eq-tag">${I().t('equipped')}</span>`
             : owned ? `<button class="px-btn sm" data-mact="equip_rod" data-id="${r.id}">${I().t('equip')}</button>`
             : `<button class="px-btn primary sm" data-mact="buy_rod" data-id="${r.id}" ${locked ? 'disabled' : ''}>${r.price.toLocaleString()}G</button>`}
         </div>`;
       }).join('');
 
-      body += '<h4>🧵 낚싯줄 / Lines' + devNote + '</h4>' + G().LINES.map(l => {
-        const owned = st.ownedLines.includes(l.id);
-        const eq = st.lineId === l.id;
+      body += '<h4>🎣 ' + I().t('reelsTitle') + devNote + '</h4>' + G().REELS.map(l => {
+        const owned = st.ownedReels.includes(l.id);
+        const eq = st.reelId === l.id;
         const locked = gearLvLocked(l.reqLv);
-        return `<div class="shop-row"><div><strong>${I().nameOf(l.name)}</strong><small>Lv.${l.reqLv} · RES x${l.resist}</small></div>
+        return `<div class="shop-row"><div><strong>${I().nameOf(l.name)}</strong><small>Lv.${l.reqLv} · ${I().t('tensileLabel')} x${l.tensile.toFixed(2)}</small></div>
           ${eq ? `<span class="eq-tag">${I().t('equipped')}</span>`
-            : owned ? `<button class="px-btn sm" data-mact="equip_line" data-id="${l.id}">${I().t('equip')}</button>`
-            : `<button class="px-btn primary sm" data-mact="buy_line" data-id="${l.id}" ${locked ? 'disabled' : ''}>${l.price.toLocaleString()}G</button>`}
+            : owned ? `<button class="px-btn sm" data-mact="equip_reel" data-id="${l.id}">${I().t('equip')}</button>`
+            : `<button class="px-btn primary sm" data-mact="buy_reel" data-id="${l.id}" ${locked ? 'disabled' : ''}>${l.price.toLocaleString()}G</button>`}
         </div>`;
       }).join('');
 
@@ -2097,6 +2253,15 @@ window.ICE_ENGINE = (function () {
           <button class="px-btn primary sm" data-mact="repair_tool">${curT.repairCost}G</button></div>`;
       } else {
         body += `<div class="shop-row"><div><strong>⛏ ${I().nameOf(curT.name)}</strong><small>${I().t('dur')} ${Math.ceil(st.toolDur)}/${curT.dur}</small></div><span class="eq-tag">OK</span></div>`;
+      }
+      const curR = curRod();
+      const rCost = rodRepairCost(curR);
+      body += '<h4>🎣 ' + I().t('rodRepairTitle') + '</h4>';
+      if (rCost > 0) {
+        body += `<div class="shop-row highlight"><div><strong>🔧 ${I().nameOf(curR.name)} ${I().t('repair')}</strong><small>${I().t('rodDurLabel')} ${Math.ceil(rodDurOf(curR.id))}/${rodMaxDur(curR)}</small></div>
+          <button class="px-btn primary sm" data-mact="repair_rod" ${st.gold >= rCost ? '' : 'disabled'}>${rCost}G</button></div>`;
+      } else {
+        body += `<div class="shop-row"><div><strong>🎣 ${I().nameOf(curR.name)}</strong><small>${I().t('rodDurLabel')} ${Math.ceil(rodDurOf(curR.id))}/${rodMaxDur(curR)}</small></div><span class="eq-tag">OK</span></div>`;
       }
     }
 
@@ -2717,7 +2882,8 @@ window.ICE_ENGINE = (function () {
       <div class="set-body">
         <label>${I().t('bgmVol')} (<span id="bvLbl">${bv}%</span>)<input type="range" id="rngBgm" min="0" max="100" value="${bv}"></label>
         <label>${I().t('sfxVol')} (<span id="svLbl">${sv}%</span>)<input type="range" id="rngSfx" min="0" max="100" value="${sv}"></label>
-        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.3</span></div>
+        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.3.7</span></div>
+        <div class="set-credit"><small>${I().t('creditsTitle')}: ${I().t('creditReel')}</small></div>
         <div class="set-lang">
           <span>${I().t('language')}</span>
           <div class="lang-pills">
@@ -2843,16 +3009,27 @@ window.ICE_ENGINE = (function () {
     }
     if (act === 'buy_rod') {
       const r = G().RODS.find(x => x.id === id);
-      if (r && st.gold >= r.price && !gearLvLocked(r.reqLv)) { st.gold -= r.price; st.ownedRods.push(r.id); st.rodId = r.id; A().sfx('catch'); ST().save(st); refreshCurModal(); }
+      if (r && st.gold >= r.price && !gearLvLocked(r.reqLv)) { st.gold -= r.price; st.ownedRods.push(r.id); st.rodId = r.id; if (!st.rodDur) st.rodDur = {}; st.rodDur[r.id] = rodMaxDur(r); A().sfx('catch'); ST().save(st); refreshCurModal(); }
       return;
     }
     if (act === 'equip_rod') { st.rodId = id; ST().save(st); refreshCurModal(); return; }
-    if (act === 'buy_line') {
-      const l = G().LINES.find(x => x.id === id);
-      if (l && st.gold >= l.price && !gearLvLocked(l.reqLv)) { st.gold -= l.price; st.ownedLines.push(l.id); st.lineId = l.id; A().sfx('catch'); ST().save(st); refreshCurModal(); }
+    if (act === 'buy_reel') {
+      const l = G().REELS.find(x => x.id === id);
+      if (l && st.gold >= l.price && !gearLvLocked(l.reqLv) && !st.ownedReels.includes(l.id)) { st.gold -= l.price; st.ownedReels.push(l.id); st.reelId = l.id; A().sfx('catch'); ST().save(st); refreshCurModal(); }
       return;
     }
-    if (act === 'equip_line') { st.lineId = id; ST().save(st); refreshCurModal(); return; }
+    if (act === 'equip_reel') { if (st.ownedReels.includes(id)) st.reelId = id; ST().save(st); refreshCurModal(); return; }
+    if (act === 'repair_rod') {
+      const r = curRod();
+      const cost = rodRepairCost(r);
+      if (cost > 0 && st.gold >= cost) {
+        st.gold -= cost;
+        if (!st.rodDur) st.rodDur = {};
+        st.rodDur[r.id] = rodMaxDur(r);
+        A().sfx('catch'); ST().save(st); refreshCurModal();
+      }
+      return;
+    }
     if (act === 'buy_tent') {
       const tier = Number(btn.dataset.tier);
       if (performTentUpgrade(tier)) refreshCurModal();
@@ -3052,7 +3229,7 @@ window.ICE_ENGINE = (function () {
   function continueGame() {
     A().ensure();
     const saved = ST().load();
-    st = migrateState(saved ? { ...defaultState(), ...saved } : defaultState());
+    st = migrateState(saved ? { ...defaultState(), ...saved, gearV2: !!saved.gearV2 } : defaultState());
     applyDevBoost();
     if (isDevMode()) ST().save(st, true);
     if (!st.holeOpen && (typeof st.holeRemMm !== 'number' || st.holeRemMm <= 0)) st.holeRemMm = curSpot().mm;
@@ -3105,8 +3282,14 @@ window.ICE_ENGINE = (function () {
           });
           return;
         }
+        const hut = R().HUT_RECT;
+        if (sp.id === 's1' && bearInHut() && hut && lx >= hut.x && lx <= hut.x + hut.w && ly >= hut.y && ly <= hut.y + hut.h) {
+          openBearDialogue();
+          return;
+        }
         const nRect = R().NPC_RECT;
-        if (!sp.hasKimura && nRect && lx >= nRect.x - 10 && lx <= nRect.x + nRect.w + 10 && ly >= nRect.y - 10 && ly <= nRect.y + nRect.h + 10) {
+        const bearHere = !(sp.id === 's1' && bearInHut());
+        if (!sp.hasKimura && bearHere && nRect && lx >= nRect.x - 10 && lx <= nRect.x + nRect.w + 10 && ly >= nRect.y - 10 && ly <= nRect.y + nRect.h + 10) {
           if (sp.id === 's3' && !isDevMode() && (st.tentTier || 1) < 2) {
             openRaccoonTentDialogue(sp, false);
             return;

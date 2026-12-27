@@ -188,7 +188,21 @@ window.ICE_I18N = (function () {
       // 기무라 대사 (한국어: 진지하고 묵직한 양키 반말, 사투리 X)
       kimuraGreet11: "어이, 와와. 여기까지 기어올라왔냐. …후우. 낚싯대 잡는 폼은 제법이네. 난 평생 여기서 전설 놈을 노렸지만 아직 못 잡았어. 네가 한 번 끌어올려 봐.",
       kimuraGreet12: "…진짜 동굴까지 들어왔군. 빙하상어는 장난이 아니야. 릴 놓칠 생각이면 돌아가. 끝까지 붙을 거면 내가 지켜봐 주지.",
-      kimuraCookie: "…미친, 진짜 빙하상어를 뽑아 올렸어? 인정한다, 와와. 이 얼음판은 네가 접수했어. …근데 말이야, 진짜 괴물들은 저 너머 '겨울 바다'에 있대. 다음엔 배 타고 바다로 가자고. 2부에서 보자."
+      kimuraCookie: "…미친, 진짜 빙하상어를 뽑아 올렸어? 인정한다, 와와. 이 얼음판은 네가 접수했어. …근데 말이야, 진짜 괴물들은 저 너머 '겨울 바다'에 있대. 다음엔 배 타고 바다로 가자고. 2부에서 보자.",
+      chanceMiss: "그로기 찬스 실패!",
+      rodGaveWay: "찌이익… 낚싯대가 버티지 못했다! (내구 {n}/{m})",
+      rodBroke: "쩍!! {rod}가 부러졌다! {next}로 바꿔 든다.",
+      rodBrokeFree: "쩍!! 대나무 낚싯대가 부러졌다! 곰아저씨가 새 대나무 낚싯대를 줬다!",
+      rodDurLabel: "내구",
+      tensileLabel: "인장",
+      rodsTitle: "낚싯대",
+      reelsTitle: "릴",
+      rodRepairTitle: "낚싯대 수리",
+      creditsTitle: "사운드 출처",
+      creditReel: "릴 소리: 'Fishing Reel' by the_Carlos (freesound.org/s/706974)",
+      bearGoHut: "곰아저씨: '오호, 빙어를 벌써 3마리나 잡았구만! 이제 뒤쪽 오두막으로 오게. 난 먼저 가서 기다리고 있겠네. 오두막을 누르면 얘기할 수 있어!'",
+      bearReportReady: "곰아저씨: '오, 부탁한 걸 다 했구만! 퀘스트 창에서 보상을 받아 가게!'",
+      bearAfterQuest: "곰아저씨: '오늘도 손맛이 좋구만! 필요한 물건은 가게에서 챙겨 가게!'",
     },
     en: {
       gameTitle: "Wawa's Ice Fishing",
@@ -335,7 +349,21 @@ window.ICE_I18N = (function () {
       // Kimura (EN: serious tough veteran yankee tone)
       kimuraGreet11: "Hey, Wawa. Made it all the way out here, huh. *exhales smoke* Decent grip on that rod. I've chased the legend here for years and never landed it. Show me what you've got.",
       kimuraGreet12: "…You actually stepped into the abyss cave. That Greenland Shark ain't a joke. Back out if your hands shake—if you're serious, I'll watch you haul it in.",
-      kimuraCookie: "…Damn. You really pulled that monster out of the ice. Respect, Wawa. This frozen frontier is yours. Word is, the real titans live out on the winter ocean. Next time, we take a boat. See you in Part 2."
+      kimuraCookie: "…Damn. You really pulled that monster out of the ice. Respect, Wawa. This frozen frontier is yours. Word is, the real titans live out on the winter ocean. Next time, we take a boat. See you in Part 2.",
+      chanceMiss: "Groggy chance missed!",
+      rodGaveWay: "Creak… the rod couldn't hold! (DUR {n}/{m})",
+      rodBroke: "SNAP!! Your {rod} broke! Switching to {next}.",
+      rodBrokeFree: "SNAP!! The bamboo rod broke! Bear gave you a new bamboo rod!",
+      rodDurLabel: "DUR",
+      tensileLabel: "TENSILE",
+      rodsTitle: "Rods",
+      reelsTitle: "Reels",
+      rodRepairTitle: "Rod Repair",
+      creditsTitle: "Sound Credits",
+      creditReel: "Reel sound: 'Fishing Reel' by the_Carlos (freesound.org/s/706974)",
+      bearGoHut: "Bear: 'Hoho, three smelt already! Head to the hut behind us. I'll be waiting there. Tap the hut to talk to me!'",
+      bearReportReady: "Bear: 'Oh, you finished what I asked! Claim your reward in the Quest window!'",
+      bearAfterQuest: "Bear: 'Good fishing today! Grab whatever you need from the shop!'",
     },
     ja: {
       gameTitle: "ワワの氷釣り",
@@ -482,7 +510,21 @@ window.ICE_I18N = (function () {
       // 木村 (JA: ヤンキー関西弁)
       kimuraGreet11: "おいワワ、ようここまで登ってきたな。…ふぅ。竿の持ち方、なかなか筋ええやんけ。俺もここでずっと伝説狙っとるけどまだ釣れてへん。お前がいっぺん引き上げてみいや。",
       kimuraGreet12: "…ほんまに氷の洞窟まで来よったな。グリーンランドサメは遊びやないで。ビビるんやったら帰りや。本気なら俺が最後まで見届けたるわ。",
-      kimuraCookie: "…マジかよ、ほんまにあの化け物引き上げよったんか。認めたるわ、ワワ。この氷原はお前のモンや。…せやけどな、ほんまの化け物は『冬の海』におるらしいで。次は船出して海釣りや。第2部で待っとるで。"
+      kimuraCookie: "…マジかよ、ほんまにあの化け物引き上げよったんか。認めたるわ、ワワ。この氷原はお前のモンや。…せやけどな、ほんまの化け物は『冬の海』におるらしいで。次は船出して海釣りや。第2部で待っとるで。",
+      chanceMiss: "グロッキーチャンス失敗！",
+      rodGaveWay: "ミシッ…竿が持ちこたえられなかった！(耐久 {n}/{m})",
+      rodBroke: "バキッ!! {rod}が折れた！{next}に持ち替える。",
+      rodBrokeFree: "バキッ!! 竹の釣竿が折れた！クマおじさんが新しい竹の釣竿をくれた！",
+      rodDurLabel: "耐久",
+      tensileLabel: "引張",
+      rodsTitle: "釣竿",
+      reelsTitle: "リール",
+      rodRepairTitle: "釣竿の修理",
+      creditsTitle: "サウンド出典",
+      creditReel: "リール音: 'Fishing Reel' by the_Carlos (freesound.org/s/706974)",
+      bearGoHut: "クマおじさん「ほっほ、もうワカサギを3匹も釣ったか！後ろの小屋へ来なさい。先に行って待っておる。小屋をタップすれば話せるぞ！」",
+      bearReportReady: "クマおじさん「おお、頼んだことをやり遂げたな！クエスト画面で報酬を受け取ってくれ！」",
+      bearAfterQuest: "クマおじさん「今日もよく釣れておるな！必要な物は店で揃えていきなさい！」",
     }
   };
 

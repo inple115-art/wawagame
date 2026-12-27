@@ -763,14 +763,16 @@ if (window.self !== window.top) {
     },
     {
       id: "wawa-icefishing",
-      gmOnly: true,
+      gmOnly: false,
       name: "와와의 얼음낚시",
-      version: "Phase 1 (GM)",
+      version: "테스트 버전",
+      versionI18n: { en: "Test Version", ja: "テスト版" },
+      devLabel: { ko: "테스트 버전", en: "Test Version", ja: "テスト版" },
       genre: "생존 낚시 RPG",
-      desc: "[GM 블라인드 테스트] 와와게임즈 첫 정식 타이틀! 12개 북부 빙하 포인트, 52종 어종(은·금관), 2단 얼음깨기, 4표정 힘겨루기, 60 SP 스킬트리!",
+      desc: "[테스트 버전] 와와게임즈 첫 정식 타이틀! 12개 북부 빙하 포인트, 52종 어종(은·금관), 2단 얼음깨기, 4표정 힘겨루기, 60 SP 스킬트리!",
       i18n: {
-        en: { name: "Wawa's Ice Fishing", genre: "Survival Fishing RPG", desc: "[GM Blind Test] Wawa Games' first flagship title! 12 glacial spots, 52 species (Silver/Gold Crowns), 2-step ice breaking, 4-expression fights & 60 SP skill tree!" },
-        ja: { name: "ワワの氷釣り", genre: "サバイバル釣りRPG", desc: "[GMテスト] ワワゲームズ初の正式タイトル！12の氷河ポイント、52魚種(銀・金冠)、2段階氷割り、4表情ファイト＆60SPスキルツリー！" }
+        en: { name: "Wawa's Ice Fishing", genre: "Survival Fishing RPG", desc: "[Test Version] Wawa Games' first flagship title! 12 glacial spots, 52 species (Silver/Gold Crowns), 2-step ice breaking, 4-expression fights & 60 SP skill tree!" },
+        ja: { name: "ワワの氷釣り", genre: "サバイバル釣りRPG", desc: "[テスト版] ワワゲームズ初の正式タイトル！12の氷河ポイント、52魚種(銀・金冠)、2段階氷割り、4表情ファイト＆60SPスキルツリー！" }
       },
       icon: "games/wawa-icefishing/assets/icon_wawa_icefishing.png",
       intro: "assets/icefishing_intro.jpg",
@@ -876,7 +878,7 @@ if (window.self !== window.top) {
       const info = gInfo(g);
       b.querySelector(".app-name").textContent = info.name;
       const devTag = b.querySelector(".app-dev");
-      if (devTag) devTag.textContent = t.dev;
+      if (devTag) devTag.textContent = (g.devLabel && (g.devLabel[hubLang] || g.devLabel.ko)) || t.dev;
       b.setAttribute("aria-label", t.openPreview(info.name));
     });
     document.querySelectorAll("#langSwitch button[data-lang]").forEach(b => {
@@ -933,7 +935,7 @@ if (window.self !== window.top) {
     if (g.inDev) {
       const dev = document.createElement("span");
       dev.className = "app-dev";
-      dev.textContent = T().dev;
+      dev.textContent = (g.devLabel && (g.devLabel[hubLang] || g.devLabel.ko)) || T().dev;
       b.appendChild(dev);
     }
     b.addEventListener("click", () => openPreview(g, b));
@@ -963,7 +965,7 @@ if (window.self !== window.top) {
     pIcon.src = g.icon;
     document.getElementById("pName").textContent = info.name;
     document.getElementById("pGenre").textContent = info.genre;
-    document.getElementById("pVer").textContent = g.version || "";
+    document.getElementById("pVer").textContent = (hubLang !== "ko" && g.versionI18n && g.versionI18n[hubLang]) || g.version || "";
     document.getElementById("pDesc").textContent = info.desc;
     pPlay.href = withLang(g.href);
     pPlay.textContent = t.play;

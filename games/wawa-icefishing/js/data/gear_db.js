@@ -14,22 +14,29 @@ window.ICE_GEAR_DB = {
     { id:"t8", tier:8, atk:58, dur:100,price:55000, repairCost:5000,name:{ko:"빙하 브레이커", en:"Glacier Breaker", ja:"氷河ブレイカー"}, desc:{ko:"최종 공구! 100mm 얼음 동굴도 호쾌하게 쪼개 버린다.", en:"Ultimate tool! Shatters 100mm abyssal ice with ease.", ja:"最終工具！100mm氷洞窟も豪快に粉砕。"} }
   ],
 
-  // 5단계 낚싯대 (Lv.1/10/20/30/40) — 역할: 힘(끌어올리는 파워/속도)
+  // 8단계 낚싯대 (v0.3.7 개편) — 역할: 내구도(버티는 힘) / 레벨. 부하(텐션) 100이면 낚싯대가 버티지 못하고 내구도 감소, 0이면 부러짐
+  // 순서: 대나무 → 유리섬유 → 카본 → 티타늄 → 미스릴 → 다이아 → 빙정 → 오로라
   RODS: [
-    { id:"r1", tier:1, reqLv:1,  power:1.00, price:0,     name:{ko:"대나무 낚싯대", en:"Bamboo Rod", ja:"竹の釣竿"} },
-    { id:"r2", tier:2, reqLv:10, power:1.30, price:1200,  name:{ko:"카본 낚싯대", en:"Carbon Rod", ja:"カーボンロッド"} },
-    { id:"r3", tier:3, reqLv:20, power:1.65, price:4500,  name:{ko:"티타늄 낚싯대", en:"Titanium Rod", ja:"チタンロッド"} },
-    { id:"r4", tier:4, reqLv:30, power:2.05, price:14000, name:{ko:"다이아 낚싯대", en:"Diamond Rod", ja:"ダイヤロッド"} },
-    { id:"r5", tier:5, reqLv:40, power:2.60, price:38000, name:{ko:"미스릴 낚싯대", en:"Mythril Rod", ja:"ミスリルロッド"} }
+    { id:"r1", tier:1, reqLv:1,  power:1.00, dur:30,  price:0,     repairCost:0,   name:{ko:"대나무 낚싯대", en:"Bamboo Rod", ja:"竹の釣竿"} },
+    { id:"r2", tier:2, reqLv:5,  power:1.15, dur:42,  price:600,   repairCost:80,  name:{ko:"유리섬유 낚싯대", en:"Fiberglass Rod", ja:"グラスロッド"} },
+    { id:"r3", tier:3, reqLv:10, power:1.32, dur:56,  price:1600,  repairCost:180, name:{ko:"카본 낚싯대", en:"Carbon Rod", ja:"カーボンロッド"} },
+    { id:"r4", tier:4, reqLv:16, power:1.52, dur:72,  price:3600,  repairCost:380, name:{ko:"티타늄 낚싯대", en:"Titanium Rod", ja:"チタンロッド"} },
+    { id:"r5", tier:5, reqLv:22, power:1.75, dur:90,  price:7500,  repairCost:750, name:{ko:"미스릴 낚싯대", en:"Mythril Rod", ja:"ミスリルロッド"} },
+    { id:"r6", tier:6, reqLv:28, power:2.00, dur:110, price:14000, repairCost:1400,name:{ko:"다이아 낚싯대", en:"Diamond Rod", ja:"ダイヤロッド"} },
+    { id:"r7", tier:7, reqLv:35, power:2.28, dur:132, price:24000, repairCost:2400,name:{ko:"빙정 낚싯대", en:"Ice Crystal Rod", ja:"氷晶ロッド"} },
+    { id:"r8", tier:8, reqLv:42, power:2.60, dur:156, price:40000, repairCost:4000,name:{ko:"오로라 낚싯대", en:"Aurora Rod", ja:"オーロラロッド"} }
   ],
 
-  // 5단계 낚싯줄 — 역할: 텐션(장력 상승 억제/버팀)
-  LINES: [
-    { id:"l1", tier:1, reqLv:1,  resist:1.00, price:0,     name:{ko:"1호 나일론줄", en:"No.1 Nylon Line", ja:"1号ナイロン糸"} },
-    { id:"l2", tier:2, reqLv:10, resist:1.28, price:900,   name:{ko:"2호 카본줄", en:"No.2 Fluorocarbon", ja:"2号フロロ糸"} },
-    { id:"l3", tier:3, reqLv:20, resist:1.60, price:3600,  name:{ko:"3호 합사줄", en:"No.3 Braided Line", ja:"3号PEライン"} },
-    { id:"l4", tier:4, reqLv:30, resist:2.00, price:11500, name:{ko:"4호 케블라줄", en:"No.4 Kevlar Line", ja:"4号ケブラー糸"} },
-    { id:"l5", tier:5, reqLv:40, resist:2.55, price:32000, name:{ko:"5호 빙하와이어", en:"No.5 Glacier Wire", ja:"5号氷河ワイヤー"} }
+  // 8단계 릴 (v0.3.7 개편: 기존 낚싯줄 5종을 대체) — 역할: 인장강도. 릴을 감을 때 낚싯대 부하(텐션) 상승을 억제
+  REELS: [
+    { id:"rl1", tier:1, reqLv:1,  tensile:1.00, price:0,     name:{ko:"대나무 릴", en:"Bamboo Reel", ja:"竹リール"} },
+    { id:"rl2", tier:2, reqLv:5,  tensile:1.16, price:450,   name:{ko:"유리섬유 릴", en:"Fiberglass Reel", ja:"グラスリール"} },
+    { id:"rl3", tier:3, reqLv:10, tensile:1.34, price:1300,  name:{ko:"카본 릴", en:"Carbon Reel", ja:"カーボンリール"} },
+    { id:"rl4", tier:4, reqLv:16, tensile:1.55, price:3000,  name:{ko:"티타늄 릴", en:"Titanium Reel", ja:"チタンリール"} },
+    { id:"rl5", tier:5, reqLv:22, tensile:1.78, price:6200,  name:{ko:"미스릴 릴", en:"Mythril Reel", ja:"ミスリルリール"} },
+    { id:"rl6", tier:6, reqLv:28, tensile:2.04, price:11500, name:{ko:"다이아 릴", en:"Diamond Reel", ja:"ダイヤリール"} },
+    { id:"rl7", tier:7, reqLv:35, tensile:2.32, price:20000, name:{ko:"빙정 릴", en:"Ice Crystal Reel", ja:"氷晶リール"} },
+    { id:"rl8", tier:8, reqLv:42, tensile:2.64, price:34000, name:{ko:"오로라 릴", en:"Aurora Reel", ja:"オーロラリール"} }
   ],
 
   // 6단계 텐트 베이스캠프 (너구리 대장장이 업그레이드: 골드 + 2/4/6/8/10 스테이지 보스 증표)

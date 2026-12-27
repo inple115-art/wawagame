@@ -25,6 +25,8 @@ window.ICE_AUDIO = (function () {
       ctx = new AC();
     }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    loadFightOriginal();
+    loadReelSample();
     return ctx;
   }
 
@@ -234,12 +236,59 @@ window.ICE_AUDIO = (function () {
     return true;
   }
 
+  // ===== 힘싸움 BGM: 2007 원작 치프튠 원곡 (fight_bgm_original.wav, 1루프 12.642초 = 12.392초 + 원곡 루프 사이 0.25초 쉼) =====
+  let fightOrigBuf = null;
+  let fightOrigLoading = false;
+  let fightOrigSrc = null;
+  let fightOrigGain = null;
+
+  function loadFightOriginal() {
+    const c = ctx;
+    if (!c || fightOrigBuf || fightOrigLoading) return;
+    fightOrigLoading = true;
+    fetch('assets/sfx/fight_bgm_original.wav?v=0.3.7')
+      .then(r => r.arrayBuffer())
+      .then(ab => c.decodeAudioData(ab))
+      .then(buf => {
+        fightOrigBuf = buf;
+        fightOrigLoading = false;
+        if (currentBgm === 'fight' && !fightOrigSrc) startFightOriginal();
+      })
+      .catch(() => { fightOrigLoading = false; });
+  }
+
+  function startFightOriginal() {
+    const c = ensure();
+    if (!c || !fightOrigBuf || currentBgm !== 'fight') return;
+    stopFightOriginal();
+    const src = c.createBufferSource();
+    src.buffer = fightOrigBuf;
+    src.loop = true;
+    src.loopStart = 0;
+    src.loopEnd = fightOrigBuf.duration;
+    const g = c.createGain();
+    // 원곡 파일은 이미 마스터 처리된 음원이라 배경음 볼륨만 곱한다
+    g.gain.value = Math.max(0.0001, bgmVol * 0.9);
+    src.connect(g); g.connect(c.destination);
+    src.start();
+    fightOrigSrc = src;
+    fightOrigGain = g;
+  }
+
+  function stopFightOriginal() {
+    if (fightOrigSrc) { try { fightOrigSrc.stop(); } catch {} try { fightOrigSrc.disconnect(); } catch {} }
+    if (fightOrigGain) { try { fightOrigGain.disconnect(); } catch {} }
+    fightOrigSrc = null;
+    fightOrigGain = null;
+  }
+
   function playBgm(name) {
     if (currentBgm === name) return;
     stopBgm();
-    if (name === 'fight' && window.ICE_CLASSIC_FIGHT_BGM) {
+    if (name === 'fight') {
       currentBgm = 'fight';
-      scheduleClassicFightRemaster();
+      if (fightOrigBuf) startFightOriginal();
+      else loadFightOriginal();
       return;
     }
     if (!BGM_PATTERNS[name]) return;
@@ -262,6 +311,7 @@ window.ICE_AUDIO = (function () {
 
   function stopBgm() {
     currentBgm = null;
+    stopFightOriginal();
     if (bgmTimer) { clearTimeout(bgmTimer); bgmTimer = null; }
     for (const n of fightNodes) { try { n.stop(); } catch {} }
     fightNodes.clear();
@@ -478,6 +528,58 @@ window.ICE_AUDIO = (function () {
     loopTimer = setTimeout(loopTick, loopKind === 'unspool' ? 72 : 48);
   }
 
+  // ===== 실제 릴 녹음 루프 (the_Carlos, https://freesound.org/s/706974/) =====
+  let reelBuf = null;
+  let reelLoading = false;
+  let reelSrc = null;
+  let reelGain = null;
+
+  function loadReelSample() {
+    const c = ctx;
+    if (!c || reelBuf || reelLoading) return;
+    reelLoading = true;
+    fetch('assets/sfx/reel_carlos.mp3?v=0.3.7')
+      .then(r => r.arrayBuffer())
+      .then(ab => c.decodeAudioData(ab))
+      .then(buf => {
+        reelBuf = buf;
+        reelLoading = false;
+        if (loopKind && !reelSrc && sfxVol > 0.01) startReelSample(loopKind, sfxVol);
+      })
+      .catch(() => { reelLoading = false; });
+  }
+
+  function startReelSample(kind, v) {
+    const c = ctx;
+    if (!c || !reelBuf) return;
+    stopReelSample();
+    const src = c.createBufferSource();
+    src.buffer = reelBuf;
+    src.loop = true;
+    // 감기는 조금 빠르고 높게, 푸는 건 조금 느리고 낮게
+    src.playbackRate.value = kind === 'wind' ? 1.12 : 0.9;
+    const g = c.createGain();
+    const target = (kind === 'wind' ? 0.95 : 0.8) * v;
+    g.gain.setValueAtTime(0.0001, c.currentTime);
+    g.gain.linearRampToValueAtTime(Math.max(0.0001, target), c.currentTime + 0.04);
+    src.connect(g); g.connect(c.destination);
+    src.start();
+    reelSrc = src;
+    reelGain = g;
+  }
+
+  function stopReelSample() {
+    if (!reelSrc || !ctx) { reelSrc = null; reelGain = null; return; }
+    const src = reelSrc, g = reelGain;
+    reelSrc = null; reelGain = null;
+    try {
+      g.gain.cancelScheduledValues(ctx.currentTime);
+      g.gain.setValueAtTime(g.gain.value, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.05);
+      src.stop(ctx.currentTime + 0.07);
+    } catch {}
+  }
+
   function startLoop(kind) {
     if (kind !== 'unspool' && kind !== 'wind') return;
     if (loopKind === kind) return;
@@ -486,8 +588,15 @@ window.ICE_AUDIO = (function () {
     if (!c) return;
     loopKind = kind;
     loopStep = 0;
-    if (sfxVol > 0.01) startWhir(kind, sfxVol);
-    loopTick();
+    if (sfxVol > 0.01) {
+      if (reelBuf) startReelSample(kind, sfxVol);
+      else {
+        // 녹음 로딩 전에는 기존 합성 릴 소리로 잠깐 대체
+        loadReelSample();
+        startWhir(kind, sfxVol);
+        loopTick();
+      }
+    }
   }
 
   function stopLoop(kind) {
@@ -495,13 +604,16 @@ window.ICE_AUDIO = (function () {
     loopKind = null;
     if (loopTimer) { clearTimeout(loopTimer); loopTimer = null; }
     stopWhir();
+    stopReelSample();
   }
 
   function getLoop() { return loopKind; }
 
   function setBgmVol(v) { bgmVol = Math.max(0, Math.min(1, v));
+    if (fightOrigGain) fightOrigGain.gain.value = Math.max(0.0001, bgmVol * 0.9);
       if (fightMaster) fightMaster.gain.value = Math.max(0.0001, bgmVol * 0.42); try { localStorage.setItem('wawa_ice_bgm', bgmVol); } catch {} }
-  function setSfxVol(v) { sfxVol = Math.max(0, Math.min(1, v)); try { localStorage.setItem('wawa_ice_sfx', sfxVol); } catch {} }
+  function setSfxVol(v) { sfxVol = Math.max(0, Math.min(1, v));
+    if (reelGain && loopKind) reelGain.gain.value = Math.max(0.0001, (loopKind === 'wind' ? 0.95 : 0.8) * sfxVol); try { localStorage.setItem('wawa_ice_sfx', sfxVol); } catch {} }
   function getBgmVol() { return bgmVol; }
   function getSfxVol() { return sfxVol; }
 

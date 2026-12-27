@@ -74,7 +74,20 @@ window.ICE_BALANCE = {
       boss: 0.55
     },
     ESCAPE_DISTANCE: 100,       // 거리 100 도달 시 도주
-    SNAP_TENSION: 100,          // 텐션 100 도달 시 줄 끊김
+    SNAP_TENSION: 100,          // 부하(텐션) 100 도달 시 낚싯대가 버티지 못함 (v0.3.7: 줄 끊김 폐지)
+    ROD_STRAIN_DUR_LOSS: 6,     // 낚싯대가 버티지 못할 때마다 낚싯대 내구도 -6
+    ROD_HOLD_BASE: 0.92,        // 낚싯대 버팀: 부하 상승 ÷ (ROD_HOLD_BASE + ROD_HOLD_PER_TIER × 단계)
+    ROD_HOLD_PER_TIER: 0.08,
+
+    // 째기 찬스 바 (v0.3.7): 왼→오 초록 0.5초 / 노랑 1.0초 / 빨강 0.5초, 합 2초. 지나쳐도 별도 패널티 없음
+    CHANCE_BAR: {
+      GREEN_END: 0.5,
+      YELLOW_END: 1.5,
+      RED_END: 2.0,
+      GREEN_STUN: 1.5,
+      YELLOW_STUN: 1.0,
+      RED_STUN: 0.5
+    },
 
     // 빼기(좌/우 째기) 반격 판정 — 빼기가 뜬 순간부터 커맨드 입력까지의 경과 시간(초)
     PULL_GRADES: {

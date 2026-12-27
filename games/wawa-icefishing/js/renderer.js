@@ -33,6 +33,9 @@ window.ICE_RENDERER = (function () {
   const KIMURA_RECT = { x: 252, y: 266, w: 94, h: 112 };
   // 1~10지역 NPC는 가까이 세우지 않고 먼 호숫가/오두막 쪽 원경에 작게 배치
   const NPC_RECT = { x: 276, y: 206, w: 42, h: 54 };
+  // 1번 나루터 뒤쪽 오른쪽 오두막 (곰아저씨가 빙어 3마리 뒤 들어가는 곳)
+  const HUT_RECT = { x: 292, y: 214, w: 68, h: 76 };
+  let npcView = null;
   const WARMTH_RECT = { x: 20, y: 364, w: 68, h: 68 };
   const HOLE_RECT = { x: 186, y: 374, w: 96, h: 66 };
 
@@ -328,7 +331,23 @@ window.ICE_RENDERER = (function () {
 
 
   // ===== S1~S10 원경 NPC (멀리 집/호숫가 쪽에 작게 배치 + 말풍선 힌트) =====
+  function drawQuestBubble(bx, by, mark) {
+    if (!mark) return;
+    const w = mark === '...' ? 20 : 16;
+    ctx.fillStyle = '#1b120c';
+    ctx.fillRect(bx - 1, by - 1, w + 2, 13);
+    ctx.fillStyle = mark === '?' ? '#fde047' : mark === '!' ? '#fef3c7' : '#fef3c7';
+    ctx.fillRect(bx, by, w, 11);
+    ctx.fillStyle = '#1b120c';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(mark, bx + w / 2, by + 6);
+    ctx.textBaseline = 'alphabetic';
+  }
+
   function drawSpotNpc(spot, x, y) {
+    if (npcView && npcView.hideNpc && spot && spot.id === 's1') return;
     const im = window.ICE_ASSETS.getNpc(spot.id);
     if (!im) return;
     const w = NPC_RECT.w, h = NPC_RECT.h;
@@ -341,17 +360,15 @@ window.ICE_RENDERER = (function () {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(im, Math.round(x), Math.round(y + bob), w, h);
     ctx.restore();
-    // 작은 대화 가능 말풍선 아이콘 (우상단)
-    const bx = Math.round(x + w - 12);
-    const by = Math.round(y - 4 + bob);
-    ctx.fillStyle = '#1b120c';
-    ctx.fillRect(bx - 1, by - 1, 16, 11);
-    ctx.fillStyle = '#fef3c7';
-    ctx.fillRect(bx, by, 14, 9);
-    ctx.fillStyle = '#1b120c';
-    ctx.fillRect(bx + 2, by + 4, 2, 2);
-    ctx.fillRect(bx + 6, by + 4, 2, 2);
-    ctx.fillRect(bx + 10, by + 4, 2, 2);
+    // 말풍선: ! 받을 수 있음 / ... 진행 중 / ? 완료 보고 (없으면 표시 안 함)
+    const mark = npcView ? npcView.bubble : '...';
+    drawQuestBubble(Math.round(x + w - 12), Math.round(y - 6 + bob), mark);
+  }
+
+  function drawHutBubble() {
+    if (!npcView || !npcView.hutBubble) return;
+    const bob = Math.round(Math.sin(animTime * 2.2) * 1);
+    drawQuestBubble(HUT_RECT.x + HUT_RECT.w - 22, HUT_RECT.y - 12 + bob, npcView.hutBubble);
   }
 
   // ===== 와와 옆 보온 오브젝트 (돌판+돌받침, T1 없음 / T2 모닥불 / T3 드럼통 / T4+ 난로) =====
@@ -774,6 +791,7 @@ window.ICE_RENDERER = (function () {
       drawKimura(KIMURA_RECT.x, KIMURA_RECT.y);
     } else {
       drawSpotNpc(spot, NPC_RECT.x, NPC_RECT.y);
+      if (spot && spot.id === 's1') drawHutBubble();
     }
 
     // 얼음 구멍 & 도구별 실시간 깨기 포인트
@@ -918,8 +936,10 @@ window.ICE_RENDERER = (function () {
       const fish = fight.fish;
       const pullDir = fight.state === 'dart_l' ? -1 : fight.state === 'dart_r' ? 1 : 0;
       const thrash = pulling ? Math.sin(animTime * 18) : (fight.state === 'angry' ? Math.sin(animTime * 28) * 0.6 : 0);
-      const fx = Math.round(hookX + pullDir * (42 + (pulling ? 8 + thrash * 7 : 0)) + (fight.state === 'angry' ? thrash * 3 : 0));
-      const fy = Math.round(hookY + 12 + (pulling ? Math.cos(animTime * 15) * 5 + 4 : 0));
+      let fx = Math.round(hookX + pullDir * (42 + (pulling ? 8 + thrash * 7 : 0)) + (fight.state === 'angry' ? thrash * 3 : 0));
+      // 힘싸움 물고기는 하단 릴 조작부에 가리지 않게 바늘 위쪽에 둔다
+      let fy = Math.round(hookY - 30 + (pulling ? Math.cos(animTime * 15) * 5 + 4 : 0));
+      fy = Math.min(fy, 318);
       const spr = window.ICE_ASSETS.getFishCanvas(fish);
       const sz = fish.sil === 'large' ? 76 : fish.sil === 'small' ? 48 : 62;
 
@@ -940,12 +960,47 @@ window.ICE_RENDERER = (function () {
         }
       }
 
+      // 그로기: 수직으로 매달리지 않고 줄 길이 제약 + 중력으로 대각선으로 끌려온다
+      let grogAng = 0;
+      if (fight.state === 'groggy') {
+        const gp = stepGroggyPhysics(fight, dt, hookX, hookY, fx, fy);
+        fx = Math.round(gp.x);
+        fy = Math.round(gp.y);
+        grogAng = gp.ang;
+      } else {
+        fight.grogPhys = null;
+      }
+
+      const isBossFish = fish.type === 'boss' || !!fish.bossStage;
+      if (isBossFish) {
+        // 보스: 금테 대신 붉은 테 + 작은 붉은 후광
+        const pulse = 0.5 + 0.5 * Math.sin(animTime * 5);
+        ctx.save();
+        ctx.globalAlpha = 0.22 + 0.12 * pulse;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.ellipse(fx, fy, sz * 0.62, sz * 0.46, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       ctx.save();
       ctx.translate(fx, fy);
       if (fight.state === 'dart_l') ctx.scale(-1, 1);
-      if (fight.state === 'groggy') ctx.rotate(Math.sin(animTime * 8) * 0.14);
-      ctx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
+      if (fight.state === 'groggy') ctx.rotate(grogAng);
+      const swimSpr = isBossFish ? getBossRedOutlinedFish(spr) : spr;
+      drawSwimFish(swimSpr, sz, fight.state);
       ctx.restore();
+
+      // 줄이 물고기 입까지 이어지도록 (그로기 대각선 끌림)
+      if (fight.state === 'groggy') {
+        ctx.strokeStyle = fight.tension > 75 ? '#ef4444' : '#e2f2ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(hookX, hookY);
+        ctx.lineTo(fx, fy);
+        ctx.stroke();
+      }
 
       // 그로기 @_@ 회전 별 3개!
       if (fight.state === 'groggy') {
@@ -958,8 +1013,9 @@ window.ICE_RENDERER = (function () {
         }
       }
 
-      // 4종 코믹 표정 배지
-      drawFightExpression(fx, fy - sz / 2 - 14, fight);
+      // 째기 중: DART 배지 대신 물고기 바로 위에 빨간 방향 삼각형 (흰 테두리 없음)
+      if (pulling) drawDartTriangle(fx, fy - sz / 2 - 16, fight.state === 'dart_l' ? -1 : 1);
+      else drawFightExpression(fx, fy - sz / 2 - 14, fight);
 
       // 보스/희귀 마크 (왕관과 절대 중첩 금지)
       if (fish.type === 'boss') {
@@ -969,35 +1025,26 @@ window.ICE_RENDERER = (function () {
       }
 
       if (pulling) {
-        const PG = (window.ICE_BALANCE && window.ICE_BALANCE.FIGHT.PULL_GRADES) || { PERFECT_SEC: 1, NICE_SEC: 2, GOOD_SEC: 3 };
-        const flash = Math.floor(animTime * 8) % 2 === 0;
-        const late = pullT > PG.GOOD_SEC;
-        ctx.fillStyle = '#1e1610'; ctx.fillRect(72, splitY + 12, 216, 50);
-        ctx.fillStyle = late ? '#7f1d1d' : flash ? '#facc15' : '#b45309'; ctx.fillRect(74, splitY + 14, 212, 46);
-        const bx = 82, bw = 196, by = splitY + 40;
-        ctx.fillStyle = '#1e1610'; ctx.fillRect(bx, by, bw, 10);
-        const shown = Math.min(pullT, PG.GOOD_SEC + 1.0);
-        const segs = [
-          [0, PG.PERFECT_SEC, '#fde047'],
-          [PG.PERFECT_SEC, PG.NICE_SEC, '#7dd3fc'],
-          [PG.NICE_SEC, PG.GOOD_SEC, '#86efac'],
-          [PG.GOOD_SEC, PG.GOOD_SEC + 1.0, '#ef4444']
+        // 하단 찬스 바: 얇게, 경과 초 눈금 없음. 왼→오 초록 0.5초 / 노랑 1.0초 / 빨강 0.5초 (합 2초)
+        const CB = (window.ICE_BALANCE && window.ICE_BALANCE.FIGHT.CHANCE_BAR) || { GREEN_END: 0.5, YELLOW_END: 1.5, RED_END: 2.0 };
+        const bx = 70, bw = 220, by = 352, bh = 6;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fillRect(bx - 3, by - 3, bw + 6, bh + 6);
+        const zones = [
+          [0, CB.GREEN_END, '#22c55e'],
+          [CB.GREEN_END, CB.YELLOW_END, '#facc15'],
+          [CB.YELLOW_END, CB.RED_END, '#ef4444']
         ];
-        const scale = bw / (PG.GOOD_SEC + 1.0);
-        for (const [s0, s1, col] of segs) {
-          if (shown <= s0) break;
+        for (const [s0, s1, col] of zones) {
           ctx.fillStyle = col;
-          ctx.fillRect(bx + Math.round(s0 * scale), by + 1, Math.max(1, Math.round((Math.min(shown, s1) - s0) * scale)), 8);
+          ctx.globalAlpha = 0.55;
+          ctx.fillRect(bx + Math.round(bw * s0 / CB.RED_END), by, Math.round(bw * (s1 - s0) / CB.RED_END), bh);
+          ctx.globalAlpha = 1;
         }
+        const prog = Math.min(1, pullT / CB.RED_END);
+        const mx = bx + Math.round(bw * prog);
         ctx.fillStyle = '#ffffff';
-        for (const m of [PG.PERFECT_SEC, PG.NICE_SEC, PG.GOOD_SEC]) ctx.fillRect(bx + Math.round(m * scale), by, 1, 10);
-        ctx.fillStyle = late ? '#fecaca' : '#1b120c';
-        ctx.font = 'bold 15px monospace'; ctx.textAlign = 'center';
-        const needRight = fight.state === 'dart_l';
-        const cTxt = window.ICE_I18N ? window.ICE_I18N.t(needRight ? 'counterRight' : 'counterLeft') : (needRight ? 'COUNTER R ▶' : '◀ COUNTER L');
-        ctx.fillText(cTxt, 180, splitY + 34);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'right';
-        ctx.fillText(pullT.toFixed(1) + 's', bx + bw, splitY + 24);
+        ctx.fillRect(mx - 1, by - 3, 3, bh + 6);
       }
 
       if (fight.feedbackTimer > 0 && fight.feedbackText) {
@@ -1039,6 +1086,18 @@ window.ICE_RENDERER = (function () {
     }
   }
 
+  function silhouetteShape(fish) {
+    const id = (fish && fish.id) || '';
+    if (id === 'swamp_eel' || id === 'lamprey') return 'eel';
+    if (id === 'ice_turtle') return 'turtle';
+    if (id === 'glacier_kingcrab') return 'crab';
+    if (id === 'sleeper' || id === 'bullhead' || id === 'goby') return 'flat';
+    if (id === 'bluegill' || id === 'crucian' || id === 'snow_rabbit' || id === 'frozen_bungeo') return 'round';
+    if (id === 'catfish' || id === 'giant_catfish' || id === 'h_colossal_squid') return 'deep';
+    if (fish && fish.sil === 'large') return 'deep';
+    return 'stream';
+  }
+
   function drawSilhouette(s, hookX, hookY) {
     const baseW = s.sil === 'large' ? 54 : s.sil === 'weird' ? 48 : s.sil === 'mid' ? 44 : 36;
     const baseH = s.sil === 'large' ? 19 : s.sil === 'weird' ? 17 : s.sil === 'mid' ? 16 : 13;
@@ -1069,41 +1128,79 @@ window.ICE_RENDERER = (function () {
     const hh = h * 0.5;
     const tailLen = Math.round(w * 0.26);
 
-    // 물고기 형태 실루엣 경로 (네모 덩어리 대신 유선형 몸통 + 꼬리지느러미 + 등지느러미)
+    // 수중 실루엣: 카툰풍 둥근 몸통, 덜 뾰족한 꼬리, 어종 형태별 모양 차별화
+    const shape = silhouetteShape(s.fish);
     const traceFishPath = () => {
       ctx.beginPath();
-      // 주둥이(앞쪽 끝)
-      ctx.moveTo(hw, 0);
-      // 등 곡선
-      ctx.quadraticCurveTo(hw * 0.45, -hh * 1.08, -hw * 0.15, -hh * 0.88);
-      // 꼬리자루 위
-      ctx.quadraticCurveTo(-hw * 0.65, -hh * 0.45, -hw * 0.92, -hh * 0.26);
-      // 위쪽 꼬리지느러미
-      ctx.lineTo(-hw - tailLen, -hh * 0.92 + tailWag);
-      // 꼬리 중앙 갈라짐
-      ctx.lineTo(-hw - tailLen * 0.48, tailWag * 0.55);
-      // 아래쪽 꼬리지느러미
-      ctx.lineTo(-hw - tailLen, hh * 0.92 + tailWag);
-      // 꼬리자루 아래
-      ctx.lineTo(-hw * 0.92, hh * 0.26);
-      // 배 곡선
-      ctx.quadraticCurveTo(-hw * 0.65, hh * 0.48, -hw * 0.10, hh * 0.92);
-      ctx.quadraticCurveTo(hw * 0.48, hh * 1.05, hw, 0);
+      if (shape === 'eel') {
+        ctx.moveTo(hw * 1.15, -hh * 0.18);
+        ctx.quadraticCurveTo(hw * 0.4, -hh * 0.62, -hw * 0.4, -hh * 0.42 + tailWag * 0.3);
+        ctx.quadraticCurveTo(-hw * 1.25, -hh * 0.30 + tailWag, -hw * 1.55, tailWag);
+        ctx.quadraticCurveTo(-hw * 1.25, hh * 0.34 + tailWag, -hw * 0.4, hh * 0.46 + tailWag * 0.3);
+        ctx.quadraticCurveTo(hw * 0.4, hh * 0.66, hw * 1.15, hh * 0.18);
+        ctx.quadraticCurveTo(hw * 1.32, 0, hw * 1.15, -hh * 0.18);
+      } else if (shape === 'round') {
+        ctx.ellipse(hw * 0.05, 0, hw * 0.78, hh * 1.12, 0, 0, Math.PI * 2);
+      } else if (shape === 'turtle') {
+        ctx.ellipse(-hw * 0.05, 0, hw * 0.86, hh * 1.05, 0, 0, Math.PI * 2);
+      } else if (shape === 'crab') {
+        ctx.ellipse(0, hh * 0.05, hw * 0.82, hh * 0.78, 0, 0, Math.PI * 2);
+      } else if (shape === 'flat') {
+        ctx.ellipse(0, 0, hw * 1.05, hh * 0.72, 0, 0, Math.PI * 2);
+      } else if (shape === 'deep') {
+        ctx.ellipse(hw * 0.02, 0, hw * 0.86, hh * 1.22, 0, 0, Math.PI * 2);
+      } else {
+        // 기본 유선형: 둥근 머리, 부드러운 꼬리자루
+        ctx.moveTo(hw * 0.98, 0);
+        ctx.quadraticCurveTo(hw * 0.55, -hh * 1.02, -hw * 0.05, -hh * 0.92);
+        ctx.quadraticCurveTo(-hw * 0.62, -hh * 0.62, -hw * 0.86, -hh * 0.28);
+        ctx.quadraticCurveTo(-hw * 0.95, 0, -hw * 0.86, hh * 0.28);
+        ctx.quadraticCurveTo(-hw * 0.62, hh * 0.66, -hw * 0.05, hh * 0.96);
+        ctx.quadraticCurveTo(hw * 0.55, hh * 1.04, hw * 0.98, 0);
+      }
+      ctx.closePath();
+    };
+
+    const traceTailPath = () => {
+      ctx.beginPath();
+      if (shape === 'eel' || shape === 'crab') return;
+      const tx = shape === 'round' || shape === 'turtle' ? -hw * 0.62 : -hw * 0.78;
+      const spread = shape === 'deep' ? 0.95 : 0.78;
+      ctx.moveTo(tx, 0);
+      ctx.quadraticCurveTo(tx - tailLen * 0.7, -hh * spread + tailWag, tx - tailLen * 1.15, -hh * spread * 0.72 + tailWag);
+      ctx.quadraticCurveTo(tx - tailLen * 0.72, tailWag * 0.4, tx - tailLen * 1.15, hh * spread * 0.72 + tailWag);
+      ctx.quadraticCurveTo(tx - tailLen * 0.7, hh * spread + tailWag, tx, 0);
       ctx.closePath();
     };
 
     const traceDorsalPath = () => {
       ctx.beginPath();
-      ctx.moveTo(hw * 0.16, -hh * 0.82);
-      ctx.quadraticCurveTo(-hw * 0.08, -hh * 1.62, -hw * 0.38, -hh * 0.72);
+      if (shape === 'eel') {
+        ctx.moveTo(hw * 0.5, -hh * 0.42);
+        ctx.quadraticCurveTo(-hw * 0.2, -hh * 1.05, -hw * 1.1, -hh * 0.28 + tailWag * 0.4);
+        ctx.quadraticCurveTo(-hw * 0.2, -hh * 0.55, hw * 0.5, -hh * 0.42);
+      } else if (shape === 'crab') {
+        ctx.moveTo(hw * 0.55, -hh * 0.35);
+        ctx.quadraticCurveTo(hw * 1.15, -hh * 1.15, hw * 0.35, -hh * 0.85);
+        ctx.quadraticCurveTo(hw * 0.7, -hh * 0.55, hw * 0.55, -hh * 0.35);
+      } else if (shape === 'turtle') {
+        ctx.moveTo(hw * 0.7, -hh * 0.15);
+        ctx.quadraticCurveTo(hw * 1.15, -hh * 0.05, hw * 0.72, hh * 0.28);
+        ctx.closePath();
+        return;
+      } else {
+        ctx.moveTo(hw * 0.22, -hh * 0.78);
+        ctx.quadraticCurveTo(-hw * 0.02, -hh * 1.42, -hw * 0.34, -hh * 0.70);
+        ctx.quadraticCurveTo(-hw * 0.05, -hh * 0.86, hw * 0.22, -hh * 0.78);
+      }
       ctx.closePath();
     };
 
     const tracePelvicPath = () => {
       ctx.beginPath();
-      ctx.moveTo(hw * 0.05, hh * 0.78);
-      ctx.lineTo(-hw * 0.24, hh * 1.38);
-      ctx.lineTo(-hw * 0.30, hh * 0.72);
+      if (shape === 'eel' || shape === 'crab') return;
+      ctx.moveTo(hw * 0.08, hh * 0.72);
+      ctx.quadraticCurveTo(-hw * 0.10, hh * 1.28, -hw * 0.34, hh * 0.70);
       ctx.closePath();
     };
 
@@ -1116,17 +1213,22 @@ window.ICE_RENDERER = (function () {
           ? 'rgba(16, 30, 54, 0.85)'
           : 'rgba(10, 24, 46, 0.74)';
 
-    // 보스 금테 실루엣 (몸통 + 등지느러미)
+    // 보스 실루엣: 붉은 테 + 작은 붉은 후광
     if (isBoss) {
       ctx.save();
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(239, 68, 68, 0.85)';
+      ctx.shadowBlur = 7;
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.4;
+      traceTailPath(); ctx.fill(); ctx.stroke();
       traceDorsalPath(); ctx.fill(); ctx.stroke();
       tracePelvicPath(); ctx.fill(); ctx.stroke();
       traceFishPath(); ctx.fill(); ctx.stroke();
       ctx.restore();
     } else {
+      traceTailPath(); ctx.fill();
       traceDorsalPath(); ctx.fill();
       tracePelvicPath(); ctx.fill();
       traceFishPath(); ctx.fill();
@@ -1176,6 +1278,77 @@ window.ICE_RENDERER = (function () {
     }
   }
 
+  // 파이팅 중 헤엄 모션: 스프라이트를 세로 띠로 나눠 몸을 물결치게 (약 6프레임 느낌의 유영)
+  function drawSwimFish(spr, sz, state) {
+    if (!spr || !spr.width) return;
+    const slices = 14;
+    const sw = spr.width / slices;
+    const speed = state === 'angry' ? 16 : (state === 'dart_l' || state === 'dart_r') ? 13 : state === 'groggy' ? 4 : 8;
+    const amp = state === 'groggy' ? 1.2 : state === 'angry' ? 3.4 : 2.6;
+    for (let i = 0; i < slices; i++) {
+      const u = i / (slices - 1); // 0 = 꼬리 쪽? 스프라이트 방향은 오른쪽이 머리라고 가정하지 않고 양쪽 모두 약하게
+      const tailness = 1 - u;
+      const off = Math.sin(animTime * speed - i * 0.55) * amp * (0.25 + 0.75 * tailness);
+      const dx = -sz / 2 + (sz * i) / slices;
+      ctx.drawImage(spr, i * sw, 0, sw + 0.6, spr.height, dx, -sz / 2 + off, sz / slices + 0.6, sz);
+    }
+  }
+
+  function drawDartTriangle(x, y, dir) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.scale(dir, 1);
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.moveTo(12, 0);
+    ctx.lineTo(-8, -9);
+    ctx.lineTo(-8, 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 그로기 끌림: 중력 + 줄 길이 제약. 구멍(위) 쪽으로 줄이 짧아지며 대각선으로 끌려온다
+  function stepGroggyPhysics(fight, dt, hookX, hookY, baseX, baseY) {
+    const anchorX = 180;
+    const anchorY = 176;
+    let p = fight.grogPhys;
+    if (!p) {
+      p = fight.grogPhys = { x: baseX + 34, y: baseY + 10, vx: 40, vy: 20, side: 1 };
+    }
+    const lineLen = Math.max(36, Math.hypot(hookX - anchorX, hookY - anchorY) + 18);
+    // 중력
+    p.vy += 210 * dt;
+    // 끌림: 줄이 당기는 방향으로 약하게
+    const dx = anchorX - p.x;
+    const dy = anchorY - p.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const pull = fight.reeling ? 70 : 28;
+    p.vx += (dx / dist) * pull * dt;
+    p.vy += (dy / dist) * pull * dt;
+    // 옆으로 처지는 대각선 느낌
+    p.vx += p.side * 70 * dt;
+    p.vx *= Math.pow(0.12, dt);
+    p.vy *= Math.pow(0.18, dt);
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    // 줄 길이 제약
+    const ddx = p.x - anchorX;
+    const ddy = p.y - anchorY;
+    const d = Math.hypot(ddx, ddy) || 1;
+    if (d > lineLen) {
+      p.x = anchorX + ddx / d * lineLen;
+      p.y = anchorY + ddy / d * lineLen;
+      const nx = ddx / d, ny = ddy / d;
+      const vn = p.vx * nx + p.vy * ny;
+      if (vn > 0) { p.vx -= vn * nx; p.vy -= vn * ny; }
+    }
+    p.x = Math.max(28, Math.min(332, p.x));
+    p.y = Math.max(anchorY + 28, Math.min(330, p.y));
+    const ang = Math.atan2(p.y - anchorY, p.x - anchorX) - Math.PI / 2;
+    return { x: p.x, y: p.y, ang: Math.max(-0.9, Math.min(0.9, ang * 0.55)) };
+  }
+
   function drawFightExpression(x, y, fight) {
     let bg = '#334155', fg = '#e2e8f0', txt = '😤 FIGHT';
     if (fight.state === 'angry') { bg = '#b91c1c'; fg = '#fef08a'; txt = '💢 BRACE!'; }
@@ -1207,8 +1380,10 @@ window.ICE_RENDERER = (function () {
   };
   const LAND_CFG = {
     normal: { total: 1.80, tPull: 0.25, tHard: 99.0, tEmerge: 0.65, snapDur: 0.22, tHappy: 0.95, bendMax: 0.28, apex: 102, wag: 2.2, shake: 0.0 },
-    big:    { total: 2.50, tPull: 0.25, tHard: 0.50, tEmerge: 1.15, snapDur: 0.30, tHappy: 1.55, bendMax: 1.00, apex: 112, wag: 3.4, shake: 1.0 },
-    boss:   { total: 3.40, tPull: 0.25, tHard: 0.50, tEmerge: 1.95, snapDur: 0.36, tHappy: 2.42, bendMax: 1.14, apex: 120, wag: 4.4, shake: 2.0 }
+    // 희귀·월척·대물: 일반의 1.5배 느리게 (2.70 / 1.80)
+    big:    { total: 2.70, tPull: 0.30, tHard: 0.62, tEmerge: 1.30, snapDur: 0.40, tHappy: 1.78, bendMax: 1.00, apex: 112, wag: 3.4, shake: 1.0 },
+    // 보스: 일반의 2배 이상 느리게 (3.80 / 1.80 ≈ 2.11)
+    boss:   { total: 3.80, tPull: 0.36, tHard: 0.78, tEmerge: 2.05, snapDur: 0.52, tHappy: 2.70, bendMax: 1.14, apex: 120, wag: 4.4, shake: 2.0 }
   };
   const bossOutlineCache = new WeakMap();
 
@@ -1357,7 +1532,10 @@ window.ICE_RENDERER = (function () {
     drawTent(spotTier, pal.nightAmt, TENT_RECT.x, TENT_RECT.y);
     drawSideWarmth(spotTier, st.warmthBuffSec > 0, pal.nightAmt, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h);
     if (spot.hasKimura) drawKimura(KIMURA_RECT.x, KIMURA_RECT.y);
-    else drawSpotNpc(spot, NPC_RECT.x, NPC_RECT.y);
+    else {
+      drawSpotNpc(spot, NPC_RECT.x, NPC_RECT.y);
+      if (spot && spot.id === 's1') drawHutBubble();
+    }
 
     // 기존보다 조금 더 큰 얼음 구멍 (112x76)
     const holeCx = 236;
@@ -1483,7 +1661,8 @@ window.ICE_RENDERER = (function () {
       const te = t - cfg.tEmerge;
       const riseU = easeOut(Math.min(1, te / (cfg.snapDur * 1.15)));
       const sway = Math.sin(te * 6.5) * (isBigLike ? 3.5 : 2.2);
-      const targetX = Math.round(holeCx + 2 + sway);
+      // 물고기는 머리 위로, 와와 쪽(왼쪽)으로 끌려 나온다
+      const targetX = Math.round(holeCx - (isBigLike ? 26 : 18) + sway);
       const startY = holeCy + 8;
       const hangMouthY = Math.max(tip[1] + 14, holeCy - cfg.apex - fishLen * 0.25);
       const endY = hangMouthY + fishLen * 0.44 + Math.sin(te * 5) * 2.5;
@@ -1548,6 +1727,35 @@ window.ICE_RENDERER = (function () {
       ctx.restore();
     }
 
+    // 등급별 랜딩 이펙트
+    if (t >= cfg.tEmerge) {
+      const te = t - cfg.tEmerge;
+      if (grade === 'normal' && te < 0.45) {
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('·', holeCx, holeCy - 18 - te * 30);
+      } else if (grade === 'big') {
+        for (let k = 0; k < 8; k++) {
+          const ang = animTime * 2.4 + k * (Math.PI * 2 / 8);
+          const rr = 28 + (k % 3) * 8;
+          const sx = Math.round(holeCx - 18 + Math.cos(ang) * rr);
+          const sy = Math.round(holeCy - 70 + Math.sin(ang) * rr * 0.7);
+          ctx.fillStyle = k % 2 ? '#fde047' : '#fff7ae';
+          ctx.fillRect(sx, sy, 3, 3);
+        }
+      } else if (grade === 'boss') {
+        for (let k = 0; k < 10; k++) {
+          const ang = -animTime * 1.8 + k * (Math.PI * 2 / 10);
+          const rr = 40 + Math.sin(animTime * 6 + k) * 6;
+          const sx = Math.round(holeCx - 20 + Math.cos(ang) * rr);
+          const sy = Math.round(holeCy - 78 + Math.sin(ang) * rr * 0.65);
+          ctx.fillStyle = k % 2 ? '#ef4444' : '#fca5a5';
+          ctx.fillRect(sx, sy, 4, 4);
+        }
+      }
+    }
+
     ctx.restore();
 
     const windMult = (spot && spot.order >= 4 && spot.order <= 9) ? 2.1 : 1.0;
@@ -1577,6 +1785,7 @@ window.ICE_RENDERER = (function () {
     }
 
     const { screen, st, spot, ib, uw, fight, iceFx, haul } = engineState;
+    npcView = engineState.npcView || null;
     if (screen === 'title') renderTitle(dt);
     else if (screen === 'above') renderAbove(dt, st, spot, iceFx);
     else if (screen === 'ice_break') renderIceBreak(dt, st, spot, ib);
@@ -1588,6 +1797,6 @@ window.ICE_RENDERER = (function () {
 
   return {
     init, render, triggerShake, spawnParticles, spawnFloatText, triggerSkillBanner,
-    TENT_RECT, KIMURA_RECT, NPC_RECT, HOLE_RECT, W, H
+    TENT_RECT, KIMURA_RECT, NPC_RECT, HOLE_RECT, HUT_RECT, W, H
   };
 })();
