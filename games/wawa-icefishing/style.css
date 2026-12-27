@@ -1643,3 +1643,13 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
   border: 2px solid #ffe9a0;
   box-shadow: inset 0 -2px 0 #c49212, 0 0 0 1px #8a5a10;
 }
+
+.inv-slot { min-height: 78px; }
+.inv-ico { width: 36px; height: 36px; image-rendering: pixelated; object-fit: contain; }
+.inv-qty {
+  position: absolute; right: 3px; top: 2px;
+  font-size: 10px; font-weight: 900; color: #fde047;
+  text-shadow: 1px 1px 0 #1b120c;
+}
+.inv-slot.empty { opacity: 0.55; }
+.shop-detail-ico .inv-ico { width: 48px; height: 48px; }

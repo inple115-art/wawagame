@@ -31,6 +31,7 @@ window.ICE_ENGINE = (function () {
   let activeRankTab = 'total';
   let activeShopTab = 'buy';
   let shopDetail = null;
+  let itemDetail = null;
   let activeDexTab = 'all';
   let dexDetailId = null;
   let hotbarPickItem = null;
@@ -1908,7 +1909,7 @@ window.ICE_ENGINE = (function () {
     const cue = document.getElementById('holeTouchCue');
     const brk = document.getElementById('btnBreakIce');
     const showStart = screen === 'above' && st && st.holeOpen && !modalOpen;
-    const showBreak = screen === 'above' && st && !st.holeOpen && !modalOpen;
+    const showBreak = false; // 얼음 깨기 버튼 제거. 구멍 터치로 깬다.
     if (cue) {
       cue.hidden = !showStart;
       placeHoleTouchCue(cue);
@@ -2103,10 +2104,6 @@ window.ICE_ENGINE = (function () {
   function hbBindCtrlHtml(type, id) {
     const inSlot = Array.isArray(st.hotbar) ? st.hotbar.findIndex(x => x && x.type === type && x.id === id) : -1;
     return `<div class="hb-bind-ctrl">
-      <div class="hb-pm-row">
-        <button type="button" class="px-btn sm primary hb-pm-btn" data-mact="hb_bind_open" data-type="${type}" data-id="${id}" title="${I().t('hotbarRegister')}">+</button>
-        <button type="button" class="px-btn sm hb-pm-btn" data-mact="hb_unbind" data-type="${type}" data-id="${id}" ${inSlot < 0 ? 'disabled' : ''} title="${I().t('hotbarRemove')}">-</button>
-      </div>
       <button type="button" class="px-btn sm ${inSlot >= 0 ? 'warn' : ''}" data-mact="hb_bind_open" data-type="${type}" data-id="${id}">${I().t('hotbarRegister')}${inSlot >= 0 ? ' #' + (inSlot + 1) : ''}</button>
     </div>`;
   }
@@ -2174,65 +2171,89 @@ window.ICE_ENGINE = (function () {
   }
 
   // --- 아이템창 (소모품: 미끼 / 집어제 / 음식 / 보온품 + 단축바 등록) ---
+  function itemIconHtml(kind, id) {
+    return `<img class="inv-ico" src="assets/items/${kind}_${id}.png?v=0.3.17" alt="">`;
+  }
+
+  function itemDetailHtml() {
+    if (!itemDetail) return '';
+    const kind = itemDetail.kind;
+    const id = itemDetail.id;
+    let name = '', info = '', actions = '';
+    if (kind === 'bait') {
+      const b = G().BAITS.find(x => x.id === id);
+      if (!b) return '';
+      name = I().nameOf(b.name);
+      const cnt = st.baits[b.id] || 0;
+      info = I().t('baitInfo').replace('{bite}', String(Math.round(b.biteBonus * 100))).replace('{rare}', String(Math.round(b.rareBonus * 100))).replace('{cnt}', String(cnt));
+      actions = st.baitId === b.id ? `<span class="eq-tag">${I().t('equipped')}</span>` : `<button class="px-btn sm" data-mact="equip_bait" data-id="${b.id}">${I().t('equip')}</button>`;
+    } else if (kind === 'chum') {
+      const gb = G().GROUNDBAITS.find(x => x.id === id);
+      if (!gb) return '';
+      name = I().nameOf(gb.name);
+      const cnt = (st.groundbaits && st.groundbaits[gb.id]) || 0;
+      info = I().t('chumInfo').replace('{mult}', String(gb.biteMult)).replace('{rare}', String(Math.round(gb.rareBonus * 100))).replace('{cnt}', String(cnt));
+      actions = `<button class="px-btn sm primary" data-mact="use_chum" data-id="${gb.id}" ${cnt <= 0 ? 'disabled' : ''}>${I().t('use')}</button>${hbBindCtrlHtml('chum', gb.id)}`;
+    } else if (kind === 'food') {
+      const f = G().FOODS.find(x => x.id === id);
+      if (!f) return '';
+      name = I().nameOf(f.name);
+      const cnt = st.foods[f.id] || 0;
+      info = I().t('foodInfo').replace('{full}', String(f.full)).replace('{hp}', String(f.hp)).replace('{cnt}', String(cnt));
+      actions = `<button class="px-btn sm primary" data-mact="use_food" data-id="${f.id}" ${cnt <= 0 ? 'disabled' : ''}>${I().t('use')}</button>${hbBindCtrlHtml('food', f.id)}`;
+    } else if (kind === 'warm') {
+      const w = G().WARMTH.find(x => x.id === id);
+      if (!w) return '';
+      name = I().nameOf(w.name);
+      const cnt = st.warmths[w.id] || 0;
+      info = I().t('warmInfo').replace('{temp}', String(w.temp)).replace('{cut}', String(Math.round(w.coldCut * 100))).replace('{cnt}', String(cnt));
+      actions = `<button class="px-btn sm primary" data-mact="use_warm" data-id="${w.id}" ${cnt <= 0 ? 'disabled' : ''}>${I().t('use')}</button>${hbBindCtrlHtml('warm', w.id)}`;
+    } else return '';
+    return `<div class="shop-detail-pop" data-mact="item_detail_close">
+      <div class="shop-detail-card">
+        <div class="shop-detail-ico">${itemIconHtml(kind, id)}</div>
+        <strong>${name}</strong>
+        <p>${info}</p>
+        <div class="m-actions">${actions}<button class="px-btn sm" data-mact="item_detail_close">${I().t('close')}</button></div>
+      </div>
+    </div>`;
+  }
+
+  // --- 아이템창 (인벤토리 아이콘 칸) ---
   function renderItemsModal(box) {
-    const baitsHtml = G().BAITS.map(b => {
+    const slot = (kind, id, name, qty, cls) => `<button type="button" class="shop-slot inv-slot ${cls || ''}" data-mact="item_slot" data-kind="${kind}" data-id="${id}">
+        ${itemIconHtml(kind, id)}
+        <span class="shop-slot-name">${name}</span>
+        <span class="inv-qty">${qty}</span>
+      </button>`;
+    const grid = (html) => `<div class="shop-slot-grid inv-grid">${html}</div>`;
+
+    const baitsHtml = grid(G().BAITS.map(b => {
       const cnt = st.baits[b.id] || 0;
       const eq = st.baitId === b.id;
-      const info = I().t('baitInfo')
-        .replace('{bite}', String(Math.round(b.biteBonus * 100)))
-        .replace('{rare}', String(Math.round(b.rareBonus * 100)))
-        .replace('{cnt}', String(cnt));
-      return `<div class="shop-row"><div><strong>${I().nameOf(b.name)}</strong><small>${info}</small></div>
-        <div class="row-btns">${eq ? `<span class="eq-tag">${I().t('equipped')}</span>` : `<button class="px-btn sm" data-mact="equip_bait" data-id="${b.id}">${I().t('equip')}</button>`}</div>
-      </div>`;
-    }).join('');
-
-    const chumsHtml = G().GROUNDBAITS.map(gb => {
+      return slot('bait', b.id, I().nameOf(b.name), 'x' + cnt, (eq ? 'owned ' : '') + (cnt <= 0 ? 'empty' : ''));
+    }).join(''));
+    const chumsHtml = grid(G().GROUNDBAITS.map(gb => {
       const cnt = (st.groundbaits && st.groundbaits[gb.id]) || 0;
-      const info = I().t('chumInfo')
-        .replace('{mult}', String(gb.biteMult))
-        .replace('{rare}', String(Math.round(gb.rareBonus * 100)))
-        .replace('{cnt}', String(cnt));
-      return `<div class="shop-row"><div><strong>${I().nameOf(gb.name)}</strong><small>${info}</small></div>
-        <div class="row-btns">
-          <button class="px-btn sm primary" data-mact="use_chum" data-id="${gb.id}" ${cnt <= 0 ? 'disabled' : ''}>${I().t('use')}</button>
-          ${hbBindCtrlHtml('chum', gb.id)}
-        </div></div>`;
-    }).join('');
-
-    const foodsHtml = G().FOODS.map(f => {
+      return slot('chum', gb.id, I().nameOf(gb.name), 'x' + cnt, cnt <= 0 ? 'empty' : '');
+    }).join(''));
+    const foodsHtml = grid(G().FOODS.map(f => {
       const cnt = st.foods[f.id] || 0;
-      const info = I().t('foodInfo')
-        .replace('{full}', String(f.full))
-        .replace('{hp}', String(f.hp))
-        .replace('{cnt}', String(cnt));
-      return `<div class="shop-row"><div><strong>${I().nameOf(f.name)}</strong><small>${info}</small></div>
-        <div class="row-btns">
-          <button class="px-btn sm primary" data-mact="use_food" data-id="${f.id}" ${cnt <= 0 ? 'disabled' : ''}>${I().t('use')}</button>
-          ${hbBindCtrlHtml('food', f.id)}
-        </div></div>`;
-    }).join('');
-
-    const warmsHtml = G().WARMTH.map(w => {
+      return slot('food', f.id, I().nameOf(f.name), 'x' + cnt, cnt <= 0 ? 'empty' : '');
+    }).join(''));
+    const warmsHtml = grid(G().WARMTH.map(w => {
       const cnt = st.warmths[w.id] || 0;
-      const info = I().t('warmInfo')
-        .replace('{temp}', String(w.temp))
-        .replace('{cut}', String(Math.round(w.coldCut * 100)))
-        .replace('{cnt}', String(cnt));
-      return `<div class="shop-row"><div><strong>${I().nameOf(w.name)}</strong><small>${info}</small></div>
-        <div class="row-btns">
-          <button class="px-btn sm primary" data-mact="use_warm" data-id="${w.id}" ${cnt <= 0 ? 'disabled' : ''}>${I().t('use')}</button>
-          ${hbBindCtrlHtml('warm', w.id)}
-        </div></div>`;
-    }).join('');
+      return slot('warm', w.id, I().nameOf(w.name), 'x' + cnt, cnt <= 0 ? 'empty' : '');
+    }).join(''));
 
     box.innerHTML = modalHeader('🎒 ' + I().t('items')) + `
-      <div class="m-scroll">
+      <div class="m-scroll inv-scroll">
         <h4>🪱 미끼 / Bait</h4>${baitsHtml}
         <h4>🌊 집어제 / Groundbait</h4>${chumsHtml}
         <h4>🍙 음식 / Food</h4>${foodsHtml}
         <h4>🔥 보온품 / Warmth</h4>${warmsHtml}
       </div>
+      ${itemDetailHtml()}
     `;
   }
 
@@ -3168,6 +3189,8 @@ window.ICE_ENGINE = (function () {
     // 상점 탭 & 거래
     if (act === 'shop_tab') { activeShopTab = id; shopDetail = null; renderShopModal(document.getElementById('modalBody')); return; }
     if (act === 'shop_slot') { shopDetail = { kind: btn.dataset.kind, id }; renderShopModal(document.getElementById('modalBody')); return; }
+    if (act === 'item_slot') { itemDetail = { kind: btn.dataset.kind, id }; renderItemsModal(document.getElementById('modalBody')); return; }
+    if (act === 'item_detail_close') { itemDetail = null; renderItemsModal(document.getElementById('modalBody')); return; }
     if (act === 'shop_detail_close') {
       if (e.target.closest('.shop-detail-card') && btn.classList.contains('shop-detail-pop')) return;
       shopDetail = null; renderShopModal(document.getElementById('modalBody')); return;
@@ -3581,12 +3604,15 @@ window.ICE_ENGINE = (function () {
     window.addEventListener('blur', () => { reelSidePtr = null; reelSideRelease(); });
 
     // 단축창 편집 아이콘 / 팝업 / 배경
-    document.getElementById('btnHotbarEdit').addEventListener('click', () => {
+    const hbEditBtn = document.getElementById('btnHotbarEdit');
+    if (hbEditBtn) hbEditBtn.addEventListener('click', () => {
       A().sfx('click');
       setHotbarEdit(!hbEditing);
     });
-    document.getElementById('hbEditDim').addEventListener('click', () => setHotbarEdit(false));
-    document.getElementById('hbEditPop').addEventListener('click', (e) => {
+    const hbEditDim = document.getElementById('hbEditDim');
+    if (hbEditDim) hbEditDim.addEventListener('click', () => setHotbarEdit(false));
+    const hbEditPop = document.getElementById('hbEditPop');
+    if (hbEditPop) hbEditPop.addEventListener('click', (e) => {
       const b = e.target.closest('[data-hbedit]');
       if (!b || hbEditIdx < 0) return;
       const k = b.dataset.hbedit;
