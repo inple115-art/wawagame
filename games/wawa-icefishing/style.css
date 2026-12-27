@@ -1653,3 +1653,8 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
 }
 .inv-slot.empty { opacity: 0.55; }
 .shop-detail-ico .inv-ico { width: 48px; height: 48px; }
+
+.shop-qty { margin-top: 6px; }
+.shop-qty-note, .shop-qty-total { font-size: 12px; color: #fde047; margin: 4px 0; font-weight: 800; }
+.shop-qty-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0; }
+.shop-qty-num { min-width: 36px; font-size: 18px; color: #fff7e6; }

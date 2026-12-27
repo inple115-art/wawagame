@@ -31,6 +31,8 @@ window.ICE_ENGINE = (function () {
   let activeRankTab = 'total';
   let activeShopTab = 'buy';
   let shopDetail = null;
+  let shopQtyOpen = false;
+  let shopQty = 1;
   let itemDetail = null;
   let activeDexTab = 'all';
   let dexDetailId = null;
@@ -2259,6 +2261,38 @@ window.ICE_ENGINE = (function () {
 
   // --- 상점 (구입 / 판매 / 텐트·수리) ---
 
+
+  function shopUnitPrice(kind, id, disc) {
+    const list = kind === 'bait' ? G().BAITS : kind === 'food' ? G().FOODS : kind === 'chum' ? G().GROUNDBAITS : G().WARMTH;
+    const it = list.find(x => x.id === id);
+    return it ? Math.round(it.price * disc) : 0;
+  }
+
+  function shopQtyHtml(kind, id, disc) {
+    const unit = shopUnitPrice(kind, id, disc);
+    const total = unit * shopQty;
+    const pack = kind === 'bait' ? (G().BAITS.find(x => x.id === id)?.pack || 1) : 1;
+    const got = shopQty * pack;
+    const note = kind === 'bait'
+      ? I().t('shopQtyPack').replace('{pack}', String(pack)).replace('{got}', String(got))
+      : I().t('shopQtyGot').replace('{got}', String(got));
+    return `<div class="shop-qty">
+      <div class="shop-qty-note">${note}</div>
+      <div class="shop-qty-row">
+        <button type="button" class="px-btn sm" data-mact="shop_qty" data-delta="-10">-10</button>
+        <button type="button" class="px-btn sm" data-mact="shop_qty" data-delta="-1">-1</button>
+        <strong class="shop-qty-num">${shopQty}</strong>
+        <button type="button" class="px-btn sm" data-mact="shop_qty" data-delta="1">+1</button>
+        <button type="button" class="px-btn sm" data-mact="shop_qty" data-delta="10">+10</button>
+      </div>
+      <div class="shop-qty-total">${I().t('shopQtyTotal').replace('{gold}', total.toLocaleString())}</div>
+      <div class="m-actions">
+        <button type="button" class="px-btn primary sm" data-mact="shop_qty_buy" data-kind="${kind}" data-id="${id}">${I().t('buy')} · ${total.toLocaleString()}G</button>
+        <button type="button" class="px-btn sm" data-mact="shop_qty_cancel">${I().t('close')}</button>
+      </div>
+    </div>`;
+  }
+
   function shopDetailHtml(disc) {
     if (!shopDetail || activeShopTab !== 'buy') return '';
     const kind = shopDetail.kind;
@@ -2299,7 +2333,7 @@ window.ICE_ENGINE = (function () {
       const p = Math.round(b.price * disc);
       info = I().t('baitInfo').replace('{bite}', String(Math.round(b.biteBonus * 100))).replace('{rare}', String(Math.round(b.rareBonus * 100))).replace('{cnt}', String(st.baits[b.id] || 0));
       action = `${st.baitId === b.id ? `<span class="eq-tag">${I().t('equipped')}</span>` : `<button class="px-btn sm" data-mact="equip_bait" data-id="${b.id}">${I().t('equip')}</button>`}
-        <button class="px-btn primary sm" data-mact="buy_bait" data-id="${b.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>`;
+        <button class="px-btn primary sm" data-mact="shop_qty_open" data-kind="bait" data-id="${b.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>`;
     } else if (kind === 'food') {
       const f = G().FOODS.find(x => x.id === id);
       if (!f) return '';
@@ -2307,7 +2341,7 @@ window.ICE_ENGINE = (function () {
       name = I().nameOf(f.name);
       const p = Math.round(f.price * disc);
       info = I().t('foodInfo').replace('{full}', String(f.full)).replace('{hp}', String(f.hp)).replace('{cnt}', String(st.foods[f.id] || 0));
-      action = `<button class="px-btn primary sm" data-mact="buy_food" data-id="${f.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>`;
+      action = `<button class="px-btn primary sm" data-mact="shop_qty_open" data-kind="food" data-id="${f.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>`;
     } else if (kind === 'chum') {
       const gb = G().GROUNDBAITS.find(x => x.id === id);
       if (!gb) return '';
@@ -2315,7 +2349,7 @@ window.ICE_ENGINE = (function () {
       name = I().nameOf(gb.name);
       const p = Math.round(gb.price * disc);
       info = I().t('chumInfo').replace('{mult}', String(gb.biteMult)).replace('{rare}', String(Math.round(gb.rareBonus * 100))).replace('{cnt}', String((st.groundbaits && st.groundbaits[gb.id]) || 0));
-      action = `<button class="px-btn primary sm" data-mact="buy_chum" data-id="${gb.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>`;
+      action = `<button class="px-btn primary sm" data-mact="shop_qty_open" data-kind="chum" data-id="${gb.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>`;
     } else if (kind === 'warm') {
       const w = G().WARMTH.find(x => x.id === id);
       if (!w) return '';
@@ -2324,14 +2358,14 @@ window.ICE_ENGINE = (function () {
       const p = Math.round(w.price * disc);
       const wCnt = st.warmths[w.id] || 0;
       info = I().t('warmInfo').replace('{temp}', String(w.temp)).replace('{cut}', String(Math.round(w.coldCut * 100))).replace('{cnt}', String(wCnt));
-      action = `<button class="px-btn primary sm" data-mact="buy_warm" data-id="${w.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>${wCnt > 0 ? ` <button class="px-btn sm" data-mact="use_warm" data-id="${w.id}">${I().t('use')}</button>` : ''}`;
+      action = `<button class="px-btn primary sm" data-mact="shop_qty_open" data-kind="warm" data-id="${w.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>${wCnt > 0 ? ` <button class="px-btn sm" data-mact="use_warm" data-id="${w.id}">${I().t('use')}</button>` : ''}`;
     } else return '';
     return `<div class="shop-detail-pop" data-mact="shop_detail_close">
       <div class="shop-detail-card">
         <div class="shop-detail-ico">${ico}</div>
         <strong>${name}</strong>
         <p>${info}</p>
-        <div class="m-actions">${action}<button class="px-btn sm" data-mact="shop_detail_close">${I().t('close')}</button></div>
+        ${shopQtyOpen && ['bait','food','chum','warm'].includes(kind) ? shopQtyHtml(kind, id, disc) : `<div class="m-actions">${action}<button class="px-btn sm" data-mact="shop_detail_close">${I().t('close')}</button></div>`}
       </div>
     </div>`;
   }
@@ -3187,13 +3221,53 @@ window.ICE_ENGINE = (function () {
     }
 
     // 상점 탭 & 거래
-    if (act === 'shop_tab') { activeShopTab = id; shopDetail = null; renderShopModal(document.getElementById('modalBody')); return; }
-    if (act === 'shop_slot') { shopDetail = { kind: btn.dataset.kind, id }; renderShopModal(document.getElementById('modalBody')); return; }
+    if (act === 'shop_tab') { activeShopTab = id; shopDetail = null; shopQtyOpen = false; shopQty = 1; renderShopModal(document.getElementById('modalBody')); return; }
+    if (act === 'shop_slot') { shopDetail = { kind: btn.dataset.kind, id }; shopQtyOpen = false; shopQty = 1; renderShopModal(document.getElementById('modalBody')); return; }
+    if (act === 'shop_qty_open') {
+      shopDetail = { kind: btn.dataset.kind, id };
+      shopQtyOpen = true;
+      shopQty = 1;
+      renderShopModal(document.getElementById('modalBody'));
+      return;
+    }
+    if (act === 'shop_qty') {
+      shopQty = Math.max(1, Math.min(99, shopQty + Number(btn.dataset.delta || 0)));
+      renderShopModal(document.getElementById('modalBody'));
+      return;
+    }
+    if (act === 'shop_qty_cancel') { shopQtyOpen = false; shopQty = 1; renderShopModal(document.getElementById('modalBody')); return; }
+    if (act === 'shop_qty_buy') {
+      const kind = btn.dataset.kind;
+      const disc2 = 1 - skVal('sk_gold', 'disc', 0);
+      const unit = shopUnitPrice(kind, id, disc2);
+      const total = unit * shopQty;
+      if (st.gold < total) { showToast(I().t('notEnoughGold')); return; }
+      st.gold -= total;
+      if (kind === 'bait') {
+        const b = G().BAITS.find(x => x.id === id);
+        st.baits[id] = (st.baits[id] || 0) + (b.pack || 1) * shopQty;
+        st.baitId = id;
+      } else if (kind === 'food') {
+        st.foods[id] = (st.foods[id] || 0) + shopQty;
+      } else if (kind === 'chum') {
+        st.groundbaits = st.groundbaits || {};
+        st.groundbaits[id] = (st.groundbaits[id] || 0) + shopQty;
+      } else if (kind === 'warm') {
+        st.warmths[id] = (st.warmths[id] || 0) + shopQty;
+      }
+      A().sfx('click');
+      ST().save(st);
+      shopQtyOpen = false;
+      shopQty = 1;
+      updateHud();
+      renderShopModal(document.getElementById('modalBody'));
+      return;
+    }
     if (act === 'item_slot') { itemDetail = { kind: btn.dataset.kind, id }; renderItemsModal(document.getElementById('modalBody')); return; }
     if (act === 'item_detail_close') { itemDetail = null; renderItemsModal(document.getElementById('modalBody')); return; }
     if (act === 'shop_detail_close') {
       if (e.target.closest('.shop-detail-card') && btn.classList.contains('shop-detail-pop')) return;
-      shopDetail = null; renderShopModal(document.getElementById('modalBody')); return;
+      shopDetail = null; shopQtyOpen = false; shopQty = 1; renderShopModal(document.getElementById('modalBody')); return;
     }
     if (act === 'repair_tool') {
       const t = curTool();
@@ -3220,12 +3294,14 @@ window.ICE_ENGINE = (function () {
     }
     if (act === 'buy_rod') {
       const r = G().RODS.find(x => x.id === id);
+      if (r && st.gold < r.price) { showToast(I().t('notEnoughGold')); return; }
       if (r && st.gold >= r.price && !gearLvLocked(r.reqLv)) { st.gold -= r.price; st.ownedRods.push(r.id); st.rodId = r.id; if (!st.rodDur) st.rodDur = {}; st.rodDur[r.id] = rodMaxDur(r); A().sfx('catch'); ST().save(st); refreshCurModal(); }
       return;
     }
     if (act === 'equip_rod') { st.rodId = id; ST().save(st); refreshCurModal(); return; }
     if (act === 'buy_reel') {
       const l = G().REELS.find(x => x.id === id);
+      if (l && st.gold < l.price) { showToast(I().t('notEnoughGold')); return; }
       if (l && st.gold >= l.price && !gearLvLocked(l.reqLv) && !st.ownedReels.includes(l.id)) { st.gold -= l.price; st.ownedReels.push(l.id); st.reelId = l.id; A().sfx('catch'); ST().save(st); refreshCurModal(); }
       return;
     }
