@@ -150,6 +150,7 @@ window.ICE_I18N = (function () {
       sfxVol: "효과음 음량",
       language: "언어",
       autoSaved: "💾 자동 저장됨",
+      devBadge: "DEV 모드 · 저장 분리",
       // 스킬 트리 노드표
       skHaveSp: "보유 SP",
       skSpent: "사용",
@@ -292,6 +293,7 @@ window.ICE_I18N = (function () {
       sfxVol: "SFX Volume",
       language: "Language",
       autoSaved: "💾 Auto-saved",
+      devBadge: "DEV MODE · Separate save",
       // Skill tree node graph
       skHaveSp: "SP Available",
       skSpent: "Spent",
@@ -434,6 +436,7 @@ window.ICE_I18N = (function () {
       sfxVol: "効果音音量",
       language: "言語",
       autoSaved: "💾 自動セーブ",
+      devBadge: "DEVモード · セーブ分離",
       // スキルツリー ノード図
       skHaveSp: "所持SP",
       skSpent: "使用",

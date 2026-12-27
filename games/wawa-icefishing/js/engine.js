@@ -100,6 +100,39 @@ window.ICE_ENGINE = (function () {
     };
   }
 
+  // ===== GM DEV 모드 (허브 상단바 GM DEV ON, window.WawaAccount.isDevMode) =====
+  const DEV_AMOUNT = 9999999;
+  function isDevMode() {
+    return !!(ST() && typeof ST().isDevMode === 'function' && ST().isDevMode());
+  }
+  // DEV: 골드와 소모품(미끼·음식·보온품) 수량을 9999999로. 레벨은 건드리지 않는다.
+  function applyDevBoost() {
+    if (!st || !isDevMode()) return;
+    st.gold = DEV_AMOUNT;
+    const fill = (bag, list) => {
+      const out = { ...(bag || {}) };
+      for (const it of list) out[it.id] = DEV_AMOUNT;
+      return out;
+    };
+    st.baits = fill(st.baits, G().BAITS);
+    st.foods = fill(st.foods, G().FOODS);
+    st.warmths = fill(st.warmths, G().WARMTH);
+    if (!st.baits[st.baitId]) st.baitId = G().BAITS[0].id;
+  }
+  // DEV: 장소 잠금은 레벨과 상관없이 전부 해제
+  function spotLocked(sp) {
+    if (!sp) return false;
+    if (isDevMode()) return false;
+    return st.lv < sp.reqLv;
+  }
+  function updateDevBadge() {
+    const el = document.getElementById('devBadge');
+    if (!el) return;
+    const on = isDevMode();
+    el.hidden = !on;
+    if (on) el.textContent = I().t('devBadge');
+  }
+
   // ===== 스탯 & 스킬 보너스 계산 =====
   function skLv(id) { return (st && st.skills && st.skills[id]) || 0; }
   function skVal(id, key, def = 0) {
@@ -1269,13 +1302,13 @@ window.ICE_ENGINE = (function () {
   // --- 2D 월드맵 (12포인트 + 노란 ! 마커 + 스포일러 방지 일반 어종 미리보기 팝업) ---
   function renderMapModal(box) {
     const sel = S().find(s => s.id === selectedMapSpotId) || curSpot();
-    const locked = st.lv < sel.reqLv;
+    const locked = spotLocked(sel);
     // 스포일러 방지: 일반 어종(type === 'normal')만 표시!
     const normals = F().LIST.filter(f => f.spots.includes(sel.id) && f.type === 'normal');
     const pins = S().map(s => {
       const isCur = s.id === st.spotId;
       const isSel = s.id === sel.id;
-      const isLk = st.lv < s.reqLv;
+      const isLk = spotLocked(s);
       const hasQ = spotHasQuestMarker(s.id);
       return `<button class="map-pin ${isCur ? 'cur' : ''} ${isSel ? 'sel' : ''} ${isLk ? 'lk' : ''}" style="left:${s.mapX}%;top:${s.mapY}%" data-mact="sel_spot" data-id="${s.id}">
         ${hasQ ? '<span class="q-bang">!</span>' : ''}
@@ -1985,7 +2018,7 @@ window.ICE_ENGINE = (function () {
     }
     if (act === 'enter_spot') {
       const sp = S().find(x => x.id === id);
-      if (sp && st.lv >= sp.reqLv) {
+      if (sp && !spotLocked(sp)) {
         st.spotId = sp.id;
         resetHoleForSpot(sp);
         screen = 'above';
@@ -2213,6 +2246,7 @@ window.ICE_ENGINE = (function () {
   function startNewGame() {
     A().ensure();
     st = defaultState();
+    applyDevBoost();
     screen = 'above';
     ST().save(st, true);
     A().playBgm('calm');
@@ -2227,6 +2261,8 @@ window.ICE_ENGINE = (function () {
     A().ensure();
     const saved = ST().load();
     st = saved ? { ...defaultState(), ...saved } : defaultState();
+    applyDevBoost();
+    if (isDevMode()) ST().save(st, true);
     if (!st.holeOpen && (typeof st.holeRemMm !== 'number' || st.holeRemMm <= 0)) st.holeRemMm = curSpot().mm;
     screen = 'above';
     A().playBgm('calm');
@@ -2290,7 +2326,7 @@ window.ICE_ENGINE = (function () {
     document.getElementById('btnTitleSettings').addEventListener('click', () => openModal('settings'));
     document.getElementById('btnTitleHub').addEventListener('click', () => { location.href = '../../index.html?lang=' + I().getLang(); });
     document.querySelectorAll('#titleLang button').forEach(b => {
-      b.addEventListener('click', () => { I().setLang(b.dataset.lang); updateHud(); });
+      b.addEventListener('click', () => { I().setLang(b.dataset.lang); updateDevBadge(); updateHud(); });
     });
 
     // 상단 메뉴 버튼
@@ -2424,6 +2460,7 @@ window.ICE_ENGINE = (function () {
     });
 
     document.documentElement.lang = I().getLang();
+    updateDevBadge();
     updateHud();
     requestAnimationFrame(loop);
   }
@@ -2431,6 +2468,7 @@ window.ICE_ENGINE = (function () {
   return {
     init,
     getState: () => st,
+    isDevMode,
     // 검증용 디버그 뷰
     debug: () => ({ screen, modalOpen, uw, fight, dropHeld, raiseHeld, depthM: uw ? hookDepthM() : 0, loop: A().getLoop ? A().getLoop() : null }),
     debugForcePull: (dir) => { if (fight) { fight.state = dir === 'left' ? 'dart_l' : 'dart_r'; fight.pullElapsed = 0; fight.stateTimer = 999; updateActionBar(); } },

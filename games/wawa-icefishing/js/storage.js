@@ -5,6 +5,19 @@
    ========================================================================== */
 window.ICE_STORAGE = (function () {
   const SAVE_KEY = 'wawa_icefishing_save_v1';
+  // GM DEV 모드 전용 저장 키 — DEV 중 부풀린 값(9999999 등)이 실제 진행 세이브를 덮어쓰지 않게 분리
+  const DEV_SAVE_KEY = 'wawa_icefishing_save_dev_v1';
+
+  function isDevMode() {
+    try {
+      return !!(window.WawaAccount && typeof window.WawaAccount.isDevMode === 'function' && window.WawaAccount.isDevMode());
+    } catch {
+      return false;
+    }
+  }
+  // 이 페이지가 DEV로 열렸으면, 도중에 DEV가 꺼져도 실제 세이브에는 쓰지 않는다
+  const openedInDev = isDevMode();
+  function useDevSlot() { return openedInDev || isDevMode(); }
   const RANK_KEY = 'wawa_icefishing_local_ranks_v1';
   const CLOUD_URL = (typeof window.WAWA_CLOUD_API_URL === 'string')
     ? window.WAWA_CLOUD_API_URL
@@ -61,6 +74,12 @@ window.ICE_STORAGE = (function () {
         metrics,
         savedAt: Date.now()
       };
+      if (useDevSlot()) {
+        // DEV 저장은 별도 키에만. 실제 세이브·로컬 랭킹·클라우드 동기화는 건드리지 않는다
+        localStorage.setItem(DEV_SAVE_KEY, JSON.stringify(payload));
+        if (!silent) showSaveBadge();
+        return true;
+      }
       localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
       updateLocalRankings(state, metrics);
       if (!silent) showSaveBadge();
@@ -76,6 +95,11 @@ window.ICE_STORAGE = (function () {
 
   function load() {
     try {
+      if (useDevSlot()) {
+        // DEV 전용 저장이 있으면 그걸, 없으면 실제 세이브를 읽기만 해서 이어서 테스트
+        const devRaw = localStorage.getItem(DEV_SAVE_KEY);
+        if (devRaw) return JSON.parse(devRaw);
+      }
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       return JSON.parse(raw);
@@ -85,7 +109,7 @@ window.ICE_STORAGE = (function () {
   }
 
   function clear() {
-    try { localStorage.removeItem(SAVE_KEY); } catch {}
+    try { localStorage.removeItem(useDevSlot() ? DEV_SAVE_KEY : SAVE_KEY); } catch {}
   }
 
   function currentUserId() {
@@ -176,5 +200,5 @@ window.ICE_STORAGE = (function () {
     return rows.slice(0, 30);
   }
 
-  return { SAVE_KEY, save, load, clear, computeMetrics, fetchRankings, currentUserId };
+  return { SAVE_KEY, DEV_SAVE_KEY, isDevMode, save, load, clear, computeMetrics, fetchRankings, currentUserId };
 })();
