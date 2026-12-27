@@ -256,7 +256,7 @@ window.ICE_ENGINE = (function () {
   }
 
   function getToolMode(toolId) {
-    if (toolId === 't5' || toolId === 't6' || toolId === 't8') return 'drill';
+    if (toolId === 't5' || toolId === 't6') return 'drill';
     if (toolId === 't7') return 'laser';
     return 'stab';
   }

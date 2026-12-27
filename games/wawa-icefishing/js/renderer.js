@@ -231,14 +231,19 @@ window.ICE_RENDERER = (function () {
 
     if (im) {
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(im, Math.round(x), Math.round(y), drawW, drawH);
+      // 입구가 와와·호수 쪽(오른쪽)을 보도록 좌우 반전
+      ctx.save();
+      ctx.translate(Math.round(x) + drawW, Math.round(y));
+      ctx.scale(-1, 1);
+      ctx.drawImage(im, 0, 0, drawW, drawH);
+      ctx.restore();
       // 야간 따뜻한 랜턴 불빛 번짐
       if (nightAmt > 0.3) {
         ctx.save();
         ctx.globalAlpha = Math.min(0.45, nightAmt * 0.45);
         ctx.fillStyle = '#ffb844';
         ctx.beginPath();
-        ctx.ellipse(x + 48, y + 84, 26, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + drawW - 48, y + 84, 26, 10, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -402,7 +407,7 @@ window.ICE_RENDERER = (function () {
     // 4) "👇 여기를 터치해 얼음 깨기!" 직관 안내 배너 + 남은 두께(mm) 게이지
     const I = window.ICE_I18N;
     const toolId = st.toolId || 't1';
-    const isDrillTool = toolId === 't5' || toolId === 't6' || toolId === 't8';
+    const isDrillTool = toolId === 't5' || toolId === 't6';
     const bounceY = Math.round(Math.sin(animTime * 6) * 3);
     const label = I ? I.t(isDrillTool ? 'tapDrillPrompt' : 'tapIcePrompt') : '👇 Tap here to break the ice!';
 
@@ -519,6 +524,26 @@ window.ICE_RENDERER = (function () {
         ctx.fillStyle = '#94a3b8';
         ctx.fillRect(cx - 6, ty - 6, 12, 14);
       } else if (fx.toolId === 't3') {
+        // 강철 끌
+        ctx.fillStyle = '#1b120c';
+        ctx.fillRect(cx - 4, ty - 26, 8, 36);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx - 2, ty - 24, 4, 14);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(cx - 2, ty - 10, 4, 18);
+      } else if (fx.toolId === 't8') {
+        // 빙하 브레이커: 전설 느낌 마법 곡괭이
+        ctx.fillStyle = '#1b120c';
+        ctx.fillRect(cx - 3, ty - 26, 6, 32);
+        ctx.fillRect(cx - 18, ty - 6, 36, 9);
+        ctx.fillStyle = '#7c3aed';
+        ctx.fillRect(cx - 1, ty - 24, 2, 28);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(cx - 16, ty - 4, 32, 5);
+        ctx.fillStyle = '#c4b5fd';
+        ctx.fillRect(cx - 18, ty - 2, 5, 3);
+        ctx.fillRect(cx + 13, ty - 2, 5, 3);
+      } else {
         // 곡괭이
         ctx.fillStyle = '#1b120c';
         ctx.fillRect(cx - 3, ty - 24, 6, 30);
@@ -527,14 +552,6 @@ window.ICE_RENDERER = (function () {
         ctx.fillRect(cx - 1, ty - 22, 2, 26);
         ctx.fillStyle = '#cbd5e1';
         ctx.fillRect(cx - 14, ty - 2, 28, 4);
-      } else {
-        // 강철 얼음끌
-        ctx.fillStyle = '#1b120c';
-        ctx.fillRect(cx - 4, ty - 26, 8, 36);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(cx - 2, ty - 24, 4, 14);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(cx - 2, ty - 10, 4, 18);
       }
     }
     ctx.restore();

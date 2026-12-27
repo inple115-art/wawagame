@@ -33,7 +33,7 @@ window.ICE_SPOTS_DB = [
     desc:{ko:"거대한 빙산이 떠 있는 영하 20도의 혹한 구역. 가물치와 대왕메기가 웅크린다.", en:"Sub-20°C glacial basin with hulking icebergs, snakeheads, and giant catfish.", ja:"氷点下20度の巨大氷山エリア。ライギョやオオナマズが潜む。"} },
   { id:"s10", order:10, reqLv:41, tempC:-23, mm:76, def:23, mapX:58, mapY:26, npcId:"local_s10", hasKimura:false, theme:"canyon",
     name:{ko:"빙하 협곡 좁은길", en:"Glacier Canyon Pass", ja:"氷河峡谷の狭道"},
-    desc:{ko:"푸른 빙벽 사이 좁은 물길. 전동 드릴 이상 공구가 빛을 발한다.", en:"Narrow frozen pass between blue ice walls. Power drills shine here.", ja:"青い氷壁に挟まれた狭い水路。電動ドリル以上の工具が活躍する。"} },
+    desc:{ko:"푸른 빙벽 사이 좁은 물길. 전동 얼음 오거 이상 공구가 빛을 발한다.", en:"Narrow frozen pass between blue ice walls. Electric ice augers shine here.", ja:"青い氷壁に挟まれた狭い水路。電動アイスオーガー以上の工具が活躍する。"} },
   { id:"s11", order:11, reqLv:45, tempC:-25, mm:88, def:28, mapX:76, mapY:20, npcId:"kimura", hasKimura:true, theme:"spring",
     name:{ko:"신비의 옹달샘", en:"Mystic Frost Spring", ja:"神秘の湧き水"},
     desc:{ko:"얼지 않는 신비한 기운이 감도는 고지대 옹달샘. 원정 온 기무라가 담배를 피우며 낚시 중이다.", en:"Highland frost spring pulsing with mystic energy. Kimura is squatting by the ice smoking.", ja:"神秘の気が漂う高地の湧き水。遠征中の木村がヤンキー座りで一服している。"} },

@@ -6,10 +6,10 @@ window.ICE_GEAR_DB = {
   TOOLS: [
     { id:"t1", tier:1, atk:5,  dur:15, price:0,     repairCost:0,   name:{ko:"포크", en:"Fork", ja:"フォーク"}, desc:{ko:"곰아저씨가 놀리며 던져 준 첫 공구. 부러지면 무료 재지급!", en:"Starter fork tossed by Bear. Free replacement if snapped!", ja:"クマおじさんがくれた最初の工具。折れても無料支給！"} },
     { id:"t2", tier:2, atk:10, dur:24, price:350,   repairCost:60,  name:{ko:"모종삽", en:"Trowel", ja:"移植ごて"}, desc:{ko:"초반 호수가·저수지 얼음을 깔끔하게 파쇄.", en:"Cleanly breaks early lakeshore and reservoir ice.", ja:"序盤の湖畔・貯水池の氷をサクサク砕く。"} },
-    { id:"t3", tier:3, atk:16, dur:34, price:1100,  repairCost:160, name:{ko:"곡괭이", en:"Pickaxe", ja:"つるはし"}, desc:{ko:"중반 바위틈·동쪽 절벽 진입용 튼튼한 곡괭이.", en:"Sturdy pickaxe built for mid-game rock & cliff spots.", ja:"中盤の岩場・絶壁エリア向け。"} },
-    { id:"t4", tier:4, atk:22, dur:44, price:2600,  repairCost:350, name:{ko:"강철 얼음끌", en:"Steel Ice Chisel", ja:"鋼鉄アイスチゼル"}, desc:{ko:"수초지대~서쪽 칼바람 빙벽 주력 공구.", en:"Reliable steel chisel for weed beds and west gale icewall.", ja:"水草帯〜西の氷壁の主力工具。"} },
+    { id:"t3", tier:3, atk:16, dur:34, price:1100,  repairCost:160, name:{ko:"강철 끌", en:"Steel Chisel", ja:"鋼鉄ノミ"}, desc:{ko:"중반 바위틈·동쪽 절벽 진입용 강철 끌.", en:"Steel chisel for mid-game rock and cliff spots.", ja:"中盤の岩場・絶壁エリア向けの鋼鉄ノミ。"} },
+    { id:"t4", tier:4, atk:22, dur:44, price:2600,  repairCost:350, name:{ko:"곡괭이", en:"Pickaxe", ja:"つるはし"}, desc:{ko:"수초지대~서쪽 칼바람 빙벽 주력 곡괭이.", en:"Sturdy pickaxe for weed beds and the west gale icewall.", ja:"水草帯〜西の氷壁の主力つるはし。"} },
     { id:"t5", tier:5, atk:29, dur:56, price:5500,  repairCost:700, name:{ko:"수동 얼음오거", en:"Hand Ice Auger", ja:"手動アイスオーガー"}, desc:{ko:"갈대밭~거대 빙산을 안정적으로 뚫는 나선형 오거.", en:"Spiral hand auger for blizzard reeds and icebergs.", ja:"吹雪の葦原〜巨大氷山を安定貫通。"} },
-    { id:"t6", tier:6, atk:37, dur:70, price:12000, repairCost:1400,name:{ko:"전동 드릴", en:"Power Ice Drill", ja:"電動アイスドリル"}, desc:{ko:"빙하 협곡·신비의 옹달샘을 쾌속 관통!", en:"Motorized drill tearing through canyon & spring ice.", ja:"氷河峡谷・神秘の泉を高速貫通！"} },
+    { id:"t6", tier:6, atk:37, dur:70, price:12000, repairCost:1400,name:{ko:"전동 얼음 오거", en:"Electric Ice Auger", ja:"電動アイスオーガー"}, desc:{ko:"빙하 협곡·신비의 옹달샘을 쾌속 관통!", en:"Motorized drill tearing through canyon & spring ice.", ja:"氷河峡谷・神秘の泉を高速貫通！"} },
     { id:"t7", tier:7, atk:46, dur:85, price:25000, repairCost:2800,name:{ko:"레이저 커터", en:"Laser Ice Cutter", ja:"レーザーカッター"}, desc:{ko:"100mm 얼음 동굴 입문용 고출력 열선 커터.", en:"High-output thermal cutter for entering the 100mm Abyss Cave.", ja:"100mm氷洞窟に挑む高出力カッター。"} },
     { id:"t8", tier:8, atk:58, dur:100,price:55000, repairCost:5000,name:{ko:"빙하 브레이커", en:"Glacier Breaker", ja:"氷河ブレイカー"}, desc:{ko:"최종 공구! 100mm 얼음 동굴도 호쾌하게 쪼개 버린다.", en:"Ultimate tool! Shatters 100mm abyssal ice with ease.", ja:"最終工具！100mm氷洞窟も豪快に粉砕。"} }
   ],
