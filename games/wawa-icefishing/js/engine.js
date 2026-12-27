@@ -1329,8 +1329,13 @@ window.ICE_ENGINE = (function () {
 
       fight.stateTimer -= dt;
       if (isPullAway()) {
-        // 빼기: 커맨드를 입력하기 전까지 계속 빼기 동작 유지 (자동 종료 없음)
+        // 빼기 찬스 바가 끝(RED_END)을 지나면 입력 없이 찬스를 넘기고 힘싸움으로 돌아간다.
         fight.pullElapsed = (fight.pullElapsed || 0) + dt;
+        const chanceEnd = ((B().FIGHT.CHANCE_BAR && B().FIGHT.CHANCE_BAR.RED_END) || 2.0);
+        if (fight.pullElapsed > chanceEnd) {
+          applyBadCounter();
+          updateActionBar();
+        }
         const slip = B().FIGHT.PULL_SLIP_PER_SEC * fight.diffScale;
         fight.distance += slip * dt;
         if (fight.tensionFreeze <= 0) fight.tension += B().FIGHT.PULL_TENSION_PER_SEC * fight.diffScale * rodEase * dt / Math.sqrt(lineRes);
@@ -1434,8 +1439,8 @@ window.ICE_ENGINE = (function () {
 
     const fBars = document.getElementById('fightBars');
     if (fBars) {
-      // 째기 중에는 위쪽 싸움 패널을 숨긴다 (v0.3.7)
-      fBars.hidden = !fight || isPullAway();
+      // 째기는 화살표만 추가한다. 낚아올리는 현황(PULL/TENS)은 째기 중에도 유지.
+      fBars.hidden = !fight;
       if (fight) {
         setBar('fDistBar', Math.max(0, 100 - fight.distance));
         setBar('fTenBar', fight.tension);
@@ -1691,7 +1696,14 @@ window.ICE_ENGINE = (function () {
     // 반격 화살표 버튼은 째기(dart) 발동 중에만 보이고, 발동이 꺼지면 사라진다
     const showFight = (screen === 'underwater' && !!fight && !modalOpen && isPullAway());
     const rigEl = document.getElementById('reelRig');
-    if (rigEl) rigEl.classList.toggle('dart-on', showFight);
+    if (rigEl) {
+      rigEl.classList.toggle('dart-on', showFight);
+      const needLeft = showFight && fight.state === 'dart_r';
+      const needRight = showFight && fight.state === 'dart_l';
+      rigEl.classList.toggle('need-left', !!needLeft);
+      rigEl.classList.toggle('need-right', !!needRight);
+      rigEl.classList.toggle('fight-angry', !!(fight && fight.state === 'angry' && screen === 'underwater' && !modalOpen));
+    }
     if (cL && cR) {
       cL.hidden = !showFight;
       cR.hidden = !showFight;
@@ -2892,7 +2904,7 @@ window.ICE_ENGINE = (function () {
       <div class="set-body">
         <label>${I().t('bgmVol')} (<span id="bvLbl">${bv}%</span>)<input type="range" id="rngBgm" min="0" max="100" value="${bv}"></label>
         <label>${I().t('sfxVol')} (<span id="svLbl">${sv}%</span>)<input type="range" id="rngSfx" min="0" max="100" value="${sv}"></label>
-        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.3.8</span></div>
+        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.3.9</span></div>
         <div class="set-credit"><small>${I().t('creditsTitle')}: ${I().t('creditReel')}</small></div>
         <div class="set-lang">
           <span>${I().t('language')}</span>

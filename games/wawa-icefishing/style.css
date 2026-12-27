@@ -57,7 +57,7 @@ html, body {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: fill; /* v0.3.8 낚시 화면: 확대·잘림 없이 스테이지(단축창 위)를 꽉 채움 */
+  object-fit: cover; /* v0.3.9 0.3.7 표시로 복귀: 비율이 달라도 그림을 늘리지 않음 */
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
@@ -1318,8 +1318,8 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
 /* v0.3.8 대기 화면 낚시 시작 버튼: 얼음 위쪽, 텐트·와와·구멍을 가리지 않게 */
 .stage-start-btn {
   position: absolute;
-  left: 62%;
-  top: 56%;
+  left: 58%;
+  top: 41%;
   transform: translate(-50%, -50%);
   pointer-events: auto;
   z-index: 16;
@@ -1327,3 +1327,49 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
   font-size: 14px;
   white-space: nowrap;
 }
+
+
+/* v0.3.9 행운: 큰 사각 박스 제거, 행운 바를 왼쪽 생존 바 위쪽에 맞춤 */
+.lp-fever-box {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  justify-content: flex-start;
+  padding: 3px 2px 0;
+}
+.lp-fever-box.fever-max {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  animation: none;
+}
+.lp-fever-box.fever-max .g-track.lp-track {
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.9);
+}
+
+/* v0.3.9 후광은 지금 눌러야 하는 쪽에만 */
+.reel-rig.dart-on .dart-glow { animation: none; opacity: 0; }
+.reel-rig.dart-on.need-left .dart-glow.glow-left,
+.reel-rig.dart-on.need-right .dart-glow.glow-right {
+  animation: dartFlash 0.42s steps(3) infinite alternate;
+}
+.reel-rig.dart-on .reel-pull-btn .pull-spin,
+.reel-rig.fight-angry .reel-pull-btn .pull-spin {
+  opacity: 0;
+  filter: none;
+}
+.reel-rig.dart-on .reel-pull-btn .pull-spin::before,
+.reel-rig.fight-angry .reel-pull-btn .pull-spin::before {
+  animation: none;
+}
+
+/* v0.3.9 행운 바를 왼쪽 체력 바 높이에 맞춤 */
+.lp-fever-box {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  padding-top: 5px;
+}
+.lp-fever-head { flex: 0 0 auto; }
+.g-track.lp-track { flex: 1 1 auto; height: 11px; margin-top: 1px; }

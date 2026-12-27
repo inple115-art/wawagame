@@ -990,10 +990,10 @@ window.ICE_RENDERER = (function () {
       const fish = fight.fish;
       const pullDir = fight.state === 'dart_l' ? -1 : fight.state === 'dart_r' ? 1 : 0;
       const thrash = pulling ? Math.sin(animTime * 18) : (fight.state === 'angry' ? Math.sin(animTime * 28) * 0.6 : 0);
-      let fx = Math.round(hookX + pullDir * (42 + (pulling ? 8 + thrash * 7 : 0)) + (fight.state === 'angry' ? thrash * 3 : 0));
-      // 힘싸움 물고기는 하단 릴 조작부에 가리지 않게 바늘 위쪽에 둔다
-      let fy = Math.round(hookY - 30 + (pulling ? Math.cos(animTime * 15) * 5 + 4 : 0));
-      fy = Math.min(fy, 318);
+      // 걸린 입을 줄 끝(바늘)에 고정. 몸은 관성으로 흔들리며 따라오고, 째기 때 좌표가 튀지 않는다.
+      const tow = stepHookedFish(fight, dt, hookX, hookY, pullDir, fish);
+      let fx = tow.cx;
+      let fy = tow.cy;
       const spr = window.ICE_ASSETS.getFishCanvas(fish);
       const sz = fish.sil === 'large' ? 76 : fish.sil === 'small' ? 48 : 62;
 
@@ -1014,16 +1014,9 @@ window.ICE_RENDERER = (function () {
         }
       }
 
-      // 그로기: 수직으로 매달리지 않고 줄 길이 제약 + 중력으로 대각선으로 끌려온다
-      let grogAng = 0;
-      if (fight.state === 'groggy') {
-        const gp = stepGroggyPhysics(fight, dt, hookX, hookY, fx, fy);
-        fx = Math.round(gp.x);
-        fy = Math.round(gp.y);
-        grogAng = gp.ang;
-      } else {
-        fight.grogPhys = null;
-      }
+      // 그로기여도 입은 바늘에 붙어 있는다.
+      let grogAng = tow.ang;
+      fight.grogPhys = null;
 
       const isBossFish = fish.type === 'boss' || !!fish.bossStage;
       if (isBossFish) {
@@ -1039,22 +1032,17 @@ window.ICE_RENDERER = (function () {
       }
 
       ctx.save();
-      ctx.translate(fx, fy);
-      if (fight.state === 'dart_l') ctx.scale(-1, 1);
-      if (fight.state === 'groggy') ctx.rotate(grogAng);
+      ctx.translate(hookX, hookY);
+      ctx.rotate(tow.ang);
+      ctx.scale(tow.face, 1);
+      ctx.translate(-sz * 0.46, 0);
       const swimSpr = isBossFish ? getBossRedOutlinedFish(spr) : spr;
       drawSwimFish(swimSpr, sz, fight.state);
       ctx.restore();
 
-      // 줄이 물고기 입까지 이어지도록 (그로기 대각선 끌림)
-      if (fight.state === 'groggy') {
-        ctx.strokeStyle = fight.tension > 75 ? '#ef4444' : '#e2f2ff';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(hookX, hookY);
-        ctx.lineTo(fx, fy);
-        ctx.stroke();
-      }
+      // 바늘 표시: 줄 끝과 입이 만나는 점
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(Math.round(hookX - 2), Math.round(hookY - 2), 4, 4);
 
       // 그로기 @_@ 회전 별 3개!
       if (fight.state === 'groggy') {
@@ -1068,8 +1056,9 @@ window.ICE_RENDERER = (function () {
       }
 
       // 째기 중: DART 배지 대신 물고기 바로 위에 빨간 방향 삼각형 (흰 테두리 없음)
-      if (pulling) drawDartTriangle(fx, fy - sz / 2 - 16, fight.state === 'dart_l' ? -1 : 1);
-      else drawFightExpression(fx, fy - sz / 2 - 14, fight);
+      // 째기는 화살표만 추가. 기존 FIGHT 표시는 그대로 둔다.
+      drawFightExpression(fx, fy - sz / 2 - 14, fight);
+      if (pulling) drawDartTriangle(fx, fy - sz / 2 - 32, fight.state === 'dart_l' ? -1 : 1);
 
       // 보스/희귀 마크 (왕관과 절대 중첩 금지)
       if (fish.type === 'boss') {
@@ -1349,6 +1338,44 @@ window.ICE_RENDERER = (function () {
       const dx = -sz / 2 + (sz * i) / slices;
       ctx.drawImage(spr, i * sw, 0, sw + 0.6, spr.height, dx, -sz / 2 + off, sz / slices + 0.6, sz);
     }
+  }
+
+
+  // 줄 끝(바늘)에 입이 걸린 물고기. 바늘을 따라 올라오고, 방향과 흔들림은 스프링으로 이어진다.
+  function stepHookedFish(fight, dt, hookX, hookY, pullDir, fish) {
+    const sz = fish.sil === 'large' ? 76 : fish.sil === 'small' ? 48 : 62;
+    const mouth = sz * 0.46;
+    let p = fight.tow;
+    if (!p) p = fight.tow = { face: 1, ang: 0.12, vel: 0, prevHookY: hookY, prevHookX: hookX };
+    const step = Math.min(0.05, Math.max(0.001, dt || 0.016));
+    const wantFace = fight.state === 'dart_l' ? -1 : 1;
+    p.face += (wantFace - p.face) * Math.min(1, step * 8);
+    // 방향이 바뀔 때 0을 지나 반대쪽으로 넘어가게 한다. 중간에 납작하게 멈추지 않음.
+    if (wantFace < 0 && p.face > 0 && p.face < 0.28) p.face = -0.28;
+    else if (wantFace > 0 && p.face < 0 && p.face > -0.28) p.face = 0.28;
+    else if (Math.abs(p.face) < 0.28) p.face = wantFace < 0 ? -0.28 : 0.28;
+
+    const hookVy = (hookY - p.prevHookY) / step;
+    const hookVx = (hookX - p.prevHookX) / step;
+    p.prevHookY = hookY;
+    p.prevHookX = hookX;
+
+    let target = 0.14 + Math.sin(animTime * 3.1) * 0.06;
+    if (fight.state === 'dart_l' || fight.state === 'dart_r') target = pullDir * 0.38;
+    else if (fight.state === 'angry') target = 0.06 + Math.sin(animTime * 12) * 0.14;
+    else if (fight.state === 'groggy') target = 0.48 + Math.sin(animTime * 2.2) * 0.07;
+    else if (fight.reeling) target = 0.26;
+    target += Math.max(-0.22, Math.min(0.32, hookVy * 0.0035));
+    target += Math.max(-0.16, Math.min(0.16, -hookVx * 0.0025));
+
+    p.vel += (-36 * (p.ang - target) - 7.0 * p.vel) * step;
+    p.ang += p.vel * step;
+    p.ang = Math.max(-1.0, Math.min(1.0, p.ang));
+
+    const localX = -mouth * p.face;
+    const cx = hookX + Math.cos(p.ang) * localX;
+    const cy = hookY + Math.sin(p.ang) * localX;
+    return { cx: cx, cy: cy, ang: p.ang, face: p.face };
   }
 
   function drawDartTriangle(x, y, dir) {
