@@ -33,6 +33,10 @@ window.ICE_ENGINE = (function () {
   let activeDexTab = 'all';
   let dexDetailId = null;
   let hotbarPickItem = null;
+  let hbEditing = false;      // 단축창 편집 모드
+  let hbEditIdx = -1;         // 편집 중 선택한 단축칸
+  let reelMode = 'drop';      // 릴 옆 버튼 상태: 'drop'(검정, 내리기) | 'raise'(주황, 올리기)
+  let reelSideActive = null;  // 꾹 누르는 중인 릴 버튼: 'raise' | 'drop' | 'pull' | null
   let activeQuestTab = 'main';
   let selectedMapSpotId = 's1';
   let reelSfxCd = 0;
@@ -207,7 +211,73 @@ window.ICE_ENGINE = (function () {
   function curRod()  { return G().RODS.find(r => r.id === st.rodId) || G().RODS[0]; }
   function curLine() { return G().LINES.find(l => l.id === st.lineId) || G().LINES[0]; }
   function curTent() { return G().TENTS[Math.min(G().TENTS.length - 1, Math.max(0, (st.tentTier || 1) - 1))]; }
+  function spotShelterTier(spot) {
+    const req = (spot && spot.reqTent) || 1;
+    if (isDevMode()) return req;
+    return Math.min(st.tentTier || 1, req);
+  }
+  function curSpotTent(spot) {
+    const t = spotShelterTier(spot || curSpot());
+    return G().TENTS[Math.min(G().TENTS.length - 1, Math.max(0, t - 1))];
+  }
+  function getBrazier(tier) {
+    const list = G().SIDE_BRAZIERS || [];
+    return list[Math.min(list.length - 1, Math.max(0, (tier || 1) - 1))] || { tier: 1, warmthCut: 0, visualKey: null, name: { ko: "화로 없음", en: "No Brazier", ja: "火鉢なし" } };
+  }
+  function curSpotBrazier(spot) {
+    return getBrazier(spotShelterTier(spot || curSpot()));
+  }
   function curBox()  { return G().ICEBOXES[Math.min(4, (st.iceboxTier || 1) - 1)]; }
+
+  function performTentUpgrade(tier) {
+    const tn = G().TENTS[tier - 1];
+    const hasTok = !tn || !tn.reqToken || ((st.bossTokens && st.bossTokens[tn.reqToken]) || 0) > 0;
+    if (!tn || tier !== st.tentTier + 1 || st.gold < tn.price || !hasTok) return false;
+    st.gold -= tn.price;
+    if (tn.reqToken) st.bossTokens[tn.reqToken] = Math.max(0, (st.bossTokens[tn.reqToken] || 1) - 1);
+    st.tentTier = tier;
+    // 텐트 업그레이드 시 아이스박스 자동 증가
+    st.iceboxTier = Math.max(st.iceboxTier || 1, Math.min(G().ICEBOXES.length, tier));
+    A().sfx('gold_crown');
+    ST().save(st);
+    showToast(I().t('tentAutoBoxToast', { tier, name: I().nameOf(tn.name), box: st.iceboxTier }), 3000);
+    return true;
+  }
+
+  function openRaccoonTentDialogue(sp, isGateBlock) {
+    const reqTier = Math.max(2, sp.reqTent || 2);
+    const tn = G().TENTS[reqTier - 1];
+    if (!tn) return;
+    const tokSpotId = tn.reqToken || 's2';
+    const prevSp = S().find(x => x.id === tokSpotId);
+    const bossId = F().STAGE_BOSSES ? F().STAGE_BOSSES[tokSpotId] : null;
+    const bossFish = bossId ? F().BY_ID[bossId] : null;
+    const bossName = bossFish ? I().nameOf(bossFish.name) : tokSpotId.toUpperCase();
+    const prevSpotName = prevSp ? I().nameOf(prevSp.name) : tokSpotId.toUpperCase();
+    const tokCnt = (st.bossTokens && st.bossTokens[tokSpotId]) || 0;
+    const canUpNow = reqTier === st.tentTier + 1 && tokCnt > 0 && st.gold >= tn.price;
+    const vars = {
+      tier: reqTier,
+      spot: I().nameOf(sp.name),
+      prevSpot: prevSpotName,
+      boss: bossName,
+      gold: tn.price.toLocaleString()
+    };
+    const speaker = isGateBlock ? I().t('gateBlockTitle', vars) : I().t('s3ColdTitle', vars);
+    const text = isGateBlock
+      ? I().t(canUpNow ? 'gateReadyText' : 'gateBlockText', vars)
+      : I().t(canUpNow ? 's3ReadyText' : 's3ColdText', vars);
+    const actionsHtml = (canUpNow
+      ? `<button type="button" class="px-btn sm primary" data-mact="upgrade_tent_vn" data-tier="${reqTier}" data-spot="${sp.id}">${I().t('upgradeNowBtn', vars)}</button>`
+      : `<button type="button" class="px-btn sm" data-mact="open_tent_shop">${I().t('openTentShopBtn')}</button>`)
+      + `<button type="button" class="px-btn sm" data-mact="close">${I().t('confirm')} ▶</button>`;
+    openModal('dialogue', {
+      npcId: 'raccoon',
+      speaker: '🦝 ' + speaker,
+      text: text.replace(/\n/g, '<br>'),
+      actionsHtml
+    });
+  }
 
   function getClockPhase() {
     const C = B().CLOCK;
@@ -939,13 +1009,16 @@ window.ICE_ENGINE = (function () {
       if (st.skillCds[k] > 0) st.skillCds[k] = Math.max(0, st.skillCds[k] - dt);
     }
 
-    // 3. 체온 감소 & 동상 체크 (1~2스테이지는 T1 충분, 3스테이지부터 텐트 티어 부족 시 혹한 가중)
+    // 3. 체온 감소 & 동상 체크 (텐트 자체 보온 없음 — 야외 보온은 그 지역 옆 화로 단계가 담당)
     const extraCold = Math.max(0, Math.abs(spot.tempC) - 5);
     let drain = B().SURVIVAL.TEMP_DRAIN_BASE + extraCold * B().SURVIVAL.TEMP_DRAIN_PER_DEG;
     if (spot.reqTent && (st.tentTier || 1) < spot.reqTent) {
       drain *= (B().SURVIVAL.COLD_UNDER_TIER_MULT || 1.55);
     }
-    drain *= (1 - curTent().coldResist);
+    const spotBrazier = curSpotBrazier(spot);
+    if (spotBrazier && spotBrazier.warmthCut > 0) {
+      drain *= (1 - spotBrazier.warmthCut);
+    }
     drain *= (1 - skVal('sk_cold', 'cold', 0));
     if (st.warmthBuffSec > 0) drain *= (1 - st.warmthBuffCut);
     st.temp = Math.max(0, st.temp - drain * dt);
@@ -1251,7 +1324,7 @@ window.ICE_ENGINE = (function () {
       const hasSave = !!ST().load();
       const btnCont = document.getElementById('btnContinue');
       if (btnCont) btnCont.hidden = !hasSave;
-      document.getElementById('titleMain').textContent = I().t('gameTitle');
+      { const tm = document.getElementById('titleMain'); tm.textContent = I().t('gameTitle'); tm.dataset.text = tm.textContent; }
       document.getElementById('titleSub').textContent = I().t('gameSubtitle');
       document.getElementById('titleZone').textContent = I().t('expeditionTag');
       document.getElementById('btnContinue').textContent = I().t('continueGame');
@@ -1474,7 +1547,10 @@ window.ICE_ENGINE = (function () {
       hookBtn.hidden = !showHook;
       hookBtn.textContent = I().t('hookingBtn');
     }
-    const showFight = (screen === 'underwater' && !!fight && !modalOpen);
+    // 반격 화살표 버튼은 째기(dart) 발동 중에만 보이고, 발동이 꺼지면 사라진다
+    const showFight = (screen === 'underwater' && !!fight && !modalOpen && isPullAway());
+    const rigEl = document.getElementById('reelRig');
+    if (rigEl) rigEl.classList.toggle('dart-on', showFight);
     if (cL && cR) {
       cL.hidden = !showFight;
       cR.hidden = !showFight;
@@ -1482,15 +1558,132 @@ window.ICE_ENGINE = (function () {
         // 반격은 물고기가 가는 방향의 반대! 왼쪽 째기(dart_l) -> 오른쪽 반격(cR), 오른쪽 째기(dart_r) -> 왼쪽 반격(cL)
         const needLeft = fight.state === 'dart_r';
         const needRight = fight.state === 'dart_l';
-        cL.className = 'px-btn side-counter left' + (needLeft ? ' warn pulse' : '');
-        cR.className = 'px-btn side-counter right' + (needRight ? ' warn pulse' : '');
+        cL.className = 'dot-btn counter-btn left' + (needLeft ? ' warn' : '');
+        cR.className = 'dot-btn counter-btn right' + (needRight ? ' warn' : '');
       }
     }
+  }
+
+
+  // ===== 수중 릴 조작 (릴 + 옆 세로 버튼 + 릴 위 좌우 반격) =====
+  function updateReelRig() {
+    const rig = document.getElementById('reelRig');
+    if (!rig) return;
+    const show = screen === 'underwater' && !modalOpen;
+    rig.hidden = !show;
+    const raiseBtn = document.getElementById('btnReelRaise');
+    const dropBtn = document.getElementById('btnReelDrop');
+    const body = document.getElementById('btnReelBody');
+    if (!raiseBtn || !dropBtn) return;
+    const D = depthCfg();
+    const canBite = !fight && uw.biting && uw.linePhase === 'waiting';
+    raiseBtn.hidden = !!fight;
+    dropBtn.hidden = !!fight;
+    raiseBtn.disabled = !!canBite || (!fight && uw.hookY <= D.HOOK_TOP_Y + 0.5);
+    dropBtn.disabled = !!canBite || (!fight && uw.hookY >= D.HOOK_BOTTOM_Y - 0.5);
+    raiseBtn.classList.toggle('pressed', reelSideActive === 'raise');
+    dropBtn.classList.toggle('pressed', reelSideActive === 'drop');
+    raiseBtn.setAttribute('aria-label', I().t('reelRaiseLabel'));
+    raiseBtn.title = I().t('reelRaiseLabel');
+    dropBtn.setAttribute('aria-label', I().t('reelDropLabel'));
+    dropBtn.title = I().t('reelDropLabel');
+    const pull = document.getElementById('btnReelPull');
+    if (pull) {
+      pull.hidden = !fight;
+      pull.setAttribute('aria-label', I().t('pullBtn'));
+      pull.title = I().t('pullBtn');
+      pull.classList.toggle('pressed', reelSideActive === 'pull');
+    }
+    rig.classList.toggle('fighting', !!fight);
+    if (body) {
+      body.classList.toggle('winding', !!reelSideActive || !!(fight && fight.reeling));
+    }
+  }
+
+  // kind: 'raise' | 'drop' | 'pull'
+  function reelSidePress(kind) {
+    if (screen !== 'underwater' || modalOpen) return false;
+    A().ensure();
+    if (fight) {
+      if (kind !== 'pull') return false;
+      startReelWind();
+      reelSideActive = 'pull';
+    } else if (kind === 'raise') {
+      raiseHeld = true; beginRaise();
+      reelSideActive = 'raise';
+    } else if (kind === 'drop') {
+      dropHeld = true; beginDrop();
+      reelSideActive = 'drop';
+    } else return false;
+    updateReelRig();
+    return true;
+  }
+
+  function reelSideRelease() {
+    if (!reelSideActive) return;
+    const kind = reelSideActive;
+    reelSideActive = null;
+    if (kind === 'pull' || fight) stopReelWind();
+    if (dropHeld) endDrop();
+    if (raiseHeld) endRaise();
+    updateReelRig();
+  }
+
+  // ===== 단축창 편집 모드 =====
+  function hotbarVisible() {
+    return !!document.querySelector('#actionBar .hotbar-grid');
+  }
+
+  function syncHotbarEditUi() {
+    const row = document.getElementById('hbEditRow');
+    const vis = hotbarVisible() && screen !== 'title';
+    if (row) row.hidden = !vis;
+    if (!vis && hbEditing) setHotbarEdit(false);
+    const cab = document.getElementById('cabinet');
+    if (cab) cab.classList.toggle('hb-editing', hbEditing);
+    const dim = document.getElementById('hbEditDim');
+    if (dim) dim.hidden = !hbEditing;
+    const icon = document.getElementById('btnHotbarEdit');
+    if (icon) {
+      icon.classList.toggle('on', hbEditing);
+      icon.setAttribute('aria-label', I().t('hotbarEdit'));
+      icon.title = I().t('hotbarEdit');
+    }
+    const pop = document.getElementById('hbEditPop');
+    if (pop) pop.hidden = !(hbEditing && hbEditIdx >= 0);
+    const setTxt = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = I().t(key); };
+    setTxt('hbPopSkill', 'skills');
+    setTxt('hbPopItem', 'items');
+    setTxt('hbPopDelete', 'hotbarDelete');
+    document.querySelectorAll('#actionBar .hotbar-slot').forEach(el => {
+      el.classList.toggle('hb-selected', hbEditing && Number(el.dataset.idx) === hbEditIdx);
+    });
+  }
+
+  function setHotbarEdit(on) {
+    hbEditing = !!on;
+    if (!hbEditing) hbEditIdx = -1;
+    if (hbEditing) {
+      dropHeld = false; raiseHeld = false;
+      reelSideRelease();
+    }
+    syncHotbarEditUi();
+  }
+
+  function clearHotbarSlot(idx) {
+    if (!st || !Array.isArray(st.hotbar) || idx < 0 || idx > 5) return;
+    st.hotbar[idx] = null;
+    A().sfx('click');
+    ST().save(st);
+    showToast(I().t('hotbarCleared'));
+    hbEditIdx = -1;
+    updateActionBar();
   }
 
   function updateActionBar() {
     const bar = document.getElementById('actionBar');
     updateStageOverlays();
+    updateReelRig();
     if (!bar || !st) return;
 
     if (screen === 'above') {
@@ -1517,50 +1710,16 @@ window.ICE_ENGINE = (function () {
           <button class="px-btn" data-act="stop_fish">${I().t('stopFishing')}</button>
         </div>
       `;
-    } else if (screen === 'underwater' && !fight) {
-      const D = depthCfg();
-      const phase = uw.linePhase || 'ready';
-      const canBite = uw.biting && phase === 'waiting';
-      const dm = hookDepthM().toFixed(1);
-      let hint;
-      if (canBite) hint = I().t('biteNow');
-      else if (phase === 'ready') hint = I().t('dropReady');
-      else if (phase === 'dropping') hint = I().t('droppingLine');
-      else hint = I().t('waitingBite');
-      const depthTag = ' · ' + I().t('depthLabel') + ' ' + dm + I().t('depthUnit');
-      const atBottom = uw.hookY >= D.HOOK_BOTTOM_Y - 0.5;
-      const atTop = uw.hookY <= D.HOOK_TOP_Y + 0.5;
-      // 가운데 아래에 릴 감기(올리기) + 내리기 버튼 (HIT 시 HOOKING!은 캔버스 중앙에 표시)
-      bar.innerHTML =
-        '<div class="action-hint' + (phase === 'dropping' ? ' dropping' : '') + '">' + hint + '<span class="depth-tag">' + depthTag + '</span></div>' +
-        '<div class="reel-overlay-wrap">' +
-          '<button class="px-btn hold-btn" id="btnRaiseHold" data-hold="raise"' + (atTop || canBite ? ' disabled' : '') + '>⬆ ' + I().t('raiseLineBtn') + '</button>' +
-          '<button class="px-btn ' + (phase === 'dropping' ? 'warn' : 'primary') + ' big hold-btn" id="btnDropHold" data-hold="drop"' + (atBottom || canBite ? ' disabled' : '') + '>⬇ ' + I().t('dropLineBtn') + '</button>' +
-          '<button class="px-btn sm" data-act="stop_fish">' + I().t('stopFishing') + '</button>' +
-        '</div>' +
-        renderHotbarHtml(false);
-    } else if (screen === 'underwater' && fight) {
-      // 힘싸움 시작 시 릴 감기/내리기 버튼은 사라지고, 릴 위에 '당기기' 버튼 오버레이! 좌우 반격은 스테이지 좌우 화살표!
-      bar.innerHTML = `
-        <div class="reel-overlay-wrap">
-          <button class="px-btn primary big pull-overlay-btn" id="btnReelHold">🎣 ${I().t('pullBtn')}</button>
-        </div>
-        ${renderHotbarHtml(false)}
-      `;
-      const reelBtn = document.getElementById('btnReelHold');
-      if (reelBtn) {
-        const down = (e) => { e.preventDefault(); A().ensure(); startReelWind(); };
-        const up = () => { stopReelWind(); };
-        reelBtn.addEventListener('pointerdown', down);
-        reelBtn.addEventListener('pointerup', up);
-        reelBtn.addEventListener('pointerleave', up);
-        reelBtn.addEventListener('pointercancel', up);
-      }
+    } else if (screen === 'underwater') {
+      // 수중: 단축칸 위 버튼 줄(줄 올리기/내리기/낚시 중지, 힘싸움 당기기)은 없애고 릴 조작으로 옮김
+      bar.innerHTML = renderHotbarHtml(false);
     }
+    syncHotbarEditUi();
   }
 
   // ===== 모달 렌더링 =====
   function openModal(type, extra = {}) {
+    if (hbEditing) { hbEditing = false; hbEditIdx = -1; }
     modalOpen = type;
     stopReelLoops();
     if (fight) fight.reeling = false;
@@ -1577,6 +1736,8 @@ window.ICE_ENGINE = (function () {
     if (type !== 'skills') hideSkillTip();
 
     updateStageOverlays();
+    updateReelRig();
+    syncHotbarEditUi();
     if (type === 'char') renderCharModal(box);
     else if (type === 'items') renderItemsModal(box);
     else if (type === 'map') renderMapModal(box);
@@ -1646,7 +1807,7 @@ window.ICE_ENGINE = (function () {
         <div class="m-actions">
           <button class="px-btn" data-mact="spot_info" data-id="${sel.id}">ℹ ${I().t('spotInfo')}</button>
           <button class="px-btn primary" data-mact="enter_spot" data-id="${sel.id}" ${locked ? 'disabled' : ''}>
-            ${locked ? I().t('lockedSpot', { lv: sel.reqLv }) : '❄ ' + I().t('enterSpot')}
+            ${locked ? I().t('lockedSpot', { lv: sel.reqLv }) : (!isDevMode() && sel.reqTent >= 3 && (st.tentTier || 1) < sel.reqTent ? I().t('gateDeniedBadge', { tier: sel.reqTent }) : '❄ ' + I().t('enterSpot'))}
           </button>
         </div>
       </div>
@@ -1668,8 +1829,9 @@ window.ICE_ENGINE = (function () {
   // --- 캐릭터 정보 + 장비창 (도구 & 내구도 포함) ---
   function renderCharModal(box) {
     const mx = maxStats();
-    const tn = curTent();
     const sp = curSpot();
+    const spotTn = curSpotTent(sp);
+    const spotBrz = curSpotBrazier(sp);
     const bossEntries = Object.entries(F().STAGE_BOSSES || {}).map(([stId, fid]) => {
       const f = F().BY_ID[fid];
       const cnt = (st.bossTokens && st.bossTokens[stId]) || 0;
@@ -1707,7 +1869,8 @@ window.ICE_ENGINE = (function () {
         <div class="char-summary-grid">
           <div class="char-stat-box">${I().t('lv')} / EXP<strong>Lv.${st.lv} · ${st.exp} EXP</strong></div>
           <div class="char-stat-box">GOLD / SP<strong>${st.gold.toLocaleString()}G · SP ${st.sp}</strong></div>
-          <div class="char-stat-box">⛺ ${I().t('tent')}<strong>T${tn.tier} ${I().nameOf(tn.name)} (-${Math.round(tn.coldResist*100)}%)</strong></div>
+          <div class="char-stat-box">⛺ ${I().t('tent')}<strong>T${spotTn.tier} ${I().nameOf(spotTn.name)}</strong></div>
+          <div class="char-stat-box">🔥 ${I().t('sideBrazier')}<strong>${I().nameOf(spotBrz.name)} (-${Math.round(spotBrz.warmthCut*100)}%)</strong></div>
           <div class="char-stat-box">🧊 ${I().t('icebox')}<strong>${I().nameOf(curBox().name)} (${st.icebox.length}/${curBox().cap})</strong></div>
           <div class="char-stat-box">❤ HP / 🍙 FULL<strong>${Math.ceil(st.hp)}/${mx.hp} · ${Math.ceil(st.fullness)}/${mx.full}</strong></div>
           <div class="char-stat-box">🍀 LP<strong>${Math.floor(st.lp)}/100</strong></div>
@@ -1899,14 +2062,16 @@ window.ICE_ENGINE = (function () {
     } else {
       // 텐트/수리 — 너구리 대장장이 관리
       const smithUrl = window.ICE_ASSETS.getNpcUrl('raccoon');
+      const curSpBrz = curSpotBrazier(curSpot());
       body += `<div class="smith-banner">
         ${smithUrl ? `<img src="${smithUrl}" alt="" class="px-img">` : ''}
-        <div><strong>🦝 ${I().t('tentUpgradeTitle')}</strong><small>T${curTent().tier} ${I().nameOf(curTent().name)} (-${Math.round(curTent().coldResist*100)}%)</small></div>
+        <div><strong>🦝 ${I().t('tentUpgradeTitle')}</strong><small>${I().t('tentAutoBox')}</small><small>🔥 ${I().t('brazierWarmth', { cut: Math.round(curSpBrz.warmthCut*100), brazier: I().nameOf(curSpBrz.name) })}</small></div>
       </div>`;
 
-      body += '<h4>⛺ 텐트 업그레이드 (T1 ~ T6)</h4>' + G().TENTS.map(tn => {
+      body += `<h4>${I().t('tentUpgradeHeader')}</h4>` + G().TENTS.map(tn => {
         const done = st.tentTier >= tn.tier;
         const isNext = tn.tier === st.tentTier + 1;
+        const brz = getBrazier(tn.tier);
         const tokFishId = tn.reqToken && F().STAGE_BOSSES ? F().STAGE_BOSSES[tn.reqToken] : null;
         const tokFish = tokFishId ? F().BY_ID[tokFishId] : null;
         const tokCnt = tn.reqToken ? ((st.bossTokens && st.bossTokens[tn.reqToken]) || 0) : 1;
@@ -1915,8 +2080,8 @@ window.ICE_ENGINE = (function () {
         const canUp = isNext && st.gold >= tn.price && hasTok;
         return `<div class="shop-row ${isNext ? 'highlight' : ''}">
           <div>
-            <strong>T${tn.tier} ${I().nameOf(tn.name)}</strong>
-            <small>방한 -${Math.round(tn.coldResist*100)}%${tn.reqToken ? ` · ${I().t('needBossToken').replace('{name}', tokName)} (${tokCnt > 0 ? '✔' : '0/1'})` : ''}</small>
+            <strong>T${tn.tier} ${I().nameOf(tn.name)} <span style="opacity:.75;font-size:.85em">(${I().t('tentRegionTag', { spots: tn.spots || '' })})</span></strong>
+            <small>🔥 ${I().t('brazierWarmth', { cut: Math.round(brz.warmthCut*100), brazier: I().nameOf(brz.name) })}${tn.reqToken ? ` · ${I().t('needBossToken').replace('{name}', tokName)} (${tokCnt > 0 ? '✔' : '0/1'})` : ''}</small>
           </div>
           ${done ? `<span class="eq-tag">${st.tentTier === tn.tier ? I().t('equipped') : '✓'}</span>`
             : isNext ? `<button class="px-btn primary sm" data-mact="buy_tent" data-tier="${tn.tier}" ${canUp ? '' : 'disabled'}>${tn.price.toLocaleString()}G</button>`
@@ -1943,12 +2108,13 @@ window.ICE_ENGINE = (function () {
 
   // --- 텐트 베이스캠프 ---
   function renderTentModal(box) {
-    const tn = curTent();
+    const spotTn = curSpotTent(curSpot());
     box.innerHTML = modalHeader('⛺ ' + I().t('tentTitle')) + `
       <div class="tent-scene">
         <div class="tent-overlay">
-          <div class="tent-title">T${tn.tier} ${I().nameOf(tn.name)}</div>
+          <div class="tent-title">T${spotTn.tier} ${I().nameOf(spotTn.name)}</div>
           <div class="tent-sub">${I().t('tentSleepCost')}</div>
+          <div class="tent-sub">${I().t('tentNoWarmthNote')}</div>
         </div>
       </div>
       <div class="m-actions col">
@@ -2508,13 +2674,13 @@ window.ICE_ENGINE = (function () {
   function renderDialogueModal(box, extra) {
     const npcUrl = extra.npcId ? window.ICE_ASSETS.getNpcUrl(extra.npcId) : null;
     box.innerHTML = `
-      <div class="vn-stage" data-mact="close">
+      <div class="vn-stage" ${extra.actionsHtml ? '' : 'data-mact="close"'}>
         ${npcUrl ? `<img src="${npcUrl}" alt="" class="vn-portrait px-img">` : ''}
         <div class="vn-panel">
           <div class="vn-nameplate">${extra.speaker || 'NPC'}</div>
           <p class="vn-text">${extra.text || ''}</p>
           <div class="vn-foot">
-            <button type="button" class="px-btn sm primary" data-mact="close">${I().t('confirm')} ▶</button>
+            ${extra.actionsHtml || `<button type="button" class="px-btn sm primary" data-mact="close">${I().t('confirm')} ▶</button>`}
           </div>
         </div>
       </div>
@@ -2589,12 +2755,41 @@ window.ICE_ENGINE = (function () {
     if (act === 'enter_spot') {
       const sp = S().find(x => x.id === id);
       if (sp && !spotLocked(sp)) {
+        // 5·7·9·11지역(reqTent >= 3): 너구리가 막고 입장 거부 (해당 텐트 업그레이드 전 입장 불가)
+        if (!isDevMode() && sp.reqTent >= 3 && (st.tentTier || 1) < sp.reqTent) {
+          openRaccoonTentDialogue(sp, true);
+          return;
+        }
         st.spotId = sp.id;
         resetHoleForSpot(sp);
         screen = 'above';
         ST().save(st);
         closeModal();
         showToast(`❄ ${I().nameOf(sp.name)}`);
+        // 3지역은 열려 있음: 도착 후 T2 미보유 시 와와 추위 호소 + 너구리 T2 업그레이드(2지역 보스 증표+골드) 제안
+        if (sp.id === 's3' && !isDevMode() && (st.tentTier || 1) < 2) {
+          openRaccoonTentDialogue(sp, false);
+        }
+      }
+      return;
+    }
+    if (act === 'open_tent_shop') {
+      activeShopTab = 'tent';
+      openModal('shop');
+      return;
+    }
+    if (act === 'upgrade_tent_vn') {
+      const tier = Number(btn.dataset.tier);
+      const targetSpotId = btn.dataset.spot;
+      if (performTentUpgrade(tier)) {
+        const sp = S().find(x => x.id === targetSpotId);
+        if (sp && st.spotId !== sp.id) {
+          st.spotId = sp.id;
+          resetHoleForSpot(sp);
+          screen = 'above';
+          ST().save(st);
+        }
+        closeModal();
       }
       return;
     }
@@ -2638,15 +2833,7 @@ window.ICE_ENGINE = (function () {
     if (act === 'equip_line') { st.lineId = id; ST().save(st); refreshCurModal(); return; }
     if (act === 'buy_tent') {
       const tier = Number(btn.dataset.tier);
-      const tn = G().TENTS[tier - 1];
-      const hasTok = !tn || !tn.reqToken || ((st.bossTokens && st.bossTokens[tn.reqToken]) || 0) > 0;
-      if (tn && tier === st.tentTier + 1 && st.gold >= tn.price && hasTok) {
-        st.gold -= tn.price;
-        if (tn.reqToken) st.bossTokens[tn.reqToken] = Math.max(0, (st.bossTokens[tn.reqToken] || 1) - 1);
-        st.tentTier = tier;
-        A().sfx('gold_crown'); ST().save(st); refreshCurModal();
-        showToast(`⛺ T${tier} ${I().nameOf(tn.name)}!`);
-      }
+      if (performTentUpgrade(tier)) refreshCurModal();
       return;
     }
     if (act === 'buy_box') {
@@ -2820,7 +3007,7 @@ window.ICE_ENGINE = (function () {
       }
       ST().save(st);
       closeModal();
-      // 최종 보스(고대 그린란드 빙하상어) 또는 진 히든(심연의 대왕오징어) 첫 포획 시 기무라 2부 바다낚시 쿠키 엔딩!
+      // 최종 보스(고대 그린란드 빙하상어) 또는 진 희귀(심연의 대왕오징어) 첫 포획 시 기무라 2부 바다낚시 쿠키 엔딩!
       if ((pc.fish.id === 'greenland_shark' || pc.fish.id === 'h_colossal_squid') && !st.stats.seenFinaleCookie) {
         st.stats.seenFinaleCookie = true;
         ST().save(st);
@@ -2886,7 +3073,11 @@ window.ICE_ENGINE = (function () {
           return;
         }
         const nRect = R().NPC_RECT;
-        if (!sp.hasKimura && nRect && lx >= nRect.x && lx <= nRect.x + nRect.w && ly >= nRect.y && ly <= nRect.y + nRect.h) {
+        if (!sp.hasKimura && nRect && lx >= nRect.x - 10 && lx <= nRect.x + nRect.w + 10 && ly >= nRect.y - 10 && ly <= nRect.y + nRect.h + 10) {
+          if (sp.id === 's3' && !isDevMode() && (st.tentTier || 1) < 2) {
+            openRaccoonTentDialogue(sp, false);
+            return;
+          }
           const q = Q().MAIN.find(item => item.spot === sp.id);
           if (q) {
             const txt = q.dialogueKey ? I().t(q.dialogueKey) : I().nameOf(q.dialogue);
@@ -2948,6 +3139,44 @@ window.ICE_ENGINE = (function () {
     document.getElementById('btnStageHook').addEventListener('click', handleHookTap);
     document.getElementById('btnCounterLeft').addEventListener('click', () => handleCounter('left'));
     document.getElementById('btnCounterRight').addEventListener('click', () => handleCounter('right'));
+
+    // 릴 옆 세로 버튼: 왼쪽 꾹 = 올리기, 오른쪽 꾹 = 내리기 / 후킹 뒤 당기기 버튼 꾹 = 당기기
+    const reelSideButtons = [document.getElementById('btnReelRaise'), document.getElementById('btnReelDrop'), document.getElementById('btnReelPull')].filter(Boolean);
+    let reelSidePtr = null;
+    const reelSideUp = (e) => {
+      if (reelSidePtr === null || (e && e.pointerId !== reelSidePtr)) return;
+      reelSidePtr = null;
+      reelSideRelease();
+    };
+    reelSideButtons.forEach(reelSide => {
+      reelSide.addEventListener('pointerdown', (e) => {
+        if (reelSide.disabled || hbEditing) return;
+        e.preventDefault();
+        try { reelSide.setPointerCapture(e.pointerId); } catch {}
+        reelSidePtr = e.pointerId;
+        reelSidePress(reelSide.id === 'btnReelPull' ? 'pull' : reelSide.dataset.reel);
+      });
+      reelSide.addEventListener('lostpointercapture', reelSideUp);
+      reelSide.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+    window.addEventListener('pointerup', reelSideUp);
+    window.addEventListener('pointercancel', reelSideUp);
+    window.addEventListener('blur', () => { reelSidePtr = null; reelSideRelease(); });
+
+    // 단축창 편집 아이콘 / 팝업 / 배경
+    document.getElementById('btnHotbarEdit').addEventListener('click', () => {
+      A().sfx('click');
+      setHotbarEdit(!hbEditing);
+    });
+    document.getElementById('hbEditDim').addEventListener('click', () => setHotbarEdit(false));
+    document.getElementById('hbEditPop').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-hbedit]');
+      if (!b || hbEditIdx < 0) return;
+      const k = b.dataset.hbedit;
+      if (k === 'delete') { clearHotbarSlot(hbEditIdx); return; }
+      setHotbarEdit(false);
+      openModal(k === 'skills' ? 'skills' : 'items');
+    });
 
     // 단축바 등록 선택 오버레이
     document.getElementById('btnHotbarPickCancel').addEventListener('click', closeHotbarPicker);
@@ -3020,7 +3249,10 @@ window.ICE_ENGINE = (function () {
       else if (act === 'counter_l') handleCounter('left');
       else if (act === 'counter_r') handleCounter('right');
       else if (act === 'skill') useActiveSkill(btn.dataset.id);
-      else if (act === 'hb_use') useHotbarSlot(Number(btn.dataset.idx));
+      else if (act === 'hb_use') {
+        if (hbEditing) { hbEditIdx = Number(btn.dataset.idx); A().sfx('click'); syncHotbarEditUi(); }
+        else useHotbarSlot(Number(btn.dataset.idx));
+      }
       else if (act === 'quick_eat') {
         const fid = Object.keys(st.foods).find(k => st.foods[k] > 0);
         if (!fid) { showToast(I().t('noFoodInBag')); return; }

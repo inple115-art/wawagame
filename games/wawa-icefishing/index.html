@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>와와의 얼음낚시 · WAWA GAMES</title>
   <style>[hidden] { display: none !important; }</style>
-  <link rel="stylesheet" href="style.css?v=0.3">
+  <link rel="stylesheet" href="style.css?v=0.3.4">
 </head>
 <body>
   <main class="cabinet" id="cabinet">
@@ -16,8 +16,6 @@
       <!-- 스테이지 위 오버레이 버튼 (가운데 HIT 아래 HOOKING ! / 좌우 화살표 반격) -->
       <div class="stage-ctrls" id="stageCtrls">
         <button type="button" class="px-btn danger pulse stage-hook-btn" id="btnStageHook" hidden>HOOKING !</button>
-        <button type="button" class="px-btn side-counter left" id="btnCounterLeft" hidden aria-label="Counter Left">◀</button>
-        <button type="button" class="px-btn side-counter right" id="btnCounterRight" hidden aria-label="Counter Right">▶</button>
       </div>
 
       <!-- 상단 HUD (플레이 중 표시) -->
@@ -56,7 +54,11 @@
       <!-- A급 도트 타이틀 오버레이 -->
       <section class="title-overlay" id="titleOverlay">
         <div class="title-badge-row"><span class="title-badge" id="titleZone">북부 빙하 원정 구역</span><span class="ver-badge" id="titleVer">v0.3</span></div>
-        <h1 class="title-main" id="titleMain">와와의 얼음낚시</h1>
+        <div class="title-logo-wrap">
+          <h1 class="title-main" id="titleMain" data-text="와와의 얼음낚시">와와의 얼음낚시</h1>
+          <!-- 제목 옆 장식: 낚시줄에 걸려 끌려 올라오는 작은 물고기 (기존 물고기 스프라이트 재사용) -->
+          <span class="title-catch" aria-hidden="true"><span class="title-catch-line"></span><img src="assets/fish/salmon.png?v=0.3.4" alt="" draggable="false"></span>
+        </div>
         <p class="title-sub" id="titleSub">WAWA GAMES STUDIO · 첫 정식 타이틀</p>
         <div class="title-lang" id="titleLang">
           <button type="button" data-lang="ko" class="on">한국어</button>
@@ -73,6 +75,20 @@
         </div>
       </section>
 
+      <!-- 수중 릴 조작: 릴 위 좌우 반격 버튼 + 릴 + 옆 세로 버튼 (검정=내리기 / 주황=올리기·당기기) -->
+      <div class="reel-rig" id="reelRig" hidden>
+        <div class="dart-glow glow-left" aria-hidden="true"></div>
+        <div class="dart-glow glow-right" aria-hidden="true"></div>
+        <button type="button" class="dot-btn counter-btn left" id="btnCounterLeft" hidden aria-label="Counter Left"><span class="px-arrow px-arrow-left" aria-hidden="true"></span></button>
+        <button type="button" class="dot-btn counter-btn right" id="btnCounterRight" hidden aria-label="Counter Right"><span class="px-arrow px-arrow-right" aria-hidden="true"></span></button>
+        <button type="button" class="reel-body" id="btnReelBody" aria-label="Reel"><img src="assets/ui_reel.png?v=0.3.4" alt="" draggable="false"></button>
+        <!-- 후킹 전: 릴 왼쪽 주황 버튼(위 삼각형)=올리기, 오른쪽 주황 버튼(아래 삼각형)=내리기 -->
+        <button type="button" class="dot-btn reel-side-btn reel-raise-btn" id="btnReelRaise" data-reel="raise"><span class="px-arrow px-arrow-up" aria-hidden="true"></span></button>
+        <button type="button" class="dot-btn reel-side-btn reel-drop-btn" id="btnReelDrop" data-reel="drop"><span class="px-arrow px-arrow-down" aria-hidden="true"></span></button>
+        <!-- 후킹(힘싸움) 뒤: 릴 윗부분을 덮는 가로 당기기 버튼 하나 -->
+        <button type="button" class="dot-btn reel-pull-btn" id="btnReelPull" hidden><span class="pull-spin" aria-hidden="true"></span><span class="pull-face" aria-hidden="true"><span class="px-arrow px-arrow-up"></span><span class="px-arrow px-arrow-up"></span></span></button>
+      </div>
+
       <div class="auto-save-badge" id="autoSaveBadge">저장됨</div>
       <div class="game-toast" id="gameToast"></div>
       <div class="dev-badge" id="devBadge" hidden>DEV</div>
@@ -80,6 +96,15 @@
 
     <!-- 하단 액션 바 + 2줄 4칸 메뉴 도크 -->
     <section class="bottom-dock" id="bottomDock" hidden>
+      <!-- 단축창 편집: 6번 칸 위 편집 아이콘 + 단축창 전체 위 팝업 -->
+      <div class="hb-edit-row" id="hbEditRow">
+        <div class="hb-edit-pop" id="hbEditPop" hidden>
+          <button type="button" class="dot-btn hb-pop-btn" data-hbedit="skills" id="hbPopSkill">스킬</button>
+          <button type="button" class="dot-btn hb-pop-btn" data-hbedit="items" id="hbPopItem">아이템</button>
+          <button type="button" class="dot-btn hb-pop-btn del" data-hbedit="delete" id="hbPopDelete">삭제</button>
+        </div>
+        <button type="button" class="dot-btn hb-edit-icon" id="btnHotbarEdit" aria-label="단축창 편집"><span class="pencil-ico" aria-hidden="true"></span></button>
+      </div>
       <div class="action-bar" id="actionBar"></div>
       <nav class="nav-grid" id="navGrid" aria-label="Game Menu">
         <button class="nav-btn" id="btnNavChar">👤 캐릭터 정보</button>
@@ -98,7 +123,10 @@
       <div class="modal-box" id="modalBody"></div>
     </div>
 
-    <!-- 단축바 등록 선택 오버레이 (단축바만 밝게 남기고 화면 흐리게) -->
+    <!-- 단축창 편집 모드 배경 흐림 -->
+  <div class="hb-edit-dim" id="hbEditDim" hidden></div>
+
+  <!-- 단축바 등록 선택 오버레이 (단축바만 밝게 남기고 화면 흐리게) -->
     <div class="hotbar-pick-overlay" id="hotbarPickOverlay" hidden>
       <div class="hotbar-pick-prompt">
         <div id="hotbarPickText">등록할 단축바 칸(1~6)을 클릭하세요!</div>
@@ -109,19 +137,20 @@
   </main>
 
   <!-- 와와게임즈 공통 계정/클라우드 동기화 -->
-  <script src="../../common/wawa-account.js?v=0.3"></script>
+  <script src="../../common/wawa-account.js?v=0.3.4"></script>
   <!-- 모듈형 코어 & DB -->
-  <script src="js/balance.js?v=0.3"></script>
-  <script src="js/i18n.js?v=0.3"></script>
-  <script src="js/data/fish_db.js?v=0.3"></script>
-  <script src="js/data/spots_db.js?v=0.3"></script>
-  <script src="js/data/gear_db.js?v=0.3"></script>
-  <script src="js/data/skills_db.js?v=0.3"></script>
-  <script src="js/data/quests_db.js?v=0.3"></script>
-  <script src="js/assets_manifest.js?v=0.3"></script>
-  <script src="js/audio.js?v=0.3"></script>
-  <script src="js/storage.js?v=0.3"></script>
-  <script src="js/renderer.js?v=0.3"></script>
-  <script src="js/engine.js?v=0.3"></script>
+  <script src="js/balance.js?v=0.3.4"></script>
+  <script src="js/i18n.js?v=0.3.4"></script>
+  <script src="js/data/fish_db.js?v=0.3.4"></script>
+  <script src="js/data/spots_db.js?v=0.3.4"></script>
+  <script src="js/data/gear_db.js?v=0.3.4"></script>
+  <script src="js/data/skills_db.js?v=0.3.4"></script>
+  <script src="js/data/quests_db.js?v=0.3.4"></script>
+  <script src="js/assets_manifest.js?v=0.3.4"></script>
+  <script src="js/data/fight_bgm_data.js?v=0.3.4"></script>
+  <script src="js/audio.js?v=0.3.4"></script>
+  <script src="js/storage.js?v=0.3.4"></script>
+  <script src="js/renderer.js?v=0.3.4"></script>
+  <script src="js/engine.js?v=0.3.4"></script>
 </body>
 </html>

@@ -85,9 +85,163 @@ window.ICE_AUDIO = (function () {
     }
   };
 
+  let fightNodes = new Set();
+  let fightMaster = null;
+
+  function scheduleClassicFightRemaster() {
+    const seq = window.ICE_CLASSIC_FIGHT_BGM;
+    const c = ensure();
+    if (!c || !seq || !seq.notes || !seq.notes.length) return false;
+    if (currentBgm !== 'fight') return false;
+
+    // Master bus: gentle warm low-shelf + dynamics compressor + volume control
+    const master = c.createGain();
+    master.gain.value = Math.max(0.0001, bgmVol * 0.42);
+    const comp = c.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.knee.value = 14;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.004;
+    comp.release.value = 0.14;
+    const warmEq = c.createBiquadFilter();
+    warmEq.type = 'lowshelf';
+    warmEq.frequency.value = 210;
+    warmEq.gain.value = 3.5;
+    master.connect(warmEq);
+    warmEq.connect(comp);
+    comp.connect(c.destination);
+    fightMaster = master;
+
+    // Shared noise buffer for crisp remastered percussion
+    const noiseLen = Math.floor(c.sampleRate * 0.25);
+    const noiseBuf = c.createBuffer(1, noiseLen, c.sampleRate);
+    const nd = noiseBuf.getChannelData(0);
+    for (let i = 0; i < noiseLen; i++) nd[i] = Math.random() * 2 - 1;
+
+    const now = c.currentTime + 0.04;
+    for (let i = 0; i < seq.notes.length; i++) {
+      const ev = seq.notes[i];
+      const t = now + ev[0];
+      const d = Math.max(0.035, Math.min(ev[1], 1.6));
+      const n = ev[2];
+      const vel = (ev[3] || 90) / 127;
+      const ch = ev[4];
+
+      if (ch === 9) {
+        // Remastered drum kit (kick / snare / hi-hat / crash)
+        if (n === 35 || n === 36) {
+          // Punchy kick
+          const o = c.createOscillator();
+          const g = c.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(145, t);
+          o.frequency.exponentialRampToValueAtTime(42, t + 0.09);
+          g.gain.setValueAtTime(0.42 * vel, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+          o.connect(g); g.connect(master);
+          o.start(t); o.stop(t + 0.12);
+          fightNodes.add(o);
+        } else if (n === 38 || n === 40) {
+          // Crisp snare (body + filtered noise)
+          const src = c.createBufferSource();
+          src.buffer = noiseBuf;
+          const bp = c.createBiquadFilter();
+          bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.8;
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.28 * vel, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+          src.connect(bp); bp.connect(g); g.connect(master);
+          src.start(t); src.stop(t + 0.12);
+          fightNodes.add(src);
+        } else {
+          // Tight hi-hat or shimmering crash
+          const isCrash = (n === 49 || n === 51 || n === 57);
+          const hd = isCrash ? 0.22 : 0.045;
+          const src = c.createBufferSource();
+          src.buffer = noiseBuf;
+          const hp = c.createBiquadFilter();
+          hp.type = 'highpass'; hp.frequency.value = isCrash ? 4800 : 6500;
+          const g = c.createGain();
+          g.gain.setValueAtTime((isCrash ? 0.20 : 0.14) * vel, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + hd);
+          src.connect(hp); hp.connect(g); g.connect(master);
+          src.start(t); src.stop(t + hd + 0.01);
+          fightNodes.add(src);
+        }
+        continue;
+      }
+
+      const freq = 440 * Math.pow(2, (n - 69) / 12);
+      if (freq < 36 || freq > 6000) continue;
+
+      const flt = c.createBiquadFilter();
+      const g = c.createGain();
+      const o = c.createOscillator();
+
+      if (ch === 0 || ch === 2 || ch === 15) {
+        // Program 33: Electric Bass — warm punchy low-pass saw + sub fullness
+        o.type = ch === 0 ? 'sawtooth' : 'triangle';
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(ch === 0 ? 1100 : 750, t);
+        flt.frequency.exponentialRampToValueAtTime(320, t + Math.min(d, 0.25));
+        const amp = (ch === 0 ? 0.24 : 0.19) * vel;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(amp, t + 0.007);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + d);
+      } else if (ch === 4) {
+        // Program 28: Lead / Muted Electric Guitar — bright biting pulse/saw lead
+        o.type = 'sawtooth';
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(2800, t);
+        flt.frequency.exponentialRampToValueAtTime(1100, t + d);
+        const amp = 0.22 * vel;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(amp, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + d);
+      } else if (ch === 3) {
+        // Program 89: Warm Synth Pad — lush filtered triangle/saw harmony
+        o.type = 'triangle';
+        flt.type = 'lowpass';
+        flt.frequency.value = 1900;
+        const amp = 0.16 * vel;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(amp, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + d);
+      } else {
+        // Program 97 (ch 1): Retro Synth Soundtrack accent
+        o.type = 'square';
+        flt.type = 'lowpass';
+        flt.frequency.value = 2200;
+        const amp = 0.16 * vel;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(amp, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + d);
+      }
+
+      o.frequency.setValueAtTime(freq, t);
+      o.connect(flt); flt.connect(g); g.connect(master);
+      o.start(t); o.stop(t + d + 0.02);
+      fightNodes.add(o);
+    }
+
+    const loopMs = Math.max(1000, Math.round((seq.duration || 12.392) * 1000));
+    bgmTimer = setTimeout(() => {
+      if (currentBgm === 'fight') {
+        fightNodes.clear();
+        scheduleClassicFightRemaster();
+      }
+    }, loopMs);
+    return true;
+  }
+
   function playBgm(name) {
     if (currentBgm === name) return;
     stopBgm();
+    if (name === 'fight' && window.ICE_CLASSIC_FIGHT_BGM) {
+      currentBgm = 'fight';
+      scheduleClassicFightRemaster();
+      return;
+    }
     if (!BGM_PATTERNS[name]) return;
     currentBgm = name;
     stepIdx = 0;
@@ -109,6 +263,9 @@ window.ICE_AUDIO = (function () {
   function stopBgm() {
     currentBgm = null;
     if (bgmTimer) { clearTimeout(bgmTimer); bgmTimer = null; }
+    for (const n of fightNodes) { try { n.stop(); } catch {} }
+    fightNodes.clear();
+    if (fightMaster) { try { fightMaster.disconnect(); } catch {} fightMaster = null; }
   }
 
   function sfx(name) {
@@ -342,7 +499,8 @@ window.ICE_AUDIO = (function () {
 
   function getLoop() { return loopKind; }
 
-  function setBgmVol(v) { bgmVol = Math.max(0, Math.min(1, v)); try { localStorage.setItem('wawa_ice_bgm', bgmVol); } catch {} }
+  function setBgmVol(v) { bgmVol = Math.max(0, Math.min(1, v));
+      if (fightMaster) fightMaster.gain.value = Math.max(0.0001, bgmVol * 0.42); try { localStorage.setItem('wawa_ice_bgm', bgmVol); } catch {} }
   function setSfxVol(v) { sfxVol = Math.max(0, Math.min(1, v)); try { localStorage.setItem('wawa_ice_sfx', sfxVol); } catch {} }
   function getBgmVol() { return bgmVol; }
   function getSfxVol() { return sfxVol; }

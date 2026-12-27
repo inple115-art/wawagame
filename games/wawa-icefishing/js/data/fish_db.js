@@ -1,7 +1,7 @@
 /* ==========================================================================
-   《와와의 얼음낚시》 전 어종 데이터베이스 (총 52종: 일반/대박/보스 40종 + 스테이지별 히든 12종)
+   《와와의 얼음낚시》 전 어종 데이터베이스 (총 52종: 일반/대박/보스 40종 + 스테이지별 희귀 12종)
    - 실제 자연 크기(cm) 고증 반영, 용(아이스 드래곤) 제외
-   - 보스(BOSS) & 히든(✨) 포함 52종 전원 은관(1.2~1.45x) · 금관(1.5~1.85x) 적용
+   - 보스(BOSS) & 희귀(✨) 포함 52종 전원 은관(1.2~1.45x) · 금관(1.5~1.85x) 적용
    ========================================================================== */
 window.ICE_FISH_DB = (function () {
   // [id, lv, spots[], type('normal'|'jackpot'|'boss'|'hidden'), time('all'|'day'|'night'),
@@ -66,7 +66,7 @@ window.ICE_FISH_DB = (function () {
     ["goby", 27, ["s7"], "normal", "day", 36, 480, 245, "mid", "goby", ["#7c6e58","#c8be9e","#4c4234"],
       {ko:"풀망둑", en:"Yellowfin Goby", ja:"ハゼクチ"},
       {ko:"차가운 기수 바닥을 지키는 큼직한 망둑어. (평균 36cm)", en:"Large cold-estuary goby with strong bursts. (Avg 36cm)", ja:"冷たい汽水域の底に潜む大型ハゼ。(平均36cm)"}],
-    ["frozen_bungeo", 28, ["s7","s8"], "jackpot", "all", 22, 1250, 340, "weird", "frozen_bungeoppang", ["#d49844","#f2cc80","#8c5a20"],
+    ["frozen_bungeo", 28, ["s1","s2","s3","s4","s5","s6","s7","s8","s9","s10","s11","s12"], "jackpot", "all", 22, 1250, 340, "weird", "frozen_bungeoppang", ["#d49844","#f2cc80","#8c5a20"],
       {ko:"얼어붙은 붕어빵 (대박)", en:"Frozen Bungeoppang (Jackpot)", ja:"凍ったたい焼き (大当たり)"},
       {ko:"누가 얼음 속에 빠뜨린 걸까? 바삭하게 언 와와표 대박! (평균 22cm)", en:"Who dropped this in the ice? Crispy frozen Wawa jackpot! (Avg 22cm)", ja:"誰が落とした？サクサクに凍ったワワ印の大当たり！(平均22cm)"}],
     ["halfbeak", 29, ["s7"], "normal", "day", 30, 520, 275, "small", "halfbeak", ["#88b8d4","#e8f6ff","#4e7c9c"],
@@ -131,43 +131,43 @@ window.ICE_FISH_DB = (function () {
       {ko:"고대 그린란드 빙하상어", en:"Ancient Greenland Glacier Shark", ja:"古代グリーンランド氷河ザメ"},
       {ko:"【최종 보스】 수백 년을 살아온 심연 얼음 동굴의 절대 지배자! (평균 440cm)", en:"[FINAL BOSS] Centuries-old apex ruler of the Abyssal Ice Cave! (Avg 440cm)", ja:"【最終ボス】数百年を生きる深淵氷洞の絶対支配者！(平均440cm)"}],
 
-    // --- 스테이지별 진지한 히든 12종 (맵당 1종 · ✨ 별빛 마크) ---
+    // --- 스테이지별 진지한 희귀 12종 (맵당 1종 · ✨ 별빛 마크) ---
     ["h_white_smelt", 5, ["s1"], "hidden", "all", 16, 180, 75, "small", "h_white_smelt", ["#e8f6ff","#ffffff","#98d4f0"],
       {ko:"백빙어", en:"Albino Ice Smelt", ja:"白ワカサギ"},
-      {ko:"【1번 히든】 눈처럼 순백으로 빛나는 희귀 빙어. (평균 16cm)", en:"[Spot 1 Hidden] Pure snow-white rare smelt. (Avg 16cm)", ja:"【1番ヒドゥン】雪のように純白に輝く希少ワカサギ。(平均16cm)"}],
+      {ko:"【1번 희귀】 눈처럼 순백으로 빛나는 희귀 빙어. (평균 16cm)", en:"[Spot 1 Rare] Pure snow-white rare smelt. (Avg 16cm)", ja:"【1番レア】雪のように純白に輝く希少ワカサギ。(平均16cm)"}],
     ["h_gold_minnow", 9, ["s2"], "hidden", "day", 18, 280, 115, "small", "h_gold_minnow", ["#f2c848","#fff4b0","#c88c18"],
       {ko:"황금 피래미", en:"Golden Pale Chub", ja:"黄金オイカワ"},
-      {ko:"【2번 히든】 햇살을 머금은 듯 황금빛으로 반짝이는 피래미. (평균 18cm)", en:"[Spot 2 Hidden] Sun-kissed golden chub. (Avg 18cm)", ja:"【2番ヒドゥン】陽光を纏う黄金のオイカワ。(平均18cm)"}],
+      {ko:"【2번 희귀】 햇살을 머금은 듯 황금빛으로 반짝이는 피래미. (평균 18cm)", en:"[Spot 2 Rare] Sun-kissed golden chub. (Avg 18cm)", ja:"【2番レア】陽光を纏う黄金のオイカワ。(平均18cm)"}],
     ["h_silk_carp", 13, ["s3"], "hidden", "all", 32, 420, 175, "mid", "h_silk_carp", ["#e85848","#fff4e8","#d89838"],
       {ko:"비단 붕어", en:"Brocade Crucian", ja:"錦ブナ"},
-      {ko:"【3번 히든】 홍백 비단 무늬를 두른 저수지의 숨은 명물. (평균 32cm)", en:"[Spot 3 Hidden] Crimson-and-white brocade crucian. (Avg 32cm)", ja:"【3番ヒドゥン】紅白の錦模様を持つ幻のフナ。(平均32cm)"}],
+      {ko:"【3번 희귀】 홍백 비단 무늬를 두른 저수지의 숨은 명물. (평균 32cm)", en:"[Spot 3 Rare] Crimson-and-white brocade crucian. (Avg 32cm)", ja:"【3番レア】紅白の錦模様を持つ幻のフナ。(平均32cm)"}],
     ["h_gold_perch", 17, ["s4"], "hidden", "day", 24, 620, 250, "mid", "h_gold_perch", ["#e8b83c","#fff0a8","#a87414"],
       {ko:"황금 꺽지", en:"Golden Perch", ja:"黄金オヤニラミ"},
-      {ko:"【4번 히든】 바위틈 깊은 곳에 숨은 황금빛 변이 꺽지. (평균 24cm)", en:"[Spot 4 Hidden] Rare golden morph hiding in rock crevices. (Avg 24cm)", ja:"【4番ヒドゥン】岩の裂け目に潜む黄金変異。(平均24cm)"}],
+      {ko:"【4번 희귀】 바위틈 깊은 곳에 숨은 황금빛 변이 꺽지. (평균 24cm)", en:"[Spot 4 Rare] Rare golden morph hiding in rock crevices. (Avg 24cm)", ja:"【4番レア】岩の裂け目に潜む黄金変異。(平均24cm)"}],
     ["h_crimson_salmon", 22, ["s5"], "hidden", "all", 34, 880, 360, "mid", "h_crimson_salmon", ["#d83848","#ffd0d4","#901828"],
       {ko:"붉은 산천어", en:"Crimson Cherry Salmon", ja:"紅ヤマメ"},
-      {ko:"【5번 히든】 단풍처럼 붉게 타오르는 절벽 아래 환상어. (평균 34cm)", en:"[Spot 5 Hidden] Autumn-crimson phantom cherry salmon. (Avg 34cm)", ja:"【5番ヒドゥン】紅葉のように紅く燃える幻のヤマメ。(平均34cm)"}],
+      {ko:"【5번 희귀】 단풍처럼 붉게 타오르는 절벽 아래 환상어. (평균 34cm)", en:"[Spot 5 Rare] Autumn-crimson phantom cherry salmon. (Avg 34cm)", ja:"【5番レア】紅葉のように紅く燃える幻のヤマメ。(平均34cm)"}],
     ["h_white_snakehead", 27, ["s6"], "hidden", "night", 86, 1280, 520, "large", "h_white_snakehead", ["#dce6e8","#ffffff","#98b0b8"],
       {ko:"백사 가물치", en:"White-Serpent Snakehead", ja:"白蛇ライギョ"},
-      {ko:"【6번 히든】 수초지대 밤안개 속을 가르는 백색 대물. (평균 86cm)", en:"[Spot 6 Hidden] Albino white serpent lurking in night weeds. (Avg 86cm)", ja:"【6番ヒドゥン】夜の水草帯を割く白蛇の大物。(平均86cm)"}],
+      {ko:"【6번 희귀】 수초지대 밤안개 속을 가르는 백색 대물. (평균 86cm)", en:"[Spot 6 Rare] Albino white serpent lurking in night weeds. (Avg 86cm)", ja:"【6番レア】夜の水草帯を割く白蛇の大物。(平均86cm)"}],
     ["h_gold_mandarin", 32, ["s7"], "hidden", "all", 48, 1850, 760, "mid", "golden_mandarin", ["#f8c838","#fff8b8","#c88010"],
       {ko:"황금 쏘가리", en:"Golden Mandarin", ja:"黄金ケツギョ"},
-      {ko:"【7번 히든】 전설로만 전해지던 황금빛 민물의 황제! (평균 48cm)", en:"[Spot 7 Hidden] Mythic golden emperor of freshwater! (Avg 48cm)", ja:"【7番ヒドゥン】伝説にのみ語られる黄金の淡水皇帝！(平均48cm)"}],
+      {ko:"【7번 희귀】 전설로만 전해지던 황금빛 민물의 황제! (평균 48cm)", en:"[Spot 7 Rare] Mythic golden emperor of freshwater! (Avg 48cm)", ja:"【7番レア】伝説にのみ語られる黄金の淡水皇帝！(平均48cm)"}],
     ["h_blue_trout", 37, ["s8"], "hidden", "all", 62, 2450, 1020, "large", "h_blue_trout", ["#4498e8","#c8ecff","#1c58a8"],
       {ko:"푸른 무지개송어", en:"Sapphire Rainbow Trout", ja:"蒼のニジマス"},
-      {ko:"【8번 히든】 빙하빛 사파이어 비늘을 지닌 희귀 송어. (평균 62cm)", en:"[Spot 8 Hidden] Glacial-sapphire morph rainbow trout. (Avg 62cm)", ja:"【8番ヒドゥン】氷河の蒼を纏う希少ニジマス。(平均62cm)"}],
+      {ko:"【8번 희귀】 빙하빛 사파이어 비늘을 지닌 희귀 송어. (평균 62cm)", en:"[Spot 8 Rare] Glacial-sapphire morph rainbow trout. (Avg 62cm)", ja:"【8番レア】氷河の蒼を纏う希少ニジマス。(平均62cm)"}],
     ["h_silver_emperor", 42, ["s9"], "hidden", "day", 92, 3200, 1380, "large", "h_silver_emperor", ["#c8d8e8","#ffffff","#7890a8"],
       {ko:"은빛 황제잉어", en:"Silver Emperor Carp", ja:"銀帝ゴイ"},
-      {ko:"【9번 히든】 거대 빙산 아래 군림하는 백은의 황제. (평균 92cm)", en:"[Spot 9 Hidden] Platinum-silver emperor beneath the iceberg. (Avg 92cm)", ja:"【9番ヒドゥン】巨大氷山の下に君臨する白銀の皇帝。(平均92cm)"}],
+      {ko:"【9번 희귀】 거대 빙산 아래 군림하는 백은의 황제. (평균 92cm)", en:"[Spot 9 Rare] Platinum-silver emperor beneath the iceberg. (Avg 92cm)", ja:"【9番レア】巨大氷山の下に君臨する白銀の皇帝。(平均92cm)"}],
     ["h_eternal_lenok", 47, ["s10"], "hidden", "night", 68, 4200, 1850, "large", "h_eternal_lenok", ["#78c8b8","#e4fff8","#387c70"],
       {ko:"만년 열목어", en:"Millennial Lenok", ja:"万年コクチマス"},
-      {ko:"【10번 히든】 만년 빙하 협곡을 지켜온 영롱한 비취빛 열목어. (평균 68cm)", en:"[Spot 10 Hidden] Jade-gleaming ancient lenok of the canyon. (Avg 68cm)", ja:"【10番ヒドゥン】万年氷河を守り続ける翡翠色の霊魚。(平均68cm)"}],
+      {ko:"【10번 희귀】 만년 빙하 협곡을 지켜온 영롱한 비취빛 열목어. (평균 68cm)", en:"[Spot 10 Rare] Jade-gleaming ancient lenok of the canyon. (Avg 68cm)", ja:"【10番レア】万年氷河を守り続ける翡翠色の霊魚。(平均68cm)"}],
     ["h_century_sturgeon", 51, ["s11"], "hidden", "all", 230, 5600, 2450, "large", "h_century_sturgeon", ["#a8b8c8","#eef4fa","#5a6c80"],
       {ko:"백년 대왕철갑상어", en:"Centennial Giant Sturgeon", ja:"百年大王チョウザメ"},
-      {ko:"【11번 히든】 백 년 넘게 옹달샘 심층을 지켜 온 거대 영물. (평균 230cm)", en:"[Spot 11 Hidden] Century-old titan guarding the Mystic Spring. (Avg 230cm)", ja:"【11番ヒドゥン】百年以上泉の深層を守る巨大霊魚。(平均230cm)"}],
+      {ko:"【11번 희귀】 백 년 넘게 옹달샘 심층을 지켜 온 거대 영물. (평균 230cm)", en:"[Spot 11 Rare] Century-old titan guarding the Mystic Spring. (Avg 230cm)", ja:"【11番レア】百年以上泉の深層を守る巨大霊魚。(平均230cm)"}],
     ["h_colossal_squid", 60, ["s12"], "hidden", "night", 780, 18000, 6800, "weird", "h_colossal_squid", ["#a83058","#f8b8c8","#581430"],
       {ko:"심연의 대왕오징어", en:"Abyssal Colossal Squid", ja:"深淵のダイオウイカ"},
-      {ko:"【12번 진 히든】 얼음 동굴 최심부 밤에만 모습을 드러내는 Lv.60 궁극의 괴수! (평균 780cm)", en:"[Spot 12 TRUE HIDDEN] Lv.60 ultimate abyssal leviathan appearing only at night! (Avg 780cm)", ja:"【12番・真ヒドゥン】氷洞最深部の夜にのみ現れるLv.60究極の怪獣！(平均780cm)"}]
+      {ko:"【12번 진 희귀】 얼음 동굴 최심부 밤에만 모습을 드러내는 Lv.60 궁극의 괴수! (평균 780cm)", en:"[Spot 12 TRUE RARE] Lv.60 ultimate abyssal leviathan appearing only at night! (Avg 780cm)", ja:"【12番・真レア】氷洞最深部の夜にのみ現れるLv.60究極の怪獣！(平均780cm)"}]
   ];
 
   const LIST = RAW.map(r => ({
@@ -178,7 +178,7 @@ window.ICE_FISH_DB = (function () {
 
   const BY_ID = Object.fromEntries(LIST.map(f => [f.id, f]));
 
-  // 3단계 크기 & 은관/금관 계산 (52종 전원 — 보스·히든 포함!)
+  // 3단계 크기 & 은관/금관 계산 (52종 전원 — 보스·희귀 포함!)
   function rollSizeAndCrown(fish, bonusCrownRate = 0) {
     const B = window.ICE_BALANCE.CROWN;
     const r = Math.random();

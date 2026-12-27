@@ -31,7 +31,9 @@ window.ICE_RENDERER = (function () {
   // 클릭 히트박스 (논리 좌표)
   const TENT_RECT = { x: 12, y: 234, w: 112, h: 106 };
   const KIMURA_RECT = { x: 252, y: 266, w: 94, h: 112 };
-  const NPC_RECT = { x: 258, y: 274, w: 84, h: 108 };
+  // 1~10지역 NPC는 가까이 세우지 않고 먼 호숫가/오두막 쪽 원경에 작게 배치
+  const NPC_RECT = { x: 276, y: 206, w: 42, h: 54 };
+  const WARMTH_RECT = { x: 20, y: 364, w: 68, h: 68 };
   const HOLE_RECT = { x: 186, y: 374, w: 96, h: 66 };
 
   function init(canvasEl) {
@@ -221,8 +223,9 @@ window.ICE_RENDERER = (function () {
 
   // ===== 픽셀 텐트 오브젝트 (obj_tent.png + 등급 배지/야간 랜턴 글로우) =====
   function drawTent(tier, nightAmt, x, y) {
-    const im = window.ICE_ASSETS.getObj('tent');
     const t = Math.min(6, Math.max(1, tier || 1));
+    const key = t <= 1 ? 'tent' : ('tent_t' + t);
+    const im = window.ICE_ASSETS.getObj(key) || window.ICE_ASSETS.getObj('tent');
     const drawW = 112, drawH = 112;
     // 부드러운 바닥 접지 그림자
     ctx.fillStyle = 'rgba(14, 34, 62, 0.28)';
@@ -324,30 +327,94 @@ window.ICE_RENDERER = (function () {
   }
 
 
-  // ===== S1~S10 스팟별 빙판 위 NPC (투명 상반신/전신 스프라이트 + 그림자 + 말풍선 힌트) =====
+  // ===== S1~S10 원경 NPC (멀리 집/호숫가 쪽에 작게 배치 + 말풍선 힌트) =====
   function drawSpotNpc(spot, x, y) {
     const im = window.ICE_ASSETS.getNpc(spot.id);
     if (!im) return;
-    const bob = Math.round(Math.sin(animTime * 2.4) * 1.5);
-    ctx.fillStyle = 'rgba(14, 34, 62, 0.30)';
+    const w = NPC_RECT.w, h = NPC_RECT.h;
+    const bob = Math.round(Math.sin(animTime * 2.2) * 1);
+    ctx.fillStyle = 'rgba(14, 34, 62, 0.24)';
     ctx.beginPath();
-    ctx.ellipse(x + 42, y + 102, 28, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + w * 0.5, y + h - 3, Math.round(w * 0.36), 4, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(im, Math.round(x), Math.round(y + bob), 84, 108);
+    ctx.drawImage(im, Math.round(x), Math.round(y + bob), w, h);
     ctx.restore();
     // 작은 대화 가능 말풍선 아이콘 (우상단)
-    const bx = Math.round(x + 62);
-    const by = Math.round(y - 2 + bob);
+    const bx = Math.round(x + w - 12);
+    const by = Math.round(y - 4 + bob);
     ctx.fillStyle = '#1b120c';
-    ctx.fillRect(bx - 1, by - 1, 20, 14);
+    ctx.fillRect(bx - 1, by - 1, 16, 11);
     ctx.fillStyle = '#fef3c7';
-    ctx.fillRect(bx, by, 18, 12);
+    ctx.fillRect(bx, by, 14, 9);
     ctx.fillStyle = '#1b120c';
-    ctx.fillRect(bx + 3, by + 5, 2, 2);
-    ctx.fillRect(bx + 8, by + 5, 2, 2);
-    ctx.fillRect(bx + 13, by + 5, 2, 2);
+    ctx.fillRect(bx + 2, by + 4, 2, 2);
+    ctx.fillRect(bx + 6, by + 4, 2, 2);
+    ctx.fillRect(bx + 10, by + 4, 2, 2);
+  }
+
+  // ===== 와와 옆 보온 오브젝트 (돌판+돌받침, T1 없음 / T2 모닥불 / T3 드럼통 / T4+ 난로) =====
+  function drawSideWarmth(tentTier, hasWarmBuff, nightAmt, x, y, w, h) {
+    const t = Math.max(1, Math.min(6, tentTier || 1));
+    if (t <= 1) {
+      // T1: 화로 없음 (소모품 보온 버프만 있으면 은은한 온기 표시)
+      if (hasWarmBuff) {
+        ctx.save();
+        ctx.globalAlpha = 0.22 + Math.sin(animTime * 4) * 0.06;
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.ellipse(x + w * 0.5, y + h * 0.78, 22, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      return;
+    }
+    const key = t === 2 ? 'warmth_t2' : t === 3 ? 'warmth_t3' : 'warmth_t4';
+    const im = window.ICE_ASSETS.getObj(key);
+    const cx = x + w * 0.5;
+    const baseY = y + h * 0.86;
+
+    // 불 밑 얼음이 살짝 녹은 매끈한 자국 (구멍이 아닌 얕은 물광 반사)
+    ctx.save();
+    ctx.fillStyle = 'rgba(28, 78, 128, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY + 1, w * 0.42, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(219, 244, 255, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY + 1, w * 0.36, 6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 따뜻한 복사열 빛 번짐 (야간/보온 버프 시 더 선명)
+    const flick = 0.88 + Math.sin(animTime * 11) * 0.12;
+    const glowAlpha = Math.min(0.45, (0.16 + nightAmt * 0.22 + (hasWarmBuff ? 0.10 : 0)) * flick);
+    ctx.fillStyle = hasWarmBuff ? `rgba(253, 224, 71, ${glowAlpha.toFixed(3)})` : `rgba(255, 146, 56, ${glowAlpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(cx, y + h * 0.58, w * 0.46, h * 0.32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    if (im) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(im, Math.round(x), Math.round(y), w, h);
+      ctx.restore();
+    }
+
+    // 불티·열기 픽셀 애니메이션
+    const emberCount = t === 2 ? 3 : t === 3 ? 4 : 3;
+    for (let i = 0; i < emberCount; i++) {
+      const ph = (animTime * (0.9 + i * 0.17) + i * 0.31) % 1;
+      const ex = Math.round(cx + Math.sin(animTime * 5 + i * 2.1) * (t >= 4 ? 7 : 10));
+      const ey = Math.round(y + (t >= 4 ? 14 : 18) - ph * 20);
+      ctx.save();
+      ctx.globalAlpha = (1 - ph) * 0.88;
+      ctx.fillStyle = (i % 2 === 0) ? '#fde047' : '#fb923c';
+      ctx.fillRect(ex, ey, 3, 3);
+      ctx.restore();
+    }
   }
 
   // ===== 빙판 위 얼음 구멍 & 도구별(찍기 / 드릴 / 레이저) 실시간 깨기 연출 =====
@@ -693,8 +760,14 @@ window.ICE_RENDERER = (function () {
       drawSpotAtmosphere(spot, H, false);
     }
 
-    // 텐트 베이스캠프 (클릭 가능)
-    drawTent(st.tentTier, pal.nightAmt, TENT_RECT.x, TENT_RECT.y);
+    // 지역별 고정 텐트 & 옆 화로 단계 (1~2 T1, 3~4 T2, 5~6 T3, 7~8 T4, 9~10 T5, 11~12 T6 — 들고 다니지 않음)
+    const isDev = !!(window.ICE_STORAGE && typeof window.ICE_STORAGE.isDevMode === 'function' && window.ICE_STORAGE.isDevMode());
+    const reqTier = (spot && spot.reqTent) || 1;
+    const spotTier = isDev ? reqTier : Math.min(st.tentTier || 1, reqTier);
+    drawTent(spotTier, pal.nightAmt, TENT_RECT.x, TENT_RECT.y);
+
+    // 와와 옆 빈 공간 보온 오브젝트 (돌판+돌받침, 그 지역 텐트 단계 spot.reqTent를 따름 — 이전 지역 복귀 시 해당 지역 화로 유지)
+    drawSideWarmth(spotTier, st.warmthBuffSec > 0, pal.nightAmt, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h);
 
     // 스팟별 상주 NPC (S11~S12 기무라, S1~S10 각 지역 NPC)
     if (spot.hasKimura) {
@@ -888,7 +961,7 @@ window.ICE_RENDERER = (function () {
       // 4종 코믹 표정 배지
       drawFightExpression(fx, fy - sz / 2 - 14, fight);
 
-      // 보스/히든 마크 (왕관과 절대 중첩 금지)
+      // 보스/희귀 마크 (왕관과 절대 중첩 금지)
       if (fish.type === 'boss') {
         drawPixelBadge(fx - 22, fy + sz / 2 + 4, 'BOSS', '#dc2626', '#ffffff');
       } else if (fish.type === 'hidden') {

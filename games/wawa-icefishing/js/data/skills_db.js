@@ -47,14 +47,14 @@ window.ICE_SKILLS_DB = [
     vals:[{sell:0.06,disc:0.04},{sell:0.12,disc:0.08},{sell:0.18,disc:0.12},{sell:0.25,disc:0.16},{sell:0.35,disc:0.20}] },
   { id:"sk_hunter", branch:3, kind:"passive", maxLv:5, req:"sk_gold", icon:"trophy",
     name:{ko:"대물 사냥꾼", en:"Trophy Hunter", ja:"大物ハンター"},
-    desc:{ko:"대물·히든·보스 출현 +15%~+90% · EXP +5%~+25%", en:"Rare/Boss spawn +15%~+90% · Catch EXP +5%~+25%", ja:"大物・ヒドゥン率 +15%~+90% · EXP +5%~+25%"},
+    desc:{ko:"대물·희귀·보스 출현 +15%~+90% · EXP +5%~+25%", en:"Rare/Boss spawn +15%~+90% · Catch EXP +5%~+25%", ja:"大物・レア率 +15%~+90% · EXP +5%~+25%"},
     vals:[{rare:0.15,exp:0.05},{rare:0.30,exp:0.10},{rare:0.48,exp:0.15},{rare:0.68,exp:0.20},{rare:0.90,exp:0.25}] },
   { id:"sk_jackpot", branch:3, kind:"active", maxLv:1, req:"sk_hunter", fatCost:20, cdSec:90, useIn:"wait", icon:"star",
     name:{ko:"★ 황금빛 대박", en:"★ Golden Jackpot", ja:"★ 黄金の大当たり"},
-    desc:{ko:"60초간 어군 집결·입질 대기 -50% + 히든·보스 확률 2.5배 + 첫 포획 1.5배가", en:"60s school lure (-50% bite wait) + 2.5x Hidden/Boss rate + next catch 1.5x gold", ja:"60秒間魚群集結・ヒット待機-50% + ヒドゥン・ボス2.5倍 + 次捕獲1.5倍額"},
+    desc:{ko:"60초간 어군 집결·입질 대기 -50% + 희귀·보스 확률 2.5배 + 첫 포획 1.5배가", en:"60s school lure (-50% bite wait) + 2.5x Rare/Boss rate + next catch 1.5x gold", ja:"60秒間魚群集結・ヒット待機-50% + レア・ボス2.5倍 + 次捕獲1.5倍額"},
     vals:[{dur:60,fast:0.50,mult:2.5}] },
   { id:"sk_release_lp", branch:3, kind:"passive", maxLv:5, req:"sk_hunter", icon:"clover",
     name:{ko:"행운의 방생", en:"Lucky Release", ja:"幸運の放流"},
-    desc:{ko:"방생 LP +20%~+110% · LP 100 시 대박·보스·히든 대폭 UP", en:"Release LP +20%~+110% · Huge Big/Boss/Hidden fever at 100 LP", ja:"放流LP +20%~+110% · LP100で大物・ボス・ヒドゥン大幅UP"},
+    desc:{ko:"방생 LP +20%~+110% · LP 100 시 대박·보스·희귀 대폭 UP", en:"Release LP +20%~+110% · Huge Big/Boss/Rare fever at 100 LP", ja:"放流LP +20%~+110% · LP100で大物・ボス・レア大幅UP"},
     vals:[{lp:0.20},{lp:0.40},{lp:0.62},{lp:0.85},{lp:1.10}] }
 ];

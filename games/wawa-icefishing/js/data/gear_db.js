@@ -34,12 +34,22 @@ window.ICE_GEAR_DB = {
 
   // 6단계 텐트 베이스캠프 (너구리 대장장이 업그레이드: 골드 + 2/4/6/8/10 스테이지 보스 증표)
   TENTS: [
-    { id:"tn1", tier:1, coldResist:0.05, price:0,     reqToken:null,  name:{ko:"낡은 천막", en:"Worn Tarp Tent", ja:"ボロ天幕"} },
-    { id:"tn2", tier:2, coldResist:0.20, price:1200,  reqToken:"s2",  name:{ko:"방풍 텐트", en:"Windproof Tent", ja:"防風テント"} },
-    { id:"tn3", tier:3, coldResist:0.36, price:4200,  reqToken:"s4",  name:{ko:"단열 돔 텐트", en:"Insulated Dome Tent", ja:"断熱ドームテント"} },
-    { id:"tn4", tier:4, coldResist:0.52, price:11000, reqToken:"s6",  name:{ko:"단단한 이글루", en:"Sturdy Igloo", ja:"頑丈イグルー"} },
-    { id:"tn5", tier:5, coldResist:0.68, price:26000, reqToken:"s8",  name:{ko:"호화 극지 쉼터", en:"Luxury Polar Lodge", ja:"豪華極地ロッジ"} },
-    { id:"tn6", tier:6, coldResist:0.82, price:58000, reqToken:"s10", name:{ko:"빙하 요새 베이스캠프", en:"Glacier Fortress Basecamp", ja:"氷河要塞ベースキャンプ"} }
+    { id:"tn1", tier:1, spots:"1~2",   price:0,     reqToken:null,  name:{ko:"낡은 천막", en:"Worn Tarp Tent", ja:"ボロ天幕"} },
+    { id:"tn2", tier:2, spots:"3~4",   price:1200,  reqToken:"s2",  name:{ko:"방풍 텐트", en:"Windproof Tent", ja:"防風テント"} },
+    { id:"tn3", tier:3, spots:"5~6",   price:4200,  reqToken:"s4",  name:{ko:"단열 돔 텐트", en:"Insulated Dome Tent", ja:"断熱ドームテント"} },
+    { id:"tn4", tier:4, spots:"7~8",   price:11000, reqToken:"s6",  name:{ko:"단단한 이글루", en:"Sturdy Igloo", ja:"頑丈イグルー"} },
+    { id:"tn5", tier:5, spots:"9~10",  price:26000, reqToken:"s8",  name:{ko:"호화 극지 쉼터", en:"Luxury Polar Lodge", ja:"豪華極地ロッジ"} },
+    { id:"tn6", tier:6, spots:"11~12", price:58000, reqToken:"s10", name:{ko:"빙하 요새 베이스캠프", en:"Glacier Fortress Basecamp", ja:"氷河要塞ベースキャンプ"} }
+  ],
+
+  // 6단계 지역별 옆 화로 (야외 보온은 텐트가 아니라 그 지역 옆 화로가 담당 · T5~T6 외형은 미확정이라 T4 난로 유지)
+  SIDE_BRAZIERS: [
+    { tier:1, warmthCut:0.00, visualKey:null,        name:{ko:"화로 없음", en:"No Brazier", ja:"火鉢なし"} },
+    { tier:2, warmthCut:0.20, visualKey:"warmth_t2", name:{ko:"돌판 모닥불", en:"Stone-Base Campfire", ja:"石板焚き火"} },
+    { tier:3, warmthCut:0.36, visualKey:"warmth_t3", name:{ko:"돌판 드럼통 모닥불", en:"Stone-Base Oil-Drum Fire", ja:"石板ドラム缶焚き火"} },
+    { tier:4, warmthCut:0.52, visualKey:"warmth_t4", name:{ko:"돌판 난로", en:"Stone-Base Stove Heater", ja:"石板ストーブ"} },
+    { tier:5, warmthCut:0.68, visualKey:"warmth_t4", name:{ko:"돌판 난로 (T5)", en:"Stone-Base Stove (T5)", ja:"石板ストーブ (T5)"} },
+    { tier:6, warmthCut:0.82, visualKey:"warmth_t4", name:{ko:"돌판 난로 (T6)", en:"Stone-Base Stove (T6)", ja:"石板ストーブ (T6)"} }
   ],
 
   // 5단계 아이스박스 (보관 칸수 확장)
@@ -51,7 +61,7 @@ window.ICE_GEAR_DB = {
     { id:"ib5", tier:5, cap:70, price:22000, name:{ko:"극지 원정용 빙하 아이스박스", en:"Polar Glacier Ice Box", ja:"極地遠征・氷河クーラー"} }
   ],
 
-  // 미끼 (입질 보너스 + 대물/히든 확률)
+  // 미끼 (입질 보너스 + 대물/희귀 확률)
   BAITS: [
     { id:"b1", price:20,  pack:10, biteBonus:0.05, rareBonus:0.00, name:{ko:"지렁이 (10개)", en:"Earthworms (x10)", ja:"ミミズ (10個)"} },
     { id:"b2", price:65,  pack:10, biteBonus:0.15, rareBonus:0.04, name:{ko:"구더기 떡밥 (10개)", en:"Maggot Paste (x10)", ja:"サシ練り餌 (10個)"} },
