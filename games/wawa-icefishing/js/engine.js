@@ -30,6 +30,7 @@ window.ICE_ENGINE = (function () {
   let pendingCatch = null;
   let activeRankTab = 'total';
   let activeShopTab = 'buy';
+  let shopDetail = null;
   let activeDexTab = 'all';
   let dexDetailId = null;
   let hotbarPickItem = null;
@@ -991,6 +992,7 @@ window.ICE_ENGINE = (function () {
 
     const isNew = !st.dex[fish.id];
     const prev = st.dex[fish.id] || { count: 0, maxCm: 0, silver: false, gold: false, top3: [], goldMaxCm: 0 };
+    const isRecord = !isNew && roll.cm > (prev.maxCm || 0);
     prev.count++;
     if (roll.cm > prev.maxCm) prev.maxCm = roll.cm;
     if (roll.crown === 'silver') prev.silver = true;
@@ -1034,7 +1036,7 @@ window.ICE_ENGINE = (function () {
     A().playLandingSfx(landGrade);
     R().triggerShake(landGrade === 'boss' ? 6 : landGrade === 'big' ? 4 : 2, 0.25);
 
-    pendingCatch = { fish, cm: roll.cm, crown: roll.crown, gold: goldVal, exp: roll.exp, isNew, gotToken };
+    pendingCatch = { fish, cm: roll.cm, crown: roll.crown, gold: goldVal, exp: roll.exp, isNew, isRecord, gotToken };
     ST().save(st);
 
     // 등급별 랜딩 연출 (일반 / 월척·희귀 / 보스) -> 완료 후 포획 성공창
@@ -1148,12 +1150,18 @@ window.ICE_ENGINE = (function () {
     if (spot.reqTent && (st.tentTier || 1) < spot.reqTent) {
       drain *= (B().SURVIVAL.COLD_UNDER_TIER_MULT || 1.55);
     }
+    const highOrder = B().SURVIVAL.HIGH_SPOT_START_ORDER || 7;
+    const isHighColdNoWarmth = spot.order >= highOrder && st.warmthBuffSec <= 0;
     const spotBrazier = curSpotBrazier(spot);
-    if (spotBrazier && spotBrazier.warmthCut > 0) {
+    if (!isHighColdNoWarmth && spotBrazier && spotBrazier.warmthCut > 0) {
       drain *= (1 - spotBrazier.warmthCut);
     }
     drain *= (1 - skVal('sk_cold', 'cold', 0));
-    if (st.warmthBuffSec > 0) drain *= (1 - st.warmthBuffCut);
+    if (st.warmthBuffSec > 0) {
+      drain *= (1 - st.warmthBuffCut);
+    } else if (isHighColdNoWarmth) {
+      drain *= (B().SURVIVAL.HIGH_SPOT_NO_WARMTH_MULT || 1.45);
+    }
     st.temp = Math.max(0, st.temp - drain * dt);
     if (st.temp <= 0) {
       st.hp = Math.max(0, st.hp - B().SURVIVAL.FROSTBITE_HP_DRAIN * dt);
@@ -1429,7 +1437,15 @@ window.ICE_ENGINE = (function () {
     if (lpTag) lpTag.textContent = isFever ? 'FEVER!' : Math.floor(st.lp) + '%';
 
     const clk = document.getElementById('hudClock');
-    if (clk) clk.textContent = `D${st.day} ${formatClock()} ${I().t('dayPhase.' + getClockPhase())}`;
+    if (clk) {
+      const wTag = st.warmthBuffSec > 0 ? ' · ' + I().t('warmthPackActive').replace('{sec}', String(Math.ceil(st.warmthBuffSec))) : '';
+      clk.textContent = `D${st.day} ${formatClock()} ${I().t('dayPhase.' + getClockPhase())}${wTag}`;
+    }
+    const tempEl = document.getElementById('gTemp');
+    if (tempEl && tempEl.parentElement) {
+      const highOrd = B().SURVIVAL.HIGH_SPOT_START_ORDER || 7;
+      tempEl.parentElement.classList.toggle('cold-danger', curSpot().order >= highOrd && st.warmthBuffSec <= 0);
+    }
 
     // 줄 내리는 동안 실시간 수심 표시
     if (screen === 'underwater' && !fight) {
@@ -1833,6 +1849,22 @@ window.ICE_ENGINE = (function () {
     updateActionBar();
   }
 
+  // v0.3.13 화면 자동맞춤: 360x540 그림이 잘리지 않게 스테이지 안에 통째로 들어가는 최대 크기로 캔버스 상자를 잡는다.
+  function fitStageCanvas() {
+    const stage = document.querySelector('.stage-wrap');
+    if (!stage) return;
+    const sw = stage.clientWidth;
+    const sh = stage.clientHeight;
+    if (!sw || !sh) return;
+    const scale = Math.min(sw / 360, sh / 540);
+    const dw = 360 * scale;
+    const dh = 540 * scale;
+    stage.style.setProperty('--fit-w', dw + 'px');
+    stage.style.setProperty('--fit-h', dh + 'px');
+    stage.style.setProperty('--fit-ox', ((sw - dw) * 0.5) + 'px');
+    stage.style.setProperty('--fit-bottom', ((sh - dh) * 0.5) + 'px');
+  }
+
   function placeIceStageBtn(btn) {
     if (!btn || btn.hidden) return;
     const stage = btn.parentElement;
@@ -1840,10 +1872,10 @@ window.ICE_ENGINE = (function () {
     const sw = stage.clientWidth;
     const sh = stage.clientHeight;
     if (!sw || !sh) return;
-    // 기준 그림(left 58%, top 41%)이 보이던 배치에서 그림 속 얼음 좌표로 고정.
+    // 기준 그림(left 58%, top 41%)이 보이던 배치에서 그림 속 얼음 좌표로 고정. 그림 전체 맞춤(contain) 기준.
     const lx = 208.6;
     const ly = 227.0;
-    const scale = Math.max(sw / 360, sh / 540);
+    const scale = Math.min(sw / 360, sh / 540);
     const dw = 360 * scale;
     const dh = 540 * scale;
     const ox = (sw - dw) * 0.5;
@@ -1852,15 +1884,33 @@ window.ICE_ENGINE = (function () {
     btn.style.top = (oy + ly * scale) + 'px';
   }
 
+  function placeHoleTouchCue(cue) {
+    if (!cue || cue.hidden) return;
+    const stage = cue.parentElement;
+    if (!stage) return;
+    const sw = stage.clientWidth;
+    const sh = stage.clientHeight;
+    if (!sw || !sh) return;
+    const h = R().holeRectFor ? R().holeRectFor(curSpot()) : R().HOLE_RECT;
+    const lx = h.x + h.w * 0.5;
+    const ly = h.y - 4;
+    const scale = Math.min(sw / 360, sh / 540);
+    const dw = 360 * scale;
+    const dh = 540 * scale;
+    const ox = (sw - dw) * 0.5;
+    const oy = (sh - dh) * 0.5;
+    cue.style.left = (ox + lx * scale) + 'px';
+    cue.style.top = (oy + ly * scale) + 'px';
+  }
+
   function syncStartIceBtn() {
-    const btn = document.getElementById('btnStartIce');
+    const cue = document.getElementById('holeTouchCue');
     const brk = document.getElementById('btnBreakIce');
     const showStart = screen === 'above' && st && st.holeOpen && !modalOpen;
     const showBreak = screen === 'above' && st && !st.holeOpen && !modalOpen;
-    if (btn) {
-      btn.hidden = !showStart;
-      if (showStart) btn.textContent = '🎣 ' + I().t('startFishing');
-      placeIceStageBtn(btn);
+    if (cue) {
+      cue.hidden = !showStart;
+      placeHoleTouchCue(cue);
     }
     if (brk) {
       brk.hidden = !showBreak;
@@ -1934,6 +1984,7 @@ window.ICE_ENGINE = (function () {
     if (type === 'char') renderCharModal(box);
     else if (type === 'items') renderItemsModal(box);
     else if (type === 'map') renderMapModal(box);
+    else if (type === 'spot_info') renderSpotInfoModal(box);
     else if (type === 'shop') renderShopModal(box);
     else if (type === 'tent') renderTentModal(box);
     else if (type === 'skills') renderSkillsModal(box);
@@ -1979,6 +2030,31 @@ window.ICE_ENGINE = (function () {
     return `<div class="m-head"><h3>${title}</h3><button class="px-btn sm" data-mact="close">✕</button></div>`;
   }
 
+
+  function renderSpotInfoModal(box) {
+    const sel = S().find(s => s.id === selectedMapSpotId) || curSpot();
+    const all = F().LIST.filter(f => f.spots.includes(sel.id) || f.bossStage === sel.id);
+    const tags = all.map(f => {
+      const isBoss = f.type === 'boss' || f.bossStage === sel.id;
+      let kind = '';
+      if (isBoss) kind = '<span class="spot-fish-tag boss">boss</span>';
+      else if (f.type === 'hidden') kind = '<span class="spot-fish-tag rare">rare</span>';
+      const url = window.ICE_ASSETS.getFishDataUrl(f);
+      return `<span class="spot-fish-icon" title="${I().nameOf(f.name)}"><img src="${url}" alt="${I().nameOf(f.name)}" class="px-img">${kind}</span>`;
+    }).join('');
+    box.innerHTML = modalHeader('ℹ ' + sel.order + '. ' + I().nameOf(sel.name)) + `
+      <div class="spot-preview">
+        <div class="sp-title"><strong>${sel.order}. ${I().nameOf(sel.name)}</strong> <span class="badge">Lv.${sel.reqLv}</span> <span class="badge">${sel.tempC}°C</span> <span class="badge">${sel.mm}mm (DEF ${sel.def})</span>${sel.order >= (B().SURVIVAL.HIGH_SPOT_START_ORDER || 7) ? ` <span class="badge cold-warn-badge">${I().t('warmthPackNeedBadge')}</span>` : ''}</div>
+        <p class="sp-desc">${I().nameOf(sel.desc)}</p>
+        <div class="sp-sub">${I().t('spotAllFish')}:</div>
+        <div class="fish-pills">${tags}</div>
+        <div class="m-actions">
+          <button class="px-btn" data-mact="spot_info_back">🗺 ${I().t('spotInfoBack')}</button>
+        </div>
+      </div>
+    `;
+  }
+
   // --- 2D 월드맵 (12포인트 + 노란 ! 마커 + 스포일러 방지 일반 어종 미리보기 팝업) ---
   function renderMapModal(box) {
     const sel = S().find(s => s.id === selectedMapSpotId) || curSpot();
@@ -2007,7 +2083,7 @@ window.ICE_ENGINE = (function () {
         <div class="sp-head-row">
           <img src="${window.ICE_ASSETS.getSpotBgUrl(sel.id)}" alt="" class="sp-thumb px-img">
           <div class="sp-head-info">
-            <div class="sp-title"><strong>${sel.order}. ${I().nameOf(sel.name)}</strong> <span class="badge">Lv.${sel.reqLv}</span> <span class="badge">${sel.tempC}°C</span> <span class="badge">${sel.mm}mm (DEF ${sel.def})</span></div>
+            <div class="sp-title"><strong>${sel.order}. ${I().nameOf(sel.name)}</strong> <span class="badge">Lv.${sel.reqLv}</span> <span class="badge">${sel.tempC}°C</span> <span class="badge">${sel.mm}mm (DEF ${sel.def})</span>${sel.order >= (B().SURVIVAL.HIGH_SPOT_START_ORDER || 7) ? ` <span class="badge cold-warn-badge">${I().t('warmthPackNeedBadge')}</span>` : ''}</div>
             <p class="sp-desc">${I().nameOf(sel.desc)}</p>
           </div>
         </div>
@@ -2161,6 +2237,79 @@ window.ICE_ENGINE = (function () {
   }
 
   // --- 상점 (구입 / 판매 / 텐트·수리) ---
+
+  function shopDetailHtml(disc) {
+    if (!shopDetail || activeShopTab !== 'buy') return '';
+    const kind = shopDetail.kind;
+    const id = shopDetail.id;
+    let ico = '🎣', name = '', info = '', action = '';
+    if (kind === 'rod') {
+      const r = G().RODS.find(x => x.id === id);
+      if (!r) return '';
+      name = I().nameOf(r.name);
+      const owned = st.ownedRods.includes(r.id);
+      const eq = st.rodId === r.id;
+      const locked = gearLvLocked(r.reqLv);
+      info = `Lv.${r.reqLv} · ${I().t('rodDurLabel')} ${owned ? Math.ceil(rodDurOf(r.id)) + '/' : ''}${rodMaxDur(r)} · PWR x${r.power.toFixed(2)}`;
+      action = eq ? `<span class="eq-tag">${I().t('equipped')}</span>`
+        : owned ? `<button class="px-btn sm" data-mact="equip_rod" data-id="${r.id}">${I().t('equip')}</button>`
+        : `<button class="px-btn primary sm" data-mact="buy_rod" data-id="${r.id}" ${locked ? 'disabled' : ''}>${I().t('buy')} · ${r.price.toLocaleString()}G</button>`;
+    } else if (kind === 'reel') {
+      const l = G().REELS.find(x => x.id === id);
+      if (!l) return '';
+      name = I().nameOf(l.name);
+      const owned = st.ownedReels.includes(l.id);
+      const eq = st.reelId === l.id;
+      const locked = gearLvLocked(l.reqLv);
+      info = `Lv.${l.reqLv} · ${I().t('tensileLabel')} x${l.tensile.toFixed(2)}`;
+      action = eq ? `<span class="eq-tag">${I().t('equipped')}</span>`
+        : owned ? `<button class="px-btn sm" data-mact="equip_reel" data-id="${l.id}">${I().t('equip')}</button>`
+        : `<button class="px-btn primary sm" data-mact="buy_reel" data-id="${l.id}" ${locked ? 'disabled' : ''}>${I().t('buy')} · ${l.price.toLocaleString()}G</button>`;
+    } else if (kind === 'bait') {
+      const b = G().BAITS.find(x => x.id === id);
+      if (!b) return '';
+      ico = '🪱';
+      name = I().nameOf(b.name);
+      const p = Math.round(b.price * disc);
+      info = I().t('baitInfo').replace('{bite}', String(Math.round(b.biteBonus * 100))).replace('{rare}', String(Math.round(b.rareBonus * 100))).replace('{cnt}', String(st.baits[b.id] || 0));
+      action = `${st.baitId === b.id ? `<span class="eq-tag">${I().t('equipped')}</span>` : `<button class="px-btn sm" data-mact="equip_bait" data-id="${b.id}">${I().t('equip')}</button>`}
+        <button class="px-btn primary sm" data-mact="buy_bait" data-id="${b.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>`;
+    } else if (kind === 'food') {
+      const f = G().FOODS.find(x => x.id === id);
+      if (!f) return '';
+      ico = '🍙';
+      name = I().nameOf(f.name);
+      const p = Math.round(f.price * disc);
+      info = I().t('foodInfo').replace('{full}', String(f.full)).replace('{hp}', String(f.hp)).replace('{cnt}', String(st.foods[f.id] || 0));
+      action = `<button class="px-btn primary sm" data-mact="buy_food" data-id="${f.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>`;
+    } else if (kind === 'chum') {
+      const gb = G().GROUNDBAITS.find(x => x.id === id);
+      if (!gb) return '';
+      ico = '🌊';
+      name = I().nameOf(gb.name);
+      const p = Math.round(gb.price * disc);
+      info = I().t('chumInfo').replace('{mult}', String(gb.biteMult)).replace('{rare}', String(Math.round(gb.rareBonus * 100))).replace('{cnt}', String((st.groundbaits && st.groundbaits[gb.id]) || 0));
+      action = `<button class="px-btn primary sm" data-mact="buy_chum" data-id="${gb.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>`;
+    } else if (kind === 'warm') {
+      const w = G().WARMTH.find(x => x.id === id);
+      if (!w) return '';
+      ico = '🔥';
+      name = I().nameOf(w.name);
+      const p = Math.round(w.price * disc);
+      const wCnt = st.warmths[w.id] || 0;
+      info = I().t('warmInfo').replace('{temp}', String(w.temp)).replace('{cut}', String(Math.round(w.coldCut * 100))).replace('{cnt}', String(wCnt));
+      action = `<button class="px-btn primary sm" data-mact="buy_warm" data-id="${w.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>${wCnt > 0 ? ` <button class="px-btn sm" data-mact="use_warm" data-id="${w.id}">${I().t('use')}</button>` : ''}`;
+    } else return '';
+    return `<div class="shop-detail-pop" data-mact="shop_detail_close">
+      <div class="shop-detail-card">
+        <div class="shop-detail-ico">${ico}</div>
+        <strong>${name}</strong>
+        <p>${info}</p>
+        <div class="m-actions">${action}<button class="px-btn sm" data-mact="shop_detail_close">${I().t('close')}</button></div>
+      </div>
+    </div>`;
+  }
+
   function renderShopModal(box) {
     const disc = 1 - skVal('sk_gold', 'disc', 0);
     if (!['buy', 'sell', 'tent_repair'].includes(activeShopTab)) activeShopTab = 'buy';
@@ -2172,89 +2321,49 @@ window.ICE_ENGINE = (function () {
     let body = '';
 
     if (activeShopTab === 'buy') {
-      const devNote = isDevMode() ? ` <span class="badge">${I().t('devLvUnlock')}</span>` : '';
-      body += '<h4>⛏ 공구 / Tools</h4>' + G().TOOLS.map(t => {
-        const owned = st.ownedTools.includes(t.id);
-        const eq = st.toolId === t.id;
-        return `<div class="shop-row"><div><strong>T${t.tier} ${I().nameOf(t.name)}</strong><small>ATK ${t.atk} · ${I().t('dur')} ${t.dur}</small></div>
-          ${eq ? `<span class="eq-tag">${I().t('equipped')}</span>`
-            : owned ? `<button class="px-btn sm" data-mact="equip_tool" data-id="${t.id}">${I().t('equip')}</button>`
-            : `<button class="px-btn primary sm" data-mact="buy_tool" data-id="${t.id}">${t.price.toLocaleString()}G</button>`}
-        </div>`;
-      }).join('');
+      const slot = (kind, id, ico, name, price, cls) => `<button type="button" class="shop-slot ${cls || ''}" data-mact="shop_slot" data-kind="${kind}" data-id="${id}">
+          <span class="shop-slot-ico">${ico}</span>
+          <span class="shop-slot-name">${name}</span>
+          <span class="shop-slot-price">${price}</span>
+        </button>`;
+      const grid = (html) => `<div class="shop-slot-grid">${html}</div>`;
 
-      body += '<h4>🎣 ' + I().t('rodsTitle') + devNote + '</h4>' + G().RODS.map(r => {
+      body += '<h4>🎣 ' + I().t('rodsTitle') + '</h4>' + grid(G().RODS.map(r => {
         const owned = st.ownedRods.includes(r.id);
         const eq = st.rodId === r.id;
         const locked = gearLvLocked(r.reqLv);
-        return `<div class="shop-row"><div><strong>${I().nameOf(r.name)}</strong><small>Lv.${r.reqLv} · ${I().t('rodDurLabel')} ${owned ? Math.ceil(rodDurOf(r.id)) + '/' : ''}${rodMaxDur(r)} · PWR x${r.power.toFixed(2)}</small></div>
-          ${eq ? `<span class="eq-tag">${I().t('equipped')}</span>`
-            : owned ? `<button class="px-btn sm" data-mact="equip_rod" data-id="${r.id}">${I().t('equip')}</button>`
-            : `<button class="px-btn primary sm" data-mact="buy_rod" data-id="${r.id}" ${locked ? 'disabled' : ''}>${r.price.toLocaleString()}G</button>`}
-        </div>`;
-      }).join('');
+        const price = eq ? I().t('equipped') : owned ? I().t('equip') : r.price.toLocaleString() + 'G';
+        return slot('rod', r.id, '🎣', I().nameOf(r.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
+      }).join(''));
 
-      body += '<h4>🎣 ' + I().t('reelsTitle') + devNote + '</h4>' + G().REELS.map(l => {
+      body += '<h4>🎣 ' + I().t('reelsTitle') + '</h4>' + grid(G().REELS.map(l => {
         const owned = st.ownedReels.includes(l.id);
         const eq = st.reelId === l.id;
         const locked = gearLvLocked(l.reqLv);
-        return `<div class="shop-row"><div><strong>${I().nameOf(l.name)}</strong><small>Lv.${l.reqLv} · ${I().t('tensileLabel')} x${l.tensile.toFixed(2)}</small></div>
-          ${eq ? `<span class="eq-tag">${I().t('equipped')}</span>`
-            : owned ? `<button class="px-btn sm" data-mact="equip_reel" data-id="${l.id}">${I().t('equip')}</button>`
-            : `<button class="px-btn primary sm" data-mact="buy_reel" data-id="${l.id}" ${locked ? 'disabled' : ''}>${l.price.toLocaleString()}G</button>`}
-        </div>`;
-      }).join('');
+        const price = eq ? I().t('equipped') : owned ? I().t('equip') : l.price.toLocaleString() + 'G';
+        return slot('reel', l.id, '🎣', I().nameOf(l.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
+      }).join(''));
 
-      body += '<h4>🧊 ' + I().t('icebox') + '</h4>' + G().ICEBOXES.map(ibx => `
-        <div class="shop-row"><div><strong>T${ibx.tier} ${I().nameOf(ibx.name)}</strong><small>${ibx.cap}칸</small></div>
-          ${st.iceboxTier >= ibx.tier ? `<span class="eq-tag">${st.iceboxTier === ibx.tier ? I().t('equipped') : '✓'}</span>`
-            : `<button class="px-btn primary sm" data-mact="buy_box" data-tier="${ibx.tier}">${ibx.price.toLocaleString()}G</button>`}
-        </div>`).join('');
-
-      body += '<h4>🪱 미끼 / Baits</h4>' + G().BAITS.map(b => {
+      body += '<h4>🪱 ' + I().t('baitsTitle') + '</h4>' + grid(G().BAITS.map(b => {
         const p = Math.round(b.price * disc);
-        const info = I().t('baitInfo')
-          .replace('{bite}', String(Math.round(b.biteBonus * 100)))
-          .replace('{rare}', String(Math.round(b.rareBonus * 100)))
-          .replace('{cnt}', String(st.baits[b.id] || 0));
-        return `<div class="shop-row"><div><strong>${I().nameOf(b.name)}</strong><small>${info}</small></div>
-          <div class="row-btns">
-            ${st.baitId === b.id ? `<span class="eq-tag">${I().t('equipped')}</span>` : `<button class="px-btn sm" data-mact="equip_bait" data-id="${b.id}">${I().t('equip')}</button>`}
-            <button class="px-btn primary sm" data-mact="buy_bait" data-id="${b.id}">${p}G</button>
-          </div></div>`;
-      }).join('');
+        return slot('bait', b.id, '🪱', I().nameOf(b.name), p.toLocaleString() + 'G', st.baitId === b.id ? 'owned' : '');
+      }).join(''));
 
-      body += '<h4>🌊 집어제 / Groundbaits</h4>' + G().GROUNDBAITS.map(gb => {
-        const p = Math.round(gb.price * disc);
-        const cnt = (st.groundbaits && st.groundbaits[gb.id]) || 0;
-        const info = I().t('chumInfo')
-          .replace('{mult}', String(gb.biteMult))
-          .replace('{rare}', String(Math.round(gb.rareBonus * 100)))
-          .replace('{cnt}', String(cnt));
-        return `<div class="shop-row"><div><strong>${I().nameOf(gb.name)}</strong><small>${info}</small></div>
-          <button class="px-btn primary sm" data-mact="buy_chum" data-id="${gb.id}">${p}G</button></div>`;
-      }).join('');
-
-      body += '<h4>🍙 음식 / Food</h4>' + G().FOODS.map(f => {
+      body += '<h4>🍙 ' + I().t('foodTitle') + '</h4>' + grid(G().FOODS.map(f => {
         const p = Math.round(f.price * disc);
-        const info = I().t('foodInfo')
-          .replace('{full}', String(f.full))
-          .replace('{hp}', String(f.hp))
-          .replace('{cnt}', String(st.foods[f.id] || 0));
-        return `<div class="shop-row"><div><strong>${I().nameOf(f.name)}</strong><small>${info}</small></div>
-          <button class="px-btn primary sm" data-mact="buy_food" data-id="${f.id}">${p}G</button></div>`;
-      }).join('');
+        return slot('food', f.id, '🍙', I().nameOf(f.name), p.toLocaleString() + 'G', '');
+      }).join(''));
 
-      body += '<h4>🔥 보온품 / Warmth</h4>' + G().WARMTH.map(w => {
+      body += '<h4>🌊 ' + I().t('chumTitle') + '</h4>' + grid(G().GROUNDBAITS.map(gb => {
+        const p = Math.round(gb.price * disc);
+        return slot('chum', gb.id, '🌊', I().nameOf(gb.name), p.toLocaleString() + 'G', '');
+      }).join(''));
+
+      body += '<h4>🔥 ' + I().t('warmthTitle') + '</h4>' + grid(G().WARMTH.map(w => {
         const p = Math.round(w.price * disc);
-        const info = I().t('warmInfo')
-          .replace('{temp}', String(w.temp))
-          .replace('{cut}', String(Math.round(w.coldCut * 100)))
-          .replace('{cnt}', String(st.warmths[w.id] || 0));
-        return `<div class="shop-row"><div><strong>${I().nameOf(w.name)}</strong><small>${info}</small></div>
-          <button class="px-btn primary sm" data-mact="buy_warm" data-id="${w.id}">${p}G</button></div>`;
-      }).join('');
-    } else if (activeShopTab === 'sell') {
+        return slot('warm', w.id, '🔥', I().nameOf(w.name), p.toLocaleString() + 'G', '');
+      }).join(''));
+        } else if (activeShopTab === 'sell') {
       const boxVal = st.icebox.reduce((s, x) => s + x.gold, 0);
       body += `<div class="sell-banner"><span>🧊 ${I().t('icebox')} (${st.icebox.length}/${curBox().cap})</span>
         ${st.icebox.length > 0 ? `<button class="px-btn warn sm" data-mact="sell_all">${I().t('sellAll')} (+${boxVal.toLocaleString()}G)</button>` : ''}</div>`;
@@ -2317,10 +2426,12 @@ window.ICE_ENGINE = (function () {
       }
     }
 
+    const detailHtml = shopDetailHtml(disc);
     box.innerHTML = modalHeader(`🏪 ${I().t('shop')} · ${st.gold.toLocaleString()}G`) + `
       <div class="scene-banner shop-scene" aria-hidden="true"></div>
       <div class="tab-bar">${tabs.map(([k, lb]) => `<button class="tab-btn ${activeShopTab === k ? 'on' : ''}" data-mact="shop_tab" data-id="${k}">${lb}</button>`).join('')}</div>
       <div class="m-scroll">${body}</div>
+      ${detailHtml}
     `;
   }
 
@@ -2870,20 +2981,27 @@ window.ICE_ENGINE = (function () {
   // --- 포획 결과 모달 ---
   function renderCatchModal(box) {
     if (!pendingCatch) { closeModal(); return; }
-    const { fish, cm, crown, gold, exp, isNew, gotToken } = pendingCatch;
+    const { fish, cm, crown, gold, exp, isNew, isRecord, gotToken } = pendingCatch;
     const url = window.ICE_ASSETS.getFishDataUrl(fish);
     const full = st.icebox.length >= curBox().cap;
-    const crownHtml = crown === 'gold' ? `<div class="crown-banner gold">${I().t('crownGold')}</div>`
-      : crown === 'silver' ? `<div class="crown-banner silver">${I().t('crownSilver')}</div>` : '';
-    const typeBadge = fish.type === 'boss' ? `<span class="b-boss">${I().t('badgeBoss')}</span>`
-      : fish.type === 'hidden' ? `<span class="b-hid">${I().t('badgeHidden')}</span>` : '';
+    const isBoss = fish.type === 'boss' || !!fish.bossStage;
+    let gradeHtml = '';
+    if (isBoss) gradeHtml = `<span class="catch-grade boss">boss</span>`;
+    else if (crown === 'gold') gradeHtml = `<span class="catch-grade gold">${I().t('gradeTrophy')}</span>`;
+    else if (crown === 'silver') gradeHtml = `<span class="catch-grade silver">${I().t('gradeBig')}</span>`;
+    else if (fish.type === 'hidden') gradeHtml = `<span class="catch-grade rare">[${I().t('badgeHidden').replace('✨ ', '')}]</span>`;
+    const crownMark = (crown === 'gold' || crown === 'silver')
+      ? `<span class="catch-crown ${crown}" aria-hidden="true"><i></i><i></i><i></i></span>` : '';
+    const markWord = isNew ? 'New' : (isRecord ? 'record' : '');
+    const markHtml = markWord
+      ? `<div class="catch-mark ${isNew ? 'is-new' : 'is-record'}"><span class="catch-mark-word">${markWord}</span><span class="catch-mark-cm">${cm}cm</span></div>`
+      : '';
 
     box.innerHTML = `
-      <div class="catch-card ${crown} ${fish.type === 'boss' ? 'is-boss' : fish.type === 'hidden' ? 'is-hidden' : ''}">
-        <h3>${I().t('caughtTitle')} ${isNew ? `<span class="new-tag">${I().t('newSpecies')}</span>` : ''}</h3>
-        <div class="catch-badges-row">${crownHtml}${typeBadge}</div>
-        <div class="catch-stage ${crown}">${catchHangHtml(fish, url)}</div>
-        <div class="catch-name">${I().nameOf(fish.name)}</div>
+      <div class="catch-card ${crown} ${isBoss ? 'is-boss' : fish.type === 'hidden' ? 'is-hidden' : ''}">
+        <h3>${I().t('caughtTitle')}</h3>
+        <div class="catch-stage ${crown}">${crownMark}${catchHangHtml(fish, url)}${markHtml}</div>
+        <div class="catch-name">${I().nameOf(fish.name)} ${gradeHtml}</div>
         ${gotToken ? `<div class="crown-banner gold">${I().t('bossTokenGot').replace('{name}', I().nameOf(fish.name))}</div>` : ''}
         <div class="catch-meta">📏 <strong>${cm} cm</strong> · 🪙 ${gold.toLocaleString()}G · ✨ +${exp} EXP</div>
         <p class="catch-desc">${I().nameOf(fish.desc)}</p>
@@ -2934,7 +3052,7 @@ window.ICE_ENGINE = (function () {
       <div class="set-body">
         <label>${I().t('bgmVol')} (<span id="bvLbl">${bv}%</span>)<input type="range" id="rngBgm" min="0" max="100" value="${bv}"></label>
         <label>${I().t('sfxVol')} (<span id="svLbl">${sv}%</span>)<input type="range" id="rngSfx" min="0" max="100" value="${sv}"></label>
-        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.3.12</span></div>
+        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.3.13</span></div>
         <div class="set-credit"><small>${I().t('creditsTitle')}: ${I().t('creditReel')}</small></div>
         <div class="set-lang">
           <span>${I().t('language')}</span>
@@ -2988,10 +3106,11 @@ window.ICE_ENGINE = (function () {
     // 지도
     if (act === 'sel_spot') { selectedMapSpotId = id; renderMapModal(document.getElementById('modalBody')); return; }
     if (act === 'spot_info') {
-      const sp = S().find(x => x.id === id);
-      showToast(`${sp.order}. ${I().nameOf(sp.name)} · ${sp.mm}mm / DEF ${sp.def} / ${sp.tempC}°C`, 2600);
+      if (id) selectedMapSpotId = id;
+      openModal('spot_info');
       return;
     }
+    if (act === 'spot_info_back') { openModal('map'); return; }
     if (act === 'enter_spot') {
       const sp = S().find(x => x.id === id);
       if (sp && !spotLocked(sp)) {
@@ -3005,7 +3124,11 @@ window.ICE_ENGINE = (function () {
         screen = 'above';
         ST().save(st);
         closeModal();
-        showToast(`❄ ${I().nameOf(sp.name)}`);
+        if (sp.order >= (B().SURVIVAL.HIGH_SPOT_START_ORDER || 7) && st.warmthBuffSec <= 0) {
+          showToast(I().t('warmthPackEnterWarn'), 3600);
+        } else {
+          showToast(`❄ ${I().nameOf(sp.name)}`);
+        }
         // 3지역은 열려 있음: 도착 후 T2 미보유 시 와와 추위 호소 + 너구리 T2 업그레이드(2지역 보스 증표+골드) 제안
         if (sp.id === 's3' && !isDevMode() && (st.tentTier || 1) < 2) {
           openRaccoonTentDialogue(sp, false);
@@ -3035,7 +3158,12 @@ window.ICE_ENGINE = (function () {
     }
 
     // 상점 탭 & 거래
-    if (act === 'shop_tab') { activeShopTab = id; renderShopModal(document.getElementById('modalBody')); return; }
+    if (act === 'shop_tab') { activeShopTab = id; shopDetail = null; renderShopModal(document.getElementById('modalBody')); return; }
+    if (act === 'shop_slot') { shopDetail = { kind: btn.dataset.kind, id }; renderShopModal(document.getElementById('modalBody')); return; }
+    if (act === 'shop_detail_close') {
+      if (e.target.closest('.shop-detail-card') && btn.classList.contains('shop-detail-pop')) return;
+      shopDetail = null; renderShopModal(document.getElementById('modalBody')); return;
+    }
     if (act === 'repair_tool') {
       const t = curTool();
       if (st.gold >= t.repairCost) { st.gold -= t.repairCost; st.toolDur = t.dur; A().sfx('click'); ST().save(st); renderShopModal(document.getElementById('modalBody')); }
@@ -3360,6 +3488,7 @@ window.ICE_ENGINE = (function () {
         const h = R().holeRectFor ? R().holeRectFor(curSpot()) : R().HOLE_RECT;
         if (lx >= h.x - 16 && lx <= h.x + h.w + 16 && ly >= h.y - 24 && ly <= h.y + h.h + 18) {
           if (st.holeOpen) {
+            if (boxIsFull()) { showToast(I().t('boxFullBlock'), 2800); return; }
             const mx = maxStats();
             if ((st.fullness / mx.full) * 100 < B().SURVIVAL.HUNGRY_BLOCK_PCT) {
               showToast(I().t('hungryBlock'), 2800); return;
@@ -3504,10 +3633,11 @@ window.ICE_ENGINE = (function () {
     });
 
     // 액션 바 이벤트
-    const startIce = document.getElementById('btnStartIce');
-    if (startIce) startIce.addEventListener('click', (e) => {
+    const holeCue = document.getElementById('holeTouchCue');
+    if (holeCue) holeCue.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (screen !== 'above' || !st || !st.holeOpen) return;
+      A().ensure();
+      if (screen !== 'above' || !st || !st.holeOpen || modalOpen) return;
       if (boxIsFull()) { showToast(I().t('boxFullBlock'), 2800); return; }
       const mx = maxStats();
       if ((st.fullness / mx.full) * 100 < B().SURVIVAL.HUNGRY_BLOCK_PCT) {
@@ -3523,7 +3653,14 @@ window.ICE_ENGINE = (function () {
       strikeIceAbove();
     });
 
-    window.addEventListener('resize', () => { syncStartIceBtn(); });
+    fitStageCanvas();
+    window.addEventListener('resize', () => { fitStageCanvas(); syncStartIceBtn(); });
+    window.addEventListener('orientationchange', () => { setTimeout(() => { fitStageCanvas(); syncStartIceBtn(); }, 60); });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { fitStageCanvas(); syncStartIceBtn(); });
+    if (typeof ResizeObserver === 'function') {
+      const stageEl = document.querySelector('.stage-wrap');
+      if (stageEl) new ResizeObserver(() => { fitStageCanvas(); syncStartIceBtn(); }).observe(stageEl);
+    }
 
     document.getElementById('actionBar').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-act]');

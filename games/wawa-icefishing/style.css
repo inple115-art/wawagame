@@ -54,10 +54,14 @@ html, body {
 }
 
 #gameCanvas {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--fit-w, 100%);
+  height: var(--fit-h, 100%);
   display: block;
-  object-fit: cover; /* v0.3.9 0.3.7 표시로 복귀: 비율이 달라도 그림을 늘리지 않음 */
+  object-fit: fill; /* v0.3.13 캔버스 상자 자체를 360:540으로 맞춰 두므로 늘림 없음. cover는 비율이 다르면 좌우/상하를 잘라 냄 */
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
@@ -229,8 +233,8 @@ html, body {
 
 /* 2D 월드맵 */
 .world-map-board {
-  position: relative; width: 100%; height: 224px;
-  background: #1b3d64 url('assets/bg_worldmap.png?v=0.3.2') center / cover no-repeat;
+  position: relative; width: 100%; height: auto; aspect-ratio: 4 / 3;
+  background: #1b3d64 url('assets/bg_worldmap.png?v=0.3.14') center / 100% 100% no-repeat;
   image-rendering: pixelated;
   border: 3px solid var(--outline); overflow: hidden;
 }
@@ -1406,3 +1410,211 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
 .hud-bars-row { align-items: flex-end; }
 .lp-fever-box { align-items: flex-end; padding-top: 0; padding-bottom: 0; }
 .g-track.lp-track { height: 7px; border-width: 1px; margin-top: 0; }
+
+/* v0.3.13 화면 자동맞춤: 360x540 그림 전체를 스테이지 안에 비율 유지로 넣는다 (JS fitStageCanvas가 --fit-* 설정) */
+.reel-rig, .reel-rig.fighting {
+  left: calc(var(--fit-ox, 0px) + var(--fit-w, 100%) / 2);
+  bottom: calc(var(--fit-bottom, 0px) + 22px);
+  max-width: var(--fit-w, 100%);
+}
+
+/* 포획 성공: 위 왕관 이름 제거, 그린 왕관은 왼쪽에서 반짝, 이름 옆 등급, 오른쪽 아래 New/record */
+.catch-stage { position: relative; }
+.catch-crown {
+  position: absolute; left: 14px; top: 42%;
+  width: 34px; height: 28px;
+  background:
+    linear-gradient(#c5ced6, #c5ced6) 2px 16px / 30px 8px no-repeat,
+    linear-gradient(#c5ced6, #c5ced6) 2px 8px / 5px 12px no-repeat,
+    linear-gradient(#c5ced6, #c5ced6) 14px 4px / 6px 16px no-repeat,
+    linear-gradient(#c5ced6, #c5ced6) 27px 8px / 5px 12px no-repeat,
+    linear-gradient(#c5ced6, #c5ced6) 8px 12px / 6px 8px no-repeat,
+    linear-gradient(#c5ced6, #c5ced6) 20px 12px / 6px 8px no-repeat;
+  filter: drop-shadow(0 0 0 #8b97a3);
+  animation: crownSparkle 1.1s steps(2, end) infinite;
+  pointer-events: none;
+}
+.catch-crown.gold {
+  background:
+    linear-gradient(#facc15, #facc15) 2px 16px / 30px 8px no-repeat,
+    linear-gradient(#fde047, #fde047) 2px 8px / 5px 12px no-repeat,
+    linear-gradient(#fde047, #fde047) 14px 4px / 6px 16px no-repeat,
+    linear-gradient(#fde047, #fde047) 27px 8px / 5px 12px no-repeat,
+    linear-gradient(#facc15, #facc15) 8px 12px / 6px 8px no-repeat,
+    linear-gradient(#facc15, #facc15) 20px 12px / 6px 8px no-repeat;
+}
+.catch-crown i {
+  position: absolute; width: 3px; height: 3px; background: #fff;
+  box-shadow: 0 0 4px #fff;
+  animation: crownTwinkle 0.9s steps(2, end) infinite;
+}
+.catch-crown i:nth-child(1) { left: -2px; top: 2px; }
+.catch-crown i:nth-child(2) { right: -3px; top: 8px; animation-delay: 0.3s; }
+.catch-crown i:nth-child(3) { left: 16px; top: -4px; animation-delay: 0.55s; }
+.catch-crown.gold i { background: #fef9c3; box-shadow: 0 0 5px #facc15; }
+@keyframes crownSparkle {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 1px rgba(226,232,240,0.4)); }
+  50% { filter: brightness(1.55) drop-shadow(0 0 6px rgba(226,232,240,0.95)); }
+}
+@keyframes crownTwinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+.catch-name { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.catch-grade {
+  display: inline-block; font-size: 12px; font-weight: 900; line-height: 1.2;
+  padding: 1px 6px; border: 2px solid;
+}
+.catch-grade.silver { color: #f8fafc; background: #64748b; border-color: #e2e8f0; }
+.catch-grade.gold { color: #fef08a; background: #854d0e; border-color: #facc15; }
+.catch-grade.boss { color: #fde047; background: #111111; border-color: #facc15; padding: 1px 6px; text-shadow: none; }
+.catch-grade.rare { color: #1b120c; background: #eab308; border-color: #fde047; }
+.catch-mark {
+  position: absolute; right: 12px; bottom: 8px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 1px;
+  pointer-events: none;
+  animation: stardewPop 0.7s steps(3, end) infinite alternate;
+}
+.catch-mark-word {
+  font-size: 18px; font-weight: 900; letter-spacing: 0.5px;
+  color: #ffe566;
+  text-shadow: 1px 1px 0 #6b4a08, 2px 2px 0 #3f2a06, 0 0 6px #fde047, 0 0 12px #facc15, 0 0 18px rgba(253, 224, 71, 0.85);
+}
+.catch-mark.is-record .catch-mark-word {
+  color: #ffe566;
+  text-shadow: 1px 1px 0 #6b4a08, 2px 2px 0 #3f2a06, 0 0 6px #fde047, 0 0 12px #facc15, 0 0 18px rgba(253, 224, 71, 0.85);
+}
+.catch-mark-cm {
+  font-size: 12px; font-weight: 900; color: #fff7cc;
+  text-shadow: 1px 1px 0 #3f2a08, 0 0 6px #fde047;
+}
+@keyframes stardewPop {
+  0% { transform: scale(1); filter: brightness(1); }
+  100% { transform: scale(1.06); filter: brightness(1.35); }
+}
+
+.fish-kind { font-weight: 900; margin-left: 2px; }
+.fish-kind.boss { color: #fde047; background: #111; border: 1px solid #facc15; padding: 0 4px; }
+.fish-kind.rare { color: #fde047; }
+.fish-kind.jackpot { color: #fdba74; }
+
+.spot-fish-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 36px;
+  margin: 2px;
+  background: rgba(12, 10, 8, 0.45);
+  border: 1px solid #5a4630;
+}
+.spot-fish-icon img {
+  max-width: 46px;
+  max-height: 30px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.spot-fish-tag {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  font-size: 8px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  text-shadow: 1px 1px 0 #000;
+}
+.spot-fish-tag.boss { color: #ef4444; }
+.spot-fish-tag.rare { color: #fde047; font-size: 7px; }
+
+/* shop item slots + detail popup */
+.shop-slot-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 8px;
+}
+.shop-slot {
+  position: relative; min-height: 72px; padding: 6px 3px 5px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: #231710; border: 2px solid var(--wood-mid); color: var(--cream);
+  cursor: pointer; font-size: 10px; font-weight: 800; line-height: 1.15; text-align: center;
+}
+.shop-slot .shop-slot-ico { font-size: 22px; line-height: 1; }
+.shop-slot .shop-slot-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop-slot .shop-slot-price { color: #fde047; font-size: 10px; }
+.shop-slot.owned { border-color: #6a8f5a; }
+.shop-slot.locked { opacity: 0.55; }
+.shop-detail-pop {
+  position: absolute; inset: 0; z-index: 8;
+  background: rgba(8, 6, 4, 0.62);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.shop-detail-card {
+  width: min(280px, 100%);
+  background: #2b1d14; border: 3px solid var(--outline);
+  box-shadow: 0 0 0 2px var(--wood-mid), 0 8px 18px rgba(0,0,0,.5);
+  padding: 12px; color: var(--cream); text-align: center;
+}
+.shop-detail-card .shop-detail-ico { font-size: 34px; line-height: 1; margin-bottom: 6px; }
+.shop-detail-card strong { display: block; font-size: 14px; margin-bottom: 6px; }
+.shop-detail-card p { margin: 0 0 10px; font-size: 12px; color: #e7d3b4; line-height: 1.4; }
+.shop-detail-card .m-actions { margin-top: 4px; }
+.modal-box { position: relative; }
+
+/* 구멍 위 둥둥 뜨는 화살표 + Touch 안내 (낚시 시작 버튼 대체) */
+.hole-touch-cue {
+  position: absolute;
+  transform: translate(-18px, -100%);
+  z-index: 6;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  animation: holeCueFloat 1.15s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+.hole-touch-cue:active {
+  filter: brightness(1.2);
+}
+.hole-touch-arrow {
+  display: inline-block;
+  font-size: 20px;
+  line-height: 1;
+  color: #fde047;
+  text-shadow:
+    -2px 0 0 #1b120c, 2px 0 0 #1b120c, 0 -2px 0 #1b120c, 0 2px 0 #1b120c,
+    0 3px 6px rgba(0, 0, 0, 0.55);
+}
+.hole-touch-label {
+  font-family: monospace;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #fffbeb;
+  text-shadow:
+    -2px 0 0 #1b120c, 2px 0 0 #1b120c, 0 -2px 0 #1b120c, 0 2px 0 #1b120c,
+    0 0 8px rgba(253, 224, 71, 0.75);
+}
+@keyframes holeCueFloat {
+  0%, 100% { transform: translate(-18px, -100%) translateY(0px); }
+  50% { transform: translate(-18px, -100%) translateY(-7px); }
+}
+
+/* 상급 지역 보온품 필요 안내 & 혹한 경고 */
+.badge.cold-warn-badge {
+  background: #7c2d12;
+  color: #fef08a;
+  border-color: #f97316;
+}
+.g-track.cold-danger {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 1px #ef4444, 0 0 8px rgba(239, 68, 68, 0.85);
+  animation: coldPulse 0.85s ease-in-out infinite;
+}
+@keyframes coldPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.3); }
+}

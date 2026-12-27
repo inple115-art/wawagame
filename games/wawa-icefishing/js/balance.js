@@ -27,6 +27,8 @@ window.ICE_BALANCE = {
     TEMP_DRAIN_BASE: 0.28,      // 초당 기본 체온 감소 계수 (-5°C 기준, 1~2스테이지 T1 텐트 충분)
     TEMP_DRAIN_PER_DEG: 0.055,  // 영하 1도 추가당 체온 감소 가중 (3스테이지부터 방한 중요)
     COLD_UNDER_TIER_MULT: 1.55, // 권장 텐트 티어 미만일 때 혹한 체온 감소 배율
+    HIGH_SPOT_START_ORDER: 7,   // 상급 지역 시작(7~12지역, -19°C 이하: 보온품 사용 필수)
+    HIGH_SPOT_NO_WARMTH_MULT: 1.45, // 상급 지역에서 보온품 버프 없이 버틸 때 혹한 가중(화로 단독 방한 한계)
     FULLNESS_DRAIN_PER_CAST: 2.2,
     FATIGUE_DRAIN_PER_HIT: 0.9,
     FATIGUE_DRAIN_PER_FIGHT: 4.0,

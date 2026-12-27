@@ -1390,17 +1390,23 @@ window.ICE_RENDERER = (function () {
     p.prevHookY = hookY;
     p.prevHookX = hookX;
 
+    const darting = fight.state === 'dart_l' || fight.state === 'dart_r';
+    // 끌려 올라올 때는 머리가 위. 오른쪽을 보는 스프라이트는 -90도, 왼쪽이면 +90도.
+    const headUp = (p.face < 0 ? 1 : -1) * (Math.PI / 2);
     let target = 0.14 + Math.sin(animTime * 3.1) * 0.06;
-    if (fight.state === 'dart_l' || fight.state === 'dart_r') target = pullDir * 0.38;
+    if (darting) target = pullDir * 0.38;
+    else if (fight.reeling) target = headUp + Math.sin(animTime * 4.2) * 0.08;
     else if (fight.state === 'angry') target = 0.06 + Math.sin(animTime * 12) * 0.14;
     else if (fight.state === 'groggy') target = 0.48 + Math.sin(animTime * 2.2) * 0.07;
-    else if (fight.reeling) target = 0.26;
-    target += Math.max(-0.22, Math.min(0.32, hookVy * 0.0035));
-    target += Math.max(-0.16, Math.min(0.16, -hookVx * 0.0025));
+    if (!fight.reeling || darting) {
+      target += Math.max(-0.22, Math.min(0.32, hookVy * 0.0035));
+      target += Math.max(-0.16, Math.min(0.16, -hookVx * 0.0025));
+    }
 
     p.vel += (-36 * (p.ang - target) - 7.0 * p.vel) * step;
     p.ang += p.vel * step;
-    p.ang = Math.max(-1.0, Math.min(1.0, p.ang));
+    const lim = (!darting && fight.reeling) ? 1.85 : 1.0;
+    p.ang = Math.max(-lim, Math.min(lim, p.ang));
 
     const localX = -mouth * p.face;
     const cx = hookX + Math.cos(p.ang) * localX;
@@ -1779,45 +1785,114 @@ window.ICE_RENDERER = (function () {
       ctx.restore();
     } else {
       const te = t - emergeStart;
-      const riseU = easeInOut(Math.min(1, te / riseDur));
-      const sway = Math.sin(te * 6.5) * (isBigLike ? 3.5 : 2.2);
-      // 물고기는 머리 위로, 와와 쪽(왼쪽)으로 끌려 나온다
-      const targetX = Math.round(holeCx - (isBigLike ? 26 : 18) + sway);
       // 시작 때 머리가 구멍 안에 있게 중심을 더 아래에 둔다. 아래쪽은 구멍 밑으로 잘린다.
       const startY = holeCy + 12 + fishLen * 0.52;
       const hangMouthY = Math.max(tip[1] + 14, holeCy - cfg.apex - fishLen * 0.25);
-      const endY = hangMouthY + fishLen * 0.44 + Math.sin(te * 5) * 2.5;
-      const fishCy = startY + (endY - startY) * riseU;
-      // 구멍에서 다 빠져나오기 전에는 구멍 한가운데에서 머리부터 올라온다. 나온 뒤에만 와와 쪽으로 옮긴다.
-      const sideU = easeInOut(Math.max(0, Math.min(1, (riseU - 0.72) / 0.28)));
-      const fishCx = holeCx + (targetX - holeCx) * sideU;
-      const mouthY = fishCy - fishLen * 0.44;
+      const hangCenterY = hangMouthY + fishLen * 0.44;
+      const baseTargetX = holeCx - (isBigLike ? 26 : 18);
 
-      if (te < 0.65) {
-        const sp = te / 0.65;
+      // 물리엔진 느낌의 위로 달려 올라오기: 가속 튕김 -> 관성 오버슈트 -> 줄 탄성/진자 흔들림
+      if (!haul._phys || t < haul._phys.tPrev - 0.05) {
+        const drops = [];
+        for (let k = 0; k < 14; k++) {
+          const spread = ((k / 13) - 0.5) * 2;
+          drops.push({
+            x: holeCx + spread * 14,
+            y: holeCy - 2,
+            vx: spread * (38 + (k % 3) * 22),
+            vy: -(115 + (k % 4) * 34),
+            gold: grade === 'big' && k % 3 === 0,
+            light: k % 2 === 0
+          });
+        }
+        haul._phys = {
+          x: holeCx,
+          y: startY,
+          vx: 0,
+          vy: -(isBoss ? 255 : grade === 'big' ? 305 : 345),
+          ang: 0,
+          angV: (isBigLike ? 1.8 : 2.4),
+          cleared: false,
+          tPrev: t,
+          drops
+        };
+      }
+      const ph = haul._phys;
+      const rawStep = Math.max(0, Math.min(0.05, t - ph.tPrev));
+      ph.tPrev = t;
+      const sub = 2;
+      const hdt = rawStep / sub;
+      for (let s = 0; s < sub && hdt > 0; s++) {
+        // 1) 위로 가속 튕김 + 목표 높이에서 줄 탄성/중력 오버슈트 정착
+        const dy = ph.y - hangCenterY;
+        const rushBoost = (!ph.cleared && dy > 10) ? (isBoss ? -520 : -680) : 0;
+        const kY = ph.cleared ? 54 : 38;
+        const cY = ph.cleared ? 6.4 : 3.2;
+        const ay = -kY * dy - cY * ph.vy + rushBoost + (ph.cleared ? 22 : 0);
+        ph.vy += ay * hdt;
+        ph.y += ph.vy * hdt;
+        if (!ph.cleared && ph.y <= hangCenterY + 6) {
+          ph.cleared = true;
+          ph.vx -= isBigLike ? 52 : 68;
+        }
+        // 2) 구멍 빠져나온 뒤 와와 쪽으로 관성 진자 이동
+        const outOfHole = ph.y < holeCy + 4;
+        const tx = outOfHole ? baseTargetX : holeCx;
+        const kX = outOfHole ? 24 : 90;
+        const cX = outOfHole ? 3.8 : 12;
+        const ax = -kX * (ph.x - tx) - cX * ph.vx + (outOfHole ? Math.sin(te * 7.5) * (isBigLike ? 16 : 11) : 0);
+        ph.vx += ax * hdt;
+        ph.x += ph.vx * hdt;
+        // 3) 머리는 위(-90도)를 유지하되, 가로 관성 + 펄떡임 토크로 자연스럽게 흔들림
+        const thrash = Math.sin(te * 18) * (isBoss ? 12 : 9.5) * Math.exp(-te * 0.45);
+        const tiltTarget = Math.max(-0.26, Math.min(0.26, -ph.vx * 0.0042));
+        const angA = -48 * (ph.ang - tiltTarget) - 5.6 * ph.angV + thrash;
+        ph.angV += angA * hdt;
+        ph.ang = Math.max(-0.36, Math.min(0.36, ph.ang + ph.angV * hdt));
+        // 4) 포물선 물방울 물리
+        for (let k = 0; k < ph.drops.length; k++) {
+          const d = ph.drops[k];
+          d.vy += 420 * hdt;
+          d.x += d.vx * hdt;
+          d.y += d.vy * hdt;
+        }
+      }
+
+      const riseU = Math.max(0, Math.min(1, (startY - ph.y) / Math.max(1, startY - hangCenterY)));
+      const fishCx = ph.x;
+      const fishCy = ph.y;
+      const headRot = -Math.PI / 2 + ph.ang;
+      const mouthX = fishCx + Math.cos(headRot) * (fishLen * 0.44);
+      const mouthY = fishCy + Math.sin(headRot) * (fishLen * 0.44);
+
+      if (te < 0.78) {
+        const sp = te / 0.78;
         ctx.save();
         ctx.globalAlpha = Math.max(0, 1 - sp);
         ctx.strokeStyle = '#e0f2fe';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.ellipse(holeCx, holeCy, 16 + sp * 38, 7 + sp * 15, 0, 0, Math.PI * 2);
+        ctx.ellipse(holeCx, holeCy, 16 + sp * 40, 7 + sp * 16, 0, 0, Math.PI * 2);
         ctx.stroke();
-        for (let k = 0; k < 10; k++) {
-          const ang = (k / 10) * Math.PI * 2 + sp * 0.4;
-          const dist = 10 + sp * (24 + (k % 3) * 12);
-          const dx = Math.round(holeCx + Math.cos(ang) * dist);
-          const dy = Math.round(holeCy - Math.sin(sp * Math.PI) * (30 + (k % 4) * 10) + Math.sin(ang) * 6);
-          ctx.fillStyle = (grade === 'big' && k % 3 === 0) ? '#fde047' : (k % 2 === 0 ? '#ffffff' : '#7dd3fc');
-          ctx.fillRect(dx, dy, 3, 3);
+        for (let k = 0; k < ph.drops.length; k++) {
+          const d = ph.drops[k];
+          if (d.y > holeCy + 14) continue;
+          ctx.fillStyle = d.gold ? '#fde047' : (d.light ? '#ffffff' : '#7dd3fc');
+          ctx.fillRect(Math.round(d.x), Math.round(d.y), 3, 3);
         }
         ctx.restore();
       }
 
+      // 팽팽한 줄(살짝 관성 휨 포함)을 입 위치에 연결
+      const lineEndX = mouthY < holeCy ? mouthX : holeCx;
+      const lineEndY = mouthY < holeCy ? mouthY : holeCy + 2;
+      const lineMidX = (tip[0] + lineEndX) * 0.5 + ph.vx * 0.035;
+      const lineMidY = (tip[1] + lineEndY) * 0.5 + Math.max(0, -ph.vy * 0.02);
       ctx.strokeStyle = '#e8f6ff';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(tip[0], tip[1]);
-      ctx.lineTo(fishCx, mouthY < holeCy ? mouthY : holeCy + 2);
+      ctx.quadraticCurveTo(lineMidX, lineMidY, lineEndX, lineEndY);
       ctx.stroke();
 
       if (isBoss) {
@@ -1839,8 +1914,7 @@ window.ICE_RENDERER = (function () {
       ctx.rect(camX, camY, W / zoom, (holeCy + 10) - camY);
       ctx.clip();
       ctx.translate(fishCx, fishCy);
-      const wrig = Math.sin(te * 15) * (cfg.wag * 0.028);
-      ctx.rotate(-Math.PI / 2 + wrig);
+      ctx.rotate(headRot);
       ctx.scale(1, -1);
       ctx.imageSmoothingEnabled = false;
       const asp = (fishSpr.height || 1) / (fishSpr.width || 1);
