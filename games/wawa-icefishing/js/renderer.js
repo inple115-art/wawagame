@@ -31,6 +31,7 @@ window.ICE_RENDERER = (function () {
   // 클릭 히트박스 (논리 좌표)
   const TENT_RECT = { x: 12, y: 234, w: 112, h: 106 };
   const KIMURA_RECT = { x: 252, y: 266, w: 94, h: 112 };
+  const NPC_RECT = { x: 258, y: 274, w: 84, h: 108 };
   const HOLE_RECT = { x: 186, y: 374, w: 96, h: 66 };
 
   function init(canvasEl) {
@@ -320,6 +321,33 @@ window.ICE_RENDERER = (function () {
       ctx.fillRect(sx, sy, 4 + (sm > 0.5 ? 2 : 0), 4);
       ctx.restore();
     }
+  }
+
+
+  // ===== S1~S10 스팟별 빙판 위 NPC (투명 상반신/전신 스프라이트 + 그림자 + 말풍선 힌트) =====
+  function drawSpotNpc(spot, x, y) {
+    const im = window.ICE_ASSETS.getNpc(spot.id);
+    if (!im) return;
+    const bob = Math.round(Math.sin(animTime * 2.4) * 1.5);
+    ctx.fillStyle = 'rgba(14, 34, 62, 0.30)';
+    ctx.beginPath();
+    ctx.ellipse(x + 42, y + 102, 28, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(im, Math.round(x), Math.round(y + bob), 84, 108);
+    ctx.restore();
+    // 작은 대화 가능 말풍선 아이콘 (우상단)
+    const bx = Math.round(x + 62);
+    const by = Math.round(y - 2 + bob);
+    ctx.fillStyle = '#1b120c';
+    ctx.fillRect(bx - 1, by - 1, 20, 14);
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(bx, by, 18, 12);
+    ctx.fillStyle = '#1b120c';
+    ctx.fillRect(bx + 3, by + 5, 2, 2);
+    ctx.fillRect(bx + 8, by + 5, 2, 2);
+    ctx.fillRect(bx + 13, by + 5, 2, 2);
   }
 
   // ===== 빙판 위 얼음 구멍 & 도구별(찍기 / 드릴 / 레이저) 실시간 깨기 연출 =====
@@ -650,7 +678,7 @@ window.ICE_RENDERER = (function () {
   // ===== 2. 얼음 위 대기 화면 (Above-Ice) =====
   function renderAbove(dt, st, spot, iceFx) {
     const pal = getSkyPalette(st.clockSec);
-    const bg = window.ICE_ASSETS.getScene('bg_above_spot1');
+    const bg = window.ICE_ASSETS.getScene('bg_above_' + spot.id) || window.ICE_ASSETS.getScene('bg_above_spot1');
     if (bg) {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(bg, 0, 0, W, H);
@@ -668,9 +696,11 @@ window.ICE_RENDERER = (function () {
     // 텐트 베이스캠프 (클릭 가능)
     drawTent(st.tentTier, pal.nightAmt, TENT_RECT.x, TENT_RECT.y);
 
-    // S11~S12 기무라 상주 (쭈그려 앉아 담배 피우는 스프라이트!)
+    // 스팟별 상주 NPC (S11~S12 기무라, S1~S10 각 지역 NPC)
     if (spot.hasKimura) {
       drawKimura(KIMURA_RECT.x, KIMURA_RECT.y);
+    } else {
+      drawSpotNpc(spot, NPC_RECT.x, NPC_RECT.y);
     }
 
     // 얼음 구멍 & 도구별 실시간 깨기 포인트
@@ -937,48 +967,139 @@ window.ICE_RENDERER = (function () {
   }
 
   function drawSilhouette(s, hookX, hookY) {
-    const w = s.sil === 'large' ? 68 : s.sil === 'weird' ? 54 : s.sil === 'mid' ? 46 : 30;
-    const h = s.sil === 'large' ? 24 : s.sil === 'weird' ? 18 : s.sil === 'mid' ? 16 : 10;
+    const baseW = s.sil === 'large' ? 54 : s.sil === 'weird' ? 48 : s.sil === 'mid' ? 44 : 36;
+    const baseH = s.sil === 'large' ? 19 : s.sil === 'weird' ? 17 : s.sil === 'mid' ? 16 : 13;
+    const isGold = s.crown === 'gold';
+    const isBoss = s.fish.type === 'boss' || !!s.fish.bossStage;
+    const isHidden = s.fish.type === 'hidden';
+    const isJackpot = s.fish.type === 'jackpot';
+    const sizeMult = (s.sizeVar || 1) * (isGold ? 1.2 : 1.0);
+    const w = Math.round(baseW * sizeMult);
+    const h = Math.round(baseH * sizeMult);
+
     const isChomp = s.aiState === 'chomp';
     const isNibble = s.aiState === 'nibble';
     const x = isChomp ? Math.round((hookX || s.x) - s.dir * (w * 0.44)) : Math.round(s.x);
     const y = isChomp ? Math.round((hookY || s.y) + Math.sin(animTime * 34) * 3) : Math.round(s.y);
+
+    const wagSpeed = isChomp ? 34 : isNibble ? 14 : 7.5;
+    const wagAmp = isChomp ? 5 : 2.5;
+    const tailWag = Math.sin(animTime * wagSpeed + s.y * 0.2) * wagAmp;
+
     ctx.save();
     ctx.translate(x, y);
     if (s.dir < 0) ctx.scale(-1, 1);
-    if (isChomp) ctx.rotate(Math.sin(animTime * 36) * 0.22);
+    if (isChomp) ctx.rotate(Math.sin(animTime * 36) * 0.20);
     else if (isNibble && s.nudgePulse > 0) ctx.rotate(-0.08 * s.nudgePulse);
-    ctx.fillStyle = isChomp
-      ? (s.fish.type === 'boss' ? 'rgba(130, 18, 32, 0.96)' : 'rgba(14, 38, 68, 0.94)')
-      : s.fish.type === 'boss' ? 'rgba(90, 14, 24, 0.85)'
-      : s.fish.type === 'hidden' ? 'rgba(40, 56, 92, 0.85)'
-      : 'rgba(10, 24, 46, 0.72)';
-    ctx.fillRect(-w / 2, -h / 2, w, h);
-    const wagSpeed = isChomp ? 34 : isNibble ? 14 : 8;
-    const wagAmp = isChomp ? 6 : 3;
-    const tailWag = Math.round(Math.sin(animTime * wagSpeed + s.y) * wagAmp);
-    ctx.fillRect(-w / 2 - 10, -h / 2 + 2 + tailWag, 10, h - 4);
-    ctx.fillRect(-4, -h / 2 - 4, 12, 4);
+
+    const hw = w * 0.5;
+    const hh = h * 0.5;
+    const tailLen = Math.round(w * 0.26);
+
+    // 물고기 형태 실루엣 경로 (네모 덩어리 대신 유선형 몸통 + 꼬리지느러미 + 등지느러미)
+    const traceFishPath = () => {
+      ctx.beginPath();
+      // 주둥이(앞쪽 끝)
+      ctx.moveTo(hw, 0);
+      // 등 곡선
+      ctx.quadraticCurveTo(hw * 0.45, -hh * 1.08, -hw * 0.15, -hh * 0.88);
+      // 꼬리자루 위
+      ctx.quadraticCurveTo(-hw * 0.65, -hh * 0.45, -hw * 0.92, -hh * 0.26);
+      // 위쪽 꼬리지느러미
+      ctx.lineTo(-hw - tailLen, -hh * 0.92 + tailWag);
+      // 꼬리 중앙 갈라짐
+      ctx.lineTo(-hw - tailLen * 0.48, tailWag * 0.55);
+      // 아래쪽 꼬리지느러미
+      ctx.lineTo(-hw - tailLen, hh * 0.92 + tailWag);
+      // 꼬리자루 아래
+      ctx.lineTo(-hw * 0.92, hh * 0.26);
+      // 배 곡선
+      ctx.quadraticCurveTo(-hw * 0.65, hh * 0.48, -hw * 0.10, hh * 0.92);
+      ctx.quadraticCurveTo(hw * 0.48, hh * 1.05, hw, 0);
+      ctx.closePath();
+    };
+
+    const traceDorsalPath = () => {
+      ctx.beginPath();
+      ctx.moveTo(hw * 0.16, -hh * 0.82);
+      ctx.quadraticCurveTo(-hw * 0.08, -hh * 1.62, -hw * 0.38, -hh * 0.72);
+      ctx.closePath();
+    };
+
+    const tracePelvicPath = () => {
+      ctx.beginPath();
+      ctx.moveTo(hw * 0.05, hh * 0.78);
+      ctx.lineTo(-hw * 0.24, hh * 1.38);
+      ctx.lineTo(-hw * 0.30, hh * 0.72);
+      ctx.closePath();
+    };
+
+    // 몸통 채우기 (보스는 보스답게 더 어둡게)
+    ctx.fillStyle = isBoss
+      ? (isChomp ? 'rgba(18, 8, 16, 0.97)' : 'rgba(6, 10, 20, 0.94)')
+      : isChomp
+        ? 'rgba(10, 30, 56, 0.94)'
+        : isHidden
+          ? 'rgba(16, 30, 54, 0.85)'
+          : 'rgba(10, 24, 46, 0.74)';
+
+    // 보스 금테 실루엣 (몸통 + 등지느러미)
+    if (isBoss) {
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.2;
+      traceDorsalPath(); ctx.fill(); ctx.stroke();
+      tracePelvicPath(); ctx.fill(); ctx.stroke();
+      traceFishPath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else {
+      traceDorsalPath(); ctx.fill();
+      tracePelvicPath(); ctx.fill();
+      traceFishPath(); ctx.fill();
+    }
+
+    // 히든 물고기: 몸에 약간 반짝거림
+    if (isHidden) {
+      for (let i = 0; i < 4; i++) {
+        const phase = Math.sin(animTime * 6.5 + i * 1.9 + s.y * 0.1);
+        if (phase > 0.15) {
+          ctx.fillStyle = phase > 0.65 ? 'rgba(255, 255, 230, 0.92)' : 'rgba(254, 240, 138, 0.65)';
+          const sx = Math.round((-0.55 + i * 0.36) * hw);
+          const sy = Math.round(((i % 2 === 0 ? -0.25 : 0.22)) * hh);
+          ctx.fillRect(sx, sy, 2, 2);
+        }
+      }
+    }
+
+    // 입질 / 콱! 이펙트
     if (isChomp) {
       ctx.fillStyle = '#fef08a';
-      ctx.fillRect(w / 2 - 2, -4, 6, 3);
-      ctx.fillRect(w / 2 - 2, 2, 6, 3);
+      ctx.fillRect(Math.round(hw - 1), -4, 5, 2);
+      ctx.fillRect(Math.round(hw - 1), 2, 5, 2);
     } else if (isNibble && s.nudgePulse > 0.3) {
       ctx.fillStyle = '#bae6fd';
-      ctx.fillRect(w / 2, -2, 4, 4);
+      ctx.fillRect(Math.round(hw), -2, 3, 3);
     }
-    ctx.fillStyle = isChomp ? '#fde047' : s.fish.type === 'boss' ? '#ef4444' : s.fish.type === 'hidden' ? '#fde047' : '#7dd3fc';
-    ctx.fillRect(w / 2 - 8, -2, 3, 3);
+
+    // 눈빛 색상 규칙:
+    // - 보스 / 히든 / 월척(금관): 빨간색
+    // - 일반: 노란색
+    // - 대박(비금관): 기존 하늘색 유지
+    const isRedEye = isBoss || isHidden || isGold;
+    const eyeCol = isRedEye ? '#ef4444' : isJackpot ? '#7dd3fc' : '#fde047';
+    const ex = Math.round(hw - Math.max(7, w * 0.20));
+    const ey = Math.round(-hh * 0.22);
+    ctx.fillStyle = eyeCol;
+    ctx.fillRect(ex, ey, 3, 3);
+    if (isRedEye) {
+      ctx.fillStyle = '#fecaca';
+      ctx.fillRect(ex, ey, 1, 1);
+    }
     ctx.restore();
 
     if (s.fish.type === 'boss') {
-      drawPixelBadge(x - 18, y - h / 2 - 16, 'BOSS', '#dc2626', '#ffffff');
-    } else if (s.fish.type === 'hidden') {
-      const tw = Math.sin(animTime * 6 + x) > 0;
-      ctx.fillStyle = tw ? '#fef08a' : '#facc15';
-      ctx.fillRect(x - 12, y - h / 2 - 10, 4, 4);
-      ctx.fillRect(x + 10, y - h / 2 - 6, 3, 3);
-      ctx.fillRect(x, y - h / 2 - 14, 3, 3);
+      drawPixelBadge(x - 18, y - Math.round(h / 2) - 18, 'BOSS', '#dc2626', '#ffffff');
     }
   }
 
@@ -1048,7 +1169,7 @@ window.ICE_RENDERER = (function () {
     // 올라오는 물고기 (기존보다 약간 작게: 46~64px)
     const fish = haul.fish;
     const spr = window.ICE_ASSETS.getFishCanvas(fish);
-    const sz = fish.sil === 'large' ? 64 : fish.sil === 'small' ? 46 : 56;
+    const sz = fish.sil === 'large' ? 64 : fish.sil === 'weird' ? 58 : fish.sil === 'small' ? 46 : 54;
     if (haul.crown === 'gold' || fish.type === 'boss' || fish.type === 'hidden') {
       ctx.save();
       ctx.globalAlpha = 0.45 + Math.sin(animTime * 16) * 0.2;
@@ -1061,6 +1182,7 @@ window.ICE_RENDERER = (function () {
     ctx.save();
     ctx.translate(fishX, fishY);
     ctx.rotate(-0.22 + Math.sin(p * 14) * 0.12);
+    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
     ctx.restore();
 
@@ -1100,6 +1222,6 @@ window.ICE_RENDERER = (function () {
 
   return {
     init, render, triggerShake, spawnParticles, spawnFloatText, triggerSkillBanner,
-    TENT_RECT, KIMURA_RECT, HOLE_RECT, W, H
+    TENT_RECT, KIMURA_RECT, NPC_RECT, HOLE_RECT, W, H
   };
 })();

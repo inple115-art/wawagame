@@ -559,9 +559,14 @@ window.ICE_ENGINE = (function () {
       if (r <= 0) { chosen = pool[i]; break; }
     }
     const dir = Math.random() < 0.5 ? 1 : -1;
+    const bonusCrown = (st.lp >= 100 ? 0.20 : 0) + skVal('sk_hunter', 'rare', 0) * 0.08;
+    const preRoll = F().rollSizeAndCrown(chosen, bonusCrown);
     uw.silhouettes.push({
       fish: chosen,
       sil: chosen.sil,
+      preRoll,
+      crown: preRoll.crown,
+      sizeVar: 0.94 + Math.random() * 0.12,
       x: dir > 0 ? -40 : R().W + 40,
       y: 230 + Math.random() * 240,
       dir,
@@ -666,7 +671,7 @@ window.ICE_ENGINE = (function () {
     updateHud();
   }
 
-  function startFight(fish) {
+  function startFight(fish, spawnedPreRoll) {
     // 미끼 1개 소모 (0이면 기본 지렁이 없이도 약한 입질 허용)
     if (st.baits[st.baitId] > 0) st.baits[st.baitId]--;
     const hungCut = 1 - skVal('sk_vital', 'hung', 0);
@@ -674,7 +679,7 @@ window.ICE_ENGINE = (function () {
     st.fatigue = Math.max(0, st.fatigue - B().SURVIVAL.FATIGUE_DRAIN_PER_FIGHT);
 
     const bonusCrown = (st.lp >= 100 ? 0.20 : 0) + skVal('sk_hunter', 'rare', 0) * 0.08;
-    const preRoll = F().rollSizeAndCrown(fish, bonusCrown);
+    const preRoll = spawnedPreRoll || F().rollSizeAndCrown(fish, bonusCrown);
     const GPM = B().FIGHT.GRADE_PULL_MULT || { normal: 1, silver: 0.85, rare: 0.72, gold: 0.68, stageBoss: 0.64, boss: 0.55 };
     let gradePullMult = GPM.normal;
     if (fish.type === 'boss') gradePullMult = GPM.boss;
@@ -714,7 +719,7 @@ window.ICE_ENGINE = (function () {
     if (screen !== 'underwater' || fight || modalOpen) return;
     A().ensure();
     if (uw.biting && uw.biteFish && uw.linePhase === 'waiting') {
-      startFight(uw.biteFish);
+      startFight(uw.biteFish, uw.activeBiter ? uw.activeBiter.preRoll : null);
     }
   }
 
@@ -1567,6 +1572,8 @@ window.ICE_ENGINE = (function () {
     ov.hidden = false;
     A().sfx('click');
     box.classList.toggle('skills-modal', type === 'skills');
+    ov.classList.toggle('vn-overlay', type === 'dialogue');
+    box.classList.toggle('vn-box', type === 'dialogue');
     if (type !== 'skills') hideSkillTip();
 
     updateStageOverlays();
@@ -1590,7 +1597,11 @@ window.ICE_ENGINE = (function () {
   function closeModal() {
     modalOpen = null;
     hideSkillTip();
-    document.getElementById('modalOverlay').hidden = true;
+    const ov = document.getElementById('modalOverlay');
+    ov.hidden = true;
+    ov.classList.remove('vn-overlay');
+    const mb = document.getElementById('modalBody');
+    if (mb) mb.classList.remove('vn-box');
     updateHud();
   }
 
@@ -1623,8 +1634,13 @@ window.ICE_ENGINE = (function () {
     box.innerHTML = modalHeader('🗺 ' + I().t('worldMap') + ' · ' + I().t('expeditionTag')) + `
       <div class="world-map-board">${pins}</div>
       <div class="spot-preview">
-        <div class="sp-title"><strong>${sel.order}. ${I().nameOf(sel.name)}</strong> <span class="badge">Lv.${sel.reqLv}</span> <span class="badge">${sel.tempC}°C</span> <span class="badge">${sel.mm}mm (DEF ${sel.def})</span></div>
-        <p class="sp-desc">${I().nameOf(sel.desc)}</p>
+        <div class="sp-head-row">
+          <img src="${window.ICE_ASSETS.getSpotBgUrl(sel.id)}" alt="" class="sp-thumb px-img">
+          <div class="sp-head-info">
+            <div class="sp-title"><strong>${sel.order}. ${I().nameOf(sel.name)}</strong> <span class="badge">Lv.${sel.reqLv}</span> <span class="badge">${sel.tempC}°C</span> <span class="badge">${sel.mm}mm (DEF ${sel.def})</span></div>
+            <p class="sp-desc">${I().nameOf(sel.desc)}</p>
+          </div>
+        </div>
         <div class="sp-sub">${I().t('normalResidents')}:</div>
         <div class="fish-pills">${fishTags}</div>
         <div class="m-actions">
@@ -2491,13 +2507,16 @@ window.ICE_ENGINE = (function () {
   // --- 대화 모달 (곰아저씨 / 기무라 / 2부 바다낚시 쿠키!) ---
   function renderDialogueModal(box, extra) {
     const npcUrl = extra.npcId ? window.ICE_ASSETS.getNpcUrl(extra.npcId) : null;
-    box.innerHTML = modalHeader(extra.speaker || 'NPC') + `
-      <div class="dlg-body">
-        <div class="dlg-row">
-          ${npcUrl ? `<img src="${npcUrl}" alt="" class="dlg-portrait px-img">` : ''}
-          <p>${extra.text || ''}</p>
+    box.innerHTML = `
+      <div class="vn-stage" data-mact="close">
+        ${npcUrl ? `<img src="${npcUrl}" alt="" class="vn-portrait px-img">` : ''}
+        <div class="vn-panel">
+          <div class="vn-nameplate">${extra.speaker || 'NPC'}</div>
+          <p class="vn-text">${extra.text || ''}</p>
+          <div class="vn-foot">
+            <button type="button" class="px-btn sm primary" data-mact="close">${I().t('confirm')} ▶</button>
+          </div>
         </div>
-        <button class="px-btn primary" data-mact="close">${I().t('confirm')}</button>
       </div>
     `;
   }
@@ -2510,7 +2529,7 @@ window.ICE_ENGINE = (function () {
       <div class="set-body">
         <label>${I().t('bgmVol')} (<span id="bvLbl">${bv}%</span>)<input type="range" id="rngBgm" min="0" max="100" value="${bv}"></label>
         <label>${I().t('sfxVol')} (<span id="svLbl">${sv}%</span>)<input type="range" id="rngSfx" min="0" max="100" value="${sv}"></label>
-        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.1</span></div>
+        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.3</span></div>
         <div class="set-lang">
           <span>${I().t('language')}</span>
           <div class="lang-pills">
@@ -2865,6 +2884,19 @@ window.ICE_ENGINE = (function () {
             text: I().t(sp.id === 's12' ? 'kimuraGreet12' : 'kimuraGreet11')
           });
           return;
+        }
+        const nRect = R().NPC_RECT;
+        if (!sp.hasKimura && nRect && lx >= nRect.x && lx <= nRect.x + nRect.w && ly >= nRect.y && ly <= nRect.y + nRect.h) {
+          const q = Q().MAIN.find(item => item.spot === sp.id);
+          if (q) {
+            const txt = q.dialogueKey ? I().t(q.dialogueKey) : I().nameOf(q.dialogue);
+            openModal('dialogue', {
+              npcId: sp.id,
+              speaker: I().nameOf(q.npc),
+              text: txt
+            });
+            return;
+          }
         }
         const h = R().HOLE_RECT;
         if (lx >= h.x - 16 && lx <= h.x + h.w + 16 && ly >= h.y - 24 && ly <= h.y + h.h + 18) {

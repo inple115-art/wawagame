@@ -1,42 +1,88 @@
 /* ==========================================================================
-   《와와의 얼음낚시》 픽셀아트 에셋 매니페스트 & 프로시저럴 도트 폴백 (v0.1)
-   - 승인된 10종 물고기 PNG + 와와/기무라/NPC 6인 + 빙판 오브젝트(텐트·얼음구멍) + 전 장면 배경 PNG
-   - 나머지 42종 물고기는 정수 격자 모던 도트 폴백 생성
+   《와와의 얼음낚시》 픽셀아트 에셋 매니페스트 (v0.3)
+   - 전 어종 52종 모던 픽셀아트 PNG + 스팟 12곳 빙판 배경 PNG + NPC 11인 투명 상반신 초상화
    ========================================================================== */
 window.ICE_ASSETS = (function () {
   const FISH_PNGS = {
-    smelt: "assets/fish/smelt.png",
-    crucian_carp: "assets/fish/crucian_carp.png",
-    mandarin_fish: "assets/fish/mandarin_fish.png",
-    rainbow_trout: "assets/fish/rainbow_trout.png",
-    snakehead: "assets/fish/snakehead.png",
-    cherry_salmon: "assets/fish/cherry_salmon.png",
-    frozen_bungeoppang: "assets/fish/frozen_bungeoppang.png",
-    golden_mandarin: "assets/fish/golden_mandarin.png",
-    coelacanth: "assets/fish/coelacanth.png",
-    greenland_shark: "assets/fish/greenland_shark.png"
+    smelt: "assets/fish/smelt.png?v=0.3",
+    minnow: "assets/fish/minnow.png?v=0.3",
+    sleeper: "assets/fish/sleeper.png?v=0.3",
+    coreoperca: "assets/fish/coreoperca.png?v=0.3",
+    catfish: "assets/fish/catfish.png?v=0.3",
+    crucian_carp: "assets/fish/crucian_carp.png?v=0.3",
+    sweetfish: "assets/fish/sweetfish.png?v=0.3",
+    bullhead: "assets/fish/bullhead.png?v=0.3",
+    barbel: "assets/fish/barbel.png?v=0.3",
+    sky_gazer: "assets/fish/sky_gazer.png?v=0.3",
+    cherry_salmon: "assets/fish/cherry_salmon.png?v=0.3",
+    bass: "assets/fish/bass.png?v=0.3",
+    bluegill: "assets/fish/bluegill.png?v=0.3",
+    mirror_carp: "assets/fish/mirror_carp.png?v=0.3",
+    swamp_eel: "assets/fish/swamp_eel.png?v=0.3",
+    mandarin_fish: "assets/fish/mandarin_fish.png?v=0.3",
+    lenok: "assets/fish/lenok.png?v=0.3",
+    snow_rabbit: "assets/fish/snow_rabbit.png?v=0.3",
+    goby: "assets/fish/goby.png?v=0.3",
+    frozen_bungeoppang: "assets/fish/frozen_bungeoppang.png?v=0.3",
+    halfbeak: "assets/fish/halfbeak.png?v=0.3",
+    lamprey: "assets/fish/lamprey.png?v=0.3",
+    dace: "assets/fish/dace.png?v=0.3",
+    rainbow_trout: "assets/fish/rainbow_trout.png?v=0.3",
+    sturgeon: "assets/fish/sturgeon.png?v=0.3",
+    carp: "assets/fish/carp.png?v=0.3",
+    snakehead: "assets/fish/snakehead.png?v=0.3",
+    ice_turtle: "assets/fish/ice_turtle.png?v=0.3",
+    giant_catfish: "assets/fish/giant_catfish.png?v=0.3",
+    sky_carp: "assets/fish/sky_carp.png?v=0.3",
+    seabass: "assets/fish/seabass.png?v=0.3",
+    arctic_char: "assets/fish/arctic_char.png?v=0.3",
+    salmon: "assets/fish/salmon.png?v=0.3",
+    golden_carp: "assets/fish/golden_carp.png?v=0.3",
+    mountain_spirit: "assets/fish/mountain_spirit.png?v=0.3",
+    crystal_sturgeon: "assets/fish/crystal_sturgeon.png?v=0.3",
+    glacier_kingcrab: "assets/fish/glacier_kingcrab.png?v=0.3",
+    aurora_salmon: "assets/fish/aurora_salmon.png?v=0.3",
+    coelacanth: "assets/fish/coelacanth.png?v=0.3",
+    greenland_shark: "assets/fish/greenland_shark.png?v=0.3",
+    h_white_smelt: "assets/fish/h_white_smelt.png?v=0.3",
+    h_gold_minnow: "assets/fish/h_gold_minnow.png?v=0.3",
+    h_silk_carp: "assets/fish/h_silk_carp.png?v=0.3",
+    h_gold_perch: "assets/fish/h_gold_perch.png?v=0.3",
+    h_crimson_salmon: "assets/fish/h_crimson_salmon.png?v=0.3",
+    h_white_snakehead: "assets/fish/h_white_snakehead.png?v=0.3",
+    golden_mandarin: "assets/fish/golden_mandarin.png?v=0.3",
+    h_blue_trout: "assets/fish/h_blue_trout.png?v=0.3",
+    h_silver_emperor: "assets/fish/h_silver_emperor.png?v=0.3",
+    h_eternal_lenok: "assets/fish/h_eternal_lenok.png?v=0.3",
+    h_century_sturgeon: "assets/fish/h_century_sturgeon.png?v=0.3",
+    h_colossal_squid: "assets/fish/h_colossal_squid.png?v=0.3"
   };
 
   const CHAR_PNGS = {
-    wawa: "assets/wawa_sprite.png",
-    wawaWinter: "assets/wawa_winter_idle.png",
-    wawaFace: "assets/wawa_face.png",
-    kimura: "assets/npc_kimura.png",
-    kimuraSquat: "assets/kimura_squat.png"
+    wawa: "assets/wawa_sprite.png?v=0.3",
+    wawaWinter: "assets/wawa_winter_idle.png?v=0.3",
+    wawaFace: "assets/wawa_face.png?v=0.3",
+    kimura: "assets/npc_kimura.png?v=0.3",
+    kimuraSquat: "assets/kimura_squat.png?v=0.3"
   };
 
   const OBJ_PNGS = {
-    tent: "assets/obj_tent.png",
-    iceHole: "assets/obj_ice_hole.png"
+    tent: "assets/obj_tent.png?v=0.3",
+    iceHole: "assets/obj_ice_hole.png?v=0.3"
   };
 
   const NPC_PNGS = {
-    bear: "assets/npc_bear.png",
-    penguin: "assets/npc_penguin.png",
-    otter: "assets/npc_otter.png",
-    raccoon: "assets/npc_raccoon.png",
-    fox: "assets/npc_fox.png",
-    kimura: "assets/npc_kimura.png"
+    bear: "assets/npc_bear.png?v=0.3",
+    penguin: "assets/npc_penguin.png?v=0.3",
+    otter: "assets/npc_otter.png?v=0.3",
+    raccoon: "assets/npc_raccoon.png?v=0.3",
+    fox: "assets/npc_fox.png?v=0.3",
+    local_s6: "assets/npc_local_s6.png?v=0.3",
+    local_s7: "assets/npc_local_s7.png?v=0.3",
+    local_s8: "assets/npc_local_s8.png?v=0.3",
+    local_s9: "assets/npc_local_s9.png?v=0.3",
+    local_s10: "assets/npc_local_s10.png?v=0.3",
+    kimura: "assets/npc_kimura.png?v=0.3"
   };
 
   const SPOT_NPC_MAP = {
@@ -45,22 +91,38 @@ window.ICE_ASSETS = (function () {
     s3: "otter",
     s4: "raccoon",
     s5: "fox",
+    s6: "local_s6",
+    s7: "local_s7",
+    s8: "local_s8",
+    s9: "local_s9",
+    s10: "local_s10",
     s11: "kimura",
     s12: "kimura"
   };
 
   const SCENE_PNGS = {
-    bg_title: "assets/bg_title.png",
-    bg_above_spot1: "assets/bg_above_spot1.png",
-    bg_underwater_spot1: "assets/bg_underwater_spot1.png",
-    bg_tent: "assets/bg_tent.png",
-    bg_shop: "assets/bg_shop.png",
-    bg_worldmap: "assets/bg_worldmap.png",
-    bg_hospital: "assets/bg_hospital.png"
+    bg_title: "assets/bg_title.png?v=0.3",
+    bg_above_spot1: "assets/bg_above_spot1.png?v=0.3",
+    bg_above_s1: "assets/bg_above_spot1.png?v=0.3",
+    bg_above_s2: "assets/bg_above_s2.png?v=0.3",
+    bg_above_s3: "assets/bg_above_s3.png?v=0.3",
+    bg_above_s4: "assets/bg_above_s4.png?v=0.3",
+    bg_above_s5: "assets/bg_above_s5.png?v=0.3",
+    bg_above_s6: "assets/bg_above_s6.png?v=0.3",
+    bg_above_s7: "assets/bg_above_s7.png?v=0.3",
+    bg_above_s8: "assets/bg_above_s8.png?v=0.3",
+    bg_above_s9: "assets/bg_above_s9.png?v=0.3",
+    bg_above_s10: "assets/bg_above_s10.png?v=0.3",
+    bg_above_s11: "assets/bg_above_s11.png?v=0.3",
+    bg_above_s12: "assets/bg_above_s12.png?v=0.3",
+    bg_underwater_spot1: "assets/bg_underwater_spot1.png?v=0.3",
+    bg_tent: "assets/bg_tent.png?v=0.3",
+    bg_shop: "assets/bg_shop.png?v=0.3",
+    bg_worldmap: "assets/bg_worldmap.png?v=0.3",
+    bg_hospital: "assets/bg_hospital.png?v=0.3"
   };
 
   const imgs = {};
-  const procCache = {};
 
   function loadAll() {
     for (const [k, src] of Object.entries(FISH_PNGS)) {
@@ -95,61 +157,39 @@ window.ICE_ASSETS = (function () {
     return im && im.complete && im.naturalWidth > 0 ? im : null;
   }
 
+  function getSpotBgUrl(spotId) {
+    return SCENE_PNGS['bg_above_' + spotId] || SCENE_PNGS.bg_above_spot1;
+  }
+
+  function getNpcKey(idOrSpot) {
+    return NPC_PNGS[idOrSpot] ? idOrSpot : (SPOT_NPC_MAP[idOrSpot] || null);
+  }
+
   function getNpcUrl(idOrSpot) {
-    const key = NPC_PNGS[idOrSpot] ? idOrSpot : SPOT_NPC_MAP[idOrSpot];
+    const key = getNpcKey(idOrSpot);
     return key ? NPC_PNGS[key] : null;
   }
 
-  // 프로시저럴 모던 픽셀아트 물고기 생성기 (40x24 논리 격자 -> 먹색 외곽선 + 2단 셀 셰이딩)
+  function getNpc(idOrSpot) {
+    const key = getNpcKey(idOrSpot);
+    if (!key) return null;
+    const im = imgs['npc_' + key];
+    return im && im.complete && im.naturalWidth > 0 ? im : null;
+  }
+
   function getFishCanvas(fish) {
-    if (fish.spriteKey) {
-      const im = imgs['fish_' + fish.spriteKey];
-      if (im && im.complete && im.naturalWidth > 0) return im;
-    }
-    if (procCache[fish.id]) return procCache[fish.id];
-
+    const key = (fish && (fish.spriteKey || fish.id)) || 'smelt';
+    const im = imgs['fish_' + key] || imgs['fish_smelt'];
+    if (im && im.complete && im.naturalWidth > 0) return im;
+    // Minimal fallback while image loads
     const c = document.createElement('canvas');
-    c.width = 40; c.height = 24;
-    const g = c.getContext('2d');
-    g.imageSmoothingEnabled = false;
-    const [body, belly, fin] = fish.palette || ["#6a9ec0", "#dceef8", "#3a6484"];
-    const out = "#1e1610";
-
-    const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-
-    if (fish.sil === 'weird' && fish.id === 'h_colossal_squid') {
-      px(6, 7, 18, 10, out); px(7, 8, 16, 8, body); px(9, 10, 12, 4, belly);
-      px(2, 5, 6, 14, fin);
-      for (let i = 0; i < 4; i++) px(23, 6 + i * 3, 13, 2, i % 2 ? fin : body);
-      px(20, 9, 2, 2, "#fff"); px(21, 9, 1, 1, "#111");
-    } else if (fish.sil === 'weird') {
-      px(5, 8, 26, 8, out); px(6, 9, 24, 6, body); px(8, 12, 20, 3, belly);
-      px(2, 7, 5, 10, fin); px(14, 5, 8, 3, fin);
-      px(26, 10, 2, 2, "#fff"); px(27, 10, 1, 1, "#111");
-    } else if (fish.sil === 'large') {
-      px(7, 5, 24, 14, out); px(8, 6, 22, 12, body); px(10, 12, 18, 5, belly);
-      px(2, 4, 6, 16, out); px(3, 5, 4, 14, fin);
-      px(14, 2, 9, 4, fin); px(16, 18, 6, 3, fin);
-      px(26, 9, 3, 3, "#fff"); px(27, 10, 2, 2, "#111");
-    } else if (fish.sil === 'small') {
-      px(9, 8, 20, 8, out); px(10, 9, 18, 6, body); px(12, 12, 14, 3, belly);
-      px(4, 7, 5, 10, fin); px(17, 6, 5, 2, fin);
-      px(25, 10, 2, 2, "#fff"); px(26, 10, 1, 1, "#111");
-    } else {
-      px(7, 6, 23, 12, out); px(8, 7, 21, 10, body); px(10, 12, 17, 4, belly);
-      px(2, 5, 6, 14, fin); px(15, 3, 8, 3, fin); px(16, 17, 5, 3, fin);
-      px(25, 9, 3, 3, "#fff"); px(26, 10, 2, 2, "#111");
-    }
-    if (fish.type === 'hidden') {
-      px(12, 4, 2, 2, "#fff6a0"); px(31, 6, 2, 2, "#fff6a0");
-    }
-    procCache[fish.id] = c;
+    c.width = 48; c.height = 48;
     return c;
   }
 
   function getFishDataUrl(fish) {
-    if (fish.spriteKey) return FISH_PNGS[fish.spriteKey];
-    return getFishCanvas(fish).toDataURL();
+    const key = (fish && (fish.spriteKey || fish.id)) || 'smelt';
+    return FISH_PNGS[key] || FISH_PNGS.smelt;
   }
 
   const SKILL_EMOJI = {
@@ -159,5 +199,5 @@ window.ICE_ASSETS = (function () {
   };
 
   loadAll();
-  return { getChar, getObj, getScene, getNpcUrl, getFishCanvas, getFishDataUrl, SKILL_EMOJI };
+  return { getChar, getObj, getScene, getSpotBgUrl, getNpcUrl, getNpc, getNpcKey, getFishCanvas, getFishDataUrl, SKILL_EMOJI };
 })();
