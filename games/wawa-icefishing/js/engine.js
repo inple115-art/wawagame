@@ -1833,12 +1833,47 @@ window.ICE_ENGINE = (function () {
     updateActionBar();
   }
 
+  function placeIceStageBtn(btn) {
+    if (!btn || btn.hidden) return;
+    const stage = btn.parentElement;
+    if (!stage) return;
+    const sw = stage.clientWidth;
+    const sh = stage.clientHeight;
+    if (!sw || !sh) return;
+    // 기준 그림(left 58%, top 41%)이 보이던 배치에서 그림 속 얼음 좌표로 고정.
+    const lx = 208.6;
+    const ly = 227.0;
+    const scale = Math.max(sw / 360, sh / 540);
+    const dw = 360 * scale;
+    const dh = 540 * scale;
+    const ox = (sw - dw) * 0.5;
+    const oy = (sh - dh) * 0.5;
+    btn.style.left = (ox + lx * scale) + 'px';
+    btn.style.top = (oy + ly * scale) + 'px';
+  }
+
   function syncStartIceBtn() {
     const btn = document.getElementById('btnStartIce');
-    if (!btn) return;
-    const show = screen === 'above' && st && st.holeOpen && !modalOpen;
-    btn.hidden = !show;
-    if (show) btn.textContent = '🎣 ' + I().t('startFishing');
+    const brk = document.getElementById('btnBreakIce');
+    const showStart = screen === 'above' && st && st.holeOpen && !modalOpen;
+    const showBreak = screen === 'above' && st && !st.holeOpen && !modalOpen;
+    if (btn) {
+      btn.hidden = !showStart;
+      if (showStart) btn.textContent = '🎣 ' + I().t('startFishing');
+      placeIceStageBtn(btn);
+    }
+    if (brk) {
+      brk.hidden = !showBreak;
+      if (showBreak && st) {
+        const sp = curSpot();
+        const rem = Math.max(0, Math.ceil(typeof st.holeRemMm === 'number' ? st.holeRemMm : sp.mm));
+        const tMode = getToolMode(st.toolId);
+        const breakIcon = tMode === 'drill' ? '🌀' : tMode === 'laser' ? '⚡' : '⛏';
+        const breakLabel = tMode === 'drill' ? I().t('drillIceBtn') : tMode === 'laser' ? I().t('laserIceBtn') : I().t('breakIceBtn');
+        brk.textContent = breakIcon + ' ' + breakLabel + ' (' + rem + 'mm)';
+      }
+      placeIceStageBtn(brk);
+    }
   }
 
   function updateActionBar() {
@@ -1855,13 +1890,8 @@ window.ICE_ENGINE = (function () {
       const breakIcon = tMode === 'drill' ? '🌀' : tMode === 'laser' ? '⚡' : '⛏';
       const breakLabel = tMode === 'drill' ? I().t('drillIceBtn') : tMode === 'laser' ? I().t('laserIceBtn') : I().t('breakIceBtn');
       // 낚시 시작 버튼은 하단에서 빼서 얼음 위 스테이지 버튼(#btnStartIce)으로 옮김. 얼음 깨기 버튼은 하단 유지.
-      const mainBtn = st.holeOpen
-        ? ''
-        : `<button class="px-btn warn big pulse" data-act="break_ice">${breakIcon} ${breakLabel} (${rem}mm)</button>`;
-      bar.innerHTML = `
-        <div class="action-row">${mainBtn}</div>
-        ${renderHotbarHtml(false)}
-      `;
+      // 얼음 깨기 버튼은 하단에서 빼고 얼음 위 스테이지 버튼으로 옮김.
+      bar.innerHTML = renderHotbarHtml(false);
       syncStartIceBtn();
     } else if (screen === 'haul') {
       bar.innerHTML = `<div class="action-hint">🎣 ${I().t('haulSuccess')}</div>`;
@@ -2904,7 +2934,7 @@ window.ICE_ENGINE = (function () {
       <div class="set-body">
         <label>${I().t('bgmVol')} (<span id="bvLbl">${bv}%</span>)<input type="range" id="rngBgm" min="0" max="100" value="${bv}"></label>
         <label>${I().t('sfxVol')} (<span id="svLbl">${sv}%</span>)<input type="range" id="rngSfx" min="0" max="100" value="${sv}"></label>
-        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.3.10</span></div>
+        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.3.11</span></div>
         <div class="set-credit"><small>${I().t('creditsTitle')}: ${I().t('creditReel')}</small></div>
         <div class="set-lang">
           <span>${I().t('language')}</span>
@@ -3485,6 +3515,15 @@ window.ICE_ENGINE = (function () {
       }
       enterUnderwater();
     });
+
+    const breakIce = document.getElementById('btnBreakIce');
+    if (breakIce) breakIce.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (screen !== 'above' || !st || st.holeOpen) return;
+      strikeIceAbove();
+    });
+
+    window.addEventListener('resize', () => { syncStartIceBtn(); });
 
     document.getElementById('actionBar').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-act]');

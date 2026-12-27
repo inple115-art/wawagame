@@ -1727,7 +1727,10 @@ window.ICE_RENDERER = (function () {
     const fishSpr = isBoss ? getBossRedOutlinedFish(rawFishSpr) : rawFishSpr;
     const fishLen = isBoss ? 84 : grade === 'big' ? 62 : 44;
 
-    if (t < cfg.tEmerge) {
+    // 구멍 속에서 머리부터 올라오게, 당기기 시작 직후부터 천천히 나온다.
+    const emergeStart = cfg.tPull;
+    const riseDur = Math.max(0.7, (cfg.tHappy - emergeStart) * 0.72);
+    if (t < emergeStart) {
       ctx.strokeStyle = '#e8f6ff';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -1745,16 +1748,19 @@ window.ICE_RENDERER = (function () {
       ctx.stroke();
       ctx.restore();
     } else {
-      const te = t - cfg.tEmerge;
-      const riseU = easeOut(Math.min(1, te / (cfg.snapDur * 1.15)));
+      const te = t - emergeStart;
+      const riseU = easeInOut(Math.min(1, te / riseDur));
       const sway = Math.sin(te * 6.5) * (isBigLike ? 3.5 : 2.2);
       // 물고기는 머리 위로, 와와 쪽(왼쪽)으로 끌려 나온다
       const targetX = Math.round(holeCx - (isBigLike ? 26 : 18) + sway);
-      const startY = holeCy + 8;
+      // 시작 때 머리가 구멍 안에 있게 중심을 더 아래에 둔다. 아래쪽은 구멍 밑으로 잘린다.
+      const startY = holeCy + 12 + fishLen * 0.52;
       const hangMouthY = Math.max(tip[1] + 14, holeCy - cfg.apex - fishLen * 0.25);
       const endY = hangMouthY + fishLen * 0.44 + Math.sin(te * 5) * 2.5;
       const fishCy = startY + (endY - startY) * riseU;
-      const fishCx = holeCx + (targetX - holeCx) * easeInOut(Math.min(1, te / (cfg.snapDur * 1.3)));
+      // 구멍에서 다 빠져나오기 전에는 구멍 한가운데에서 머리부터 올라온다. 나온 뒤에만 와와 쪽으로 옮긴다.
+      const sideU = easeInOut(Math.max(0, Math.min(1, (riseU - 0.72) / 0.28)));
+      const fishCx = holeCx + (targetX - holeCx) * sideU;
       const mouthY = fishCy - fishLen * 0.44;
 
       if (te < 0.65) {
@@ -1781,7 +1787,7 @@ window.ICE_RENDERER = (function () {
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(tip[0], tip[1]);
-      ctx.lineTo(fishCx, Math.min(holeCy, mouthY));
+      ctx.lineTo(fishCx, mouthY < holeCy ? mouthY : holeCy + 2);
       ctx.stroke();
 
       if (isBoss) {
