@@ -133,6 +133,8 @@ if (window.self !== window.top) {
     transition:transform .16s ease;
   }
   .app:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+  /* GM 전용(gmOnly) 칸: hidden이면 .app의 display:flex에 밀리지 않고 실제로 숨김 */
+  .app[hidden]{display:none!important}
   .app-icon{
     position:relative;
     width:min(100%, 132px);
@@ -169,6 +171,20 @@ if (window.self !== window.top) {
     max-width:100%;
   }
 
+  /* 개발중 표시: 해당 게임 이름 바로 아래 작은 꼬리표 */
+  .app-dev{
+    margin-top:-5px;
+    padding:1px 8px 2px;
+    border-radius:999px;
+    border:1.5px solid #c8925a;
+    background:rgba(42,24,13,.72);
+    font-family:"Do Hyeon","Gothic A1",sans-serif;
+    font-size:clamp(11px,1.1vw,13px);
+    line-height:1.25;
+    color:#ffd98a;
+    text-shadow:0 1px 2px rgba(0,0,0,.7);
+    white-space:nowrap;
+  }
   footer{margin-top:36px;text-align:center;color:#e8cfa6;font-size:13px;opacity:.85}
 
   /* preview */
@@ -757,12 +773,15 @@ if (window.self !== window.top) {
         ja: { name: "ワワの氷釣り", genre: "サバイバル釣りRPG", desc: "[GMテスト] ワワゲームズ初の正式タイトル！12の氷河ポイント、52魚種(銀・金冠)、2段階氷割り、4表情ファイト＆60SPスキルツリー！" }
       },
       icon: "games/wawa-icefishing/assets/icon_wawa_icefishing.png",
-      intro: "games/wawa-icefishing/assets/icon_wawa_icefishing.png",
+      intro: "assets/icefishing_intro.jpg",
       introShape: "portrait",
       orientation: "portrait",
       shots: [
-        "games/wawa-icefishing/assets/icon_wawa_icefishing.png"
+        "assets/icefishing_shot_1.jpg",
+        "assets/icefishing_shot_2.jpg",
+        "assets/icefishing_shot_3.jpg"
       ],
+      inDev: true,
       href: "games/wawa-icefishing/index.html"
     }
   ];
@@ -776,6 +795,7 @@ if (window.self !== window.top) {
       docTitle: "WAWAGAMES · 와와 게임즈", brandSub: "와와 게임즈",
       shelf: "수록 게임", count: n => n + "개", listAria: "수록 게임 목록",
       footer: "게임 아이콘을 누르면 미리보기가 나와요",
+      dev: "개발중",
       intro: "인트로", introAlt: n => n + " 인트로 화면",
       shots: "스크린샷", shotsHint: "누르면 크게 보여요", shotsAria: "스크린샷",
       shotAlt: (n, i) => n + " 스크린샷 " + i, shotBig: (n, i) => n + " 스크린샷 " + i + " 크게 보기",
@@ -786,6 +806,7 @@ if (window.self !== window.top) {
       docTitle: "WAWAGAMES", brandSub: "WAWA GAMES",
       shelf: "Games", count: n => n + (n === 1 ? " game" : " games"), listAria: "Game list",
       footer: "Tap a game icon to see its preview",
+      dev: "In Development",
       intro: "Intro", introAlt: n => n + " intro screen",
       shots: "Screenshots", shotsHint: "Tap to enlarge", shotsAria: "Screenshots",
       shotAlt: (n, i) => n + " screenshot " + i, shotBig: (n, i) => "View " + n + " screenshot " + i + " larger",
@@ -796,6 +817,7 @@ if (window.self !== window.top) {
       docTitle: "WAWAGAMES · ワワゲームズ", brandSub: "ワワゲームズ",
       shelf: "収録ゲーム", count: n => n + "本", listAria: "収録ゲーム一覧",
       footer: "ゲームアイコンを押すとプレビューが出るよ",
+      dev: "開発中",
       intro: "イントロ", introAlt: n => n + " イントロ画面",
       shots: "スクリーンショット", shotsHint: "押すと大きく見られるよ", shotsAria: "スクリーンショット",
       shotAlt: (n, i) => n + " スクリーンショット " + i, shotBig: (n, i) => n + " スクリーンショット " + i + " を大きく見る",
@@ -853,6 +875,8 @@ if (window.self !== window.top) {
       if (!g) return;
       const info = gInfo(g);
       b.querySelector(".app-name").textContent = info.name;
+      const devTag = b.querySelector(".app-dev");
+      if (devTag) devTag.textContent = t.dev;
       b.setAttribute("aria-label", t.openPreview(info.name));
     });
     document.querySelectorAll("#langSwitch button[data-lang]").forEach(b => {
@@ -906,6 +930,12 @@ if (window.self !== window.top) {
     name.className = "app-name";
     name.textContent = g.name;
     b.append(icon, name);
+    if (g.inDev) {
+      const dev = document.createElement("span");
+      dev.className = "app-dev";
+      dev.textContent = T().dev;
+      b.appendChild(dev);
+    }
     b.addEventListener("click", () => openPreview(g, b));
     list.appendChild(b);
   });
