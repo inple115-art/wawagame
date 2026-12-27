@@ -2242,7 +2242,12 @@ window.ICE_ENGINE = (function () {
     if (!shopDetail || activeShopTab !== 'buy') return '';
     const kind = shopDetail.kind;
     const id = shopDetail.id;
-    let ico = '🎣', name = '', info = '', action = '';
+    const gearIco = (kind, id) => {
+      if (kind === 'rod') return `<img class="shop-gear-ico" src="assets/shop/rod_${id}.png?v=0.3.14" alt="">`;
+      if (kind === 'reel') return `<img class="shop-gear-ico" src="assets/shop/reel_${id}.png?v=0.3.14" alt="">`;
+      return null;
+    };
+    let ico = gearIco(kind, id) || '🎣', name = '', info = '', action = '';
     if (kind === 'rod') {
       const r = G().RODS.find(x => x.id === id);
       if (!r) return '';
@@ -2333,7 +2338,7 @@ window.ICE_ENGINE = (function () {
         const eq = st.rodId === r.id;
         const locked = gearLvLocked(r.reqLv);
         const price = eq ? I().t('equipped') : owned ? I().t('equip') : r.price.toLocaleString() + 'G';
-        return slot('rod', r.id, '🎣', I().nameOf(r.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
+        return slot('rod', r.id, `<img class="shop-gear-ico" src="assets/shop/rod_${r.id}.png?v=0.3.14" alt="">`, I().nameOf(r.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
       }).join(''));
 
       body += '<h4>🎣 ' + I().t('reelsTitle') + '</h4>' + grid(G().REELS.map(l => {
@@ -2341,7 +2346,7 @@ window.ICE_ENGINE = (function () {
         const eq = st.reelId === l.id;
         const locked = gearLvLocked(l.reqLv);
         const price = eq ? I().t('equipped') : owned ? I().t('equip') : l.price.toLocaleString() + 'G';
-        return slot('reel', l.id, '🎣', I().nameOf(l.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
+        return slot('reel', l.id, `<img class="shop-gear-ico" src="assets/shop/reel_${l.id}.png?v=0.3.14" alt="">`, I().nameOf(l.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
       }).join(''));
 
       body += '<h4>🪱 ' + I().t('baitsTitle') + '</h4>' + grid(G().BAITS.map(b => {
