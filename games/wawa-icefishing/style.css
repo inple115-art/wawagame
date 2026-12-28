@@ -30,11 +30,14 @@ html, body {
 
 .cabinet {
   position: relative;
-  width: 100%;
-  max-width: 460px;
-  height: 100vh;
-  height: 100dvh;
-  max-height: 900px;
+  /* v0.61 핫픽스: 모바일·PC 구분 없이 9:16 핸드폰 비율 고정, 뷰포트 안에 비율 유지한 최대 크기로 가운데 정렬 (남는 곳은 어두운 레터박스) */
+  width: min(100vw, calc(100vh * 9 / 16));
+  height: min(100vh, calc(100vw * 16 / 9));
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: min(100dvh, calc(100vw * 16 / 9));
+  max-width: none;
+  max-height: none;
+  aspect-ratio: 9 / 16;
   padding-top: env(safe-area-inset-top, 0px);
   box-sizing: border-box;
   background: var(--wood-dark);
@@ -1819,3 +1822,11 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
   border-radius: 50%; border: 2px solid #1b120c; background: #fde68a; color: #1b120c;
   font-size: 12px; font-weight: 900; line-height: 1; cursor: pointer; z-index: 2;
 }
+
+/* v0.61 핫픽스: 뒤로가기 종료 확인 팝업 */
+.back-exit-overlay { z-index: 80; }
+.back-exit-box { width: min(320px, 100%); text-align: center; align-items: center; }
+.back-exit-box h3 { margin: 2px 0 0; font-size: 16px; color: var(--cream); }
+.back-exit-desc { margin: 0; font-size: 12px; color: #d6c5ae; }
+.back-exit-actions { display: flex; gap: 8px; width: 100%; justify-content: center; }
+.back-exit-actions .px-btn { flex: 1 1 0; }

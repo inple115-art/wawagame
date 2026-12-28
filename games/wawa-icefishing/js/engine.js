@@ -2004,16 +2004,7 @@ window.ICE_ENGINE = (function () {
     const sw = stage.clientWidth;
     const sh = stage.clientHeight;
     if (!sw || !sh) return;
-    const tall = sh / sw > 540 / 360 + 0.002;
-    if (tall && R() && R().setViewHeight) {
-      const logicalH = Math.round(360 * sh / sw);
-      R().setViewHeight(logicalH);
-      stage.style.setProperty('--fit-w', sw + 'px');
-      stage.style.setProperty('--fit-h', sh + 'px');
-      stage.style.setProperty('--fit-ox', '0px');
-      stage.style.setProperty('--fit-bottom', '0px');
-      return;
-    }
+    // v0.61 핫픽스: 9:16 고정 프레임에서도 캔버스는 항상 360:540(2:3) 비율 그대로 스테이지 안에 통째로 맞춘다 (늘림·논리 높이 확장 없음).
     if (R() && R().setViewHeight) R().setViewHeight(540);
     const scale = Math.min(sw / 360, sh / 540);
     const dw = 360 * scale;
@@ -2113,6 +2104,107 @@ window.ICE_ENGINE = (function () {
       bar.innerHTML = '';
     }
     syncHotbarEditUi();
+  }
+
+
+  // ===== v0.61 핫픽스: 브라우저/폰 뒤로가기 방어 =====
+  // 진입 시 히스토리 가드를 심고, 뒤로가기가 오면: 종료 확인창 → 안쪽 팝업(상세·확인 팝업) → 모달 순으로 한 단계씩만 닫고,
+  // 열린 게 없으면 종료 확인창을 띄운다. 매번 가드를 다시 올려 두어 페이지가 바로 꺼지지 않게 한다.
+  let backGuardArmed = false;
+  let backGuardBypass = false;
+  function backGuardPush() {
+    try {
+      if (history.state && history.state.wawaIceGuard) { backGuardArmed = true; return; }
+      history.pushState({ wawaIceGuard: true }, '', location.href);
+      backGuardArmed = true;
+    } catch (e) {}
+  }
+  function backExitOpen() {
+    const ov = document.getElementById('backExitOverlay');
+    return !!(ov && !ov.hidden);
+  }
+  function backExitRender() {
+    const set = (id, key) => { const el = document.getElementById(id); if (el) el.textContent = I().t(key); };
+    set('backExitTitle', 'backExitTitle');
+    set('backExitDesc', 'backExitDesc');
+    set('btnBackExitLeave', 'backExitLeave');
+    set('btnBackExitCancel', 'backExitCancel');
+  }
+  function backExitShow() {
+    let ov = document.getElementById('backExitOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.className = 'modal-overlay back-exit-overlay';
+      ov.id = 'backExitOverlay';
+      ov.setAttribute('role', 'dialog');
+      ov.setAttribute('aria-modal', 'true');
+      ov.innerHTML = '<div class="modal-box back-exit-box"><h3 id="backExitTitle"></h3><p id="backExitDesc" class="back-exit-desc"></p>'
+        + '<div class="m-actions back-exit-actions"><button type="button" class="px-btn primary" id="btnBackExitCancel"></button><button type="button" class="px-btn warn" id="btnBackExitLeave"></button></div></div>';
+      (document.getElementById('cabinet') || document.body).appendChild(ov);
+      ov.addEventListener('click', (e) => { if (e.target === ov) backExitHide(); });
+      document.getElementById('btnBackExitCancel').addEventListener('click', () => { A().sfx('click'); backExitHide(); });
+      document.getElementById('btnBackExitLeave').addEventListener('click', () => {
+        backGuardBypass = true;
+        backExitHide();
+        location.href = '../../index.html?lang=' + I().getLang();
+      });
+    }
+    backExitRender();
+    ov.hidden = false;
+  }
+  function backExitHide() {
+    const ov = document.getElementById('backExitOverlay');
+    if (ov) ov.hidden = true;
+  }
+  // 열려 있는 팝업을 가장 안쪽부터 한 단계 닫는다. 닫은 게 있으면 true.
+  function backCloseOneLayer() {
+    const box = document.getElementById('modalBody');
+    const pickOv = document.getElementById('hotbarPickOverlay');
+    if (pickOv && !pickOv.hidden) { pickOv.hidden = true; return true; }
+    if (hbEditing) {
+      hbEditing = false; hbEditIdx = -1;
+      const cab = document.getElementById('cabinet'); if (cab) cab.classList.remove('hb-editing');
+      syncHotbarEditUi();
+      return true;
+    }
+    const tip = document.getElementById('skillTip');
+    if (tip && !tip.hidden && modalOpen === 'skills') { hideSkillTip(); return true; }
+    if (!modalOpen) return false;
+    if (equipPrompt) { equipPrompt = null; renderShopModal(box); return true; }
+    if (modalOpen === 'shop' && shopQtyOpen) { shopQtyOpen = false; shopQty = 1; renderShopModal(box); return true; }
+    if (modalOpen === 'shop' && shopDetail) { shopDetail = null; shopQtyOpen = false; shopQty = 1; renderShopModal(box); return true; }
+    if (itemDetail) { itemDetail = null; if (modalOpen === 'items') renderItemsModal(box); return true; }
+    if (charGearPick) { charGearPick = null; renderCharModal(box); return true; }
+    if (iceboxPick != null && modalOpen === 'icebox') { iceboxPick = null; renderIceboxModal(box); return true; }
+    if (modalOpen === 'aqua' && aquaPick != null) { aquaPick = null; renderAquaModal(box); return true; }
+    if (modalOpen === 'aqua' && aquaListOpen) { aquaListOpen = false; renderAquaModal(box); return true; }
+    if (dexDetailId && modalOpen === 'dex') {
+      dexDetailId = null;
+      if (dexFrom === 'box') { openModal('icebox'); return true; }
+      renderDexModal(box);
+      return true;
+    }
+    if (modalOpen === 'dex' && dexFrom === 'aqua') { dexDetailId = null; dexFrom = null; openModal('aqua'); return true; }
+    closeModal();
+    return true;
+  }
+  function onBackGuardPop() {
+    if (backGuardBypass) return;
+    backGuardArmed = false;
+    backGuardPush(); // 가드 복구
+    if (backExitOpen()) { backExitHide(); return; }
+    if (backCloseOneLayer()) return;
+    backExitShow();
+  }
+  function setupBackGuard() {
+    backGuardPush();
+    window.addEventListener('popstate', onBackGuardPop);
+    window.addEventListener('pageshow', () => { if (!backGuardBypass) backGuardPush(); });
+    // 일부 모바일 브라우저는 사용자 조작 전 히스토리 조작을 무시할 수 있어 첫 터치/클릭 때 한 번 더 확인
+    const rearm = () => { if (!backGuardBypass) backGuardPush(); };
+    window.addEventListener('pointerdown', rearm, { capture: true, passive: true });
+    window.addEventListener('touchstart', rearm, { capture: true, passive: true });
+    window.addEventListener('click', rearm, true);
   }
 
   // ===== 모달 렌더링 =====
@@ -4508,6 +4600,7 @@ window.ICE_ENGINE = (function () {
       if (e.code === 'ArrowUp' && raiseHeld) endRaise();
     });
 
+    setupBackGuard();
     document.documentElement.lang = I().getLang();
     updateDevBadge();
     updateHud();
