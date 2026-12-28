@@ -125,7 +125,7 @@ window.ICE_ASSETS = (function () {
     local_s7: "assets/npc_local_s7.png?v=0.3.5",
     local_s8: "assets/npc_local_s8.png?v=0.3.5",
     local_s9: "assets/npc_local_s9.png?v=0.3.5",
-    local_s10: "assets/npc_local_s10.png?v=0.3.5",
+    local_s10: "assets/npc_s10_note.png?v=0.5.2",
     kimura: "assets/npc_kimura.png?v=0.3.5"
   };
 

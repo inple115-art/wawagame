@@ -2184,7 +2184,7 @@ window.ICE_ENGINE = (function () {
     }).filter(Boolean).join('');
 
     const gearIcon = (kind, id) => {
-      if (kind === 'tool') return `<img class="shop-gear-ico" src="assets/shop/tool_${id}.png?v=0.3.23" alt="">`;
+      if (kind === 'tool') return `<img class="shop-gear-ico" src="assets/shop/tool_${id}.png?v=0.5.2" alt="">`;
       if (kind === 'rod') return `<img class="shop-gear-ico" src="assets/shop/rod_${id}.png?v=0.3.15" alt="">`;
       return `<img class="shop-gear-ico" src="assets/shop/reel_${id}.png?v=0.3.15" alt="">`;
     };
@@ -2234,7 +2234,7 @@ window.ICE_ENGINE = (function () {
       : G().REELS.filter(l => st.ownedReels.includes(l.id));
     const equippedId = kind === 'tool' ? st.toolId : kind === 'rod' ? st.rodId : st.reelId;
     const gearIcon = (id) => {
-      if (kind === 'tool') return `<img class="shop-gear-ico" src="assets/shop/tool_${id}.png?v=0.3.23" alt="">`;
+      if (kind === 'tool') return `<img class="shop-gear-ico" src="assets/shop/tool_${id}.png?v=0.5.2" alt="">`;
       if (kind === 'rod') return `<img class="shop-gear-ico" src="assets/shop/rod_${id}.png?v=0.3.15" alt="">`;
       return `<img class="shop-gear-ico" src="assets/shop/reel_${id}.png?v=0.3.15" alt="">`;
     };
@@ -2452,7 +2452,7 @@ window.ICE_ENGINE = (function () {
     } else if (kind === 'tool') {
       const tl = G().TOOLS.find(x => x.id === id);
       if (!tl) return '';
-      ico = `<img class="shop-gear-ico" src="assets/shop/tool_${tl.id}.png?v=0.3.23" alt="">`;
+      ico = `<img class="shop-gear-ico" src="assets/shop/tool_${tl.id}.png?v=0.5.2" alt="">`;
       name = I().nameOf(tl.name);
       const owned = st.ownedTools.includes(tl.id);
       const eq = st.toolId === tl.id;
@@ -2543,7 +2543,7 @@ window.ICE_ENGINE = (function () {
         const owned = st.ownedTools.includes(tl.id);
         const eq = st.toolId === tl.id;
         const price = eq ? I().t('equipped') : owned ? I().t('equip') : tl.price.toLocaleString() + 'G';
-        return slot('tool', tl.id, `<img class="shop-gear-ico" src="assets/shop/tool_${tl.id}.png?v=0.3.23" alt="">`, I().nameOf(tl.name), price, owned ? 'owned' : '');
+        return slot('tool', tl.id, `<img class="shop-gear-ico" src="assets/shop/tool_${tl.id}.png?v=0.5.2" alt="">`, I().nameOf(tl.name), price, owned ? 'owned' : '');
       }).join(''));
 
       body += '<h4>🪱 ' + I().t('baitsTitle') + '</h4>' + grid(G().BAITS.map(b => {
@@ -3486,7 +3486,7 @@ window.ICE_ENGINE = (function () {
       <div class="set-body">
         <label>${I().t('bgmVol')} (<span id="bvLbl">${bv}%</span>)<input type="range" id="rngBgm" min="0" max="100" value="${bv}"></label>
         <label>${I().t('sfxVol')} (<span id="svLbl">${sv}%</span>)<input type="range" id="rngSfx" min="0" max="100" value="${sv}"></label>
-        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.5</span></div>
+        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.5.2</span></div>
         <div class="set-credit"><small>${I().t('creditsTitle')}: ${I().t('creditReel')}</small></div>
         <div class="set-lang">
           <span>${I().t('language')}</span>
@@ -3673,6 +3673,7 @@ window.ICE_ENGINE = (function () {
       }
       A().sfx('click');
       ST().save(st);
+      shopDetail = null;
       shopQtyOpen = false;
       shopQty = 1;
       updateHud();
@@ -3696,7 +3697,7 @@ window.ICE_ENGINE = (function () {
       if (st.ownedTools.includes(t.id)) { st.toolId = t.id; ST().save(st); renderShopModal(document.getElementById('modalBody')); return; }
       if (st.gold < t.price) { showToast(I().t('notEnoughGold')); return; }
       st.gold -= t.price; st.ownedTools.push(t.id); st.toolId = t.id; st.toolDur = t.dur; A().sfx('catch'); ST().save(st);
-      shopDetail = null;
+      shopDetail = null; shopQtyOpen = false; shopQty = 1;
       renderShopModal(document.getElementById('modalBody'));
       return;
     }
@@ -3717,14 +3718,14 @@ window.ICE_ENGINE = (function () {
     if (act === 'buy_rod') {
       const r = G().RODS.find(x => x.id === id);
       if (r && st.gold < r.price) { showToast(I().t('notEnoughGold')); return; }
-      if (r && st.gold >= r.price && !gearLvLocked(r.reqLv)) { st.gold -= r.price; st.ownedRods.push(r.id); st.rodId = r.id; if (!st.rodDur) st.rodDur = {}; st.rodDur[r.id] = rodMaxDur(r); A().sfx('catch'); ST().save(st); refreshCurModal(); }
+      if (r && st.gold >= r.price && !gearLvLocked(r.reqLv)) { st.gold -= r.price; st.ownedRods.push(r.id); st.rodId = r.id; if (!st.rodDur) st.rodDur = {}; st.rodDur[r.id] = rodMaxDur(r); A().sfx('catch'); ST().save(st); shopDetail = null; shopQtyOpen = false; shopQty = 1; refreshCurModal(); }
       return;
     }
     if (act === 'equip_rod') { st.rodId = id; ST().save(st); refreshCurModal(); return; }
     if (act === 'buy_reel') {
       const l = G().REELS.find(x => x.id === id);
       if (l && st.gold < l.price) { showToast(I().t('notEnoughGold')); return; }
-      if (l && st.gold >= l.price && !gearLvLocked(l.reqLv) && !st.ownedReels.includes(l.id)) { st.gold -= l.price; st.ownedReels.push(l.id); st.reelId = l.id; A().sfx('catch'); ST().save(st); refreshCurModal(); }
+      if (l && st.gold >= l.price && !gearLvLocked(l.reqLv) && !st.ownedReels.includes(l.id)) { st.gold -= l.price; st.ownedReels.push(l.id); st.reelId = l.id; A().sfx('catch'); ST().save(st); shopDetail = null; shopQtyOpen = false; shopQty = 1; refreshCurModal(); }
       return;
     }
     if (act === 'equip_reel') { if (st.ownedReels.includes(id)) st.reelId = id; ST().save(st); refreshCurModal(); return; }
@@ -3747,20 +3748,20 @@ window.ICE_ENGINE = (function () {
     if (act === 'buy_box') {
       const tier = Number(btn.dataset.tier);
       const bx = G().ICEBOXES[tier - 1];
-      if (bx && st.gold >= bx.price) { st.gold -= bx.price; st.iceboxTier = tier; A().sfx('catch'); ST().save(st); renderShopModal(document.getElementById('modalBody')); }
+      if (bx && st.gold >= bx.price) { st.gold -= bx.price; st.iceboxTier = tier; A().sfx('catch'); ST().save(st); shopDetail = null; shopQtyOpen = false; shopQty = 1; renderShopModal(document.getElementById('modalBody')); }
       return;
     }
     if (act === 'buy_bait') {
       const b = G().BAITS.find(x => x.id === id);
       const p = Math.round(b.price * disc);
-      if (st.gold >= p) { st.gold -= p; st.baits[id] = (st.baits[id] || 0) + b.pack; st.baitId = id; A().sfx('click'); ST().save(st); renderShopModal(document.getElementById('modalBody')); }
+      if (st.gold >= p) { st.gold -= p; st.baits[id] = (st.baits[id] || 0) + b.pack; st.baitId = id; A().sfx('click'); ST().save(st); shopDetail = null; shopQtyOpen = false; shopQty = 1; renderShopModal(document.getElementById('modalBody')); }
       return;
     }
     if (act === 'equip_bait') { st.baitId = id; ST().save(st); refreshCurModal(); return; }
     if (act === 'buy_food') {
       const f = G().FOODS.find(x => x.id === id);
       const p = Math.round(f.price * disc);
-      if (st.gold >= p) { st.gold -= p; st.foods[id] = (st.foods[id] || 0) + 1; A().sfx('click'); ST().save(st); renderShopModal(document.getElementById('modalBody')); }
+      if (st.gold >= p) { st.gold -= p; st.foods[id] = (st.foods[id] || 0) + 1; A().sfx('click'); ST().save(st); shopDetail = null; shopQtyOpen = false; shopQty = 1; renderShopModal(document.getElementById('modalBody')); }
       return;
     }
     if (act === 'use_food') {
@@ -3770,7 +3771,7 @@ window.ICE_ENGINE = (function () {
     if (act === 'buy_warm') {
       const w = G().WARMTH.find(x => x.id === id);
       const p = Math.round(w.price * disc);
-      if (st.gold >= p) { st.gold -= p; st.warmths[id] = (st.warmths[id] || 0) + 1; A().sfx('click'); ST().save(st); renderShopModal(document.getElementById('modalBody')); }
+      if (st.gold >= p) { st.gold -= p; st.warmths[id] = (st.warmths[id] || 0) + 1; A().sfx('click'); ST().save(st); shopDetail = null; shopQtyOpen = false; shopQty = 1; renderShopModal(document.getElementById('modalBody')); }
       return;
     }
     if (act === 'use_warm') {
@@ -3791,6 +3792,7 @@ window.ICE_ENGINE = (function () {
         st.groundbaits[id] = (st.groundbaits[id] || 0) + 1;
         A().sfx('click'); ST().save(st);
         showToast(I().t('buyStocked').replace('{name}', I().nameOf(gb.name)));
+        shopDetail = null; shopQtyOpen = false; shopQty = 1;
         refreshCurModal();
       }
       return;

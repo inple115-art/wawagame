@@ -852,117 +852,239 @@ window.ICE_RENDERER = (function () {
   }
 
   // 도구별 전용 픽셀 애니메이션: 찍기(위아래 푹푹) vs 드릴(고속 빙글빙글 회전) vs 레이저
+  // v0.5.2 공구 타격 연출: 새로 그린 공구 스프라이트 사용, 공구별 모션
+  const TOOL_STRIKE_SPR = {};
+  (function loadToolStrikeSprites() {
+    for (let i = 1; i <= 8; i++) {
+      const im = new Image();
+      im.src = 'assets/shop/tool_t' + i + '.png?v=0.5.2';
+      TOOL_STRIKE_SPR['t' + i] = im;
+    }
+  })();
+  // 스프라이트에서 작업 끝(얼음에 닿는 쪽)이 위쪽인 공구
+  const TOOL_TIP_UP = { t1: true };
+  const easeOutC = (u) => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3);
+  const easeInC = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * c; };
+  const easeIO = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
+
+  // 작업 끝이 (tx, ty)에 오고, 작업 끝 -> 손잡이 방향이 angle(라디안, 0 = 수직 위)만큼 기울도록 그린다.
+  function drawStrikeToolSprite(id, tx, ty, angle, size) {
+    const im = TOOL_STRIKE_SPR[id];
+    if (!im || !im.complete || !im.naturalWidth) return false;
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.rotate(angle);
+    ctx.imageSmoothingEnabled = false;
+    if (TOOL_TIP_UP[id]) {
+      ctx.scale(1, -1);
+      ctx.drawImage(im, -size / 2, 0, size, size);
+    } else {
+      ctx.drawImage(im, -size / 2, -size, size, size);
+    }
+    ctx.restore();
+    return true;
+  }
+
+  function drawIceChips(cx, cy, p, start, cols, count, spread) {
+    if (p < start) return;
+    const u = Math.min(1, (p - start) / Math.max(0.01, 1 - start));
+    for (let i = 0; i < count; i++) {
+      const dir = (i / (count - 1 || 1)) * 2 - 1;
+      const vx = dir * spread * (0.55 + 0.45 * ((i * 7) % 3) / 2);
+      const x = cx + vx * u;
+      const y = cy - 2 - (16 + (i % 3) * 6) * u + 34 * u * u;
+      const s = u > 0.85 ? 1 : 2 + (i % 2);
+      ctx.fillStyle = '#1b120c';
+      ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, s + 2, s + 2);
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.fillRect(Math.round(x), Math.round(y), s, s);
+    }
+  }
+
   function drawToolStrikeAnim(cx, cy, fx) {
     const p = 1 - Math.max(0, fx.timer / fx.maxTimer); // 0 -> 1
+    const id = fx.toolId || 't1';
     ctx.save();
+    ctx.imageSmoothingEnabled = false;
+
     if (fx.mode === 'drill') {
-      // ★ 드릴 계열: 절대 위아래로 찍지 않고, 드릴 날이 고속으로 빙글빙글 회전하며 얼음을 파고듦!
-      const jitterX = Math.round(Math.sin(animTime * 95) * 1.5);
-      const depthSink = Math.round(p * 10);
-      const spinPhase = Math.floor(animTime * 40) % 4;
-      const topY = cy - 46 + depthSink;
-
-      // 드릴 상단 모터/손잡이
-      ctx.fillStyle = '#1b120c';
-      ctx.fillRect(cx - 14 + jitterX, topY - 12, 28, 16);
-      ctx.fillStyle = fx.toolId === 't8' ? '#f59e0b' : fx.toolId === 't6' ? '#ef4444' : '#38bdf8';
-      ctx.fillRect(cx - 12 + jitterX, topY - 10, 24, 12);
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(cx - 8 + jitterX, topY - 8, 8, 4);
-
-      // 나선형 오거/드릴 날 (수평 줄무늬가 고속으로 아래로 흐르며 회전 연출!)
-      ctx.fillStyle = '#1b120c';
-      ctx.fillRect(cx - 7 + jitterX, topY + 4, 14, 38);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(cx - 5 + jitterX, topY + 4, 10, 36);
-      // 회전하는 나선 홈
-      ctx.fillStyle = '#475569';
-      for (let row = 0; row < 34; row += 7) {
-        const yOff = (row + spinPhase * 2) % 34;
-        ctx.fillRect(cx - 5 + jitterX, topY + 5 + yOff, 10, 3);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(cx - 4 + jitterX, topY + 4 + yOff, 4, 2);
-        ctx.fillStyle = '#475569';
+      // 오거: 날이 얼음에 박힌 채 고속 회전 — 좌우 흔들림 + 나선이 도는 느낌 + 얼음가루
+      const sink = easeOutC(Math.min(1, p * 1.6)) * 8;
+      const jitterX = Math.sin(animTime * 90) * 1.2;
+      const wob = Math.sin(animTime * 45) * 0.035;
+      const size = id === 't6' ? 70 : 66;
+      drawStrikeToolSprite(id, cx + jitterX, cy + 4 + sink, wob, size);
+      // 회전 표시: 날 주변 도는 하이라이트
+      const ph = animTime * 30;
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      for (let k = 0; k < 3; k++) {
+        const a = ph + k * Math.PI * 2 / 3;
+        const ex = cx + jitterX + Math.cos(a) * 9;
+        if (Math.sin(a) > -0.2) ctx.fillRect(Math.round(ex), Math.round(cy - 12 - k * 5 + ((animTime * 60) % 5)), 2, 2);
       }
-      // 고속 회전 소용돌이 & 얼음가루 분사 링
       ctx.strokeStyle = 'rgba(224, 242, 254, 0.9)';
       ctx.lineWidth = 2;
-      const rSpin = 12 + (spinPhase * 3);
+      const rSpin = 12 + ((Math.floor(animTime * 40) % 4) * 3);
       ctx.beginPath();
-      ctx.ellipse(cx + jitterX, cy, rSpin, Math.round(rSpin * 0.45), 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + jitterX, cy + 2, rSpin, Math.round(rSpin * 0.45), 0, 0, Math.PI * 2);
       ctx.stroke();
+      drawIceChips(cx, cy, p, 0.1, ['#e0f2fe', '#ffffff', '#bae6fd'], 7, 26);
     } else if (fx.mode === 'laser') {
-      // ★ 레이저 커터: 고출력 열선 빔 회전 절단
+      // 레이저 커터: 커터 본체가 위에서 조준하고 열선이 원을 그리며 절단
       const ang = p * Math.PI * 2;
-      const lx = Math.round(cx + Math.cos(ang) * 18);
-      const ly = Math.round(cy + Math.sin(ang) * 9);
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(cx - 10, cy - 52); ctx.lineTo(lx, ly); ctx.stroke();
+      const lx = cx + Math.cos(ang) * 18;
+      const ly = cy + Math.sin(ang) * 9;
+      const hover = Math.sin(animTime * 20) * 0.8;
+      const emitX = cx - 10, emitY = cy - 50 + hover;
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = id === 't7' ? '#c084fc' : '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(emitX, emitY); ctx.lineTo(lx, ly); ctx.stroke();
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(cx - 10, cy - 52); ctx.lineTo(lx, ly); ctx.stroke();
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(emitX, emitY); ctx.lineTo(lx, ly); ctx.stroke();
+      ctx.restore();
+      drawStrikeToolSprite('t7', emitX, emitY + 2, 0.18, 52);
       ctx.fillStyle = '#fde047';
-      ctx.fillRect(lx - 4, ly - 4, 8, 8);
-    } else {
-      // ★ 찍기 도구 (포크·모종삽·곡괭이·강철 얼음끌): 위아래로 푹푹 찍어 내리는 모션!
-      const plunge = p < 0.35 ? (p / 0.35) : (1 - (p - 0.35) / 0.65);
-      const ty = Math.round(cy - 38 + plunge * 34);
-      // 임팩트 충격파 별빛
-      if (p > 0.25 && p < 0.6) {
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(cx - 16, cy - 2, 32, 4);
-        ctx.fillRect(cx - 2, cy - 12, 4, 24);
-      }
-      if (fx.toolId === 't1') {
-        // 포크 (은색 3갈래)
-        ctx.fillStyle = '#1b120c';
-        ctx.fillRect(cx - 3, ty - 24, 6, 26);
-        ctx.fillRect(cx - 7, ty, 14, 12);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(cx - 1, ty - 22, 2, 22);
-        ctx.fillRect(cx - 5, ty + 2, 2, 9);
-        ctx.fillRect(cx - 1, ty + 2, 2, 9);
-        ctx.fillRect(cx + 3, ty + 2, 2, 9);
-      } else if (fx.toolId === 't2') {
-        // 모종삽
-        ctx.fillStyle = '#1b120c';
-        ctx.fillRect(cx - 4, ty - 24, 8, 16);
-        ctx.fillRect(cx - 8, ty - 8, 16, 18);
-        ctx.fillStyle = '#dc2626';
-        ctx.fillRect(cx - 2, ty - 22, 4, 12);
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(cx - 6, ty - 6, 12, 14);
-      } else if (fx.toolId === 't3') {
-        // 강철 끌
-        ctx.fillStyle = '#1b120c';
-        ctx.fillRect(cx - 4, ty - 26, 8, 36);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(cx - 2, ty - 24, 4, 14);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(cx - 2, ty - 10, 4, 18);
-      } else if (fx.toolId === 't8') {
-        // 빙하 브레이커: 전설 느낌 마법 곡괭이
-        ctx.fillStyle = '#1b120c';
-        ctx.fillRect(cx - 3, ty - 26, 6, 32);
-        ctx.fillRect(cx - 18, ty - 6, 36, 9);
-        ctx.fillStyle = '#7c3aed';
-        ctx.fillRect(cx - 1, ty - 24, 2, 28);
-        ctx.fillStyle = '#fde047';
-        ctx.fillRect(cx - 16, ty - 4, 32, 5);
-        ctx.fillStyle = '#c4b5fd';
-        ctx.fillRect(cx - 18, ty - 2, 5, 3);
-        ctx.fillRect(cx + 13, ty - 2, 5, 3);
+      ctx.fillRect(Math.round(lx) - 3, Math.round(ly) - 3, 6, 6);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(Math.round(lx) - 1, Math.round(ly) - 1, 2, 2);
+      drawIceChips(lx, ly, p, 0.05, ['#fde68a', '#ffffff', '#fca5a5'], 5, 14);
+    } else if (id === 't4' || id === 't8') {
+      // 곡괭이·빙하 브레이커: 뒤로 크게 젖혔다가 호를 그리며 내려찍는 풀스윙
+      const heavy = id === 't8';
+      const wind = heavy ? 2.25 : 1.95;      // 뒤로 젖힌 각도(라디안)
+      const hitA = heavy ? -0.12 : -0.18;    // 임팩트 각도
+      const T_WIND = 0.34, T_HIT = 0.56;
+      let a, tipX = cx, tipY = cy;
+      if (p < T_WIND) {
+        const u = easeIO(p / T_WIND);
+        a = 0.35 + (wind - 0.35) * u;
+        tipY = cy - 10 - 8 * u;
+        tipX = cx + 4 * u;
+      } else if (p < T_HIT) {
+        const u = easeInC((p - T_WIND) / (T_HIT - T_WIND));
+        a = wind + (hitA - wind) * u;
+        const u0 = 1;
+        tipX = (cx + 4) + (cx - (cx + 4)) * u;
+        tipY = (cy - 18) + 18 * u;
       } else {
-        // 곡괭이
-        ctx.fillStyle = '#1b120c';
-        ctx.fillRect(cx - 3, ty - 24, 6, 30);
-        ctx.fillRect(cx - 16, ty - 4, 32, 8);
-        ctx.fillStyle = '#92400e';
-        ctx.fillRect(cx - 1, ty - 22, 2, 26);
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(cx - 14, ty - 2, 28, 4);
+        const u = (p - T_HIT) / (1 - T_HIT);
+        a = hitA + Math.sin(u * Math.PI) * (heavy ? 0.10 : 0.14) - u * 0.25;
+        tipY = cy - easeOutC(u) * (heavy ? 4 : 8);
       }
+      // 스윙 잔상
+      if (p >= T_WIND && p < T_HIT + 0.06) {
+        ctx.save();
+        for (let k = 1; k <= 3; k++) {
+          const back = k * 0.22;
+          const aa = Math.min(wind, a + back);
+          ctx.globalAlpha = 0.22 / k;
+          drawStrikeToolSprite(id, tipX, tipY, aa, heavy ? 78 : 72);
+        }
+        ctx.restore();
+      }
+      drawStrikeToolSprite(id, tipX, tipY, a, heavy ? 78 : 72);
+
+      if (p >= T_HIT) {
+        if (!fx._impact) {
+          fx._impact = true;
+          triggerShake(heavy ? 5 : 3, heavy ? 0.26 : 0.16);
+        }
+        const u = Math.min(1, (p - T_HIT) / (1 - T_HIT));
+        if (heavy) {
+          // 푸른 빙정 충격파
+          ctx.save();
+          ctx.globalAlpha = 1 - u;
+          ctx.strokeStyle = '#7ef0ff';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(cx, cy, 10 + u * 40, 5 + u * 18, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.ellipse(cx, cy, 6 + u * 26, 3 + u * 12, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          // 빙정 파편
+          for (let i = 0; i < 6; i++) {
+            const dir = (i / 5) * 2 - 1;
+            const x = cx + dir * (14 + i * 4) * u * 1.4;
+            const y = cy - (22 + (i % 3) * 7) * u + 30 * u * u;
+            ctx.save();
+            ctx.translate(Math.round(x), Math.round(y));
+            ctx.rotate(u * 4 + i);
+            ctx.fillStyle = '#1b120c'; ctx.fillRect(-3, -4, 6, 9);
+            ctx.fillStyle = i % 2 ? '#7ef0ff' : '#cff8ff'; ctx.fillRect(-2, -3, 4, 7);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(-1, -2, 1, 3);
+            ctx.restore();
+          }
+        } else {
+          ctx.save();
+          ctx.globalAlpha = 1 - u;
+          ctx.strokeStyle = '#e0f7ff';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(cx, cy, 8 + u * 26, 4 + u * 11, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          drawIceChips(cx, cy, p, T_HIT, ['#e0f2fe', '#ffffff', '#bae6fd'], 8, 28);
+        }
+        if (u < 0.35) {
+          ctx.fillStyle = heavy ? '#cff8ff' : '#fef9c3';
+          ctx.fillRect(cx - 14, cy - 2, 28, 3);
+          ctx.fillRect(cx - 2, cy - 12, 3, 20);
+        }
+      }
+    } else if (id === 't2') {
+      // 모종삽: 비스듬히 꽂아 넣고 앞으로 퍼올리는 파내기
+      let a, tx = cx, ty;
+      if (p < 0.4) {
+        const u = easeInC(p / 0.4);
+        a = 0.75 - 0.25 * u;
+        ty = cy - 30 + 32 * u;
+        tx = cx - 8 + 8 * u;
+      } else if (p < 0.7) {
+        const u = easeIO((p - 0.4) / 0.3);
+        a = 0.5 - 0.95 * u;   // 앞으로 젖혀 퍼올림
+        ty = cy + 2 - 8 * u;
+        tx = cx + 6 * u;
+      } else {
+        const u = easeIO((p - 0.7) / 0.3);
+        a = -0.45 + 0.2 * u;
+        ty = cy - 6 - 16 * u;
+        tx = cx + 6 + 4 * u;
+      }
+      drawStrikeToolSprite('t2', tx, ty, a, 60);
+      if (p >= 0.42) {
+        // 퍼올린 얼음 덩이
+        const u = Math.min(1, (p - 0.42) / 0.58);
+        for (let i = 0; i < 4; i++) {
+          const x = cx + 4 + i * 5 + u * (8 + i * 5);
+          const y = cy - 4 - (14 + i * 3) * u + 26 * u * u;
+          ctx.fillStyle = '#1b120c'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 5, 5);
+          ctx.fillStyle = i % 2 ? '#ffffff' : '#bae6fd'; ctx.fillRect(Math.round(x), Math.round(y), 3, 3);
+        }
+      }
+    } else {
+      // 포크(t1)·강철 끌(t3): 들어올렸다가 곧게 내리찍는 찌르기 + 반동
+      let ty, a;
+      if (p < 0.22) {
+        const u = easeIO(p / 0.22);
+        ty = cy - 24 - 8 * u;          // 들어올림(예비 동작)
+        a = 0.10 * u;
+      } else if (p < 0.42) {
+        const u = easeInC((p - 0.22) / 0.2);
+        ty = cy - 32 + 34 * u;
+        a = 0.10 * (1 - u);
+      } else {
+        const u = (p - 0.42) / 0.58;
+        ty = cy + 2 - easeOutC(u) * 26 - Math.sin(u * Math.PI) * 2;
+        a = -0.06 * Math.sin(u * Math.PI);
+      }
+      drawStrikeToolSprite(id, cx, ty, a, id === 't3' ? 64 : 58);
+      if (p >= 0.40 && p < 0.62) {
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(cx - 14, cy - 2, 28, 3);
+        ctx.fillRect(cx - 1, cy - 11, 3, 18);
+      }
+      drawIceChips(cx, cy, p, 0.42, ['#e0f2fe', '#ffffff', '#bae6fd'], 6, 22);
     }
     ctx.restore();
   }
@@ -2099,36 +2221,295 @@ window.ICE_RENDERER = (function () {
     return pts;
   }
 
-  function drawLandingRod(pts) {
-    if (pts.length < 2) return;
+  // v0.5.2 랜딩 낚싯대: 장착 낚싯대(r1~r8)·릴(rl1~rl8) 반영, 그립·릴·테이퍼 블랭크·가이드·톱가이드
+  const LAND_ROD_PAL = {
+    1: { dark: '#7a4824', main: '#d6a84e', hi: '#f0ce78', grip: '#6b3f1e', gripHi: '#9a6432', wrap: '#5c3a1c' },
+    2: { dark: '#465c40', main: '#e8d678', hi: '#faf0b4', grip: '#3a4a34', gripHi: '#5e7856', wrap: '#2c3a28' },
+    3: { dark: '#1c1c20', main: '#3a3e46', hi: '#969aa2', grip: '#23252b', gripHi: '#4a4e58', wrap: '#141418' },
+    4: { dark: '#3e4a5c', main: '#96a8ba', hi: '#d6e2ec', grip: '#2c3442', gripHi: '#56647a', wrap: '#232a36' },
+    5: { dark: '#244878', main: '#569cd6', hi: '#b0dcf6', grip: '#1c3458', gripHi: '#3a6aa0', wrap: '#162a48' },
+    6: { dark: '#7896b0', main: '#dcecf6', hi: '#ffffff', grip: '#4a6278', gripHi: '#8fb0c8', wrap: '#3a4e60' },
+    7: { dark: '#1c6078', main: '#5ccedc', hi: '#bef6fa', grip: '#164a5e', gripHi: '#3a9ab0', wrap: '#103a4a' },
+    8: { dark: '#48246e', main: '#9c5cce', hi: '#78e6b0', grip: '#341a50', gripHi: '#6e3e9a', wrap: '#28143e' }
+  };
+  const LAND_REEL_PAL = {
+    1: { main: '#b07a3a', dark: '#5c3a1c', hi: '#d6a860', knob: '#c44034' },
+    2: { main: '#d6c460', dark: '#786e30', hi: '#f0e496', knob: '#c44034' },
+    3: { main: '#343840', dark: '#18181c', hi: '#6e747e', knob: '#c44034' },
+    4: { main: '#92a4b8', dark: '#465466', hi: '#d6e2ec', knob: '#c44034' },
+    5: { main: '#4892ce', dark: '#204676', hi: '#a0d6f2', knob: '#c44034' },
+    6: { main: '#d6e8f4', dark: '#789cb8', hi: '#ffffff', knob: '#c44034' },
+    7: { main: '#4ec4d6', dark: '#1c647c', hi: '#baf4f8', knob: '#c44034' },
+    8: { main: '#9656c6', dark: '#46246c', hi: '#7ee2b0', knob: '#7ee2b0' }
+  };
+  function gearTierOf(id, fallback) {
+    const n = parseInt(String(id || '').replace(/\D/g, ''), 10);
+    return Math.min(8, Math.max(1, n || fallback || 1));
+  }
+
+  function drawLandingRod(pts, st, t) {
+    if (!pts || pts.length < 2) return;
+    st = st || {};
+    t = t || 0;
+    const rodTier = gearTierOf(st.rodId, 1);
+    const reelTier = gearTierOf(st.reelId, 1);
+    const P = LAND_ROD_PAL[rodTier];
+    const RP = LAND_REEL_PAL[reelTier];
+    const OUT = '#1b120c';
+
+    // 손잡이가 손 뒤로 삐져나오게 뒤쪽으로 연장
     const dx0 = pts[1][0] - pts[0][0];
     const dy0 = pts[1][1] - pts[0][1];
     const d0 = Math.hypot(dx0, dy0) || 1;
-    const butt = [pts[0][0] - (dx0 / d0) * 7, pts[0][1] - (dy0 / d0) * 7];
-    const all = [butt, ...pts];
+    const BUTT = 11;
+    const all = [];
+    for (let k = 3; k >= 1; k--) all.push([pts[0][0] - (dx0 / d0) * BUTT * k / 3, pts[0][1] - (dy0 / d0) * BUTT * k / 3]);
+    for (const p of pts) all.push(p);
 
-    ctx.lineCap = 'round';
+    // 호 길이 기준 파라미터 s: 0 = 버트 끝, sGrip = 손 위치, 1 = 팁
+    const cum = [0];
+    for (let i = 1; i < all.length; i++) cum.push(cum[i - 1] + Math.hypot(all[i][0] - all[i - 1][0], all[i][1] - all[i - 1][1]));
+    const total = cum[cum.length - 1] || 1;
+    const sGrip = cum[3] / total;
+    const at = (s) => {
+      const d = Math.max(0, Math.min(1, s)) * total;
+      let i = 1;
+      while (i < cum.length - 1 && cum[i] < d) i++;
+      const seg = (cum[i] - cum[i - 1]) || 1;
+      const u = (d - cum[i - 1]) / seg;
+      const x = all[i - 1][0] + (all[i][0] - all[i - 1][0]) * u;
+      const y = all[i - 1][1] + (all[i][1] - all[i - 1][1]) * u;
+      const tx = (all[i][0] - all[i - 1][0]) / seg;
+      const ty = (all[i][1] - all[i - 1][1]) / seg;
+      return { x, y, tx, ty };
+    };
+    // 아래쪽(화면 +y)을 향하는 법선
+    const downN = (q) => {
+      let nx = -q.ty, ny = q.tx;
+      if (ny < 0 || (ny === 0 && nx < 0)) { nx = -nx; ny = -ny; }
+      return [nx, ny];
+    };
+
+    const blankStart = sGrip + 0.05;
+    const blankW = (s) => {
+      const u = Math.max(0, Math.min(1, (s - blankStart) / (1 - blankStart)));
+      return 4.4 - 2.9 * Math.pow(u, 0.85); // 손잡이 쪽 두껍고 팁으로 가늘어짐
+    };
+    const blankColor = (s, band) => {
+      if (rodTier !== 8) return band;
+      const u = Math.max(0, Math.min(1, (s - blankStart) / (1 - blankStart)));
+      const stops = band === 'main' ? ['#3fb8a8', '#7a5cd0', '#c86ad0', '#e07ab8']
+        : band === 'hi' ? ['#b8fff0', '#c8b8ff', '#f0c0ff', '#ffd0ea']
+        : ['#1f6a66', '#48246e', '#6a2e78', '#7a3468'];
+      const f = u * (stops.length - 1);
+      const i = Math.min(stops.length - 2, Math.floor(f));
+      const k = f - i;
+      const a = stops[i], b = stops[i + 1];
+      const mix = (o) => Math.round(parseInt(a.slice(o, o + 2), 16) * (1 - k) + parseInt(b.slice(o, o + 2), 16) * k);
+      return `rgb(${mix(1)},${mix(3)},${mix(5)})`;
+    };
+
+    const N = 48;
+    const strip = (s0, s1, wFn, color, off) => {
+      const L = [], R = [];
+      for (let i = 0; i <= N; i++) {
+        const s = s0 + (s1 - s0) * i / N;
+        const q = at(s);
+        const w = wFn(s) / 2;
+        const nx = -q.ty, ny = q.tx;
+        const o = off || 0;
+        L.push([q.x + nx * (w + o), q.y + ny * (w + o)]);
+        R.push([q.x - nx * (w - o), q.y - ny * (w - o)]);
+      }
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(L[0][0], L[0][1]);
+      for (let i = 1; i < L.length; i++) ctx.lineTo(L[i][0], L[i][1]);
+      for (let i = R.length - 1; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]);
+      ctx.closePath();
+      ctx.fill();
+    };
+
+    ctx.save();
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#1b120c';
-    ctx.lineWidth = 4.6;
-    ctx.beginPath();
-    ctx.moveTo(all[0][0], all[0][1]);
-    for (let i = 1; i < all.length; i++) ctx.lineTo(all[i][0], all[i][1]);
-    ctx.stroke();
+    ctx.lineCap = 'butt';
 
-    ctx.strokeStyle = '#9c602a';
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(all[0][0], all[0][1]);
-    for (let i = 1; i < all.length; i++) ctx.lineTo(all[i][0], all[i][1]);
-    ctx.stroke();
+    // 1) 블랭크: 아웃라인 → 어두운 면 → 메인 → 위쪽 하이라이트
+    strip(blankStart - 0.01, 1, (s) => blankW(s) + 1.8, OUT);
+    strip(blankStart, 1, (s) => blankW(s), blankColor(0.5, P.dark));
+    strip(blankStart, 1, (s) => blankW(s) * 0.72, blankColor(0.5, P.main), -0.3);
+    strip(blankStart + 0.01, 0.985, (s) => Math.max(0.7, blankW(s) * 0.26), blankColor(0.5, P.hi), -blankW(blankStart) * 0.22);
+    if (rodTier === 8) {
+      // 오로라 그라데이션은 구간별로 덧칠
+      const segs = 10;
+      for (let i = 0; i < segs; i++) {
+        const a = blankStart + (1 - blankStart) * i / segs;
+        const b = blankStart + (1 - blankStart) * (i + 1) / segs + 0.002;
+        const m = (a + b) / 2;
+        strip(a, Math.min(1, b), (s) => blankW(s), blankColor(m, 'dark'));
+        strip(a, Math.min(1, b), (s) => blankW(s) * 0.72, blankColor(m, 'main'), -0.3);
+        strip(a, Math.min(1, b), (s) => Math.max(0.7, blankW(s) * 0.26), blankColor(m, 'hi'), -blankW(blankStart) * 0.22);
+      }
+    }
 
-    ctx.strokeStyle = '#d69a4e';
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(all[0][0], all[0][1] - 0.6);
-    for (let i = 1; i < all.length; i++) ctx.lineTo(all[i][0], all[i][1] - 0.6);
-    ctx.stroke();
+    // 2) 마디·장식
+    const mark = (s, col, wScale) => {
+      const q = at(s);
+      const w = blankW(s) * (wScale || 0.7);
+      const nx = -q.ty, ny = q.tx;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(q.x + nx * w, q.y + ny * w);
+      ctx.lineTo(q.x - nx * w, q.y - ny * w);
+      ctx.stroke();
+    };
+    if (rodTier === 1) {
+      for (let i = 1; i <= 5; i++) mark(blankStart + (1 - blankStart) * (i / 6.2), '#7a4824', 0.95);
+    } else if (rodTier === 6) {
+      for (let i = 1; i <= 4; i++) mark(blankStart + (1 - blankStart) * (i / 5), '#b4e6ff', 0.8);
+    }
+
+    // 3) 손잡이(그립): 버트 끝 ~ 릴 시트 앞
+    const gripEnd = sGrip + 0.07;
+    const gripW = () => 6.2;
+    strip(0, gripEnd, () => gripW() + 1.8, OUT);
+    strip(0.012, gripEnd - 0.004, gripW, P.grip);
+    strip(0.012, gripEnd - 0.004, () => 1.6, P.gripHi, -1.6);
+    // 그립 감김 줄
+    for (let s = 0.03; s < gripEnd - 0.01; s += 0.022) {
+      const q = at(s);
+      const nx = -q.ty, ny = q.tx;
+      ctx.strokeStyle = P.wrap;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(q.x + nx * 3 - q.tx * 1.2, q.y + ny * 3 - q.ty * 1.2);
+      ctx.lineTo(q.x - nx * 3 + q.tx * 1.2, q.y - ny * 3 + q.ty * 1.2);
+      ctx.stroke();
+    }
+    // 버트캡
+    {
+      const q = at(0.012);
+      ctx.fillStyle = OUT;
+      ctx.beginPath(); ctx.arc(q.x, q.y, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rodTier >= 6 ? '#d4a84a' : '#8a8f98';
+      ctx.beginPath(); ctx.arc(q.x, q.y, 3.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rodTier >= 6 ? '#f6dc8a' : '#d8dde4';
+      ctx.fillRect(q.x - 1.6, q.y - 1.8, 1.6, 1.4);
+    }
+    // 릴 시트 (금속 링 2개)
+    for (const s of [sGrip - 0.035, sGrip + 0.055]) {
+      const q = at(s);
+      const nx = -q.ty, ny = q.tx;
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(q.x + nx * 3.4, q.y + ny * 3.4); ctx.lineTo(q.x - nx * 3.4, q.y - ny * 3.4); ctx.stroke();
+      ctx.strokeStyle = '#c9d2dc';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(q.x + nx * 3.2, q.y + ny * 3.2); ctx.lineTo(q.x - nx * 3.2, q.y - ny * 3.2); ctx.stroke();
+    }
+
+    // 4) 릴: 손 앞쪽 아래
+    {
+      const q = at(sGrip + 0.012);
+      const [nx, ny] = downN(q);
+      const fx = q.x + nx * 4.2, fy = q.y + ny * 4.2; // 릴 다리 끝
+      const cxr = q.x + nx * 10.2, cyr = q.y + ny * 10.2;
+      // 다리
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(cxr, cyr); ctx.stroke();
+      ctx.strokeStyle = '#aeb8c2';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(cxr, cyr); ctx.stroke();
+      // 몸통
+      ctx.fillStyle = OUT;
+      ctx.beginPath(); ctx.arc(cxr, cyr, 6.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = RP.dark;
+      ctx.beginPath(); ctx.arc(cxr, cyr, 5.1, 0, Math.PI * 2); ctx.fill();
+      // 스풀
+      ctx.fillStyle = OUT;
+      ctx.beginPath(); ctx.arc(cxr, cyr, 3.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = RP.main;
+      ctx.beginPath(); ctx.arc(cxr, cyr, 2.9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = RP.hi;
+      ctx.beginPath(); ctx.arc(cxr - 0.9, cyr - 0.9, 1.2, 0, Math.PI * 2); ctx.fill();
+      // 크랭크 암 + 노브
+      const ca = Math.atan2(q.ty, q.tx) + Math.PI * 0.5 + Math.sin(t * 3) * 0.15;
+      const hx = cxr + Math.cos(ca) * 6.4, hy = cyr + Math.sin(ca) * 6.4;
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(cxr, cyr); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.strokeStyle = '#d6dde4';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cxr, cyr); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.fillStyle = OUT;
+      ctx.beginPath(); ctx.arc(hx, hy, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = RP.knob;
+      ctx.beginPath(); ctx.arc(hx, hy, 1.4, 0, Math.PI * 2); ctx.fill();
+      if (reelTier === 8 || reelTier === 7) {
+        ctx.fillStyle = reelTier === 8 ? '#f0c0ff' : '#e6ffff';
+        ctx.fillRect(Math.round(cxr + 2), Math.round(cyr - 4), 1, 1);
+      }
+    }
+
+    // 5) 가이드 고리 5개 + 톱 가이드 (낚싯대 아래쪽에 매달림)
+    const guideS = [0.30, 0.46, 0.61, 0.74, 0.86].map(u => blankStart + (1 - blankStart) * u);
+    for (const s of guideS) {
+      const q = at(s);
+      const [nx, ny] = downN(q);
+      const w = blankW(s);
+      const legLen = 1.2 + w * 0.35;
+      const rr = 1.1 + w * 0.42;
+      const gx = q.x + nx * (w / 2 + legLen + rr * 0.6);
+      const gy = q.y + ny * (w / 2 + legLen + rr * 0.6);
+      // 다리
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(q.x + nx * w * 0.3, q.y + ny * w * 0.3); ctx.lineTo(gx, gy); ctx.stroke();
+      ctx.strokeStyle = '#9aa6b2';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(q.x + nx * w * 0.3, q.y + ny * w * 0.3); ctx.lineTo(gx, gy); ctx.stroke();
+      // 링
+      ctx.strokeStyle = OUT;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(gx, gy, rr, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = rodTier >= 6 ? '#e8f6ff' : '#d2dae2';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(gx, gy, rr, 0, Math.PI * 2); ctx.stroke();
+      // 감기(스레드)
+      ctx.fillStyle = rodTier === 8 ? '#78e6b0' : P.dark;
+      ctx.fillRect(q.x - 1, q.y - 1, 2, 2);
+    }
+    // 톱 가이드
+    {
+      const q = at(1);
+      const ang = Math.atan2(q.ty, q.tx);
+      ctx.fillStyle = OUT;
+      ctx.beginPath(); ctx.arc(q.x, q.y, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = rodTier >= 6 ? '#e8f6ff' : '#d2dae2';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(q.x + Math.cos(ang) * 1.2, q.y + Math.sin(ang) * 1.2, 1.5, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // 6) 상위 낚싯대 반짝임
+    if (rodTier >= 6) {
+      const count = rodTier === 6 ? 2 : 4;
+      for (let i = 0; i < count; i++) {
+        const ph = (t * (rodTier === 8 ? 1.3 : 0.9) + i / count) % 1;
+        const s = blankStart + (1 - blankStart) * (0.15 + 0.8 * ((i * 0.37 + t * 0.25) % 1));
+        const q = at(s);
+        const a = Math.sin(ph * Math.PI);
+        if (a < 0.35) continue;
+        ctx.globalAlpha = Math.min(1, a);
+        ctx.fillStyle = rodTier === 6 ? '#ffffff' : rodTier === 7 ? '#d8feff' : (i % 2 ? '#ffd0ea' : '#c8fff0');
+        const sx = Math.round(q.x - q.ty * -1.2), sy = Math.round(q.y - 1.6);
+        ctx.fillRect(sx, sy - 1, 1, 3);
+        ctx.fillRect(sx - 1, sy, 3, 1);
+        ctx.globalAlpha = 1;
+      }
+    }
+    ctx.restore();
   }
 
   function drawLandingSweat(x, y, ph) {
@@ -2284,7 +2665,7 @@ window.ICE_RENDERER = (function () {
     const gx = wx + gripOff[0];
     const gy = wy + gripOff[1];
     const rodPts = computeLandingRodPts(gx, gy, bend, liftUp, vibDeg);
-    drawLandingRod(rodPts);
+    drawLandingRod(rodPts, st, t);
     const tip = rodPts[rodPts.length - 1];
 
     const fish = haul.fish;
