@@ -40,6 +40,10 @@ window.ICE_ENGINE = (function () {
   let aquaListOpen = false;
   let dexFrom = null;
   let aquaRaf = 0;
+  let followIdx = -1;
+  let aquaZoom = 1;
+  let aquaCamX = 140;
+  let aquaCamY = 160;
   const AQUA_CAP = 15;
   function aquaIsFull() { return Array.isArray(st.aquarium) && st.aquarium.length >= AQUA_CAP; }
   let activeDexTab = 'all';
@@ -389,8 +393,7 @@ window.ICE_ENGINE = (function () {
     const s = st.clockSec;
     if (s < C.PHASE_DAY_END) return 'day';
     if (s < C.PHASE_SUNSET_END) return 'sunset';
-    if (s < C.PHASE_NIGHT_END) return 'night';
-    return 'dawn';
+    return 'night';
   }
 
   function isNightTime() {
@@ -2020,6 +2023,7 @@ window.ICE_ENGINE = (function () {
     if (hbEditing) { hbEditing = false; hbEditIdx = -1; }
     modalOpen = type;
     if (type !== 'char') charGearPick = null;
+    if (type !== 'dex') { dexFrom = null; dexDetailId = null; }
     stopReelLoops();
     if (fight) fight.reeling = false;
     if (uw.linePhase === 'dropping') uw.linePhase = 'waiting';
@@ -2989,6 +2993,10 @@ window.ICE_ENGINE = (function () {
 
   function startAquaSwim() {
     stopAquaSwim();
+    followIdx = -1;
+    aquaZoom = 1;
+    aquaCamX = 140;
+    aquaCamY = 160;
     const canvas = document.getElementById('aquaCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -3001,18 +3009,27 @@ window.ICE_ENGINE = (function () {
       img.src = f ? window.ICE_ASSETS.getFishDataUrl(f) : '';
       const ang = Math.random() * Math.PI * 2;
       const spd = 0.28 + Math.random() * 0.34;
+      // 대부분 원본 그림은 오른쪽을 본다. 북극곤들매기만 왼쪽을 본다.
+      const artLeft = !!(f && (f.spriteKey || f.id) === 'arctic_char');
       return {
         img,
+        artLeft,
         x: 30 + Math.random() * Math.max(20, canvas.width - 60),
         y: 26 + Math.random() * Math.max(20, canvas.height - 52),
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd * 0.8,
         spd,
-        face: Math.cos(ang) >= 0 ? -1 : 1, // 원본 그림은 왼쪽을 본다
+        face: 1,
         turnIn: 40 + Math.random() * 120,
         phase: Math.random() * 6.28
       };
     });
+    const faceFor = (o, goingRight) => {
+      // scale 1 keeps the art as drawn. Flip when travel direction disagrees with the art.
+      if (o.artLeft) return goingRight ? -1 : 1;
+      return goingRight ? 1 : -1;
+    };
+    fish.forEach((o) => { o.face = faceFor(o, o.vx >= 0); });
     let last = 0;
     const tick = (now) => {
       if (modalOpen !== 'aqua' || !document.getElementById('aquaCanvas')) { aquaRaf = 0; return; }
@@ -3022,6 +3039,28 @@ window.ICE_ENGINE = (function () {
       const g = ctx.createLinearGradient(0, 0, 0, h);
       g.addColorStop(0, '#1d6f9a');
       g.addColorStop(1, '#0b3a58');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      const target = followIdx >= 0 ? fish[followIdx] : null;
+      const wantZoom = target ? 2.35 : 1;
+      aquaZoom += (wantZoom - aquaZoom) * Math.min(1, 0.08 * dt);
+      if (target) {
+        aquaCamX += (target.x - aquaCamX) * Math.min(1, 0.12 * dt);
+        aquaCamY += (target.y - aquaCamY) * Math.min(1, 0.12 * dt);
+      } else {
+        aquaCamX += (w / 2 - aquaCamX) * Math.min(1, 0.1 * dt);
+        aquaCamY += (h / 2 - aquaCamY) * Math.min(1, 0.1 * dt);
+      }
+      const viewW = w / aquaZoom;
+      const viewH = h / aquaZoom;
+      aquaCamX = Math.max(viewW / 2, Math.min(w - viewW / 2, aquaCamX));
+      aquaCamY = Math.max(viewH / 2, Math.min(h - viewH / 2, aquaCamY));
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(aquaZoom, aquaZoom);
+      ctx.translate(-aquaCamX, -aquaCamY);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = 'rgba(180, 230, 255, 0.18)';
@@ -3055,8 +3094,8 @@ window.ICE_ENGINE = (function () {
         if (o.x > w - hw) { o.x = w - hw; o.vx = -Math.abs(o.vx); }
         if (o.y < hh) { o.y = hh; o.vy = Math.abs(o.vy); }
         if (o.y > h - hh) { o.y = h - hh; o.vy = -Math.abs(o.vy); }
-        if (o.vx > 0.04) o.face = -1;
-        else if (o.vx < -0.04) o.face = 1;
+        if (o.vx > 0.04) o.face = faceFor(o, true);
+        else if (o.vx < -0.04) o.face = faceFor(o, false);
         if (o.img.complete && o.img.naturalWidth) {
           ctx.save();
           ctx.translate(o.x, o.y);
@@ -3066,8 +3105,32 @@ window.ICE_ENGINE = (function () {
           ctx.restore();
         }
       });
+      ctx.restore();
       aquaRaf = requestAnimationFrame(tick);
     };
+    const onPick = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      const cy = ((e.clientY - rect.top) / rect.height) * canvas.height;
+      const wx = aquaCamX + (cx - canvas.width / 2) / aquaZoom;
+      const wy = aquaCamY + (cy - canvas.height / 2) / aquaZoom;
+      let hit = -1;
+      let best = 1e9;
+      fish.forEach((o, idx) => {
+        let iw = 42 * sizeK;
+        let ih = 28 * sizeK;
+        if (o.img.complete && o.img.naturalWidth) ih = iw * (o.img.naturalHeight / o.img.naturalWidth);
+        const dx = Math.abs(wx - o.x);
+        const dy = Math.abs(wy - o.y);
+        if (dx <= iw / 2 + 6 && dy <= ih / 2 + 6) {
+          const d = dx * dx + dy * dy;
+          if (d < best) { best = d; hit = idx; }
+        }
+      });
+      if (hit < 0 || hit === followIdx) followIdx = -1;
+      else followIdx = hit;
+    };
+    canvas.addEventListener('pointerdown', onPick);
     aquaRaf = requestAnimationFrame(tick);
   }
 
@@ -3468,7 +3531,7 @@ window.ICE_ENGINE = (function () {
     const id = btn.dataset.id;
     const disc = 1 - skVal('sk_gold', 'disc', 0);
 
-    if (act === 'close') { closeModal(); return; }
+    if (act === 'close') { if (modalOpen === 'dex' && dexFrom === 'aqua') { dexDetailId = null; dexFrom = null; openModal('aqua'); return; } closeModal(); return; }
     if (act === 'go_hub') { location.href = '../../index.html?lang=' + I().getLang(); return; }
     if (act === 'go_title') { closeModal(); screen = 'title'; A().playBgm('title'); updateHud(); return; }
     if (act === 'open_settings') { openModal('settings'); return; }
@@ -4252,13 +4315,13 @@ window.ICE_ENGINE = (function () {
     // 모달 이벤트
     document.getElementById('modalBody').addEventListener('click', onModalClick);
     document.getElementById('modalOverlay').addEventListener('click', (e) => {
-      if (e.target.id === 'modalOverlay' && modalOpen !== 'catch' && modalOpen !== 'hospital') closeModal();
+      if (e.target.id === 'modalOverlay' && modalOpen !== 'catch' && modalOpen !== 'hospital') { if (modalOpen === 'dex' && dexFrom === 'aqua') { dexDetailId = null; dexFrom = null; openModal('aqua'); } else closeModal(); }
     });
 
     // 키보드 조작 (스페이스: 얼음깨기/챔질/릴, 화살표/AD: 좌우 반격, ESC: 모달닫기/일시정지)
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (modalOpen && modalOpen !== 'catch' && modalOpen !== 'hospital') closeModal();
+        if (modalOpen && modalOpen !== 'catch' && modalOpen !== 'hospital') { if (modalOpen === 'dex' && dexFrom === 'aqua') { dexDetailId = null; dexFrom = null; openModal('aqua'); } else closeModal(); }
         else if (!modalOpen && screen !== 'title') openModal('pause');
         return;
       }

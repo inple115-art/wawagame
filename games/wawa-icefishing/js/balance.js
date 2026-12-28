@@ -9,9 +9,9 @@ window.ICE_BALANCE = {
     START_HOUR: 7.0,            // 새 게임 / 아침 기상 07:00
     NIGHT_SLEEP_HOUR: 20.0,     // 밤 낚시 취침 시 20:00 점프
     // 구간 경계 (0~450초 기준): 낮 3.5분(210s) -> 노을 45초(45s) -> 밤 2.75분(165s) -> 새벽 30초(30s)
-    PHASE_DAY_END: 210,
-    PHASE_SUNSET_END: 255,
-    PHASE_NIGHT_END: 420,
+    PHASE_DAY_END: 206.25,      // 17:00 노을
+    PHASE_SUNSET_END: 281.25,   // 21:00 밤
+    PHASE_NIGHT_END: 450,       // 06:00 낮. 새벽 구간 없음
     MORNING_JUMP_SEC: 15,       // 07:00 근처
     NIGHT_JUMP_SEC: 262.5       // 20:00 근처 (밤 시작 직후)
   },

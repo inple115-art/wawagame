@@ -129,7 +129,7 @@ window.ICE_ASSETS = (function () {
   };
 
   const SCENE_PNGS = {
-    bg_title: "assets/bg_title.png?v=0.3.24",
+    bg_title: "assets/bg_title.png?v=0.4.1",
     bg_above_spot1: "assets/bg_above_spot1.png?v=0.3.5",
     bg_above_s1: "assets/bg_above_spot1.png?v=0.3.5",
     bg_above_s2: "assets/bg_above_s2.png?v=0.3.5",

@@ -316,11 +316,14 @@ window.ICE_RENDERER = (function () {
       const t = (clockSec - C.PHASE_DAY_END) / (C.PHASE_SUNSET_END - C.PHASE_DAY_END);
       return { top: lerpRGB(sunTop, ngtTop, t), bot: lerpRGB(sunBot, ngtBot, t), nightAmt: 0.25 + t * 0.75 };
     }
-    if (clockSec < C.PHASE_NIGHT_END) {
-      return { top: `rgb(${ngtTop.join(',')})`, bot: `rgb(${ngtBot.join(',')})`, nightAmt: 1.0 };
+    const daySec = C.DAY_TOTAL_SEC;
+    const s = ((clockSec % daySec) + daySec) % daySec;
+    if (s >= daySec - 16 || s < 12) {
+      const dist = s >= daySec - 16 ? (s - (daySec - 16)) : (s + 16);
+      const t = Math.max(0, Math.min(1, dist / 28));
+      return { top: lerpRGB(ngtTop, dayTop, t), bot: lerpRGB(ngtBot, dayBot, t), nightAmt: Math.max(0, 1 - t) };
     }
-    const t = (clockSec - C.PHASE_NIGHT_END) / (C.DAY_TOTAL_SEC - C.PHASE_NIGHT_END);
-    return { top: lerpRGB(dwnTop, dayTop, t), bot: lerpRGB(dwnBot, dayBot, t), nightAmt: Math.max(0, 1 - t * 1.1) };
+    return { top: `rgb(${ngtTop.join(',')})`, bot: `rgb(${ngtBot.join(',')})`, nightAmt: 1.0 };
   }
 
   function drawPixelBands(y0, h, colTop, colBot, bands = 6) {
@@ -1100,16 +1103,17 @@ window.ICE_RENDERER = (function () {
       const t = smooth((s - (sunEnd - 16)) / 16);
       return { a: 'sunset', b: 'night', t };
     }
-    if (s < nightEnd - 14) return { a: 'night', b: 'night', t: 0 };
-    if (s < nightEnd + 8) {
-      const t = smooth((s - (nightEnd - 14)) / 22);
-      return { a: 'night', b: 'dawn', t };
+    // 밤은 아침 6시까지 유지하고, 6시 근처에서 새벽 없이 낮으로 넘어간다.
+    if (s >= daySec - 16) {
+      const t = smooth((s - (daySec - 16)) / 28);
+      return { a: 'night', b: 'day', t };
     }
-    if (s < daySec - 12 && s >= 16) return { a: 'dawn', b: 'dawn', t: 0 };
-    const span = 28;
-    const dist = s >= daySec - 12 ? (s - (daySec - 12)) : (s + 12);
-    const t = smooth(Math.max(0, Math.min(1, dist / span)));
-    return { a: 'dawn', b: 'day', t };
+    if (s < 12) {
+      const t = smooth((s + 16) / 28);
+      return { a: 'night', b: 'day', t };
+    }
+    if (s < daySec - 16) return { a: 'night', b: 'night', t: 0 };
+    return { a: 'night', b: 'night', t: 0 };
   }
 
   function drawTimedBackground(img, spot, clockSec, dx, dy, dw, dh) {
@@ -1302,8 +1306,20 @@ window.ICE_RENDERER = (function () {
     const chompX = (!fight && uw.biting) ? (uw.hookPullX || 0) + Math.sin(animTime * 34) * 5 : 0;
     const chompY = (!fight && uw.biting) ? (uw.hookPullY || 10) + Math.abs(Math.sin(animTime * 24)) * 5 : 0;
     // 째기 시작 때 줄이 옆으로 6px 튀거나 흔들림 폭이 갑자기 커지지 않게, 같은 흔들림을 이어 쓴다.
+    // 째기 때 물고기가 줄을 끌고 그 방향으로 옆으로 헤엄친다. 째기가 끝나면 가운데로 돌아온다.
+    let dartSide = 0;
+    if (fight) {
+      const dartingNow = fight.state === 'dart_l' || fight.state === 'dart_r';
+      const dirNow = fight.state === 'dart_l' ? -1 : fight.state === 'dart_r' ? 1 : 0;
+      const wantSide = dartingNow ? dirNow * 86 : 0;
+      if (typeof fight.dartSide !== 'number') fight.dartSide = 0;
+      const sideStep = Math.min(0.05, Math.max(0.001, dt || 0.016));
+      fight.dartSide += (wantSide - fight.dartSide) * Math.min(1, sideStep * 3.6);
+      dartSide = fight.dartSide;
+    }
     const hookX = 180 + twitchX + chompX
-      + (fight ? Math.sin(animTime * 14) * 6 : 0);
+      + (fight ? Math.sin(animTime * 14) * 6 : 0)
+      + dartSide;
     const hookY = fight
       ? Math.round(splitY + 24 + (fight.distance / 100) * 280)
       : Math.min(BASE_H + botPad - 28, Math.round(uw.hookY + chompY + (uw.hookTwitch > 0 ? 3 : 0)));
