@@ -3779,7 +3779,7 @@ window.ICE_ENGINE = (function () {
       return;
     }
     if (act === 'brazier_fuel') {
-      if (useConsumable('warm', id)) refreshCurModal();
+      if (useConsumable('warm', id)) { closeModal(); updateHud(); }
       else showToast(I().t('brazierNoFuel'), 2200);
       return;
     }
