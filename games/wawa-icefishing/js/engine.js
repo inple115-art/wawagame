@@ -151,7 +151,7 @@ window.ICE_ENGINE = (function () {
     st.foods = fill(st.foods, G().FOODS);
     st.warmths = fill(st.warmths, G().WARMTH);
     st.groundbaits = fill(st.groundbaits, G().GROUNDBAITS);
-    st.bossTokens = { ...(st.bossTokens || {}), s2: 99, s4: 99, s6: 99, s8: 99, s10: 99, s12: 99 };
+    st.bossTokens = { ...(st.bossTokens || {}), s2: 99, s4: 99, s6: 99, s8: 99, s10: 99, s11: 99, s12: 99 };
     if (!st.baits[st.baitId]) st.baitId = G().BAITS[0].id;
   }
   // DEV: 장소 잠금 및 장비 레벨 제한 해제 (실제 레벨은 올리지 않음)

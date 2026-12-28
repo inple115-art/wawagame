@@ -66,7 +66,7 @@ window.ICE_FISH_DB = (function () {
     ["goby", 27, ["s7"], "normal", "day", 36, 480, 245, "mid", "goby", ["#7c6e58","#c8be9e","#4c4234"],
       {ko:"풀망둑", en:"Yellowfin Goby", ja:"ハゼクチ"},
       {ko:"차가운 기수 바닥을 지키는 큼직한 망둑어. (평균 36cm)", en:"Large cold-estuary goby with strong bursts. (Avg 36cm)", ja:"冷たい汽水域の底に潜む大型ハゼ。(平均36cm)"}],
-    ["frozen_bungeo", 28, ["s1","s2","s3","s4","s5","s6","s7","s8","s9","s10","s11","s12"], "jackpot", "all", 22, 1250, 340, "weird", "frozen_bungeoppang", ["#d49844","#f2cc80","#8c5a20"],
+    ["frozen_bungeo", 10, ["s1","s2","s3","s4","s5","s6","s7","s8","s9","s10","s11","s12"], "jackpot", "all", 22, 1250, 340, "weird", "frozen_bungeoppang", ["#d49844","#f2cc80","#8c5a20"],
       {ko:"얼어붙은 붕어빵 (대박)", en:"Frozen Bungeoppang (Jackpot)", ja:"凍ったたい焼き (大当たり)"},
       {ko:"누가 얼음 속에 빠뜨린 걸까? 바삭하게 언 와와표 대박! (평균 22cm)", en:"Who dropped this in the ice? Crispy frozen Wawa jackpot! (Avg 22cm)", ja:"誰が落とした？サクサクに凍ったワワ印の大当たり！(平均22cm)"}],
     ["halfbeak", 29, ["s7"], "normal", "day", 30, 520, 275, "small", "halfbeak", ["#88b8d4","#e8f6ff","#4e7c9c"],
@@ -138,9 +138,9 @@ window.ICE_FISH_DB = (function () {
     ["boss_s4_silver_carp", 17, ["s4"], "hidden", "all", 78, 620, 250, "large", "boss_s4_silver_carp", ["#b8bcc0","#ece6d4","#7a7e84"],
       {ko:"은빛 대두어", en:"Silver Bighead Carp", ja:"銀色ハクレン"},
       {ko:"【4번 희귀】 넓은 은빛 몸으로 저수지 깊은 물을 가르는 희귀 대두어. (평균 78cm)", en:"[Spot 4 Rare] Rare silver bighead carp cutting through deep reservoir waters. (Avg 78cm)", ja:"【4番レア】広い銀色の体で貯水池の深い水を裂く希少ハクレン。(平均78cm)"}],
-    ["boss_s6_rock_catfish", 25, ["s6"], "normal", "all", 96, 1100, 360, "large", "boss_s6_rock_catfish", ["#4a4a28","#8a8450","#2e2c18"],
+    ["boss_s6_rock_catfish", 22, ["s5"], "hidden", "all", 96, 880, 360, "large", "boss_s6_rock_catfish", ["#7d8288","#b8bcc2","#4a4e54"],
       {ko:"바위메기", en:"Rock Catfish", ja:"イワナマズ"},
-      {ko:"북쪽 바위 계곡의 보스. 긴 수염으로 바위 틈을 더듬는다. (평균 96cm)", en:"Boss of the Northern Rocky Valley. Long whiskers feel along the rocks. (Avg 96cm)", ja:"北の岩渓谷のボス。長いひげで岩の隙間を探る。(平均96cm)"}],
+      {ko:"【5번 희귀】 돌빛 회색 몸에 바위 같은 얼룩 무늬를 두르고 바위 계곡 바닥에 숨는 바위메기. (평균 96cm)", en:"[Spot 5 Rare] Rock catfish with a stone-gray body and rocky mottled patches, hiding on the Rocky Valley floor. (Avg 96cm)", ja:"【5番レア】石のような灰色の体に岩模様のまだらをまとい、岩の渓谷の底に潜むイワナマズ。(平均96cm)"}],
     ["boss_s8_mandarin", 33, ["s8"], "normal", "all", 72, 1600, 620, "large", "boss_s8_mandarin", ["#b88828","#e0b84a","#6a4814"],
       {ko:"하류 쏘가리", en:"Lower River Mandarin", ja:"下流のケツギョ"},
       {ko:"산맥 강 하류의 보스. 굵은 검은 줄무늬를 두른 큰 쏘가리. (평균 72cm)", en:"Boss of the Mountain River Lower. A large mandarin with bold dark bands. (Avg 72cm)", ja:"山脈川・下流のボス。太い黒い縞をまとった大きなケツギョ。(平均72cm)"}],
@@ -159,9 +159,9 @@ window.ICE_FISH_DB = (function () {
     ["h_gold_perch", 17, ["s4"], "normal", "all", 24, 420, 180, "mid", "h_gold_perch", ["#e8b83c","#fff0a8","#a87414"],
       {ko:"황금 꺽지", en:"Golden Perch", ja:"黄金オヤニラミ"},
       {ko:"저수지 중앙의 보스. 바위틈 깊은 곳을 지키는 황금빛 꺽지. (평균 24cm)", en:"Boss of the Reservoir Center. A golden perch guarding the deep rock crevices. (Avg 24cm)", ja:"貯水池中央のボス。岩の裂け目の奥を守る黄金のオヤニラミ。(平均24cm)"}],
-    ["h_crimson_salmon", 22, ["s5"], "hidden", "all", 34, 880, 360, "mid", "h_crimson_salmon", ["#d83848","#ffd0d4","#901828"],
+    ["h_crimson_salmon", 25, ["s6"], "normal", "all", 34, 1100, 360, "mid", "h_crimson_salmon", ["#d83848","#ffd0d4","#901828"],
       {ko:"붉은 산천어", en:"Crimson Cherry Salmon", ja:"紅ヤマメ"},
-      {ko:"【5번 희귀】 단풍처럼 붉게 타오르는 절벽 아래 환상어. (평균 34cm)", en:"[Spot 5 Rare] Autumn-crimson phantom cherry salmon. (Avg 34cm)", ja:"【5番レア】紅葉のように紅く燃える幻のヤマメ。(平均34cm)"}],
+      {ko:"북쪽 바위 계곡의 보스. 단풍처럼 붉게 타오르는 몸으로 고드름 협곡의 물살을 가른다. (평균 34cm)", en:"Boss of the Northern Rocky Valley. Its autumn-crimson body cuts through the currents of the icicle gorge. (Avg 34cm)", ja:"北の岩渓谷のボス。紅葉のように紅く燃える体で、つららの渓谷の流れを裂く。(平均34cm)"}],
     ["h_white_snakehead", 27, ["s6"], "hidden", "night", 86, 1280, 520, "large", "h_white_snakehead", ["#dce6e8","#ffffff","#98b0b8"],
       {ko:"백사 가물치", en:"White-Serpent Snakehead", ja:"白蛇ライギョ"},
       {ko:"【6번 희귀】 수초지대 밤안개 속을 가르는 백색 대물. (평균 86cm)", en:"[Spot 6 Rare] Albino white serpent lurking in night weeds. (Avg 86cm)", ja:"【6番レア】夜の水草帯を割く白蛇の大物。(平均86cm)"}],
@@ -180,9 +180,9 @@ window.ICE_FISH_DB = (function () {
     ["h_century_sturgeon", 51, ["s11"], "hidden", "all", 230, 5600, 2450, "large", "h_century_sturgeon", ["#a8b8c8","#eef4fa","#5a6c80"],
       {ko:"백년 대왕철갑상어", en:"Centennial Giant Sturgeon", ja:"百年大王チョウザメ"},
       {ko:"【11번 희귀】 백 년 넘게 옹달샘 심층을 지켜 온 거대 영물. (평균 230cm)", en:"[Spot 11 Rare] Century-old titan guarding the Mystic Spring. (Avg 230cm)", ja:"【11番レア】百年以上泉の深層を守る巨大霊魚。(平均230cm)"}],
-    ["h_colossal_squid", 60, ["s12"], "hidden", "night", 780, 18000, 6800, "weird", "h_colossal_squid", ["#a83058","#f8b8c8","#581430"],
+    ["h_colossal_squid", 52, ["s11"], "normal", "all", 780, 7200, 3000, "weird", "h_colossal_squid", ["#a83058","#f8b8c8","#581430"],
       {ko:"심연의 대왕오징어", en:"Abyssal Colossal Squid", ja:"深淵のダイオウイカ"},
-      {ko:"【12번 진 희귀】 얼음 동굴 최심부 밤에만 모습을 드러내는 Lv.60 궁극의 괴수! (평균 780cm)", en:"[Spot 12 TRUE RARE] Lv.60 ultimate abyssal leviathan appearing only at night! (Avg 780cm)", ja:"【12番・真レア】氷洞最深部の夜にのみ現れるLv.60究極の怪獣！(平均780cm)"}]
+      {ko:"눈보라 호수의 보스. 오로라와 눈보라 아래 깊은 물에서 거대한 다리로 얼음 밑을 휘젓는 심연의 괴수! (평균 780cm)", en:"Boss of Blizzard Lake. An abyssal monster whose giant arms churn the deep water beneath the aurora and blizzard ice! (Avg 780cm)", ja:"吹雪の湖のボス。オーロラと吹雪の下の深い水で、巨大な腕を振るう深淵の怪獣！(平均780cm)"}]
   ];
 
   const LIST = RAW.map(r => ({
@@ -224,9 +224,10 @@ window.ICE_FISH_DB = (function () {
   const STAGE_BOSSES = {
     s2: "boss_s2_gold_mirror",
     s4: "h_gold_perch",
-    s6: "boss_s6_rock_catfish",
+    s6: "h_crimson_salmon",
     s8: "boss_s8_mandarin",
     s10: "boss_s10_glacier_char",
+    s11: "h_colossal_squid",
     s12: "greenland_shark"
   };
   for (const [stId, fid] of Object.entries(STAGE_BOSSES)) {
