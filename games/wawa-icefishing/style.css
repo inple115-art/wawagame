@@ -1677,3 +1677,41 @@ html[lang="en"] .title-main, body.lang-en .title-main { font-size: 38px; }
 .title-overlay {
   background: linear-gradient(180deg, rgba(10, 24, 46, 0.08) 0%, rgba(10, 24, 46, 0.18) 55%, rgba(10, 24, 46, 0.42) 100%);
 }
+
+/* v0.5.3 수중 릴: 장착 릴 이미지 + 업/다운 버튼, 전체 바운딩 박스 기준 좌우 대칭 */
+.reel-body img, #imgReelBody {
+  width: 168px; height: 123px; object-fit: contain; image-rendering: pixelated;
+}
+.reel-body, .reel-rig.fighting .reel-body {
+  left: 50%; transform: translateX(-50%); width: 168px; height: 123px;
+}
+.reel-side-btn {
+  width: 42px; height: 112px; bottom: 8px; padding: 0; border: 0; background: transparent;
+  box-shadow: none;
+}
+.reel-side-img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block; pointer-events: none; }
+.reel-raise-btn { left: calc(50% - 84px - 8px - 42px); right: auto; }
+.reel-drop-btn { left: calc(50% + 84px + 8px); right: auto; }
+.reel-side-btn.pressed { transform: translateY(2px); filter: brightness(0.92); }
+
+/* v0.5.3 상점 구입 하위 탭 + 2열 큰 카드 */
+.shop-subtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0 8px; }
+.shop-subtab {
+  font: inherit; font-size: 12px; font-weight: 700; color: #f4e6c8;
+  background: #3a2a1c; border: 2px solid #1b120c; border-radius: 6px;
+  padding: 6px 2px; cursor: pointer;
+}
+.shop-subtab.on { background: #e8b15a; color: #1b120c; }
+.shop-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.shop-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: #2a2118; border: 2px solid #1b120c; border-radius: 8px;
+  padding: 8px 6px 7px; color: #f6ead2; cursor: pointer; min-height: 168px;
+}
+.shop-card.owned { border-color: #7dba6a; }
+.shop-card.locked { opacity: 0.62; }
+.shop-card-ico { width: 100%; height: 112px; display: flex; align-items: center; justify-content: center; font-size: 52px; }
+.shop-card-img { max-width: 100%; max-height: 112px; object-fit: contain; image-rendering: pixelated; }
+.shop-card-name { font-size: 13px; font-weight: 700; text-align: center; line-height: 1.2; }
+.shop-card-price { font-size: 12px; color: #ffd27a; }
+.shop-card.owned .shop-card-price { color: #b6e39a; }

@@ -30,6 +30,7 @@ window.ICE_ENGINE = (function () {
   let pendingCatch = null;
   let activeRankTab = 'total';
   let activeShopTab = 'buy';
+  let activeShopBuySub = 'rods';
   let shopDetail = null;
   let shopQtyOpen = false;
   let shopQty = 1;
@@ -405,7 +406,7 @@ window.ICE_ENGINE = (function () {
     // 0~900초 -> 06:00 ~ 다음날 06:00
     const totalMin = Math.floor((st.clockSec / B().CLOCK.DAY_TOTAL_SEC) * 24 * 60);
     const h = (6 + Math.floor(totalMin / 60)) % 24;
-    const m = totalMin % 60;
+    const m = Math.floor((totalMin % 60) / 5) * 5; // v0.6 표시만 5분 단위
     return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
   }
 
@@ -549,8 +550,9 @@ window.ICE_ENGINE = (function () {
     iceFx = {
       mode,
       toolId: tool.id,
-      timer: mode === 'drill' ? 0.34 : mode === 'laser' ? 0.30 : 0.24,
-      maxTimer: mode === 'drill' ? 0.34 : mode === 'laser' ? 0.30 : 0.24
+      timer: mode === 'drill' ? 0.34 : mode === 'laser' ? 0.30 : 0.55,
+      maxTimer: mode === 'drill' ? 0.34 : mode === 'laser' ? 0.30 : 0.55,
+      crit: false
     };
 
     if (baseDmg <= 0 && !st.smashReady) {
@@ -574,20 +576,21 @@ window.ICE_ENGINE = (function () {
       if (mode === 'drill') {
         A().sfx(isCrit ? 'ice_drill_crit' : 'ice_drill');
         R().triggerShake(isCrit ? 4.5 : 2.5, 0.24);
-        R().spawnParticles(hcx, hcy, '#ffffff', isCrit ? 26 : 18, 130, { spray: true, small: true, spread: 22, gravity: 170 });
-        R().spawnParticles(hcx, hcy, '#bae6fd', 10, 105, { spray: true, small: true, spread: 16, gravity: 190 });
+        R().spawnParticles(hcx, hcy, '#ffffff', isCrit ? 26 : 18, 130, { spray: true, small: true, spread: 22, gravity: 170, shard: true });
+        R().spawnParticles(hcx, hcy, '#bae6fd', 10, 105, { spray: true, small: true, spread: 16, gravity: 190, shard: true });
       } else if (mode === 'laser') {
         A().sfx('ice_laser');
         R().triggerShake(3, 0.20);
-        R().spawnParticles(hcx, hcy, '#38bdf8', 16, 120, { spray: true, small: true, spread: 18, gravity: 80 });
+        R().spawnParticles(hcx, hcy, '#38bdf8', 16, 120, { spray: true, small: true, spread: 18, gravity: 80, shard: true });
         R().spawnParticles(hcx, hcy, '#fef08a', 10, 100, { spray: true, small: true, spread: 14, gravity: 60 });
       } else {
         A().sfx(isCrit ? 'ice_stab_crit' : 'ice_stab');
         R().triggerShake(isCrit ? 6 : 3.2, isCrit ? 0.22 : 0.14);
-        R().spawnParticles(hcx, hcy, isCrit ? '#fde047' : '#e0f2fe', isCrit ? 18 : 12, isCrit ? 140 : 100);
-        R().spawnParticles(hcx, hcy, '#7dd3fc', 8, 95);
+        R().spawnParticles(hcx, hcy, isCrit ? '#fde047' : '#e0f2fe', isCrit ? 18 : 12, isCrit ? 140 : 100, { shard: true });
+        R().spawnParticles(hcx, hcy, '#7dd3fc', 8, 95, { shard: true });
       }
 
+      if (iceFx) iceFx.crit = !!isCrit;
       st.holeRemMm = Math.max(0, st.holeRemMm - dmg);
       R().spawnFloatText(hcx, hcy - 20, (isCrit ? 'CRIT! -' : '-') + Math.max(1, Math.round(dmg)) + 'mm', isCrit ? '#fde047' : '#e0f2fe');
 
@@ -1170,7 +1173,7 @@ window.ICE_ENGINE = (function () {
     const mx = maxStats();
 
     // 1. 15분 스타듀 시계 (메뉴/모달 없을 때만 흐름)
-    st.clockSec += dt;
+    st.clockSec += dt * 2; // v0.6 하루 시간 흐름 2배 (실시간 dt는 그대로)
     if (st.clockSec >= B().CLOCK.DAY_TOTAL_SEC) {
       st.clockSec -= B().CLOCK.DAY_TOTAL_SEC;
       st.day++;
@@ -1813,6 +1816,16 @@ window.ICE_ENGINE = (function () {
     if (body) {
       body.classList.toggle('winding', !!reelSideActive || !!(fight && fight.reeling));
     }
+    const reelN = Math.min(8, Math.max(1, parseInt(String(st.reelId || 'rl1').replace(/\D/g, ''), 10) || 1));
+    const bodyImg = document.getElementById('imgReelBody');
+    const upImg = document.getElementById('imgReelRaise');
+    const downImg = document.getElementById('imgReelDrop');
+    const bodySrc = 'assets/baitreel_rl' + reelN + '.png?v=0.5.3';
+    const upSrc = 'assets/reel_btn_up_rl' + reelN + '.png?v=0.5.3';
+    const downSrc = 'assets/reel_btn_down_rl' + reelN + '.png?v=0.5.3';
+    if (bodyImg && bodyImg.getAttribute('src') !== bodySrc) bodyImg.setAttribute('src', bodySrc);
+    if (upImg && upImg.getAttribute('src') !== upSrc) upImg.setAttribute('src', upSrc);
+    if (downImg && downImg.getAttribute('src') !== downSrc) downImg.setAttribute('src', downSrc);
   }
 
   // kind: 'raise' | 'drop' | 'pull'
@@ -2435,8 +2448,7 @@ window.ICE_ENGINE = (function () {
       const eq = st.rodId === r.id;
       const locked = gearLvLocked(r.reqLv);
       info = `Lv.${r.reqLv} · ${I().t('rodDurLabel')} ${owned ? Math.ceil(rodDurOf(r.id)) + '/' : ''}${rodMaxDur(r)} · PWR x${r.power.toFixed(2)}`;
-      action = eq ? `<span class="eq-tag">${I().t('equipped')}</span>`
-        : owned ? `<button class="px-btn sm" data-mact="equip_rod" data-id="${r.id}">${I().t('equip')}</button>`
+      action = owned ? `<span class="eq-tag">${I().t('shopOwned')}</span>`
         : `<button class="px-btn primary sm" data-mact="buy_rod" data-id="${r.id}" ${locked ? 'disabled' : ''}>${I().t('buy')} · ${r.price.toLocaleString()}G</button>`;
     } else if (kind === 'reel') {
       const l = G().REELS.find(x => x.id === id);
@@ -2446,8 +2458,7 @@ window.ICE_ENGINE = (function () {
       const eq = st.reelId === l.id;
       const locked = gearLvLocked(l.reqLv);
       info = `Lv.${l.reqLv} · ${I().t('tensileLabel')} x${l.tensile.toFixed(2)}`;
-      action = eq ? `<span class="eq-tag">${I().t('equipped')}</span>`
-        : owned ? `<button class="px-btn sm" data-mact="equip_reel" data-id="${l.id}">${I().t('equip')}</button>`
+      action = owned ? `<span class="eq-tag">${I().t('shopOwned')}</span>`
         : `<button class="px-btn primary sm" data-mact="buy_reel" data-id="${l.id}" ${locked ? 'disabled' : ''}>${I().t('buy')} · ${l.price.toLocaleString()}G</button>`;
     } else if (kind === 'tool') {
       const tl = G().TOOLS.find(x => x.id === id);
@@ -2457,8 +2468,7 @@ window.ICE_ENGINE = (function () {
       const owned = st.ownedTools.includes(tl.id);
       const eq = st.toolId === tl.id;
       info = `ATK ${tl.atk} · ${I().t('dur')} ${eq ? Math.ceil(st.toolDur) : tl.dur}/${tl.dur}`;
-      action = eq ? `<span class="eq-tag">${I().t('equipped')}</span>`
-        : owned ? `<button class="px-btn sm" data-mact="equip_tool" data-id="${tl.id}">${I().t('equip')}</button>`
+      action = owned ? `<span class="eq-tag">${I().t('shopOwned')}</span>`
         : `<button class="px-btn primary sm" data-mact="buy_tool" data-id="${tl.id}">${I().t('buy')} · ${tl.price.toLocaleString()}G</button>`;
     } else if (kind === 'bait') {
       const b = G().BAITS.find(x => x.id === id);
@@ -2467,8 +2477,7 @@ window.ICE_ENGINE = (function () {
       name = I().nameOf(b.name);
       const p = Math.round(b.price * disc);
       info = I().t('baitInfo').replace('{bite}', String(Math.round(b.biteBonus * 100))).replace('{rare}', String(Math.round(b.rareBonus * 100))).replace('{cnt}', String(st.baits[b.id] || 0));
-      action = `${st.baitId === b.id ? `<span class="eq-tag">${I().t('equipped')}</span>` : `<button class="px-btn sm" data-mact="equip_bait" data-id="${b.id}">${I().t('equip')}</button>`}
-        <button class="px-btn primary sm" data-mact="shop_qty_open" data-kind="bait" data-id="${b.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>`;
+      action = `<button class="px-btn primary sm" data-mact="shop_qty_open" data-kind="bait" data-id="${b.id}">${I().t('buy')} · ${p.toLocaleString()}G</button>`;
     } else if (kind === 'food') {
       const f = G().FOODS.find(x => x.id === id);
       if (!f) return '';
@@ -2516,56 +2525,62 @@ window.ICE_ENGINE = (function () {
     let body = '';
 
     if (activeShopTab === 'buy') {
-      const slot = (kind, id, ico, name, price, cls) => `<button type="button" class="shop-slot ${cls || ''}" data-mact="shop_slot" data-kind="${kind}" data-id="${id}">
-          <span class="shop-slot-ico">${ico}</span>
-          <span class="shop-slot-name">${name}</span>
-          <span class="shop-slot-price">${price}</span>
+      if (!['rods', 'reels', 'tools', 'consumables'].includes(activeShopBuySub)) activeShopBuySub = 'rods';
+      const subTabs = [
+        ['rods', I().t('shopSubRods')],
+        ['reels', I().t('shopSubReels')],
+        ['tools', I().t('shopSubTools')],
+        ['consumables', I().t('shopSubConsumables')]
+      ];
+      body += `<div class="shop-subtabs">${subTabs.map(([k, lb]) => `<button type="button" class="shop-subtab ${activeShopBuySub === k ? 'on' : ''}" data-mact="shop_buy_sub" data-id="${k}">${lb}</button>`).join('')}</div>`;
+      const card = (kind, id, ico, name, price, cls) => `<button type="button" class="shop-card ${cls || ''}" data-mact="shop_slot" data-kind="${kind}" data-id="${id}">
+          <span class="shop-card-ico">${ico}</span>
+          <span class="shop-card-name">${name}</span>
+          <span class="shop-card-price">${price}</span>
         </button>`;
-      const grid = (html) => `<div class="shop-slot-grid">${html}</div>`;
+      const grid = (html) => `<div class="shop-card-grid">${html}</div>`;
 
-      body += '<h4>🎣 ' + I().t('rodsTitle') + '</h4>' + grid(G().RODS.map(r => {
-        const owned = st.ownedRods.includes(r.id);
-        const eq = st.rodId === r.id;
-        const locked = gearLvLocked(r.reqLv);
-        const price = eq ? I().t('equipped') : owned ? I().t('equip') : r.price.toLocaleString() + 'G';
-        return slot('rod', r.id, `<img class="shop-gear-ico" src="assets/shop/rod_${r.id}.png?v=0.3.15" alt="">`, I().nameOf(r.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
-      }).join(''));
-
-      body += '<h4>🎣 ' + I().t('reelsTitle') + '</h4>' + grid(G().REELS.map(l => {
-        const owned = st.ownedReels.includes(l.id);
-        const eq = st.reelId === l.id;
-        const locked = gearLvLocked(l.reqLv);
-        const price = eq ? I().t('equipped') : owned ? I().t('equip') : l.price.toLocaleString() + 'G';
-        return slot('reel', l.id, `<img class="shop-gear-ico" src="assets/shop/reel_${l.id}.png?v=0.3.15" alt="">`, I().nameOf(l.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
-      }).join(''));
-
-      body += '<h4>⛏ ' + I().t('toolsTitle') + '</h4>' + grid(G().TOOLS.map(tl => {
-        const owned = st.ownedTools.includes(tl.id);
-        const eq = st.toolId === tl.id;
-        const price = eq ? I().t('equipped') : owned ? I().t('equip') : tl.price.toLocaleString() + 'G';
-        return slot('tool', tl.id, `<img class="shop-gear-ico" src="assets/shop/tool_${tl.id}.png?v=0.5.2" alt="">`, I().nameOf(tl.name), price, owned ? 'owned' : '');
-      }).join(''));
-
-      body += '<h4>🪱 ' + I().t('baitsTitle') + '</h4>' + grid(G().BAITS.map(b => {
-        const p = Math.round(b.price * disc);
-        return slot('bait', b.id, '🪱', I().nameOf(b.name), p.toLocaleString() + 'G', st.baitId === b.id ? 'owned' : '');
-      }).join(''));
-
-      body += '<h4>🍙 ' + I().t('foodTitle') + '</h4>' + grid(G().FOODS.map(f => {
-        const p = Math.round(f.price * disc);
-        return slot('food', f.id, '🍙', I().nameOf(f.name), p.toLocaleString() + 'G', '');
-      }).join(''));
-
-      body += '<h4>🌊 ' + I().t('chumTitle') + '</h4>' + grid(G().GROUNDBAITS.map(gb => {
-        const p = Math.round(gb.price * disc);
-        return slot('chum', gb.id, '🌊', I().nameOf(gb.name), p.toLocaleString() + 'G', '');
-      }).join(''));
-
-      body += '<h4>🔥 ' + I().t('warmthTitle') + '</h4>' + grid(G().WARMTH.map(w => {
-        const p = Math.round(w.price * disc);
-        return slot('warm', w.id, '🔥', I().nameOf(w.name), p.toLocaleString() + 'G', '');
-      }).join(''));
-        } else if (activeShopTab === 'sell') {
+      if (activeShopBuySub === 'rods') {
+        body += grid(G().RODS.map(r => {
+          const owned = st.ownedRods.includes(r.id);
+          const locked = gearLvLocked(r.reqLv);
+          const price = owned ? I().t('shopOwned') : r.price.toLocaleString() + 'G';
+          return card('rod', r.id, `<img class="shop-card-img" src="assets/shop/rod_${r.id}.png?v=0.5.3" alt="">`, I().nameOf(r.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
+        }).join(''));
+      } else if (activeShopBuySub === 'reels') {
+        body += grid(G().REELS.map(l => {
+          const owned = st.ownedReels.includes(l.id);
+          const locked = gearLvLocked(l.reqLv);
+          const price = owned ? I().t('shopOwned') : l.price.toLocaleString() + 'G';
+          return card('reel', l.id, `<img class="shop-card-img" src="assets/shop/reel_${l.id}.png?v=0.5.3" alt="">`, I().nameOf(l.name), price, (owned ? 'owned ' : '') + (locked && !owned ? 'locked' : ''));
+        }).join(''));
+      } else if (activeShopBuySub === 'tools') {
+        body += grid(G().TOOLS.map(tl => {
+          const owned = st.ownedTools.includes(tl.id);
+          const price = owned ? I().t('shopOwned') : tl.price.toLocaleString() + 'G';
+          return card('tool', tl.id, `<img class="shop-card-img" src="assets/shop/tool_${tl.id}.png?v=0.5.3" alt="">`, I().nameOf(tl.name), price, owned ? 'owned' : '');
+        }).join(''));
+      } else {
+        const cons = [];
+        G().BAITS.forEach(b => {
+          const p = Math.round(b.price * disc);
+          cons.push(card('bait', b.id, '🪱', I().nameOf(b.name), p.toLocaleString() + 'G', ''));
+        });
+        G().FOODS.forEach(f => {
+          const p = Math.round(f.price * disc);
+          cons.push(card('food', f.id, '🍙', I().nameOf(f.name), p.toLocaleString() + 'G', ''));
+        });
+        G().GROUNDBAITS.forEach(gb => {
+          const p = Math.round(gb.price * disc);
+          cons.push(card('chum', gb.id, '🌊', I().nameOf(gb.name), p.toLocaleString() + 'G', ''));
+        });
+        G().WARMTH.forEach(w => {
+          const p = Math.round(w.price * disc);
+          cons.push(card('warm', w.id, '🔥', I().nameOf(w.name), p.toLocaleString() + 'G', ''));
+        });
+        body += grid(cons.join(''));
+      }
+    } else if (activeShopTab === 'sell') {
       const boxVal = st.icebox.reduce((s, x) => s + x.gold, 0);
       body += `<div class="sell-banner"><span>🧊 ${I().t('icebox')} (${st.icebox.length}/${curBox().cap})</span>
         ${st.icebox.length > 0 ? `<button class="px-btn warn sm" data-mact="sell_all">${I().t('sellAll')} (+${boxVal.toLocaleString()}G)</button>` : ''}</div>`;
@@ -3486,7 +3501,7 @@ window.ICE_ENGINE = (function () {
       <div class="set-body">
         <label>${I().t('bgmVol')} (<span id="bvLbl">${bv}%</span>)<input type="range" id="rngBgm" min="0" max="100" value="${bv}"></label>
         <label>${I().t('sfxVol')} (<span id="svLbl">${sv}%</span>)<input type="range" id="rngSfx" min="0" max="100" value="${sv}"></label>
-        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.5.2</span></div>
+        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.6</span></div>
         <div class="set-credit"><small>${I().t('creditsTitle')}: ${I().t('creditReel')}</small></div>
         <div class="set-lang">
           <span>${I().t('language')}</span>
@@ -3638,6 +3653,7 @@ window.ICE_ENGINE = (function () {
 
     // 상점 탭 & 거래
     if (act === 'shop_tab') { activeShopTab = id; shopDetail = null; shopQtyOpen = false; shopQty = 1; renderShopModal(document.getElementById('modalBody')); return; }
+    if (act === 'shop_buy_sub') { activeShopBuySub = id; shopDetail = null; shopQtyOpen = false; shopQty = 1; renderShopModal(document.getElementById('modalBody')); return; }
     if (act === 'shop_slot') { shopDetail = { kind: btn.dataset.kind, id }; shopQtyOpen = false; shopQty = 1; renderShopModal(document.getElementById('modalBody')); return; }
     if (act === 'shop_qty_open') {
       shopDetail = { kind: btn.dataset.kind, id };

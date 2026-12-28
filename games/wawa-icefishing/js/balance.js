@@ -30,7 +30,7 @@ window.ICE_BALANCE = {
     HIGH_SPOT_START_ORDER: 7,   // 상급 지역 시작(7~12지역, -19°C 이하: 보온품 사용 필수)
     HIGH_SPOT_NO_WARMTH_MULT: 1.45, // 상급 지역에서 보온품 버프 없이 버틸 때 혹한 가중(화로 단독 방한 한계)
     FULLNESS_DRAIN_PER_CAST: 2.2,
-    FATIGUE_DRAIN_PER_HIT: 0.9,
+    FATIGUE_DRAIN_PER_HIT: 0.3,
     FATIGUE_DRAIN_PER_FIGHT: 4.0,
     FROSTBITE_HP_DRAIN: 3.5,    // 체온 0% 시 초당 HP 감소
     SLEEP_FULLNESS_COST: 50,    // 텐트 취침 시 포만감 -50 (음식 없는 무한 취침 방지)
@@ -45,9 +45,9 @@ window.ICE_BALANCE = {
   ICE_BREAK: {
     CRIT_MULTIPLIER: 1.4,       // 노란 구간 완벽 타격 1.4배
     BASE_CRIT_ZONE: 0.18,       // 기본 노란 구간 폭 (0~1)
-    DEFLECT_DUR_COST: 2,        // ATK <= DEF 반사 시 내구도 2 소모
-    HIT_DUR_COST: 1,
-    OVER_TIER_DUR_MULT: 1.5,    // 하위 공구 상위 맵 도전 시 내구도 소모 가중
+    DEFLECT_DUR_COST: 0.67,        // ATK <= DEF 반사 시 내구도 2 소모
+    HIT_DUR_COST: 0.33,
+    OVER_TIER_DUR_MULT: 0.5,    // 하위 공구 상위 맵 도전 시 내구도 소모 가중
     BAR_SPEED_X: 1.55,          // 가로 바 왕복 속도
     BAR_SPEED_Y: 1.90           // 세로 파워 바 속도
   },
