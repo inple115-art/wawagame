@@ -2606,8 +2606,8 @@ window.ICE_ENGINE = (function () {
       <div class="shop-detail-card gear-detail-card">
         <div class="shop-detail-ico gear-detail-ico">${ico}</div>
         <strong>${name}</strong>
-        ${priceTxt ? `<div class="gear-detail-price">🪙 ${priceTxt}</div>` : ''}
         <p>${info}</p>
+        ${priceTxt ? `<div class="gear-detail-price">🪙 ${priceTxt}</div>` : ''}
         <div class="m-actions">${action}<button class="px-btn sm" data-mact="shop_detail_close">${gearOwned ? I().t('close') : I().t('cancel')}</button></div>
       </div>
     </div>`;
