@@ -16,6 +16,12 @@ if (window.self !== window.top) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3a2416">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="와와게임즈">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <title>WAWAGAMES · 와와 게임즈</title>
 <style>
@@ -544,11 +550,125 @@ if (window.self !== window.top) {
   @media (max-width:600px){
     .art-profile-btn{margin-top:12px;font-size:13px;padding:6px 11px}
   }
+
+  /* ===== PWA 앱 설치 버튼 + 안내 팝업 ===== */
+  .pwa-install-btn{
+    margin-top:14px;display:inline-flex;align-items:center;gap:6px;
+    padding:7px 14px;border-radius:999px;white-space:nowrap;cursor:pointer;appearance:none;
+    font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:15px;line-height:1;color:#3d2414;
+    background:linear-gradient(180deg,#ffd766,#f2a33a);
+    border:3px solid #7a4510;box-shadow:0 0 0 3px #2a180d, 0 4px 0 #8a4e12, 0 6px 14px rgba(0,0,0,.45);
+  }
+  .pwa-install-btn[hidden]{display:none!important}
+  .pwa-install-btn:hover{filter:brightness(1.06)}
+  .pwa-install-btn:active{transform:translateY(2px)}
+  .pwa-install-btn:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+  .pwa-install-btn .pi-ico{font-size:15px;line-height:1;font-weight:900}
+  @media (max-width:600px){
+    .pwa-install-btn{margin-top:12px;font-size:13px;padding:6px 11px}
+  }
+  .pwa-guide{
+    position:fixed;inset:0;z-index:120;
+    display:flex;align-items:center;justify-content:center;padding:16px;
+    background:rgba(22,12,6,.74);backdrop-filter:blur(4px);
+    opacity:0;visibility:hidden;transition:opacity .18s ease, visibility .18s;
+  }
+  .pwa-guide.open{opacity:1;visibility:visible}
+  .pwa-guide-panel{
+    box-sizing:border-box;width:min(360px,100%);text-align:center;
+    background:linear-gradient(180deg,#f9edd2,#f0d9ae);color:#4a2c18;
+    border-radius:24px;border:5px solid #c8925a;box-shadow:0 0 0 4px #2a180d,0 20px 50px rgba(0,0,0,.6);
+    padding:18px 16px 16px;
+  }
+  .pwa-guide-panel h2{margin:0 0 8px;font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:26px;color:#7a3f12;font-weight:400}
+  .pwa-guide-panel p{margin:0 0 14px;font-size:15px;font-weight:700;color:#6a4327;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+  html[lang="ja"] .pwa-guide-panel p{word-break:normal;line-break:strict}
+  .pwa-guide-panel button{
+    appearance:none;cursor:pointer;min-width:120px;border-radius:14px;border:3px solid #7a4510;
+    font-family:"Do Hyeon","Gothic A1",sans-serif;font-size:19px;padding:9px 18px;color:#3d2414;
+    background:linear-gradient(180deg,#ffd766,#f2a33a);box-shadow:0 3px 0 #8a4e12;
+  }
+
+  /* ===== 모바일·PC 공통 세로 9:16 허브 프레임 (가운데 정렬 + 어두운 바깥 배경) ===== */
+  :root{ --hub-frame-w: min(100vw, calc(100dvh * 9 / 16)); }
+  html{height:100%}
+  body{background:#0d0907;height:100dvh;overflow:hidden}
+  .hub-frame{
+    position:relative;
+    width:var(--hub-frame-w);
+    height:100dvh;
+    margin:0 auto;
+    overflow-x:hidden;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+    background:#3a2416;
+    box-shadow:0 0 0 1px rgba(200,146,90,.28), 0 0 48px rgba(0,0,0,.7);
+    container-type:inline-size;
+    container-name:hubframe;
+  }
+  .hub-frame .room,.hub-frame .warm{position:absolute}
+  .hub-frame .wrap{max-width:none}
+  body.locked .hub-frame{overflow:hidden}
+  /* 프레임 안에서는 제목 글자 크기를 화면 폭(vw)이 아니라 프레임 폭(cqw) 기준으로 */
+  .hub-frame .brand{font-size:clamp(40px, 12.5cqw, 60px)}
+  .hub-frame .brand-ko{font-size:clamp(16px, 4.8cqw, 22px)}
+  .hub-frame .sign{max-width:100%}
+  .overlay,.lightbox,.pwa-guide{
+    container-type:inline-size;
+    container-name:huboverlay;
+    left:calc((100vw - var(--hub-frame-w)) / 2);
+    right:auto;
+    width:var(--hub-frame-w);
+  }
+  /* 프레임 폭 기준 모바일 레이아웃 (PC에서도 프레임이 좁으면 폰과 같은 배치) */
+  @container hubframe (max-width:800px){
+    .games{--cols:4}
+  }
+  @container hubframe (max-width:600px){
+    .wrap{padding:18px 12px 30px}
+    .sign{padding:14px 34px 12px}
+    .shelf-title{margin-bottom:20px}
+    .games{--cols:3;--gap:10px;gap:22px 10px}
+    .app-icon{width:min(100%, 104px);border-radius:24%}
+    .app-name{font-size:14px}
+    .app{gap:8px}
+    .lang-switch{margin-top:12px;padding:3px 4px 3px 7px}
+    .lang-switch button{font-size:13px;padding:5px 8px}
+    .lang-switch .lang-label{font-size:14px;padding:0 4px 0 3px}
+    .lang-switch button.flag-btn{padding:4px 6px}
+    .art-profile-btn{margin-top:12px;font-size:13px;padding:6px 11px}
+    .pwa-install-btn{margin-top:12px;font-size:13px;padding:6px 11px}
+  }
+
+  @container huboverlay (max-width:600px){
+    .preview{padding:10px;border-radius:20px}
+    .actions .btn{padding-left:6px;padding-right:6px}
+    .actions{gap:8px}
+    .actions .btn{font-size:20px}
+    .preview.portrait .actions .btn.play,.actions .btn.play{flex:1.35}
+    .preview.portrait .actions .btn.cancel,.actions .btn.cancel{flex:1.1}
+    .preview.portrait{display:flex;flex-direction:column;align-items:stretch}
+    .preview.portrait > *{align-self:stretch}
+    .preview.portrait .hero{align-self:stretch}
+    .preview.portrait .hero img{width:auto;height:auto;max-width:100%;max-height:34dvh;margin:0 auto}
+    .preview.portrait .strip{flex-wrap:nowrap;overflow-x:auto}
+    .preview.portrait .strip button{height:104px}
+    .preview.portrait .actions{flex-direction:row}
+    .preview.portrait .actions .btn{width:auto}
+    .preview.portrait .actions .btn.play{flex:1.6}
+    .preview.portrait .actions .btn.cancel{flex:1}
+    .strip button{height:96px}
+    .p-icon{width:50px;height:50px}
+    .lb-nav{width:42px;height:42px}
+    .lb-prev{left:6px}.lb-next{right:6px}
+  }
 </style>
 <script src="common/wawa-account.js?v=10"></script>
 <script src="common/wawa-backguard.js?v=1"></script>
 </head>
 <body>
+<div class="hub-frame" id="hubFrame">
 <div class="room" aria-hidden="true"></div>
 <div class="warm" aria-hidden="true"></div>
 
@@ -565,8 +685,8 @@ if (window.self !== window.top) {
     <button type="button" class="flag-btn" data-lang="en" aria-label="English" title="English"><svg class="wawa-flag" viewBox="0 0 36 24" width="22" height="15" aria-hidden="true" focusable="false"><rect y="0.000" width="36" height="1.896" fill="#b22234"/><rect y="1.846" width="36" height="1.896" fill="#fff"/><rect y="3.692" width="36" height="1.896" fill="#b22234"/><rect y="5.538" width="36" height="1.896" fill="#fff"/><rect y="7.385" width="36" height="1.896" fill="#b22234"/><rect y="9.231" width="36" height="1.896" fill="#fff"/><rect y="11.077" width="36" height="1.896" fill="#b22234"/><rect y="12.923" width="36" height="1.896" fill="#fff"/><rect y="14.769" width="36" height="1.896" fill="#b22234"/><rect y="16.615" width="36" height="1.896" fill="#fff"/><rect y="18.462" width="36" height="1.896" fill="#b22234"/><rect y="20.308" width="36" height="1.896" fill="#fff"/><rect y="22.154" width="36" height="1.896" fill="#b22234"/><rect width="14.4" height="12.923" fill="#3c3b6e"/><circle cx="1.20" cy="1.29" r="0.62" fill="#fff"/><circle cx="3.60" cy="1.29" r="0.62" fill="#fff"/><circle cx="6.00" cy="1.29" r="0.62" fill="#fff"/><circle cx="8.40" cy="1.29" r="0.62" fill="#fff"/><circle cx="10.80" cy="1.29" r="0.62" fill="#fff"/><circle cx="13.20" cy="1.29" r="0.62" fill="#fff"/><circle cx="2.40" cy="3.88" r="0.62" fill="#fff"/><circle cx="4.80" cy="3.88" r="0.62" fill="#fff"/><circle cx="7.20" cy="3.88" r="0.62" fill="#fff"/><circle cx="9.60" cy="3.88" r="0.62" fill="#fff"/><circle cx="12.00" cy="3.88" r="0.62" fill="#fff"/><circle cx="1.20" cy="6.46" r="0.62" fill="#fff"/><circle cx="3.60" cy="6.46" r="0.62" fill="#fff"/><circle cx="6.00" cy="6.46" r="0.62" fill="#fff"/><circle cx="8.40" cy="6.46" r="0.62" fill="#fff"/><circle cx="10.80" cy="6.46" r="0.62" fill="#fff"/><circle cx="13.20" cy="6.46" r="0.62" fill="#fff"/><circle cx="2.40" cy="9.05" r="0.62" fill="#fff"/><circle cx="4.80" cy="9.05" r="0.62" fill="#fff"/><circle cx="7.20" cy="9.05" r="0.62" fill="#fff"/><circle cx="9.60" cy="9.05" r="0.62" fill="#fff"/><circle cx="12.00" cy="9.05" r="0.62" fill="#fff"/><circle cx="1.20" cy="11.63" r="0.62" fill="#fff"/><circle cx="3.60" cy="11.63" r="0.62" fill="#fff"/><circle cx="6.00" cy="11.63" r="0.62" fill="#fff"/><circle cx="8.40" cy="11.63" r="0.62" fill="#fff"/><circle cx="10.80" cy="11.63" r="0.62" fill="#fff"/><circle cx="13.20" cy="11.63" r="0.62" fill="#fff"/></svg></button>
     <button type="button" class="flag-btn" data-lang="ja" aria-label="日本語" title="日本語"><svg class="wawa-flag" viewBox="0 0 36 24" width="22" height="15" aria-hidden="true" focusable="false"><rect width="36" height="24" fill="#fff"/><circle cx="18" cy="12" r="7.2" fill="#bc002d"/></svg></button>
     </div>
+    <button type="button" class="pwa-install-btn" id="pwaInstallBtn" hidden><span class="pi-ico" aria-hidden="true">⤓</span><span class="pi-label">앱 설치</span></button>
     <a class="art-profile-btn" id="artProfileBtn" href="./art-profile/" hidden><span class="ap-ico" aria-hidden="true">🎨</span><span class="ap-label">이미지 프로필</span></a>
-  </div>
   </div>
   </header>
 
@@ -578,6 +698,7 @@ if (window.self !== window.top) {
   <!-- 아이코 헌정 문구 (언어 전환에 맞춰 ko/en/ja) -->
   <p class="aiko-tribute" id="aikoTribute" lang="ko"><svg class="aiko-heart" viewBox="0 0 32 29" aria-hidden="true" focusable="false"><path d="M16 27.2C9.4 22.6 2 17.6 2 10.6 2 5.9 5.6 2.6 9.7 2.6c2.7 0 5 1.4 6.3 3.6 1.3-2.2 3.6-3.6 6.3-3.6 4.1 0 7.7 3.3 7.7 8 0 7-7.4 12-14 16.6z"/></svg><span>사랑하는 아이코의 심심하고 지루한 시간에 도움이 되길 바라며 제작했습니다.</span></p>
 </main>
+</div><!-- /.hub-frame -->
 
 <div class="overlay" id="overlay" aria-hidden="true">
   <div class="preview" id="preview" role="dialog" aria-modal="true" aria-labelledby="pName" aria-describedby="pDesc">
@@ -870,6 +991,7 @@ if (window.self !== window.top) {
     document.getElementById("lbClose").setAttribute("aria-label", t.close);
     document.getElementById("lbPrev").setAttribute("aria-label", t.prev);
     document.getElementById("lbNext").setAttribute("aria-label", t.next);
+    if (window.WawaPwaInstall && typeof WawaPwaInstall.applyLang === "function") WawaPwaInstall.applyLang(hubLang);
     const sb = document.getElementById("stageBack");
     if (sb) { sb.textContent = t.backToList; sb.setAttribute("aria-label", t.backToListAria); }
     list.querySelectorAll(".app").forEach(b => {
@@ -1211,6 +1333,120 @@ if (window.self !== window.top) {
     setInterval(syncArtProfileBtn, 700);
     syncArtProfileBtn();
   })();
+</script>
+
+<div class="pwa-guide" id="pwaGuide" aria-hidden="true">
+  <div class="pwa-guide-panel" role="dialog" aria-modal="true" aria-labelledby="pwaGuideTitle">
+    <h2 id="pwaGuideTitle">앱 설치</h2>
+    <p id="pwaGuideText">브라우저 메뉴에서 '홈 화면에 추가'를 눌러 주세요</p>
+    <button type="button" id="pwaGuideOk">확인</button>
+  </div>
+</div>
+
+<script>
+/* 와와게임즈 허브 PWA: Service Worker 등록 + 앱 설치 버튼 */
+(function () {
+  'use strict';
+  var T = {
+    ko: { install: '앱 설치', title: '앱 설치', guide: "브라우저 메뉴에서 '홈 화면에 추가'를 눌러 주세요", ok: '확인' },
+    en: { install: 'Install App', title: 'Install App', guide: 'Open the browser menu and tap "Add to Home Screen"', ok: 'OK' },
+    ja: { install: 'アプリ追加', title: 'アプリ追加', guide: 'ブラウザのメニューから「ホーム画面に追加」を選んでください', ok: 'OK' }
+  };
+  var deferredPrompt = null;
+  var installed = false;
+
+  function isStandalone() {
+    try {
+      if (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: minimal-ui)').matches)) return true;
+    } catch (e) {}
+    return window.navigator.standalone === true;
+  }
+  function curLang() {
+    var l = (document.documentElement.lang || 'ko').slice(0, 2).toLowerCase();
+    return T[l] ? l : 'ko';
+  }
+  var btn = document.getElementById('pwaInstallBtn');
+  var guide = document.getElementById('pwaGuide');
+
+  function refreshBtn() {
+    if (!btn) return;
+    btn.hidden = installed || isStandalone();
+  }
+  function applyLang(l) {
+    l = T[l] ? l : curLang();
+    var t = T[l];
+    if (btn) { var lab = btn.querySelector('.pi-label'); if (lab) lab.textContent = t.install; btn.setAttribute('aria-label', t.install); btn.title = t.install; }
+    var h = document.getElementById('pwaGuideTitle'); if (h) h.textContent = t.title;
+    var p = document.getElementById('pwaGuideText'); if (p) p.textContent = t.guide;
+    var ok = document.getElementById('pwaGuideOk'); if (ok) ok.textContent = t.ok;
+  }
+  function openGuide() {
+    if (!guide) return;
+    applyLang(curLang());
+    guide.classList.add('open');
+    guide.setAttribute('aria-hidden', 'false');
+    var ok = document.getElementById('pwaGuideOk'); if (ok) ok.focus({ preventScroll: true });
+  }
+  function closeGuide() {
+    if (!guide) return;
+    guide.classList.remove('open');
+    guide.setAttribute('aria-hidden', 'true');
+    if (btn && !btn.hidden) btn.focus({ preventScroll: true });
+  }
+  window.WawaPwaInstall = { applyLang: applyLang, isStandalone: isStandalone, closeGuide: closeGuide, isGuideOpen: function () { return !!(guide && guide.classList.contains('open')); } };
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    refreshBtn();
+  });
+  window.addEventListener('appinstalled', function () {
+    installed = true;
+    deferredPrompt = null;
+    refreshBtn();
+  });
+  try {
+    ['(display-mode: standalone)', '(display-mode: fullscreen)'].forEach(function (q) {
+      var mq = window.matchMedia(q);
+      if (mq.addEventListener) mq.addEventListener('change', refreshBtn);
+      else if (mq.addListener) mq.addListener(refreshBtn);
+    });
+  } catch (e) {}
+
+  if (btn) {
+    btn.addEventListener('click', function () {
+      if (deferredPrompt) {
+        var dp = deferredPrompt;
+        deferredPrompt = null;
+        try {
+          dp.prompt();
+          if (dp.userChoice && dp.userChoice.then) dp.userChoice.then(function () { refreshBtn(); }).catch(function () {});
+        } catch (e) { openGuide(); }
+        return;
+      }
+      openGuide();
+    });
+  }
+  if (guide) {
+    guide.addEventListener('click', function (e) { if (e.target === guide) closeGuide(); });
+    var ok = document.getElementById('pwaGuideOk');
+    if (ok) ok.addEventListener('click', closeGuide);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && guide.classList.contains('open')) { e.stopPropagation(); closeGuide(); }
+    }, true);
+  }
+
+  applyLang(curLang());
+  refreshBtn();
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+        .then(function (reg) { try { reg.update(); } catch (e) {} })
+        .catch(function () {});
+    });
+  }
+})();
 </script>
 </body>
 </html>
