@@ -57,16 +57,27 @@ window.ICE_RENDERER = (function () {
   }
   // 대기 화면 와와 중심
   const ABOVE_WAWA = { x: 175, y: 405 };
-  const KIMURA_RECT = { x: 252, y: 266, w: 94, h: 112 };
+  const KIMURA_RECT = { x: 215, y: 185, w: 95, h: 110 };
   // 1~10지역 NPC는 가까이 세우지 않고 먼 호숫가/오두막 쪽 원경에 작게 배치
   const NPC_RECT = { x: 276, y: 206, w: 42, h: 54 };
-  // 5·6·9·10은 같은 자리가 절벽 벽이라, 절벽 아래 눈턱·빙판으로 내린다.
+  // 리메이크 배경 내 NPC/민가/쪽지 실좌표에 맞춘 히트박스·말풍선 기준
   const NPC_POS = {
-    s5: { x: 198, y: 284 },
-    s6: { x: 228, y: 286 },
-    s9: { x: 248, y: 258 },
-    s10: { x: 236, y: 256 }
+    s1: { x: 276, y: 206 },
+    s2: { x: 268, y: 242 },
+    s3: { x: 268, y: 224 },
+    s4: { x: 296, y: 192 },
+    s5: { x: 236, y: 248 },
+    s6: { x: 248, y: 252 },
+    s7: { x: 234, y: 254 },
+    s8: { x: 258, y: 250 },
+    s9: { x: 282, y: 242 },
+    s10: { x: 292, y: 292 }
   };
+  // 배경 자체에 NPC·민가·쪽지가 그려진 지역은 중복 스프라이트를 겹치지 않고 말풍선만 표시한다.
+  const BAKED_NPC_SPOTS = { s2: true, s4: true, s5: true, s6: true, s7: true, s8: true, s9: true, s10: true };
+  function isSingleLightSpot(spot) {
+    return !!(spot && spot.id === 's12');
+  }
   function npcRectFor(spot) {
     const p = (spot && NPC_POS[spot.id]) || NPC_RECT;
     return { x: p.x, y: p.y, w: NPC_RECT.w, h: NPC_RECT.h };
@@ -123,7 +134,7 @@ window.ICE_RENDERER = (function () {
     }
     const iw = img.naturalWidth || img.width;
     const ih = img.naturalHeight || img.height;
-    const timed = screen !== 'title';
+    const timed = screen !== 'title' && !isSingleLightSpot(spot);
     const clock = clockSec || 0;
     const keySpot = screen === 'underwater' ? { id: 'underwater' } : spot;
     const drawPad = (sx, sy, sw, sh, dx, dy, dw, dh) => {
@@ -551,26 +562,16 @@ window.ICE_RENDERER = (function () {
     }
   }
 
-  // ===== S11~S12 기무라 쭈그려 앉아 담배 피우는 스프라이트 + 담배 연기 =====
+  // ===== S11~S12 기무라 (배경 리메이크에 직접 반영, 담배 연기만 실시간 연출) =====
   function drawKimura(x, y) {
-    const im = window.ICE_ASSETS.getChar('kimuraSquat') || window.ICE_ASSETS.getChar('kimura');
-    ctx.fillStyle = 'rgba(14, 34, 62, 0.34)';
-    ctx.beginPath();
-    ctx.ellipse(x + 44, y + 102, 34, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-    if (im) {
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(im, Math.round(x), Math.round(y), 92, 108);
-    }
-    // 담배 연기 픽셀 (부리 앞 담배끝에서 피어오름)
     for (let i = 0; i < 3; i++) {
       const sm = (animTime * 0.85 + i * 0.33) % 1;
       ctx.save();
-      ctx.globalAlpha = (1 - sm) * 0.85;
+      ctx.globalAlpha = (1 - sm) * 0.72;
       ctx.fillStyle = i % 2 === 0 ? '#e2e8f0' : '#cbd5e1';
-      const sx = Math.round(x + 18 - sm * 10 + Math.sin(animTime * 4 + i) * 3);
-      const sy = Math.round(y + 40 - sm * 28);
-      ctx.fillRect(sx, sy, 4 + (sm > 0.5 ? 2 : 0), 4);
+      const sx = Math.round(x + 22 - sm * 9 + Math.sin(animTime * 4 + i) * 2.5);
+      const sy = Math.round(y + 34 - sm * 24);
+      ctx.fillRect(sx, sy, 3 + (sm > 0.5 ? 1 : 0), 3);
       ctx.restore();
     }
   }
@@ -594,20 +595,25 @@ window.ICE_RENDERER = (function () {
 
   function drawSpotNpc(spot, x, y) {
     if (npcView && npcView.hideNpc && spot && spot.id === 's1') return;
-    const im = window.ICE_ASSETS.getNpc(spot.id);
-    if (!im) return;
     const w = NPC_RECT.w, h = NPC_RECT.h;
-    ctx.fillStyle = 'rgba(14, 34, 62, 0.24)';
-    ctx.beginPath();
-    ctx.ellipse(x + w * 0.5, y + h - 3, Math.round(w * 0.36), 4, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    drawBreathSprite(im, x, y, w, h, breathLift(1.5, 1.1), 0.24);
-    ctx.restore();
+    const isBaked = !!(spot && BAKED_NPC_SPOTS[spot.id]);
+    if (!isBaked) {
+      const im = window.ICE_ASSETS.getNpc(spot.id);
+      if (!im) return;
+      ctx.fillStyle = 'rgba(14, 34, 62, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(x + w * 0.5, y + h - 3, Math.round(w * 0.36), 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      drawBreathSprite(im, x, y, w, h, breathLift(1.5, 1.1), 0.24);
+      ctx.restore();
+    }
     // 말풍선: ! 받을 수 있음 / ... 진행 중 / ? 완료 보고 (없으면 표시 안 함)
     const mark = npcView ? npcView.bubble : '...';
-    drawQuestBubble(Math.round(x + w - 12), Math.round(y - 6), mark);
+    const bx = isBaked ? Math.round(x + w * 0.5 - 8) : Math.round(x + w - 12);
+    const by = isBaked ? Math.round(y - 12) : Math.round(y - 6);
+    drawQuestBubble(bx, by, mark);
   }
 
   function drawHutBubble() {
@@ -1095,6 +1101,22 @@ window.ICE_RENDERER = (function () {
 
   function timeVariants(spot, img) {
     const key = spotKeyOf(spot);
+    // 12지역(얼음 동굴)은 낮/노을/밤 전환 없이 단일 조명 고정
+    if (key === 's12') return null;
+    // 1~11지역은 0px 정렬된 전용 낮/노을/밤 에셋을 직접 사용 (이중 틴트 없음)
+    if (/^s([1-9]|1[01])$/.test(key) && window.ICE_ASSETS) {
+      const sunImg = window.ICE_ASSETS.getScene('bg_above_' + key + '_sunset');
+      const ngtImg = window.ICE_ASSETS.getScene('bg_above_' + key + '_night');
+      const pack = {
+        src: img,
+        day: img,
+        sunset: sunImg || img,
+        night: ngtImg || img,
+        dawn: img
+      };
+      if (sunImg && ngtImg) todCache.set(key, pack);
+      return pack;
+    }
     const hit = todCache.get(key);
     if (hit && hit.src === img) return hit;
     const w = img.naturalWidth || img.width;
@@ -1110,15 +1132,12 @@ window.ICE_RENDERER = (function () {
       return null;
     }
     const base = new Uint8ClampedArray(data.data);
-    const dayBase = new Uint8ClampedArray(base);
-    if (key === 's2') dayifySunsetBase(dayBase, w, h);
-    const gentle = key === 's11' || key === 's12';
     const pack = {
       src: img,
-      day: canvasFromPixels(dayBase, w, h),
-      sunset: canvasFromPixels(gradePixels(base, 'sunset', gentle), w, h),
-      night: canvasFromPixels(gradePixels(base, 'night', gentle), w, h),
-      dawn: canvasFromPixels(gradePixels(base, 'dawn', gentle), w, h)
+      day: canvasFromPixels(base, w, h),
+      sunset: canvasFromPixels(gradePixels(base, 'sunset', false), w, h),
+      night: canvasFromPixels(gradePixels(base, 'night', false), w, h),
+      dawn: canvasFromPixels(gradePixels(base, 'dawn', false), w, h)
     };
     todCache.set(key, pack);
     return pack;
@@ -1205,17 +1224,22 @@ window.ICE_RENDERER = (function () {
 
   // ===== 2. 얼음 위 대기 화면 (Above-Ice) =====
   function renderAbove(dt, st, spot, iceFx) {
+    const singleLight = isSingleLightSpot(spot);
     const pal = getSkyPalette(st.clockSec);
+    const effNight = singleLight ? 0 : pal.nightAmt;
     const bg = window.ICE_ASSETS.getScene('bg_above_' + spot.id) || window.ICE_ASSETS.getScene('bg_above_spot1');
     if (bg) {
       ctx.imageSmoothingEnabled = false;
-      drawTimedBackground(bg, spot, st.clockSec, 0, 0, W, BASE_H);
-      drawSpotAtmosphere(spot, H, false);
-      drawStars(pal.nightAmt, 200);
+      if (singleLight) {
+        ctx.drawImage(bg, 0, 0, W, BASE_H);
+      } else {
+        drawTimedBackground(bg, spot, st.clockSec, 0, 0, W, BASE_H);
+        drawStars(effNight * 0.65, 165);
+      }
     } else {
       drawPixelBands(0, 270, pal.top, pal.bot, 7);
-      drawStars(pal.nightAmt, 200);
-      drawMountains(270, pal.nightAmt, spot.theme);
+      drawStars(effNight, 200);
+      drawMountains(270, effNight, spot.theme);
       drawPixelBands(270, 270, 'rgb(156,216,244)', 'rgb(96,164,214)', 6);
       drawSpotAtmosphere(spot, H, false);
     }
@@ -1224,10 +1248,10 @@ window.ICE_RENDERER = (function () {
     const isDev = !!(window.ICE_STORAGE && typeof window.ICE_STORAGE.isDevMode === 'function' && window.ICE_STORAGE.isDevMode());
     const reqTier = (spot && spot.reqTent) || 1;
     const spotTier = isDev ? reqTier : Math.min(st.tentTier || 1, reqTier);
-    { const tr = tentRectFor(spot); drawTent(spotTier, pal.nightAmt, tr.x, tr.y, tr.size || 112); }
+    { const tr = tentRectFor(spot); drawTent(spotTier, effNight, tr.x, tr.y, tr.size || 112); }
 
     // 와와 옆 빈 공간 보온 오브젝트 (돌판+돌받침, 그 지역 텐트 단계 spot.reqTent를 따름 — 이전 지역 복귀 시 해당 지역 화로 유지)
-    drawSideWarmth(spotTier, st.warmthBuffSec > 0, pal.nightAmt, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h, st.brazierFuelId, true);
+    drawSideWarmth(spotTier, st.warmthBuffSec > 0, effNight, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h, st.brazierFuelId, true);
 
     // 스팟별 상주 NPC (S11~S12 기무라, S1~S10 각 지역 NPC)
     if (spot.hasKimura) {
@@ -2140,20 +2164,25 @@ window.ICE_RENDERER = (function () {
     ctx.scale(zoom, zoom);
     ctx.translate(-camX, -camY);
 
+    const singleLight = isSingleLightSpot(spot);
+    const effNight = singleLight ? 0 : pal.nightAmt;
     if (bg) {
       ctx.imageSmoothingEnabled = false;
-      drawTimedBackground(bg, spot, st.clockSec, 0, 0, W, BASE_H);
-      drawSpotAtmosphere(spot, H, false);
-      drawStars(pal.nightAmt, 200);
+      if (singleLight) {
+        ctx.drawImage(bg, 0, 0, W, BASE_H);
+      } else {
+        drawTimedBackground(bg, spot, st.clockSec, 0, 0, W, BASE_H);
+        drawStars(effNight * 0.65, 165);
+      }
     } else {
       drawPixelBands(0, 270, pal.top, pal.bot, 7);
-      drawStars(pal.nightAmt, 200);
-      drawMountains(270, pal.nightAmt, spot.theme);
+      drawStars(effNight, 200);
+      drawMountains(270, effNight, spot.theme);
       drawPixelBands(270, 270, 'rgb(156,216,244)', 'rgb(96,164,214)', 6);
     }
 
-    drawTent(spotTier, pal.nightAmt, TENT_RECT.x, TENT_RECT.y);
-    drawSideWarmth(spotTier, st.warmthBuffSec > 0, pal.nightAmt, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h, st.brazierFuelId);
+    drawTent(spotTier, effNight, TENT_RECT.x, TENT_RECT.y);
+    drawSideWarmth(spotTier, st.warmthBuffSec > 0, effNight, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h, st.brazierFuelId);
     if (spot.hasKimura) drawKimura(KIMURA_RECT.x, KIMURA_RECT.y);
     else {
       drawSpotNpc(spot, npcRectFor(spot).x, npcRectFor(spot).y);
