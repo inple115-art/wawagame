@@ -616,7 +616,7 @@ window.ICE_RENDERER = (function () {
   }
 
   // ===== 와와 옆 보온 오브젝트 (돌판+돌받침, T1 없음 / T2 모닥불 / T3 드럼통 / T4+ 난로) =====
-  function drawSideWarmth(tentTier, hasWarmBuff, nightAmt, x, y, w, h) {
+  function drawSideWarmth(tentTier, hasWarmBuff, nightAmt, x, y, w, h, fuelId) {
     const t = Math.max(1, Math.min(6, tentTier || 1));
     // 화로대는 모든 지역·단계에서 나무 받침 + 철 그릇 하나로 통일
     const im = window.ICE_ASSETS.getObj('brazier');
@@ -638,13 +638,31 @@ window.ICE_RENDERER = (function () {
     // 따뜻한 복사열 빛 번짐 (야간/보온 버프 시 더 선명)
     const flick = 0.88 + Math.sin(animTime * 11) * 0.12;
     const glowAlpha = Math.min(0.45, (0.16 + nightAmt * 0.22 + (hasWarmBuff ? 0.10 : 0)) * flick);
-    ctx.fillStyle = hasWarmBuff ? `rgba(253, 224, 71, ${glowAlpha.toFixed(3)})` : `rgba(255, 146, 56, ${glowAlpha.toFixed(3)})`;
+    const blueFuel = fuelId === 'w4' || fuelId === 'w5';
+    ctx.fillStyle = hasWarmBuff
+      ? (blueFuel ? `rgba(132, 208, 255, ${glowAlpha.toFixed(3)})` : `rgba(232, 97, 20, ${glowAlpha.toFixed(3)})`)
+      : `rgba(255, 146, 56, ${glowAlpha.toFixed(3)})`;
     ctx.beginPath();
     ctx.ellipse(cx, y + h * 0.58, w * 0.46, h * 0.32, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    if (im) {
+    const fuelKey = (fuelId === 'w1' || fuelId === 'w2' || fuelId === 'w3' || fuelId === 'w4' || fuelId === 'w5') ? fuelId : 'w1';
+    const burn = hasWarmBuff ? window.ICE_ASSETS.getObj('brazier_' + fuelKey) : null;
+    if (burn) {
+      // 4차 시안: 16프레임 가로 시트. 받침 폭을 빈 화로 폭에 맞추고 바닥을 맞춤
+      const frames = 16;
+      const fw = burn.naturalWidth / frames;
+      const fh = burn.naturalHeight;
+      const scale = w / 713;
+      const fi = Math.floor(animTime * 8) % frames;
+      const dx = (x + w * 0.5) - 431 * scale;
+      const dy = (y + h) - 980 * scale;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(burn, fi * fw, 0, fw, fh, Math.round(dx), Math.round(dy), Math.round(fw * scale), Math.round(fh * scale));
+      ctx.restore();
+    } else if (im) {
       ctx.save();
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(im, Math.round(x), Math.round(y), w, h);
@@ -661,8 +679,8 @@ window.ICE_RENDERER = (function () {
       ctx.strokeRect(Math.round(x) + 1, Math.round(y) + 1, Math.round(w) - 2, Math.round(h) - 2);
       ctx.setLineDash([]);
       ctx.restore();
-    } else {
-      // 타고 있으면 그릇 안에 불
+    } else if (!burn) {
+      // 시트 로딩 전에는 예전 불꽃으로 잠깐 표시
       const flick = Math.sin(animTime * 9);
       ctx.save();
       ctx.fillStyle = '#fb923c';
@@ -1187,7 +1205,7 @@ window.ICE_RENDERER = (function () {
     { const tr = tentRectFor(spot); drawTent(spotTier, pal.nightAmt, tr.x, tr.y, tr.size || 112); }
 
     // 와와 옆 빈 공간 보온 오브젝트 (돌판+돌받침, 그 지역 텐트 단계 spot.reqTent를 따름 — 이전 지역 복귀 시 해당 지역 화로 유지)
-    drawSideWarmth(spotTier, st.warmthBuffSec > 0, pal.nightAmt, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h);
+    drawSideWarmth(spotTier, st.warmthBuffSec > 0, pal.nightAmt, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h, st.brazierFuelId);
 
     // 스팟별 상주 NPC (S11~S12 기무라, S1~S10 각 지역 NPC)
     if (spot.hasKimura) {
@@ -2089,7 +2107,7 @@ window.ICE_RENDERER = (function () {
     }
 
     drawTent(spotTier, pal.nightAmt, TENT_RECT.x, TENT_RECT.y);
-    drawSideWarmth(spotTier, st.warmthBuffSec > 0, pal.nightAmt, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h);
+    drawSideWarmth(spotTier, st.warmthBuffSec > 0, pal.nightAmt, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h, st.brazierFuelId);
     if (spot.hasKimura) drawKimura(KIMURA_RECT.x, KIMURA_RECT.y);
     else {
       drawSpotNpc(spot, npcRectFor(spot).x, npcRectFor(spot).y);
