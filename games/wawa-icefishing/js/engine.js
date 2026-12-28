@@ -2005,11 +2005,11 @@ window.ICE_ENGINE = (function () {
     const sw = stage.clientWidth;
     const sh = stage.clientHeight;
     if (!sw || !sh) return;
-    // v0.61 핫픽스: 9:16 고정 프레임에서도 캔버스는 항상 360:540(2:3) 비율 그대로 스테이지 안에 통째로 맞춘다 (늘림·논리 높이 확장 없음).
-    // 타이틀 화면만 예외: 논리 높이를 스테이지 비율(9:16)에 맞춰 늘리고 캔버스를 스테이지 전체에 깔아, 위아래 어두운 여백 없이 꽉 채운다.
-    if (screen === 'title') {
-      const logicalH = Math.max(540, Math.round(360 * sh / sw));
-      if (R() && R().setViewHeight) R().setViewHeight(logicalH);
+    // 9:16 고정 프레임 안의 스테이지가 2:3보다 세로로 길면 논리 높이를 맞춰 늘려 위아래 빈 여백 없이 배경을 꽉 채운다.
+    const tall = sh / sw > 540 / 360 + 0.002;
+    if (tall && R() && R().setViewHeight) {
+      const logicalH = Math.round(360 * sh / sw);
+      R().setViewHeight(logicalH);
       stage.style.setProperty('--fit-w', sw + 'px');
       stage.style.setProperty('--fit-h', sh + 'px');
       stage.style.setProperty('--fit-ox', '0px');
