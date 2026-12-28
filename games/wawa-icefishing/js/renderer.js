@@ -677,6 +677,31 @@ window.ICE_RENDERER = (function () {
     ctx.ellipse(cx, baseY + 1, w * 0.36, 6, 0, 0, Math.PI * 2);
     ctx.stroke();
 
+    // v0.61: 밤이 되면 켜진 화로(T2~T6 상시 점화) 주변 빙판 위로 따뜻한 불빛이 은은하게 퍼지고 살짝 일렁인다.
+    // 와와·화로 본체는 그대로 두고, 낮에는 거의 보이지 않게 아주 약하게만 그린다.
+    if (t >= 2) {
+      const flickA = 0.92 + Math.sin(animTime * 7.3) * 0.06 + Math.sin(animTime * 13.1 + 1.7) * 0.03;
+      const flickR = 1 + Math.sin(animTime * 5.1 + 0.6) * 0.04;
+      const na = Math.max(0, Math.min(1, nightAmt || 0));
+      const a = (0.06 + 0.52 * na) * flickA;
+      const rx = w * (1.55 + 0.55 * na) * flickR;
+      const ry = h * (0.95 + 0.35 * na) * flickR;
+      const gy = y + h * 0.62;
+      ctx.save();
+      ctx.translate(cx, gy);
+      ctx.scale(1, ry / rx);
+      const grd = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+      grd.addColorStop(0, 'rgba(255, 206, 110, ' + Math.min(0.7, a).toFixed(3) + ')');
+      grd.addColorStop(0.4, 'rgba(255, 150, 50, ' + (a * 0.62).toFixed(3) + ')');
+      grd.addColorStop(0.7, 'rgba(240, 120, 40, ' + (a * 0.22).toFixed(3) + ')');
+      grd.addColorStop(1, 'rgba(220, 100, 30, 0)');
+      ctx.fillStyle = grd;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     // 따뜻한 복사열 빛 번짐 (야간/보온 버프 시 더 선명)
     const flick = 0.88 + Math.sin(animTime * 11) * 0.12;
     const glowAlpha = Math.min(0.45, (0.16 + nightAmt * 0.22 + (hasWarmBuff ? 0.10 : 0)) * flick);
@@ -689,8 +714,9 @@ window.ICE_RENDERER = (function () {
     ctx.fill();
     ctx.restore();
 
-    const fuelKey = (fuelId === 'w1' || fuelId === 'w2' || fuelId === 'w3' || fuelId === 'w4' || fuelId === 'w5') ? fuelId : 'w1';
-    const burn = hasWarmBuff ? window.ICE_ASSETS.getObj('brazier_' + fuelKey) : null;
+    // 개편: 장작 삭제. T2~T6 화로대는 참나무 장작 불꽃(brazier_w3_burn.png)을 상시 사용
+    const lit = t >= 2;
+    const burn = lit ? window.ICE_ASSETS.getObj('brazier_w3_burn') : null;
     if (burn) {
       // 4차 시안: 16프레임 가로 시트. 받침 폭을 빈 화로 폭에 맞추고 바닥을 맞춤
       const frames = 16;
@@ -712,7 +738,7 @@ window.ICE_RENDERER = (function () {
     }
 
     // 비어 있고 안 타고 있으면 살짝 테두리를 남겨 클릭을 유도
-    if (!hasWarmBuff) {
+    if (!lit) {
       ctx.save();
       const pulse = 0.62 + Math.sin(animTime * 3.2) * 0.18;
       ctx.strokeStyle = `rgba(255, 244, 196, ${pulse.toFixed(2)})`;
@@ -722,7 +748,7 @@ window.ICE_RENDERER = (function () {
       ctx.setLineDash([]);
       ctx.restore();
     // 빈 화로 안내: 대기 화면에서 불이 꺼져 있을 때만. 얼음 깨기 말풍선과 같은 노란 배너.
-    if (showFuelHint && !hasWarmBuff) {
+    if (showFuelHint && !lit) {
       const I = window.ICE_I18N;
       const label = I ? I.t('tapBrazierPrompt') : '여기를 터치해 장작 추가';
       const bounceY = Math.round(Math.sin(animTime * 6) * 3);
@@ -1958,6 +1984,9 @@ window.ICE_RENDERER = (function () {
       ? Math.round(splitY + 24 + (fight.distance / 100) * 280)
       : Math.min(BASE_H + botPad - 28, Math.round(uw.hookY + chompY + (uw.hookTwitch > 0 ? 3 : 0)));
 
+    // 개편: 포획 후 찌 빠진 대기 — 낚시줄·찌·바늘을 그리지 않는다
+    const lineOut = !fight && uw.linePhase === 'standby';
+    if (!lineOut) {
     ctx.strokeStyle = fight && fight.tension > 75 ? '#ef4444' : (pulling || uw.biting) ? '#fde047' : '#e2f2ff';
     ctx.lineWidth = (pulling || uw.biting) ? 3 : 2;
     ctx.beginPath();
@@ -1989,6 +2018,7 @@ window.ICE_RENDERER = (function () {
     ctx.fillRect(176, splitY - 6 + bobDip, 8, 12);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(176, splitY - 6 + bobDip, 8, 5);
+    }
 
     if (!fight) {
       if (uw.ripples && uw.ripples.length) {
@@ -2006,10 +2036,12 @@ window.ICE_RENDERER = (function () {
         }
       }
       for (const s of uw.silhouettes) drawSilhouette(s, hookX, hookY);
+      if (!lineOut) {
       ctx.fillStyle = uw.biting ? '#fde047' : '#f87171';
       ctx.fillRect(Math.round(hookX - 3), Math.round(hookY - 3), 6, 6);
       ctx.fillStyle = '#1b120c';
       ctx.fillRect(Math.round(hookX - 1), Math.round(hookY + 3), 2, 3);
+      }
       if (uw.biting) {
         // 입질 표시: 버튼처럼 보이는 사각 패널 없이 빨간 글씨 'HIT ! !'만
         const pulse = 1 + Math.sin(animTime * 16) * 0.06;

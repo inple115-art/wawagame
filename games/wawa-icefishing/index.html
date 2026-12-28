@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>와와의 얼음낚시 · WAWA GAMES</title>
   <style>[hidden] { display: none !important; }</style>
-  <link rel="stylesheet" href="style.css?v=0.6">
+  <link rel="stylesheet" href="style.css?v=0.61">
 </head>
 <body>
   <main class="cabinet" id="cabinet">
@@ -39,16 +39,15 @@
           <span id="hudLvGold" class="hud-pill">Lv.1 · 150G · SP 1</span>
           <span id="hudGear" class="hud-pill">⛏ 포크 (15/15) · 🧊 0/8</span>
         </div>
-        <!-- 3줄 세로 생존 게이지 (체력·체온·배고픔) + 별도 LP 피버 게이지 -->
+        <!-- 개편: 2줄 생존 게이지 (체온·허기) + 체온 유지 버프 타이머 + 별도 LP 게이지 -->
         <div class="hud-bars-row">
           <div class="survival-stack">
-            <div class="g-row"><span id="lbl_hp" class="g-lbl">체력</span><div class="g-track surv"><div id="gHp" class="g-fill hp"></div></div></div>
-            <div class="g-row"><span id="lbl_temp" class="g-lbl">체온</span><div class="g-track surv"><div id="gTemp" class="g-fill temp"></div></div></div>
-            <div class="g-row"><span id="lbl_full" class="g-lbl">배고픔</span><div class="g-track surv"><div id="gFull" class="g-fill full"></div></div></div>
+            <div class="g-row"><span class="g-lbl-line"><span id="lbl_temp" class="g-lbl">체온</span><span id="tempBuffTimer" class="temp-buff-timer" hidden></span></span><div class="g-track surv"><div id="gTemp" class="g-fill temp"></div></div></div>
+            <div class="g-row"><span id="lbl_full" class="g-lbl">허기</span><div class="g-track surv"><div id="gFull" class="g-fill full"></div></div></div>
           </div>
           <div class="lp-fever-box" id="lpFeverBox">
             <div class="lp-fever-head">
-              <span id="lbl_lp" class="lp-lbl">행운</span>
+              <span id="lbl_lp" class="lp-lbl">LP</span>
               <span id="lpFeverTag" class="lp-fever-tag">0%</span>
             </div>
             <div class="g-track lp-track"><div id="gLp" class="g-fill lp"></div></div>
@@ -64,11 +63,11 @@
 
       <!-- A급 도트 타이틀 오버레이 -->
       <section class="title-overlay" id="titleOverlay">
-        <div class="title-badge-row"><span class="title-badge" id="titleZone">북부 빙하 원정 구역</span><span class="ver-badge" id="titleVer">v0.6</span></div>
+        <div class="title-badge-row"><span class="title-badge" id="titleZone">북부 빙하 원정 구역</span><span class="ver-badge" id="titleVer">v0.61</span></div>
         <div class="title-logo-wrap">
           <h1 class="title-main" id="titleMain" data-text="와와의 얼음낚시">와와의 얼음낚시</h1>
           <!-- 제목 옆 장식: 낚시줄에 걸려 끌려 올라오는 작은 물고기 (기존 물고기 스프라이트 재사용) -->
-          <span class="title-catch" aria-hidden="true"><span class="title-catch-line"></span><img src="assets/fish/salmon.png?v=0.6" alt="" draggable="false"></span>
+          <span class="title-catch" aria-hidden="true"><span class="title-catch-line"></span><img src="assets/fish/salmon.png?v=0.61" alt="" draggable="false"></span>
         </div>
         <p class="title-sub" id="titleSub">WAWA GAMES STUDIO · 첫 정식 타이틀</p>
         <div class="title-lang" id="titleLang">
@@ -92,10 +91,10 @@
         <div class="dart-glow glow-right" aria-hidden="true"></div>
         <button type="button" class="dot-btn counter-btn left" id="btnCounterLeft" hidden aria-label="Counter Left"><span class="px-arrow px-arrow-left" aria-hidden="true"></span></button>
         <button type="button" class="dot-btn counter-btn right" id="btnCounterRight" hidden aria-label="Counter Right"><span class="px-arrow px-arrow-right" aria-hidden="true"></span></button>
-        <button type="button" class="reel-body" id="btnReelBody" aria-label="Reel"><img id="imgReelBody" src="assets/baitreel_rl1.png?v=0.6" alt="" draggable="false"></button>
+        <button type="button" class="reel-body" id="btnReelBody" aria-label="Reel"><img id="imgReelBody" src="assets/baitreel_rl1.png?v=0.61" alt="" draggable="false"></button>
         <!-- 후킹 전: 릴 왼쪽 주황 버튼(위 삼각형)=올리기, 오른쪽 주황 버튼(아래 삼각형)=내리기 -->
-        <button type="button" class="dot-btn reel-side-btn reel-raise-btn" id="btnReelRaise" data-reel="raise"><img class="reel-side-img" id="imgReelRaise" src="assets/reel_btn_up_rl1.png?v=0.6" alt="" draggable="false"></button>
-        <button type="button" class="dot-btn reel-side-btn reel-drop-btn" id="btnReelDrop" data-reel="drop"><img class="reel-side-img" id="imgReelDrop" src="assets/reel_btn_down_rl1.png?v=0.6" alt="" draggable="false"></button>
+        <button type="button" class="dot-btn reel-side-btn reel-raise-btn" id="btnReelRaise" data-reel="raise"><img class="reel-side-img" id="imgReelRaise" src="assets/reel_btn_up_rl1.png?v=0.61" alt="" draggable="false"></button>
+        <button type="button" class="dot-btn reel-side-btn reel-drop-btn" id="btnReelDrop" data-reel="drop"><img class="reel-side-img" id="imgReelDrop" src="assets/reel_btn_down_rl1.png?v=0.61" alt="" draggable="false"></button>
         <!-- 후킹(힘싸움) 뒤: 릴 윗부분을 덮는 가로 당기기 버튼 하나 -->
         <button type="button" class="dot-btn reel-pull-btn" id="btnReelPull" hidden><span class="pull-spin" aria-hidden="true"></span><span class="pull-face" aria-hidden="true"><span class="px-arrow px-arrow-up"></span><span class="px-arrow px-arrow-up"></span></span></button>
       </div>
@@ -111,7 +110,6 @@
       <nav class="nav-grid" id="navGrid" aria-label="Game Menu">
         <button class="nav-btn" id="btnNavChar">👤 캐릭터 정보</button>
         <button class="nav-btn" id="btnNavSkills">⭐ 스킬</button>
-        <button class="nav-btn" id="btnNavItems">🎒 아이템</button>
         <button class="nav-btn" id="btnNavShop">🏪 상점</button>
         <button class="nav-btn" id="btnNavMap">🗺 지도</button>
         <button class="nav-btn" id="btnNavQuests">📜 퀘스트</button>
@@ -139,20 +137,20 @@
   </main>
 
   <!-- 와와게임즈 공통 계정/클라우드 동기화 -->
-  <script src="../../common/wawa-account.js?v=0.6"></script>
+  <script src="../../common/wawa-account.js?v=0.61"></script>
   <!-- 모듈형 코어 & DB -->
-  <script src="js/balance.js?v=0.6"></script>
-  <script src="js/i18n.js?v=0.6"></script>
-  <script src="js/data/fish_db.js?v=0.6"></script>
-  <script src="js/data/spots_db.js?v=0.6"></script>
-  <script src="js/data/gear_db.js?v=0.6"></script>
-  <script src="js/data/skills_db.js?v=0.6"></script>
-  <script src="js/data/quests_db.js?v=0.6"></script>
-  <script src="js/assets_manifest.js?v=0.6"></script>
-  <script src="js/data/fight_bgm_data.js?v=0.6"></script>
-  <script src="js/audio.js?v=0.6"></script>
-  <script src="js/storage.js?v=0.6"></script>
-  <script src="js/renderer.js?v=0.6"></script>
-  <script src="js/engine.js?v=0.6"></script>
+  <script src="js/balance.js?v=0.61"></script>
+  <script src="js/i18n.js?v=0.61"></script>
+  <script src="js/data/fish_db.js?v=0.61"></script>
+  <script src="js/data/spots_db.js?v=0.61"></script>
+  <script src="js/data/gear_db.js?v=0.61"></script>
+  <script src="js/data/skills_db.js?v=0.61"></script>
+  <script src="js/data/quests_db.js?v=0.61"></script>
+  <script src="js/assets_manifest.js?v=0.61"></script>
+  <script src="js/data/fight_bgm_data.js?v=0.61"></script>
+  <script src="js/audio.js?v=0.61"></script>
+  <script src="js/storage.js?v=0.61"></script>
+  <script src="js/renderer.js?v=0.61"></script>
+  <script src="js/engine.js?v=0.61"></script>
 </body>
 </html>

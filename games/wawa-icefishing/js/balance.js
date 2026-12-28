@@ -16,29 +16,25 @@ window.ICE_BALANCE = {
     NIGHT_JUMP_SEC: 262.5       // 20:00 근처 (밤 시작 직후)
   },
 
-  // 2. 생존 5대 게이지
+  // 2. 생존 게이지 (개편: 체력 HP 삭제 → 체온 · 허기 + LP)
   SURVIVAL: {
-    BASE_MAX_HP: 100,
     BASE_MAX_FULLNESS: 100,
-    BASE_MAX_FATIGUE: 100,
     BASE_MAX_TEMP: 100,
     MAX_LP: 100,
-    HUNGRY_BLOCK_PCT: 30,       // 포만감 30% 미만 시 낚시 불가
-    TEMP_DRAIN_BASE: 0.28,      // 초당 기본 체온 감소 계수 (-5°C 기준, 1~2스테이지 T1 텐트 충분)
-    TEMP_DRAIN_PER_DEG: 0.055,  // 영하 1도 추가당 체온 감소 가중 (3스테이지부터 방한 중요)
-    COLD_UNDER_TIER_MULT: 1.55, // 권장 텐트 티어 미만일 때 혹한 체온 감소 배율
-    HIGH_SPOT_START_ORDER: 7,   // 상급 지역 시작(7~12지역, -19°C 이하: 보온품 사용 필수)
-    HIGH_SPOT_NO_WARMTH_MULT: 1.45, // 상급 지역에서 보온품 버프 없이 버틸 때 혹한 가중(화로 단독 방한 한계)
-    FULLNESS_DRAIN_PER_CAST: 2.2,
-    FATIGUE_DRAIN_PER_HIT: 0.3,
-    FATIGUE_DRAIN_PER_FIGHT: 4.0,
-    FROSTBITE_HP_DRAIN: 3.5,    // 체온 0% 시 초당 HP 감소
-    SLEEP_FULLNESS_COST: 50,    // 텐트 취침 시 포만감 -50 (음식 없는 무한 취침 방지)
-    RETIRE_BILL_RATE: 0.12,     // 병원비: 보유 골드 12% (최소 50G, 최대 1500G)
-    RETIRE_BILL_MIN: 50,
-    RETIRE_BILL_MAX: 1500,
-    RECOVERY_TURNS: 20,         // '회복 중' 디버프 20회 낚시
-    RECOVERY_PENALTY: 0.20      // 최대 체력·포만감·피로도 -20%
+    HUNGRY_BLOCK_PCT: 30,       // 허기 30% 미만 시 새 낚시 불가
+    HUNGRY_WARN_PCT: 50,        // 허기 50% 이하 시 「배고픕니다」 알림
+    COLD_BLOCK_PCT: 30,         // 체온 30% 미만 시 새 낚시 불가 (강제 귀환 없음)
+    TEMP_DRAIN_START_ORDER: 3,  // 1~2지역 체온 감소 0, 3지역부터 감소
+    TEMP_DRAIN_BASE: 0.04,      // 3~12지역 초당 기본 체온 감소
+    TEMP_DRAIN_QUAD: 0.00095,   // + 0.00095 × (|기온| - 6)^2
+    TEMP_DRAIN_REF_DEG: 6,
+    NO_BUFF_DRAIN_MULT: 3.0,    // 5분 버프 미적용·종료 시 방한 해제 + ×3.0 급감
+    TEMP_BUFF_SEC: 300,         // 텐트 휴식 / 지역 이동 시 5분 체온 유지 버프
+    TEMP_BUFF_WARN_SEC: 30,     // 버프 30초 이하 주황색 강조
+    REST_FULLNESS_COST: 30,     // 일반 휴식 허기 -30%
+    SLEEP_FULLNESS_COST: 50,    // 낮까지/밤까지 휴식 허기 -50%
+    FULLNESS_DRAIN_PER_CAST: 2.0, // 낚시 1마리당 허기 -2.0%
+    RELIEF_RICEBALLS: 1         // 데드락 구제 무료 구호 주먹밥
   },
 
   // 3. 얼음 깨기 (2단 타이밍: 가로 노란구간 -> 세로 파워)
@@ -132,10 +128,15 @@ window.ICE_BALANCE = {
 
   // 5-1. 럭키포인트(피버) 방생 획득량 (겹치면 더 높은 쪽 적용, 최대 100)
   LP_RELEASE: {
-    NORMAL: 10,
-    RARE: 20,                   // 희귀(희귀/대박)
-    GOLD: 25,                   // 월척(금관)
-    BOSS: 30                    // 보스
+    NORMAL: 4,                  // 일반 방생 +4% (25마리 = 100%)
+    RARE: 8,                    // 희귀
+    GOLD: 10,                   // 금관
+    BOSS: 15                    // 보스
+  },
+  // LP 100% 달성 시 다음 입질 확정 등장 (파이팅 돌입 시 소비)
+  LP_GUARANTEE: {
+    RARE_CHANCE: 0.70,
+    BOSS_CHANCE: 0.30
   },
 
   // 6. 레벨 & 경험치 (Lv.1~60, 총 60 SP: 시작 1 SP + 레벨업당 1 SP)

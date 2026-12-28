@@ -1,5 +1,5 @@
 /* ==========================================================================
-   《와와의 얼음낚시》 장비·공구·텐트(6단계)·아이스박스·미끼·집어제·음식·보온품 DB (v0.2)
+   《와와의 얼음낚시》 장비·공구·텐트(6단계, 아이스박스 연동)·미끼·주먹밥·화로대 요리 DB (개편)
    ========================================================================== */
 window.ICE_GEAR_DB = {
   // 8단계 얼음 깨기 공구 (T1 포크 무료 지급 -> T8 빙하 브레이커)
@@ -39,33 +39,15 @@ window.ICE_GEAR_DB = {
     { id:"rl8", tier:8, reqLv:42, tensile:2.64, price:34000, name:{ko:"오로라 릴", en:"Aurora Reel", ja:"オーロラリール"} }
   ],
 
-  // 6단계 텐트 베이스캠프 (너구리 대장장이 업그레이드: 골드 + 2/4/6/8/10 스테이지 보스 증표)
+  // 6단계 텐트 베이스캠프 (개편: 휴식 5분 체온 유지 버프의 방한 경감 + 아이스박스 용량 연동)
+  // 가격·보스 증표 해금은 현행 유지. buffCut = 5분 버프 중 체온 감소 경감률, boxCap = 아이스박스 칸수
   TENTS: [
-    { id:"tn1", tier:1, spots:"1~2",   price:0,     reqToken:null,  name:{ko:"낡은 천막", en:"Worn Tarp Tent", ja:"ボロ天幕"} },
-    { id:"tn2", tier:2, spots:"3~4",   price:240,   reqToken:"s2",  name:{ko:"방풍 텐트", en:"Windproof Tent", ja:"防風テント"} },
-    { id:"tn3", tier:3, spots:"5~6",   price:840,   reqToken:"s4",  name:{ko:"단열 돔 텐트", en:"Insulated Dome Tent", ja:"断熱ドームテント"} },
-    { id:"tn4", tier:4, spots:"7~8",   price:2200,  reqToken:"s6",  name:{ko:"단단한 이글루", en:"Sturdy Igloo", ja:"頑丈イグルー"} },
-    { id:"tn5", tier:5, spots:"9~10",  price:5200,  reqToken:"s8",  name:{ko:"호화 극지 쉼터", en:"Luxury Polar Lodge", ja:"豪華極地ロッジ"} },
-    { id:"tn6", tier:6, spots:"11~12", price:11600, reqToken:"s10", name:{ko:"빙하 요새 베이스캠프", en:"Glacier Fortress Basecamp", ja:"氷河要塞ベースキャンプ"} }
-  ],
-
-  // 6단계 지역별 옆 화로 (야외 보온은 텐트가 아니라 그 지역 옆 화로가 담당 · T5~T6 외형은 미확정이라 T4 난로 유지)
-  SIDE_BRAZIERS: [
-    { tier:1, warmthCut:0.00, visualKey:null,        name:{ko:"화로 없음", en:"No Brazier", ja:"火鉢なし"} },
-    { tier:2, warmthCut:0.20, visualKey:"warmth_t2", name:{ko:"돌판 모닥불", en:"Stone-Base Campfire", ja:"石板焚き火"} },
-    { tier:3, warmthCut:0.36, visualKey:"warmth_t3", name:{ko:"돌판 드럼통 모닥불", en:"Stone-Base Oil-Drum Fire", ja:"石板ドラム缶焚き火"} },
-    { tier:4, warmthCut:0.52, visualKey:"warmth_t4", name:{ko:"돌판 난로", en:"Stone-Base Stove Heater", ja:"石板ストーブ"} },
-    { tier:5, warmthCut:0.68, visualKey:"warmth_t4", name:{ko:"돌판 난로 (T5)", en:"Stone-Base Stove (T5)", ja:"石板ストーブ (T5)"} },
-    { tier:6, warmthCut:0.82, visualKey:"warmth_t4", name:{ko:"돌판 난로 (T6)", en:"Stone-Base Stove (T6)", ja:"石板ストーブ (T6)"} }
-  ],
-
-  // 5단계 아이스박스 (보관 칸수 확장)
-  ICEBOXES: [
-    { id:"ib1", tier:1, cap:8,  price:0,     name:{ko:"낡은 양동이", en:"Old Bucket", ja:"ボロバケツ"} },
-    { id:"ib2", tier:2, cap:16, price:600,   name:{ko:"스티로폼 박스", en:"Foam Cooler", ja:"発泡スチロール箱"} },
-    { id:"ib3", tier:3, cap:28, price:2400,  name:{ko:"하드 아이스박스", en:"Hard Ice Box", ja:"ハードクーラー"} },
-    { id:"ib4", tier:4, cap:45, price:7800,  name:{ko:"대형 쿨러", en:"Large Expedition Cooler", ja:"大型クーラー"} },
-    { id:"ib5", tier:5, cap:70, price:22000, name:{ko:"극지 원정용 빙하 아이스박스", en:"Polar Glacier Ice Box", ja:"極地遠征・氷河クーラー"} }
+    { id:"tn1", tier:1, spots:"1~2",   price:0,     reqToken:null,  boxCap:5,  buffCut:0.00, name:{ko:"간이 천막", en:"Simple Tarp Shelter", ja:"簡易テント"} },
+    { id:"tn2", tier:2, spots:"3~4",   price:240,   reqToken:"s2",  boxCap:10, buffCut:0.15, name:{ko:"튼튼한 천막", en:"Sturdy Tarp Tent", ja:"丈夫なテント"} },
+    { id:"tn3", tier:3, spots:"5~6",   price:840,   reqToken:"s4",  boxCap:15, buffCut:0.30, name:{ko:"빙상 텐트", en:"Icefield Tent", ja:"氷上テント"} },
+    { id:"tn4", tier:4, spots:"7~8",   price:2200,  reqToken:"s6",  boxCap:20, buffCut:0.45, name:{ko:"튼튼한 빙상 텐트", en:"Sturdy Icefield Tent", ja:"丈夫な氷上テント"} },
+    { id:"tn5", tier:5, spots:"9~10",  price:5200,  reqToken:"s8",  boxCap:25, buffCut:0.58, name:{ko:"단열 돔 텐트", en:"Insulated Dome Tent", ja:"断熱ドームテント"} },
+    { id:"tn6", tier:6, spots:"11~12", price:11600, reqToken:"s10", boxCap:30, buffCut:0.72, name:{ko:"극지 단열 돔 텐트", en:"Polar Insulated Dome Tent", ja:"極地断熱ドームテント"} }
   ],
 
   // 미끼 (입질 보너스 + 대물/희귀 확률)
@@ -78,27 +60,16 @@ window.ICE_GEAR_DB = {
     { id:"b6", price:2200,pack:1, biteBonus:0.55, rareBonus:0.40, name:{ko:"극지 발광미끼", en:"Polar Glow Bait", ja:"極地発光エサ"} }
   ],
 
-  // 시간제 집어제 (밑밥 2~4분: 출현/입질 빈도 UP)
-  GROUNDBAITS: [
-    { id:"gb1", price:120, durSec:120, biteMult:1.35, rareBonus:0.05, name:{ko:"옥수수 밑밥 (2분)", en:"Corn Chum (2m)", ja:"コーン撒き餌 (2分)"} },
-    { id:"gb2", price:380, durSec:180, biteMult:1.60, rareBonus:0.12, name:{ko:"크릴 집어제 (3분)", en:"Krill Groundbait (3m)", ja:"オキアミ集魚剤 (3分)"} },
-    { id:"gb3", price:950, durSec:240, biteMult:1.95, rareBonus:0.24, name:{ko:"극지 특제 집어제 (4분)", en:"Polar Special Chum (4m)", ja:"極地特製集魚剤 (4分)"} }
-  ],
-
-  // 음식 (포만감 + 체력 회복)
+  // 상점 간편음식: 주먹밥 (허기 +20%, 소화 60초) · 육포 (허기 +10%, 소화 30초, 가격 1/2). 체온 회복 없음.
   FOODS: [
-    { id:"f1", price:40,  full:35, hp:15, name:{ko:"사각김밥", en:"Triangle Kimbap", ja:"おにぎり"} },
-    { id:"f2", price:110, full:60, hp:30, name:{ko:"뜨끈한 컵라면", en:"Hot Cup Ramen", ja:"熱々カップ麺"} },
-    { id:"f3", price:280, full:85, hp:55, name:{ko:"와와표 붕어빵 세트", en:"Wawa's Bungeoppang Set", ja:"ワワのたい焼きセット"} },
-    { id:"f4", price:650, full:100,hp:100,name:{ko:"특제 매운탕 정식", en:"Spicy Fish Stew Feast", ja:"特製メウンタン定食"} }
+    { id:"f1", price:40, full:20, digestSec:60, name:{ko:"주먹밥", en:"Rice Ball", ja:"おにぎり"} },
+    { id:"jk1", price:20, full:10, digestSec:30, name:{ko:"육포", en:"Jerky", ja:"ジャーキー"} }
   ],
 
-  // 시간제 보온품 (즉시 체온 + 추위 감소 버프)
-  WARMTH: [
-    { id:"w1", price:50,   temp:35,  durSec:120, coldCut:0.35, rareBonus:0,    name:{ko:"잔가지 장작", en:"Twig Firewood", ja:"小枝の薪"} },
-    { id:"w2", price:160,  temp:55,  durSec:180, coldCut:0.55, rareBonus:0,    name:{ko:"마른 장작", en:"Dry Firewood", ja:"乾いた薪"} },
-    { id:"w3", price:420,  temp:75,  durSec:240, coldCut:0.72, rareBonus:0,    name:{ko:"참나무 장작", en:"Oak Firewood", ja:"ナラの薪"} },
-    { id:"w4", price:1050, temp:100, durSec:300, coldCut:0.88, rareBonus:0.20, name:{ko:"행운의 장작", en:"Lucky Firewood", ja:"幸運の薪"} },
-    { id:"w5", price:2200, temp:120, durSec:360, coldCut:0.95, rareBonus:0.40, name:{ko:"황금 행운 장작", en:"Golden Lucky Firewood", ja:"黄金の幸運の薪"} }
-  ]
+  // 화로대 즉석 요리 (T2부터 해금, 아이스박스 물고기 사용, 소화 쿨타임 120초). 체온 회복 없음.
+  // T2~T3 꼬치구이: 물고기 1마리, 허기 +50% / T4~T6 스프: 물고기 3마리, 허기 +100%
+  COOKING: {
+    SKEWER: { minTent:2, maxTent:3, fish:1, full:50, digestSec:120 },
+    SOUP:   { minTent:4, maxTent:6, fish:3, full:100, digestSec:120 }
+  }
 };
