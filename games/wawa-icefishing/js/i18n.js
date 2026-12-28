@@ -75,7 +75,7 @@ window.ICE_I18N = (function () {
       iceDeflect: "팅!! 공구가 약해 얼음이 안 깨진다! (내구도 -2)",
       iceBroken: "콰지직!! 구멍 뚫기 성공!",
       versionLabel: "버전",
-      tapIcePrompt: "👇 여기를 터치해 얼음 깨기!",
+      tapIcePrompt: "여기를 터치해 얼음 깨기!",
       tapDrillPrompt: "🌀 여기를 터치해 드릴로 뚫기!",
       breakIceBtn: "얼음 깨기",
       drillIceBtn: "드릴로 뚫기",
@@ -681,7 +681,9 @@ window.ICE_I18N = (function () {
     devAllRegions: "모든 지역 개방",
     devQuestReset: "퀘스트 리셋",
     devQuestResetDone: "퀘스트를 리셋했어",
-    devOn: "적용됨"
+    devOn: "적용됨",
+    tapIcePrompt: "여기를 터치해 얼음 깨기!",
+    tapBrazierPrompt: "여기를 터치해 장작 추가"
   });
   Object.assign(DICT.en, {
     spotAllFish: "Fish that appear",
@@ -785,7 +787,9 @@ window.ICE_I18N = (function () {
     devAllRegions: "All regions open",
     devQuestReset: "Reset quests",
     devQuestResetDone: "Quests reset",
-    devOn: "On"
+    devOn: "On",
+    tapIcePrompt: "Tap here to break the ice!",
+    tapBrazierPrompt: "Tap here to add firewood"
   });
   Object.assign(DICT.ja, {
     spotAllFish: "出現する魚",
@@ -889,7 +893,9 @@ window.ICE_I18N = (function () {
     devAllRegions: "全地域解放",
     devQuestReset: "クエストリセット",
     devQuestResetDone: "クエストをリセットした",
-    devOn: "適用中"
+    devOn: "適用中",
+    tapIcePrompt: "ここをタップして氷を割る！",
+    tapBrazierPrompt: "ここをタップして薪を追加"
   });
 
   return { getLang, setLang, t, nameOf, SUPPORTED };

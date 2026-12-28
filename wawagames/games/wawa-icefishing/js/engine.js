@@ -3099,9 +3099,23 @@ window.ICE_ENGINE = (function () {
         if (o.img.complete && o.img.naturalWidth) {
           ctx.save();
           ctx.translate(o.x, o.y);
+          // 진행 방향 유지. 위아래로 갈 때만 살짝 기울인다.
+          const tilt = Math.max(-0.18, Math.min(0.18, o.vy * 0.35)) * (o.face >= 0 ? 1 : -1);
+          ctx.rotate(tilt);
           ctx.scale(o.face, 1);
           ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(o.img, -iw / 2, -ih / 2, iw, ih);
+          // 파이팅 중 물고기와 같이 세로 띠로 나눠 꼬리 쪽을 더 크게 물결치게 한다.
+          const slices = 14;
+          const sw = o.img.naturalWidth / slices;
+          const sh = o.img.naturalHeight;
+          const amp = Math.max(1.3, ih * 0.09);
+          for (let i = 0; i < slices; i++) {
+            const u = i / (slices - 1);
+            const tailness = o.artLeft ? u : (1 - u);
+            const off = Math.sin(now / 130 + o.phase - i * 0.55) * amp * (0.22 + 0.78 * tailness);
+            const dx = -iw / 2 + (iw * i) / slices;
+            ctx.drawImage(o.img, i * sw, 0, sw + 0.6, sh, dx, -ih / 2 + off, iw / slices + 0.6, ih);
+          }
           ctx.restore();
         }
       });
@@ -3472,7 +3486,7 @@ window.ICE_ENGINE = (function () {
       <div class="set-body">
         <label>${I().t('bgmVol')} (<span id="bvLbl">${bv}%</span>)<input type="range" id="rngBgm" min="0" max="100" value="${bv}"></label>
         <label>${I().t('sfxVol')} (<span id="svLbl">${sv}%</span>)<input type="range" id="rngSfx" min="0" max="100" value="${sv}"></label>
-        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.4</span></div>
+        <div class="set-ver-row"><span>${I().t('versionLabel')}</span><span class="ver-badge">v0.5</span></div>
         <div class="set-credit"><small>${I().t('creditsTitle')}: ${I().t('creditReel')}</small></div>
         <div class="set-lang">
           <span>${I().t('language')}</span>

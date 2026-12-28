@@ -616,7 +616,7 @@ window.ICE_RENDERER = (function () {
   }
 
   // ===== 와와 옆 보온 오브젝트 (돌판+돌받침, T1 없음 / T2 모닥불 / T3 드럼통 / T4+ 난로) =====
-  function drawSideWarmth(tentTier, hasWarmBuff, nightAmt, x, y, w, h, fuelId) {
+  function drawSideWarmth(tentTier, hasWarmBuff, nightAmt, x, y, w, h, fuelId, showFuelHint) {
     const t = Math.max(1, Math.min(6, tentTier || 1));
     // 화로대는 모든 지역·단계에서 나무 받침 + 철 그릇 하나로 통일
     const im = window.ICE_ASSETS.getObj('brazier');
@@ -679,6 +679,28 @@ window.ICE_RENDERER = (function () {
       ctx.strokeRect(Math.round(x) + 1, Math.round(y) + 1, Math.round(w) - 2, Math.round(h) - 2);
       ctx.setLineDash([]);
       ctx.restore();
+    // 빈 화로 안내: 대기 화면에서 불이 꺼져 있을 때만. 얼음 깨기 말풍선과 같은 노란 배너.
+    if (showFuelHint && !hasWarmBuff) {
+      const I = window.ICE_I18N;
+      const label = I ? I.t('tapBrazierPrompt') : '여기를 터치해 장작 추가';
+      const bounceY = Math.round(Math.sin(animTime * 6) * 3);
+      ctx.save();
+      ctx.font = 'bold 11px "Pretendard", "Noto Sans KR", monospace';
+      ctx.textAlign = 'center';
+      const tw = Math.min(168, Math.ceil(ctx.measureText(label).width) + 16);
+      // 화로 아래쪽. 텐트·와와·얼음 안내와 겹치지 않게 받침 바로 밑에 둔다.
+      let bx = Math.round(cx - tw / 2);
+      bx = Math.max(4, Math.min(W - tw - 4, bx));
+      const by = Math.round(y + h + 2) + bounceY;
+      ctx.fillStyle = '#1b120c';
+      ctx.fillRect(bx - 2, by - 2, tw + 4, 24);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(bx, by, tw, 20);
+      ctx.fillStyle = '#1b120c';
+      ctx.fillText(label, bx + tw / 2, by + 14);
+      ctx.restore();
+    }
+
     } else if (!burn) {
       // 시트 로딩 전에는 예전 불꽃으로 잠깐 표시
       const flick = Math.sin(animTime * 9);
@@ -1205,7 +1227,7 @@ window.ICE_RENDERER = (function () {
     { const tr = tentRectFor(spot); drawTent(spotTier, pal.nightAmt, tr.x, tr.y, tr.size || 112); }
 
     // 와와 옆 빈 공간 보온 오브젝트 (돌판+돌받침, 그 지역 텐트 단계 spot.reqTent를 따름 — 이전 지역 복귀 시 해당 지역 화로 유지)
-    drawSideWarmth(spotTier, st.warmthBuffSec > 0, pal.nightAmt, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h, st.brazierFuelId);
+    drawSideWarmth(spotTier, st.warmthBuffSec > 0, pal.nightAmt, WARMTH_RECT.x, WARMTH_RECT.y, WARMTH_RECT.w, WARMTH_RECT.h, st.brazierFuelId, true);
 
     // 스팟별 상주 NPC (S11~S12 기무라, S1~S10 각 지역 NPC)
     if (spot.hasKimura) {
@@ -1220,6 +1242,30 @@ window.ICE_RENDERER = (function () {
 
     // 와와 (빙판 중앙)
     drawWawa(ABOVE_WAWA.x, ABOVE_WAWA.y, 1.12, st.holeOpen ? 0 : -1, Math.min(8, Math.max(1, parseInt(String(st.rodId || 'r1').replace(/\D/g, ''), 10) || 1)));
+
+    // 얼음 깨기 안내는 와와보다 나중에 그려 영어·일본어처럼 긴 문구가 몸에 가리지 않게 한다.
+    if (!st.holeOpen) {
+      const HR = holeRectFor(spot);
+      const cx = HR.x + HR.w / 2;
+      const I = window.ICE_I18N;
+      const toolId = st.toolId || 't1';
+      const isDrillTool = toolId === 't5' || toolId === 't6';
+      const bounceY = Math.round(Math.sin(animTime * 6) * 3);
+      const label = I ? I.t(isDrillTool ? 'tapDrillPrompt' : 'tapIcePrompt') : '👇 Tap here to break the ice!';
+      ctx.save();
+      ctx.font = 'bold 11px "Pretendard", "Noto Sans KR", monospace';
+      ctx.textAlign = 'center';
+      const tw = Math.min(220, Math.ceil(ctx.measureText(label).width) + 16);
+      const bx = Math.max(8, Math.min(W - tw - 8, Math.round(cx - tw / 2)));
+      const by = HR.y - 34 + bounceY;
+      ctx.fillStyle = '#1b120c';
+      ctx.fillRect(bx - 2, by - 2, tw + 4, 24);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(bx, by, tw, 20);
+      ctx.fillStyle = '#1b120c';
+      ctx.fillText(label, bx + tw / 2, by + 14);
+      ctx.restore();
+    }
 
     const windMult = (spot && spot.order >= 4 && spot.order <= 9) ? 2.1 : 1.0;
     drawSnowAndParticles(dt, H, windMult);
