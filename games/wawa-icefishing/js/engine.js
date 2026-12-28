@@ -1563,6 +1563,7 @@ window.ICE_ENGINE = (function () {
     const playHud = document.getElementById('playHud');
     const bottomDock = document.getElementById('bottomDock');
     const isTitle = screen === 'title';
+    fitStageCanvas();
 
     if (titleEl) titleEl.hidden = !isTitle;
     if (playHud) playHud.hidden = isTitle;
@@ -2005,6 +2006,16 @@ window.ICE_ENGINE = (function () {
     const sh = stage.clientHeight;
     if (!sw || !sh) return;
     // v0.61 핫픽스: 9:16 고정 프레임에서도 캔버스는 항상 360:540(2:3) 비율 그대로 스테이지 안에 통째로 맞춘다 (늘림·논리 높이 확장 없음).
+    // 타이틀 화면만 예외: 논리 높이를 스테이지 비율(9:16)에 맞춰 늘리고 캔버스를 스테이지 전체에 깔아, 위아래 어두운 여백 없이 꽉 채운다.
+    if (screen === 'title') {
+      const logicalH = Math.max(540, Math.round(360 * sh / sw));
+      if (R() && R().setViewHeight) R().setViewHeight(logicalH);
+      stage.style.setProperty('--fit-w', sw + 'px');
+      stage.style.setProperty('--fit-h', sh + 'px');
+      stage.style.setProperty('--fit-ox', '0px');
+      stage.style.setProperty('--fit-bottom', '0px');
+      return;
+    }
     if (R() && R().setViewHeight) R().setViewHeight(540);
     const scale = Math.min(sw / 360, sh / 540);
     const dw = 360 * scale;
@@ -3358,17 +3369,19 @@ window.ICE_ENGINE = (function () {
           ctx.rotate(tilt);
           ctx.scale(o.face, 1);
           ctx.imageSmoothingEnabled = false;
-          // 파이팅 중 물고기와 같이 세로 띠로 나눠 꼬리 쪽을 더 크게 물결치게 한다.
-          const slices = 14;
-          const sw = o.img.naturalWidth / slices;
+          // 몸통은 통째로 그리고, 꼬리 쪽(뒤 28%)만 1px 안에서 살짝 흔든다. 미역처럼 몸 전체가 휘지 않게.
+          const tailSrc = Math.max(1, Math.round(o.img.naturalWidth * 0.28));
+          const tailDst = iw * (tailSrc / o.img.naturalWidth);
           const sh = o.img.naturalHeight;
-          const amp = Math.max(1.3, ih * 0.09);
-          for (let i = 0; i < slices; i++) {
-            const u = i / (slices - 1);
-            const tailness = o.artLeft ? u : (1 - u);
-            const off = Math.sin(now / 130 + o.phase - i * 0.55) * amp * (0.22 + 0.78 * tailness);
-            const dx = -iw / 2 + (iw * i) / slices;
-            ctx.drawImage(o.img, i * sw, 0, sw + 0.6, sh, dx, -ih / 2 + off, iw / slices + 0.6, ih);
+          const bodySrc = o.img.naturalWidth - tailSrc;
+          const tailLeft = !o.artLeft; // 로컬 좌표에서 꼬리가 왼쪽인지 (오른쪽을 보는 그림은 꼬리가 왼쪽)
+          const wag = Math.round(Math.sin(now / 150 + o.phase));
+          if (tailLeft) {
+            ctx.drawImage(o.img, tailSrc, 0, bodySrc, sh, -iw / 2 + tailDst, -ih / 2, iw - tailDst, ih);
+            ctx.drawImage(o.img, 0, 0, tailSrc, sh, -iw / 2, -ih / 2 + wag, tailDst + 0.4, ih);
+          } else {
+            ctx.drawImage(o.img, 0, 0, bodySrc, sh, -iw / 2, -ih / 2, iw - tailDst, ih);
+            ctx.drawImage(o.img, bodySrc, 0, tailSrc, sh, iw / 2 - tailDst, -ih / 2 + wag, tailDst + 0.4, ih);
           }
           ctx.restore();
         }

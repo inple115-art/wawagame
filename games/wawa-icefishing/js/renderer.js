@@ -2428,22 +2428,19 @@ window.ICE_RENDERER = (function () {
     }
   }
 
-  // 파이팅 중 헤엄 모션: 스프라이트를 세로 띠로 나눠 몸을 물결치게 (약 6프레임 느낌의 유영)
+  // 파이팅 중 헤엄 모션: 스프라이트를 쪼개 물결치게 하지 않고 통째로 그린다 (몸통이 미역처럼 휘지 않게).
+  // 헤엄 느낌은 꼬리 쪽(뒤 28%)만 세로 1px 안에서 살짝 흔들어 준다. 가로는 정수 픽셀로 잘라 도트가 찢어지지 않게 한다.
   function drawSwimFish(spr, sz, state) {
     if (!spr || !spr.width) return;
-    const slices = 14;
-    const sw = spr.width / slices;
     const speed = state === 'angry' ? 16 : (state === 'dart_l' || state === 'dart_r') ? 13 : state === 'groggy' ? 4 : 8;
-    const amp = state === 'groggy' ? 1.2 : state === 'angry' ? 3.4 : 2.6;
-    for (let i = 0; i < slices; i++) {
-      const u = i / (slices - 1); // 0 = 꼬리 쪽? 스프라이트 방향은 오른쪽이 머리라고 가정하지 않고 양쪽 모두 약하게
-      const tailness = 1 - u;
-      const off = Math.sin(animTime * speed - i * 0.55) * amp * (0.25 + 0.75 * tailness);
-      const dx = -sz / 2 + (sz * i) / slices;
-      ctx.drawImage(spr, i * sw, 0, sw + 0.6, spr.height, dx, -sz / 2 + off, sz / slices + 0.6, sz);
-    }
+    const tailAmp = state === 'groggy' ? 0.5 : 1;
+    const tailSrc = Math.max(1, Math.round(spr.width * 0.28));
+    const tailDst = sz * (tailSrc / spr.width);
+    const bodySrc = spr.width - tailSrc;
+    const wag = Math.round(Math.sin(animTime * speed) * tailAmp);
+    ctx.drawImage(spr, tailSrc, 0, bodySrc, spr.height, -sz / 2 + tailDst, -sz / 2, sz - tailDst, sz);
+    ctx.drawImage(spr, 0, 0, tailSrc, spr.height, -sz / 2, -sz / 2 + wag, tailDst + 0.5, sz);
   }
-
 
   // 줄 끝(바늘)에 입이 걸린 물고기. 바늘을 따라 올라오고, 방향과 흔들림은 스프링으로 이어진다.
 
